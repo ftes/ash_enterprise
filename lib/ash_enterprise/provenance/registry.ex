@@ -6,7 +6,20 @@ defmodule AshEnterprise.Provenance.Registry do
   never derived from a module name, so renaming a module does not move an
   address: the token is part of a stable identity (every address and every
   trace reference that used it would break). Two tokens for one resource, or
-  one token for two resources, fails compilation.
+  one token for two resources, fails compilation
+  (`AshEnterprise.Provenance.Registry.Declaration`).
+
+  ## Every resource is here, or left out with a reason
+
+  The inventory is the model's own (`AshOntology.Overlay`), and a test holds these two
+  lists to it: a new resource gets a token or a reason. Being registered gives nobody a
+  right. It means an address can be asked about, and the walk then reads the record as
+  the reader, through the resource's public primary read.
+
+  That is only safe where the row policies decide who reads a row. So a resource is
+  left out (`left_out/0`) when nothing but a door protects it, when its rows are in no
+  tenant and carry something of one, or when there is no row to read. `tenancy/1` says,
+  for the few that are registered and in no tenant, why that is safe.
 
   The dispatch order (ADR 0078, section 4) is `explainers_for/2`: package
   explainers declared for the resource and field first, then the
@@ -36,24 +49,248 @@ defmodule AshEnterprise.Provenance.Registry do
     {"staged_record", AshEnterprise.Mdm.StagedRecord},
     {"match_candidate", AshEnterprise.Mdm.MatchCandidate},
     {"calendar_event", AshEnterprise.Canonical.CalendarEvent},
-    {"planning_run", AshEnterprise.Planning.Run}
+    {"planning_run", AshEnterprise.Planning.Run},
+    {"business_unit", AshEnterprise.Accounts.BusinessUnit},
+    {"offboarding", AshEnterprise.Accounts.Offboarding},
+    {"position", AshEnterprise.Accounts.Position},
+    {"projected_user", AshEnterprise.Accounts.ProjectedUser},
+    {"team", AshEnterprise.Accounts.Team},
+    {"team_membership", AshEnterprise.Accounts.TeamMembership},
+    {"agent_message", AshEnterprise.Agents.AgentMessage},
+    {"agent_run", AshEnterprise.Agents.AgentRun},
+    {"agent_session", AshEnterprise.Agents.AgentSession},
+    {"morning_brief", AshEnterprise.Agents.MorningBrief},
+    {"pinned_app", AshEnterprise.Assistant.PinnedApp},
+    {"reply_draft", AshEnterprise.Assistant.ReplyDraft},
+    {"assistant_thread", AshEnterprise.Assistant.Thread},
+    {"assistant_turn", AshEnterprise.Assistant.Turn},
+    {"archived_event", AshEnterprise.Audit.ArchivedEvent},
+    {"incident", AshEnterprise.Automation.Incident},
+    {"occurrence", AshEnterprise.Automation.Occurrence},
+    {"process_cursor", AshEnterprise.Bpmn.Cursor},
+    {"process_definition", AshEnterprise.Bpmn.Definition},
+    {"human_task", AshEnterprise.Bpmn.HumanTask},
+    {"process_instance", AshEnterprise.Bpmn.Instance},
+    {"process_event", AshEnterprise.Bpmn.ProcessEvent},
+    {"process_redrive", AshEnterprise.Bpmn.Redrive},
+    {"process_subscription", AshEnterprise.Bpmn.Subscription},
+    {"task_candidate", AshEnterprise.Bpmn.TaskCandidate},
+    {"process_timer", AshEnterprise.Bpmn.TimerJob},
+    {"process_token", AshEnterprise.Bpmn.Token},
+    {"business_event", AshEnterprise.BusinessEvents.Ledger},
+    {"simulation_event", AshEnterprise.BusinessEvents.Ledger.SimulationEvent},
+    {"commitment_scan", AshEnterprise.Canonical.CommitmentScan},
+    {"conversation", AshEnterprise.Canonical.Conversation},
+    {"conversation_participant", AshEnterprise.Canonical.ConversationParticipant},
+    {"event_attendee", AshEnterprise.Canonical.EventAttendee},
+    {"message", AshEnterprise.Canonical.Message},
+    {"project", AshEnterprise.Canonical.Project},
+    {"compliance_policy", AshEnterprise.Compliance.Policy},
+    {"clinic", AshEnterprise.Credentialing.Clinic},
+    {"clinician", AshEnterprise.Credentialing.Clinician},
+    {"document_delivery", AshEnterprise.Credentialing.DocumentEvent},
+    {"licence_document", AshEnterprise.Credentialing.LicenceDocument},
+    {"decision_definition", AshEnterprise.Decisions.Definition},
+    {"evaluation", AshEnterprise.Decisions.Evaluation},
+    {"paper_answer", AshEnterprise.Documents.PaperAnswer},
+    {"paper_binding", AshEnterprise.Documents.PaperBinding},
+    {"paper_clause", AshEnterprise.Documents.PaperClause},
+    {"paper_draft", AshEnterprise.Documents.PaperDraft},
+    {"paper_run", AshEnterprise.Documents.PaperRun},
+    {"agent_version", AshEnterprise.Execution.AgentVersion},
+    {"intervention", AshEnterprise.Execution.Intervention},
+    {"invocation", AshEnterprise.Execution.Invocation},
+    {"mission", AshEnterprise.Execution.Mission},
+    {"release_manifest", AshEnterprise.Execution.ReleaseManifest},
+    {"run", AshEnterprise.Execution.Run},
+    {"run_finished", AshEnterprise.Execution.RunFinished},
+    {"step", AshEnterprise.Execution.Step},
+    {"flag", AshEnterprise.Flags.Flag},
+    {"forecast_review", AshEnterprise.Forecast.ForecastReview},
+    {"forecast_run", AshEnterprise.Forecast.ForecastRun},
+    {"forecast_spec", AshEnterprise.Forecast.ForecastSpec},
+    {"calendar_sync_cursor", AshEnterprise.Integration.Calendar.SyncCursor},
+    {"gmail_sync_state", AshEnterprise.Integration.Gmail.SyncState},
+    {"linked_account", AshEnterprise.Integration.LinkedAccount},
+    {"webhook_delivery", AshEnterprise.Integration.Outbound.Delivery},
+    {"webhook_endpoint", AshEnterprise.Integration.Outbound.Endpoint},
+    {"operated_run", AshEnterprise.Journeys.OperatedRun},
+    {"legacy_user", AshEnterprise.Legacy.User},
+    {"dependency", AshEnterprise.Licences.Dependency},
+    {"lineage_job", AshEnterprise.Lineage.Job},
+    {"lineage_job_run", AshEnterprise.Lineage.JobRun},
+    {"lineage_run", AshEnterprise.Lineage.Run},
+    {"import_batch", AshEnterprise.Mdm.ImportBatch},
+    {"import_row_refusal", AshEnterprise.Mdm.ImportRowRefusal},
+    {"schema_mapping", AshEnterprise.Mdm.Mapping},
+    {"schema_mapping_proposal", AshEnterprise.Mdm.MappingProposal},
+    {"match_rule_proposal", AshEnterprise.Mdm.MatchRuleProposal},
+    {"match_rule_set", AshEnterprise.Mdm.MatchRuleSet},
+    {"source_identity", AshEnterprise.Mdm.SourceIdentity},
+    {"planning_binding", AshEnterprise.Planning.Binding},
+    {"planning_candidate", AshEnterprise.Planning.Candidate},
+    {"planning_check_result", AshEnterprise.Planning.CheckResult},
+    {"planning_model_version", AshEnterprise.Planning.ModelVersion},
+    {"process_binding", AshEnterprise.Process.Binding},
+    {"task_notice", AshEnterprise.Process.TaskNotice},
+    {"case_result", AshEnterprise.Quality.CaseResult},
+    {"certification_candidate", AshEnterprise.Quality.CertificationCandidate},
+    {"certification_review_item", AshEnterprise.Quality.CertificationReviewItem},
+    {"certification_signature", AshEnterprise.Quality.CertificationSignature},
+    {"certification_waiver", AshEnterprise.Quality.CertificationWaiver},
+    {"journey_run", AshEnterprise.Quality.JourneyRun},
+    {"quality_suite", AshEnterprise.Quality.Suite},
+    {"quality_suite_run", AshEnterprise.Quality.SuiteRun},
+    {"currency", AshEnterprise.Reference.Currency},
+    {"language_locale", AshEnterprise.Reference.LanguageLocale},
+    {"time_zone_definition", AshEnterprise.Reference.TimeZoneDefinition},
+    {"access_grant", AshEnterprise.Security.AccessGrant},
+    {"access_request", AshEnterprise.Security.AccessRequest},
+    {"automation_role", AshEnterprise.Security.AutomationRole},
+    {"privilege", AshEnterprise.Security.Privilege},
+    {"role", AshEnterprise.Security.Role},
+    {"role_privilege", AshEnterprise.Security.RolePrivilege},
+    {"team_role", AshEnterprise.Security.TeamRole},
+    {"user_role", AshEnterprise.Security.UserRole},
+    {"signature_completion", AshEnterprise.Signatures.Completion},
+    {"signature_request", AshEnterprise.Signatures.Request},
+    {"signature_request_document", AshEnterprise.Signatures.RequestDocument},
+    {"signer", AshEnterprise.Signatures.Signer},
+    {"signer_event", AshEnterprise.Signatures.SignerEvent},
+    {"band_table_certification", AshEnterprise.SystemOne.BandTableCertification},
+    {"banding", AshEnterprise.SystemOne.Banding},
+    {"calibration_run", AshEnterprise.SystemOne.CalibrationRun},
+    {"calibration_sample", AshEnterprise.SystemOne.CalibrationSample},
+    {"dmn_table_proposal", AshEnterprise.SystemOne.DmnTableProposal},
+    {"evidence_assertion", AshEnterprise.SystemOne.EvidenceAssertion},
+    {"filter_execution", AshEnterprise.SystemOne.FilterExecution},
+    {"filter_proposal", AshEnterprise.SystemOne.FilterProposal},
+    {"gate_call_outcome", AshEnterprise.SystemOne.GateCallOutcome},
+    {"gate_proposal", AshEnterprise.SystemOne.GateProposal},
+    {"human_verdict", AshEnterprise.SystemOne.HumanVerdict},
+    {"induction_checkpoint", AshEnterprise.SystemOne.InductionCheckpoint},
+    {"induction_refutation", AshEnterprise.SystemOne.InductionRefutation},
+    {"judgment", AshEnterprise.SystemOne.Judgment},
+    {"law_detector_outcome", AshEnterprise.SystemOne.LawDetectorOutcome},
+    {"law_proposal", AshEnterprise.SystemOne.LawProposal},
+    {"question_proposal", AshEnterprise.SystemOne.QuestionProposal}
   ]
+
+  # Who may not be asked about, and why. The walk refuses an address for any of these
+  # the way it refuses a token nobody declared.
+  @left_out [
+    {"No row policies: a grant checked at the door is all that protects it (ADR 0035).",
+     [
+       AshCompliance.Resources.Catalog,
+       AshCompliance.Resources.CatalogVersion,
+       AshCompliance.Resources.ComplianceEvaluation,
+       AshCompliance.Resources.Control,
+       AshCompliance.Resources.ControlMapping,
+       AshCompliance.Resources.ControlRevision,
+       AshCompliance.Resources.EvidenceArtifact,
+       AshCompliance.Resources.Finding,
+       AshCompliance.Resources.PolicyBundle,
+       AshCompliance.Resources.Profile,
+       AshCompliance.Resources.ProfileRevision,
+       AshCompliance.Resources.RuleSetRevision,
+       AshCompliance.Resources.TenantPolicySet
+     ]},
+    {"No row policies: a table read through another resource, or the event projections' own bookkeeping.",
+     [
+       AshEnterprise.Legacy.Twins.Companies,
+       AshEnterprise.Legacy.Twins.Users,
+       AshEvents.Projections.Checkpoint,
+       AshEvents.Projections.DeadLetter,
+       AshEvents.Projections.Registry
+     ]},
+    {"In no tenant: a grant on it reaches every tenant's rows, and a row does not say whose it is.",
+     [
+       AshCompliance.Resources.PolicyOverride,
+       AshEnterprise.AI.ModelCall,
+       AshEnterprise.Accounts.Organization,
+       AshEnterprise.Accounts.SignInLockout,
+       AshEnterprise.Accounts.User,
+       AshEnterprise.Audit.ArchiveRun,
+       AshEnterprise.Audit.ArchivedEvidence,
+       AshEnterprise.Audit.ExportCursor,
+       AshEnterprise.Compliance.EventLog,
+       AshEnterprise.Erasure.Scope,
+       AshEnterprise.Integration.Operations.Delivery,
+       AshEnterprise.Integration.ProjectionCursor,
+       AshEnterprise.Integration.Slack.ConversationCursor,
+       AshEnterprise.Integration.Slack.KnownMember,
+       AshEnterprise.Security.AuthenticationEvent,
+       AshEnterprise.Security.BreakGlassSession,
+       AshEnterprise.SystemOne.StandingHead
+     ]},
+    {"A credential, in no tenant: nothing about it is explained to anyone.",
+     [
+       AshEnterprise.Accounts.ApiKey,
+       AshEnterprise.Accounts.Token,
+       AshEnterprise.Accounts.UserIdentity
+     ]},
+    {"No stored row: it is computed for one request, or only runs actions, so an id names nothing.",
+     [
+       AshEnterprise.AI.ModelProfile,
+       AshEnterprise.AI.RequestClassifier,
+       AshEnterprise.Agents.Console,
+       AshEnterprise.Agents.ToolCall,
+       AshEnterprise.Assistant.Compose,
+       AshEnterprise.Assistant.Lookup.Account,
+       AshEnterprise.Assistant.Lookup.ActivityCount,
+       AshEnterprise.Assistant.Lookup.Approval,
+       AshEnterprise.Assistant.Lookup.Brief,
+       AshEnterprise.Assistant.Lookup.CalendarEvent,
+       AshEnterprise.Assistant.Lookup.Conversation,
+       AshEnterprise.Assistant.Lookup.Duplicate,
+       AshEnterprise.Assistant.Lookup.MeetingPrep,
+       AshEnterprise.Assistant.Lookup.Message,
+       AshEnterprise.Assistant.Lookup.Person,
+       AshEnterprise.Assistant.Lookup.StalledReview,
+       AshEnterprise.Assistant.Lookup.Task,
+       AshEnterprise.Assistant.Lookup.WorkEntry,
+       AshEnterprise.Audit.Package,
+       AshEnterprise.Compliance.GithubApi,
+       AshEnterprise.Credentialing.RegistryApi,
+       AshEnterprise.Documents.PaperQuestion,
+       AshEnterprise.Erasure.Key,
+       AshEnterprise.Execution.Entry,
+       AshEnterprise.Execution.HumanInput,
+       AshEnterprise.Execution.StartProcess,
+       AshEnterprise.Exports.Export,
+       AshEnterprise.Integration.Calendar.Sync,
+       AshEnterprise.Integration.Gmail,
+       AshEnterprise.Integration.GoogleCalendar,
+       AshEnterprise.Integration.GoogleSheets,
+       AshEnterprise.Integration.Outbound.Receiver,
+       AshEnterprise.Integration.Slack,
+       AshEnterprise.Integration.Slack.Sync,
+       AshEnterprise.Journeys.JourneyGuide,
+       AshEnterprise.Lineage.Window,
+       AshEnterprise.Mdm.Egress,
+       AshEnterprise.Provenance.Explanation,
+       AshEnterprise.Quality.AgentReply,
+       AshEnterprise.Quality.ToolCall,
+       AshEnterprise.SystemOne.FactLineage,
+       AshEnterprise.SystemOne.ShowcaseSubject
+     ]}
+  ]
+
+  # Registered, and scoped to no tenant (see `tenancy/1`).
+  @untenanted %{
+    AshEnterprise.Quality.JourneyRun => :shared,
+    AshEnterprise.Reference.LanguageLocale => :shared,
+    AshEnterprise.Reference.TimeZoneDefinition => :shared,
+    AshEnterprise.Security.Privilege => :shared,
+    AshEnterprise.Ingestion.SourceObject => :operator,
+    AshEnterprise.Mdm.SourceRecord => :operator,
+    AshEnterprise.SystemOne.Fact => :proved
+  }
 
   # One token for two resources would answer one address two ways; two tokens
   # for one resource would make its past addresses dangle. Both are compile
-  # errors: a declaration conflict, not a runtime discovery. `Map.new/2` keeps
-  # the last of a duplicate, so the declaration itself is what is checked —
-  # before any map can hide it.
-  cond do
-    length(Enum.uniq_by(@pairs, &elem(&1, 0))) != length(@pairs) ->
-      raise ArgumentError, "two resources are registered under one type token"
-
-    length(Enum.uniq_by(@pairs, &elem(&1, 1))) != length(@pairs) ->
-      raise ArgumentError, "a resource is registered under two type tokens"
-
-    true ->
-      :ok
-  end
+  # errors: a declaration conflict, not a runtime discovery.
+  AshEnterprise.Provenance.Registry.Declaration.check!(@pairs, @left_out)
 
   @tokens Map.new(@pairs)
   @resources Map.new(@pairs, fn {token, resource} -> {resource, token} end)
@@ -81,6 +318,39 @@ defmodule AshEnterprise.Provenance.Registry do
   @doc "The type token a resource is addressed by."
   @spec token(Ash.Resource.t()) :: {:ok, String.t()} | :error
   def token(resource), do: Map.fetch(@resources, resource)
+
+  @doc "Every resource an address can name."
+  @spec resources() :: [Ash.Resource.t()]
+  def resources, do: Enum.map(@pairs, &elem(&1, 1))
+
+  @doc "The resources no address can name, by the reason."
+  @spec left_out() :: [{String.t(), [Ash.Resource.t()]}]
+  def left_out, do: @left_out
+
+  @typedoc """
+  What keeps one tenant's rows from another's reader:
+
+    * `:tenant`: the resource is scoped to a tenant, and every read is made in the
+      reader's. A facade reads its source, which is.
+    * `:shared`: the rows describe the software or the world and are the same for every
+      tenant.
+    * `:operator`: only the platform operator or the machinery can hold a grant on it,
+      and theirs is across tenants.
+    * `:proved`: the row is in no tenant and what it names is; it is found only when that
+      is in the reader's (`AshEnterprise.Provenance.Tenancy`).
+    * `:unknown`: nobody said, so nothing is found.
+  """
+  @type tenancy :: :tenant | :shared | :operator | :proved | :unknown
+
+  @doc "What keeps another tenant's rows of `resource` from a reader."
+  @spec tenancy(Ash.Resource.t()) :: tenancy()
+  def tenancy(resource) do
+    cond do
+      Ash.Resource.Info.multitenancy_strategy(resource) -> :tenant
+      source = AshStrangler.Facade.Info.source(resource) -> tenancy(source)
+      true -> Map.get(@untenanted, resource, :unknown)
+    end
+  end
 
   @doc """
   The explainers that may answer for `field` of `resource`, in dispatch order.

@@ -45,6 +45,8 @@ defmodule AshEnterprise.Provenance.GoldenValueTest.FailingSourceRegistry do
 
   def token(resource), do: Registry.token(resource)
 
+  def tenancy(resource), do: Registry.tenancy(resource)
+
   def explainers_for(resource, field), do: Registry.explainers_for(resource, field)
 end
 

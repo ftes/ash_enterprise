@@ -1869,6 +1869,30 @@ defmodule AshEnterprise.Surfaces do
     end
   end
 
+  @doc """
+  Whether a record of `resource` may be shown to `actor` outside its own surfaces,
+  where something other than a surface names it: the address of one of its values
+  (`AshEnterprise.Provenance.Walk`).
+
+  True when no surface shows the resource, and otherwise when the door of at least one
+  of them is open to the actor. A few resources have only a door in front of them, so
+  another way in has to ask it too. This application's own surfaces decide when there
+  are any, as in `open?/2`. A surface's `flag` is not asked: it offers a page and
+  protects nothing.
+  """
+  @spec shown_to?(Ash.Resource.t(), term()) :: boolean()
+  def shown_to?(resource, actor) do
+    {extended, own} =
+      @sorted
+      |> Enum.filter(&(&1.resource == resource))
+      |> Enum.split_with(&extension/1)
+
+    case if(own == [], do: extended, else: own) do
+      [] -> true
+      surfaces -> Enum.any?(surfaces, &Doors.open?(&1.door, actor))
+    end
+  end
+
   # -- ACP ---------------------------------------------------------------------
 
   @doc "The UI module ACP renders for `surface` (its `acp.ui` override, else `ui`)."

@@ -276,7 +276,33 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
     end
   end
 
-  test "a fact with no recorded admission is not recorded, not guessed", ctx do
+  describe "a fact with no recorded admission" do
+    test "is not recorded, not guessed, when its scope names the reader's organization", ctx do
+      fact = unadmitted_fact!(%{"organization" => ctx.operator.tenant})
+      explanation = explain(reader!(ctx), fact)
+
+      assert :not_recorded in kinds(explanation)
+      assert relations(explanation, :used) == []
+    end
+
+    # The facts table carries no tenant: one that nothing ties to the reader's may be
+    # anybody's (`AshEnterprise.Provenance.Tenancy`).
+    test "is not found when nothing says whose it is, or it is another's", ctx do
+      reader = reader!(ctx)
+
+      for scope <- [nil, %{"organization" => Ash.UUID.generate()}, %{"site" => "north"}] do
+        fact = unadmitted_fact!(scope)
+
+        assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} =
+                 Provenance.explain("#{Provenance.base()}/fact/#{fact.id}#value",
+                   actor: reader.actor,
+                   tenant: reader.tenant
+                 )
+      end
+    end
+  end
+
+  defp unadmitted_fact!(scope) do
     subject_id = "replayed-#{System.unique_integer([:positive])}"
 
     assert {:ok, :materialised} =
@@ -287,14 +313,12 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
                value: "imperative",
                holds: true,
                grade: :grant,
+               scope: scope,
                admission_id: nil,
                effective_at: ~U[2026-06-01 12:00:00Z]
              })
 
     [fact] = Fact |> Ash.Query.filter(subject_id == ^subject_id) |> Ash.read!(authorize?: false)
-    explanation = explain(reader!(ctx), fact)
-
-    assert :not_recorded in kinds(explanation)
-    assert relations(explanation, :used) == []
+    fact
   end
 end

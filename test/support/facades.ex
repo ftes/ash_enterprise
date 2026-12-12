@@ -183,6 +183,8 @@ defmodule AshEnterprise.Test.Facades.Registry do
     end
   end
 
+  defdelegate tenancy(resource), to: AshEnterprise.Provenance.Registry
+
   def token(resource) do
     case Enum.find(@tokens, &(elem(&1, 1) == resource)) do
       {token, _} -> {:ok, token}

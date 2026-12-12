@@ -647,7 +647,7 @@
       "terms": [
         {
           "term": "address",
-          "definition": "Where a value lives: <base>/<type>/<id>#<attribute>; the type token is declared in the explainer registry, never derived from a module name."
+          "definition": "Where a value lives: <base>/<type>/<id>#<attribute>; the type token is declared in the explainer registry, never derived from a module name. The registry gives every resource a token or a reason to have none, and a token gives nobody a right to read."
         },
         {
           "term": "explainer",

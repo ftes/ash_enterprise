@@ -21,6 +21,19 @@ defmodule AshEnterprise.Provenance.Walk do
     labels, addresses and gaps; the walk never lets a target resource's own
     Forbidden or NotFound escape.
 
+  * **A door stays a door.** A few resources are protected by the door in front of
+    their surfaces and by nothing on the row (ADR 0035). Those are not registered
+    (`AshEnterprise.Provenance.Registry.left_out/0`), and the walk asks the door too
+    (`AshEnterprise.Surfaces.shown_to?/2`), from the reader's precomputed context and
+    before any read.
+  * **Another tenant's record is not found**, even where the table carries no tenant
+    (`AshEnterprise.Provenance.Tenancy`).
+
+  An explainer that raises, throws, returns an error or answers in the wrong shape is a
+  `:failed` gap: the answer is not complete and says so, and the next explainer is
+  still asked. The log names the explainer and the kind of failure, never the message,
+  which may hold a value.
+
   An explainer whose answer holds only gaps (a failed evidence read, say) does
   not end the dispatch: the next explainer is still asked, so a `:failed` audit
   read never hides the record columns behind it. An answer with nothing in it —
@@ -29,10 +42,13 @@ defmodule AshEnterprise.Provenance.Walk do
   read metadata for never reads as explained.
   """
 
-  alias AshEnterprise.Provenance.Registry
+  alias AshEnterprise.Provenance.{Registry, Tenancy}
+  alias AshEnterprise.Surfaces
   alias AshProvenance.Address
   alias AshProvenance.Explanation, as: Answer
   alias AshProvenance.Gap
+
+  require Logger
 
   @max_depth 4
   @max_steps 100
@@ -183,13 +199,24 @@ defmodule AshEnterprise.Provenance.Walk do
           {:ok, AshEnterprise.Provenance.Explainer.subject()}
           | {:error, Exception.t()}
   def read_subject(address, resource, ctx) do
-    primary = Ash.Resource.Info.primary_action(resource, :read).name
+    with %{public?: true, name: read} <- Ash.Resource.Info.primary_action(resource, :read),
+         true <- Surfaces.shown_to?(resource, ctx.actor),
+         {:ok, record} <- read_record(address, resource, read, ctx),
+         true <- Tenancy.ours?(ctx.registry.tenancy(resource), record, ctx.tenant) do
+      {:ok, subject(address, resource, record)}
+    else
+      # A row the reader may not read is not found (ADR 0078, section 6); whatever the
+      # reason, the answer is the same as for no row at all.
+      _closed_or_missing_or_not_theirs -> {:error, not_found(address, resource)}
+    end
+  end
 
+  defp read_record(address, resource, read, ctx) do
     field = attribute_field(address, resource)
 
     query =
       resource
-      |> Ash.Query.for_read(primary, %{}, actor: ctx.actor, tenant: ctx.tenant)
+      |> Ash.Query.for_read(read, %{}, actor: ctx.actor, tenant: ctx.tenant)
       |> Ash.Query.filter_input(primary_key_map(address.id, resource))
       # A calculation or an aggregate is computed here, or it would arrive as
       # `%Ash.NotLoaded{}` and read as a known empty value. Loading is the
@@ -207,12 +234,8 @@ defmodule AshEnterprise.Provenance.Walk do
         end
 
     case Ash.read(query, opts) do
-      {:ok, [record]} -> {:ok, subject(address, resource, record)}
-      {:ok, []} -> {:error, not_found(address, resource)}
-      # A row the reader may not read is not found (ADR 0078, section 6);
-      # whatever the target resource refused, the answer is the same as for no
-      # row at all.
-      {:error, _forbidden_or_other} -> {:error, not_found(address, resource)}
+      {:ok, [record]} -> {:ok, record}
+      _none_or_refused -> :error
     end
   end
 
@@ -458,7 +481,7 @@ defmodule AshEnterprise.Provenance.Walk do
   end
 
   defp ask_one(explainer, {state, answered, next}, subject, depth, ctx, limits) do
-    case explainer.explain(subject, ctx) do
+    case safely(explainer, subject, ctx) do
       :pass ->
         {:cont, {state, answered, next}}
 
@@ -472,6 +495,29 @@ defmodule AshEnterprise.Provenance.Walk do
 
         conclude(answer, state, answered, next, depth)
     end
+  end
+
+  defp safely(explainer, subject, ctx) do
+    case explainer.explain(subject, ctx) do
+      :pass ->
+        :pass
+
+      {:ok, %{steps: steps, gaps: gaps, antecedents: antecedents} = answer}
+      when is_list(steps) and (is_list(gaps) or is_nil(gaps)) and is_list(antecedents) ->
+        {:ok, answer}
+
+      _no_answer ->
+        failed(explainer, subject, "gave no answer")
+    end
+  rescue
+    error -> failed(explainer, subject, inspect(error.__struct__))
+  catch
+    kind, _reason -> failed(explainer, subject, to_string(kind))
+  end
+
+  defp failed(explainer, subject, problem) do
+    Logger.error("The explainer #{inspect(explainer)} failed: #{problem}")
+    {:ok, %{steps: [], gaps: [Gap.new!(kind: :failed, of: subject.address)], antecedents: []}}
   end
 
   # The step bound cut the answer; the walk stops here.

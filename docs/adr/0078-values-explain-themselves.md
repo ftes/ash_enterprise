@@ -448,6 +448,45 @@ The review's minor findings on the two MDM explainers changed these. None widens
   acts on is gone, or the golden was erased. Such a candidate stays pending until someone supersedes it.
 - The steward's link texts are translated.
 
+## Amendment, 2026-12-12 — what an address can reach
+
+Section 1 gives every resource a token, and 17 had one. The registry now covers the whole model: each resource in the
+inventory has a token or is left out with a reason, and a test fails for one that has neither. 141 have a token.
+
+A token gives nobody a right. It means an address can be asked about, and then the record is read as the reader, through
+the resource's public primary read. That is only safe where the row policies decide who reads a row, so these are left
+out (`AshEnterprise.Provenance.Registry.left_out/0`):
+
+- **No row policies.** The compliance records are protected by a grant checked at the door
+  ([ADR 0035](0035-compliance-is-projected-from-events.md)), and an address has no door of its own. The legacy twins and the event
+  projections' bookkeeping have no policies either.
+- **In no tenant.** A grant on a table with no organization reaches every tenant's rows. Accounts, organizations, model
+  calls, outbound deliveries, erasure scopes and the rest of the untenanted tables are left out for that. A trace can
+  still name a model call as `model_call:<id>`; that reference is not an address.
+- **A credential.** API keys, tokens and linked identities.
+- **No stored row.** What is computed for one request, or only runs actions.
+
+Seven registered resources are in no tenant, and the registry says why each is safe (`tenancy/1`). Four hold the same
+rows for every tenant. Two are the raw landings, whose grants only the platform operator and the machinery can hold.
+The seventh is the judged fact. A fact is now found only when what admitted it, or the organization its scope names, is
+in the reader's tenant. A fact with neither cannot be shown to be the reader's, and is not found; before, anyone with a
+grant on facts could ask about it. A resource nobody gave a rule to is not found.
+
+The walk does not rely on the declaration alone:
+
+- **It asks the door.** When a surface shows the resource, the door of one of its surfaces must be open to the reader,
+  from the reader's precomputed context and before any read. A closed door is "not found", in the words of every other
+  refusal.
+- **An explainer that breaks is a `:failed` gap.** One that raises, throws, returns an error or answers in the wrong
+  shape used to end the walk. Now the answer says it is not complete and the next explainer is asked. The log names the
+  explainer and not the message, which may hold a value.
+- **A value computed from a sensitive one is not shown.** Section 6 keeps a `sensitive?` field out of a step. A public
+  calculation over one carried its value under another name. An expression is followed to what it reads. A module or a
+  function is given the whole record, so it counts as reading every sensitive attribute the record has. The step still
+  names what the value was derived from.
+- **An aggregate answers.** Asking about a count or a list used to end the walk: the derived explainer returned its step
+  bare. It is an answer of one step over the relationship.
+
 ## Manifesto amendment
 
 Thesis 3 carries this record's rule for explanations as a dated amendment:

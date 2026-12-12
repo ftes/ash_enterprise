@@ -27,13 +27,14 @@ defmodule AshEnterprise.Provenance.DerivedGapsTest.Part do
 
   actions do
     defaults [:read, :create]
-    default_accept [:thing_id, :a]
+    default_accept [:thing_id, :a, :secret]
   end
 
   attributes do
     uuid_primary_key :id
     attribute :thing_id, :uuid, public?: true
     attribute :a, :string, public?: true
+    attribute :secret, :string, public?: true, sensitive?: true
   end
 end
 
@@ -116,6 +117,16 @@ defmodule AshEnterprise.Provenance.DerivedGapsTest.Thing do
       public? true
     end
   end
+
+  aggregates do
+    count :thing_count, :things do
+      public? true
+    end
+
+    first :thing_secret, :things, :secret do
+      public? true
+    end
+  end
 end
 
 defmodule AshEnterprise.Provenance.DerivedGapsTest.Registry do
@@ -132,6 +143,8 @@ defmodule AshEnterprise.Provenance.DerivedGapsTest.Registry do
 
   def token(@thing), do: {:ok, "derived_gap_thing"}
   def token(_resource), do: :error
+
+  def tenancy(@thing), do: :shared
 
   def explainers_for(_resource, _field) do
     [
@@ -201,6 +214,28 @@ defmodule AshEnterprise.Provenance.DerivedGapsTest do
     assert explanation.gaps == []
   end
 
+  describe "an aggregate" do
+    test "is one step over its relationship", %{admin: _admin} do
+      thing = create_thing!()
+
+      assert {:ok, %{explanation: explanation}} = explain(thing, "thing_count")
+
+      assert [%{granularity: :record, summary: "aggregate over things", value: {:value, 1}}] =
+               explanation.steps
+
+      assert explanation.gaps == []
+    end
+
+    test "over a sensitive field does not show it", %{admin: _admin} do
+      thing = create_thing!()
+
+      assert {:ok, %{explanation: explanation}} = explain(thing, "thing_secret")
+
+      assert [%{summary: "aggregate over things", value: nil}] = explanation.steps
+      refute inspect(explanation) =~ "SYNTHETIC-SECRET"
+    end
+  end
+
   test "a real calculation over a relationship names the relationship", %{admin: admin} do
     unique = System.unique_integer([:positive])
 
@@ -264,9 +299,16 @@ defmodule AshEnterprise.Provenance.DerivedGapsTest do
   end
 
   defp create_thing! do
-    AshEnterprise.Provenance.DerivedGapsTest.Thing
-    |> Ash.Changeset.for_create(:create, %{a: "a"})
+    thing =
+      AshEnterprise.Provenance.DerivedGapsTest.Thing
+      |> Ash.Changeset.for_create(:create, %{a: "a"})
+      |> Ash.create!()
+
+    AshEnterprise.Provenance.DerivedGapsTest.Part
+    |> Ash.Changeset.for_create(:create, %{thing_id: thing.id, secret: "SYNTHETIC-SECRET"})
     |> Ash.create!()
+
+    thing
   end
 
   defp explain(thing, field) do

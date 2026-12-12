@@ -34,7 +34,13 @@ defmodule AshEnterprise.Provenance.Explainers.Derived do
   def explain(%{resource: resource, field: field} = subject, _ctx) do
     cond do
       aggregate = Ash.Resource.Info.aggregate(resource, field) ->
-        {:ok, over_relationship(subject, "aggregate", path(aggregate))}
+        {:ok,
+         %{
+           steps: [over_relationship(subject, "aggregate", path(aggregate))],
+           gaps: [],
+           antecedents: [],
+           correlation_ids: %{}
+         }}
 
       calculation = Ash.Resource.Info.calculation(resource, field) ->
         calculation_answer(calculation, subject)

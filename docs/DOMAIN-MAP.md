@@ -726,7 +726,7 @@ Where a value came from (ADR 0078): one explain question over any readable value
 
 | Term | Meaning |
 |---|---|
-| **address** | Where a value lives: <base>/<type>/<id>#<attribute>; the type token is declared in the explainer registry, never derived from a module name. |
+| **address** | Where a value lives: <base>/<type>/<id>#<attribute>; the type token is declared in the explainer registry, never derived from a module name. The registry gives every resource a token or a reason to have none, and a token gives nobody a right to read. |
 | **explainer** | One answerer in the dispatch (package explainers, derived values, the audit log, the record columns); the first that does not pass answers, and each antecedent it names is asked again. |
 | **gap** | Where an answer stops, and why: unreadable, failed, erased, not recorded, or archived — never read as empty or as a clean answer. |
 | **masked** | What a step shows of a value the reader may not see; never empty, which would read as a known, empty value. |

@@ -52,7 +52,9 @@ defmodule AshEnterprise.Provenance.Explainer do
   A value the reader may not see is masked, never empty (ADR 0078, section 6):
   an empty string or null would read as a known, empty value. A readable scalar
   is shown; maps, lists and `sensitive?` fields — including secured columns,
-  which are always `sensitive?` — are not shown at all.
+  which are always `sensitive?` — are not shown at all, and neither is a
+  calculation or an aggregate that reads one (`reads_sensitive?/2`): its value is
+  the sensitive value under another name.
   """
   @spec render_value(Ash.Resource.t(), atom() | nil, term()) ::
           :masked | {:value, String.t() | number() | boolean()} | nil
@@ -60,7 +62,7 @@ defmodule AshEnterprise.Provenance.Explainer do
 
   def render_value(resource, field, raw) do
     cond do
-      sensitive?(resource, field) ->
+      reads_sensitive?(resource, field) ->
         nil
 
       shown = scalar(raw) ->
@@ -113,6 +115,20 @@ defmodule AshEnterprise.Provenance.Explainer do
       &(&1 && &1.sensitive?)
     )
   end
+
+  @doc """
+  Whether `field` of `resource` is sensitive (`sensitive?/2`) or is computed from
+  something that is.
+
+  An expression names what it reads, through other calculations and relationships, and
+  each is asked in turn. A module or a function does not have to: it was given the
+  whole record, so it counts as reading every sensitive attribute the record has, and
+  whatever its `load/3` says. Something that cannot be followed counts as sensitive: not
+  showing a value costs a reader one look at the record, and showing it cannot be undone.
+  """
+  @spec reads_sensitive?(Ash.Resource.t(), atom() | nil) :: boolean()
+  def reads_sensitive?(resource, field),
+    do: AshEnterprise.Provenance.Sensitivity.reads?(resource, field)
 
   @doc "The address of `field` on the same record a subject was read from."
   @spec field_address(subject(), atom()) :: {:ok, Address.t()} | {:error, term()}
