@@ -15,8 +15,8 @@ defmodule AshEnterprise.Forecast.Induce do
 
   require Ash.Query
 
-  alias AshEnterprise.Bpmn.{Definition, Instance, ProcessEvent}
-  alias AshEnterprise.Forecast.{RuleProposer, RuleScorer, RuleSpace, Runner}
+  alias AshEnterprise.Bpmn.Definition
+  alias AshEnterprise.Forecast.{Cases, RuleProposer, RuleScorer, RuleSpace}
   alias AshRules.Ir.FactSchema
 
   @features %{trigger_depth: :integer, has_parent: :boolean, definition_key: :string}
@@ -36,9 +36,11 @@ defmodule AshEnterprise.Forecast.Induce do
   def schema, do: @schema
 
   @doc """
-  The corpus at a cutoff: one case per instance whose outcome was knowable
-  then, with its start-time feature triples. The issued runner's history and
-  this corpus share one outcome rule (`Runner.outcome/5`).
+  The corpus at a cutoff: every live case whose outcome was knowable then, with
+  its start-time feature triples. The issued runner's history and this corpus
+  share one rule for what a case is and how it ended
+  (`AshEnterprise.Forecast.Cases`). The features are those of the instance the
+  case started as, whatever superseded it later.
   """
   @spec corpus(term(), String.t(), DateTime.t(), pos_integer()) :: [map()]
   def corpus(tenant, subject_type, cutoff, horizon_days \\ 7),
@@ -174,43 +176,18 @@ defmodule AshEnterprise.Forecast.Induce do
   # --- the corpus ------------------------------------------------------------
 
   defp cases(tenant, subject_type, cutoff, horizon_days) do
-    instances =
-      Instance
-      |> Ash.Query.filter(subject_type in ^Runner.subject_types(subject_type))
-      |> Ash.Query.select([:id, :trigger_depth, :parent_instance_id, :definition_id])
-      |> Ash.read!(tenant: tenant, authorize?: false)
+    known = Cases.known_at(subject_type, tenant, cutoff)
+    definitions = definition_keys(tenant, Enum.map(known, & &1.first))
 
-    ids = Enum.map(instances, & &1.id)
-    definitions = definitions(tenant, instances)
-
-    events =
-      if ids == [] do
-        []
-      else
-        ProcessEvent
-        |> Ash.Query.filter(instance_id in ^ids and recorded_at <= ^cutoff)
-        |> Ash.Query.select([:instance_id, :kind, :recorded_at])
-        |> Ash.read!(tenant: tenant, authorize?: false)
-      end
-
-    by_instance = Enum.group_by(events, & &1.instance_id)
-
-    for instance <- instances,
-        case_item =
-          case_for(
-            instance,
-            Map.get(by_instance, instance.id, []),
-            definitions,
-            cutoff,
-            horizon_days
-          ),
-        case_item != nil,
-        do: case_item
+    for case_item <- known,
+        outcome = Cases.outcome(case_item, horizon_days, cutoff),
+        outcome not in [:pending, :unknown],
+        do: describe(case_item, outcome, definitions)
   end
 
-  defp definitions(_tenant, []), do: %{}
-
-  defp definitions(tenant, instances) do
+  @doc "The process key of each definition these instances run, by definition id."
+  @spec definition_keys(term(), [map()]) :: %{Ecto.UUID.t() => String.t()}
+  def definition_keys(tenant, instances) do
     ids = instances |> Enum.map(& &1.definition_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
     if ids == [] do
@@ -224,51 +201,26 @@ defmodule AshEnterprise.Forecast.Induce do
     end
   end
 
-  defp case_for(instance, evs, definitions, cutoff, horizon_days) do
-    start = earliest(evs, :instance_started)
-    terminal = earliest(evs, Runner.terminal_kinds())
-    completed = earliest(evs, :instance_completed)
-
-    if start == nil do
-      nil
-    else
-      case Runner.outcome(start, terminal, completed, horizon_days, cutoff) do
-        :pending -> nil
-        outcome -> build_case(instance, start, outcome, definitions)
-      end
-    end
-  end
-
   @doc """
-  The feature triples for one instance: everything knowable about it at its
-  own start. The history backtest hands the same triples to the model the
-  seam fits, so an open subject and a closed-window case are described by one
-  vocabulary.
+  A case as the guards read it: its outcome, and the features knowable at its own
+  start. The history backtest describes an open subject with this too, so it and
+  a settled case share one vocabulary.
   """
-  @spec triples(map(), term()) :: [{term(), atom(), term()}]
-  def triples(instance, definition_key) do
-    [
-      {instance.id, :trigger_depth, instance.trigger_depth},
-      {instance.id, :has_parent, instance.parent_instance_id != nil}
-    ] ++ if(definition_key, do: [{instance.id, :definition_key, definition_key}], else: [])
-  end
+  @spec describe(Cases.t(), Cases.standing(), %{Ecto.UUID.t() => String.t()}) :: map()
+  def describe(%{id: id, first: first, started_at: started_at}, outcome, definitions) do
+    key = Map.get(definitions, first.definition_id)
 
-  defp build_case(instance, start, outcome, definitions) do
+    triples =
+      [
+        {id, :trigger_depth, first.trigger_depth},
+        {id, :has_parent, first.parent_instance_id != nil}
+      ] ++ if(key, do: [{id, :definition_key, key}], else: [])
+
     %{
-      subject_id: instance.id,
-      started_at: start,
-      outcome: outcome,
-      triples: triples(instance, Map.get(definitions, instance.definition_id))
+      subject_id: id,
+      started_at: started_at,
+      outcome: if(outcome == :completed, do: :success, else: :failure),
+      triples: triples
     }
-  end
-
-  defp earliest(evs, kinds) do
-    evs
-    |> Enum.filter(&(&1.kind in List.wrap(kinds)))
-    |> Enum.map(& &1.recorded_at)
-    |> case do
-      [] -> nil
-      times -> Enum.min_by(times, &DateTime.to_unix(&1, :microsecond))
-    end
   end
 end

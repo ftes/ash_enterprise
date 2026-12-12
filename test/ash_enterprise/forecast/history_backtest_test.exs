@@ -25,9 +25,9 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
   test "scores each cutoff against the outcomes the instances went on to have", %{tenant: tenant} do
     definition = definition!(tenant)
 
-    # Closed-window history: one success, one failure.
+    # Settled history: one success, and one the process answered "no" to.
     seed!(tenant, definition, "2025-12-01", :instance_completed, "2025-12-02")
-    seed!(tenant, definition, "2025-12-01", :instance_failed, "2025-12-02")
+    seed!(tenant, definition, "2025-12-01", :instance_errored, "2025-12-02")
     # Open at 12-05 and completes inside its window.
     seed!(tenant, definition, "2025-12-03", :instance_completed, "2025-12-09")
     # Open at 12-12 and never completes.
@@ -72,6 +72,9 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
     assert report.summary.answered == 3
     assert report.summary.population == 3
 
+    # Every cutoff answered, over two or three cases: not enough evidence.
+    assert %{met?: false, cutoffs: 0} = report.summary.evidence
+
     # With no window given it walks the span the tenant actually recorded:
     # 12-01 (the earliest start) to 12-20 (the latest event), weekly.
     {:ok, walked} =
@@ -88,6 +91,18 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
              ~U[2025-12-08 00:00:00.000000Z],
              ~U[2025-12-15 00:00:00.000000Z]
            ]
+  end
+
+  test "a subject that had not started by the observation instant is pending", %{tenant: tenant} do
+    seed!(tenant, definition!(tenant), "2025-12-10", nil, nil)
+
+    {:ok, %{rows: [row]}} =
+      HistoryBacktest.rolling(tenant, @subject_type,
+        cutoffs: [~U[2025-12-12 00:00:00.000000Z]],
+        observed_at: ~U[2025-12-09 00:00:00.000000Z]
+      )
+
+    assert %{open: 0, excluded_pending: 1} = row
   end
 
   test "thin history abstains rather than guessing", %{tenant: tenant} do
@@ -150,6 +165,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
       |> Ash.Changeset.for_create(:create, %{
         subject_type: "Elixir." <> @subject_type,
         subject_id: Ash.UUID.generate(),
+        execution_context: :live,
         definition_id: definition.id
       })
       |> Ash.create!(tenant: tenant, authorize?: false)
@@ -167,12 +183,12 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
 
     assert Enum.map(corpus, & &1.subject_id) == [instance.id]
 
-    assert AshEnterprise.Forecast.Runner.subject_types(@subject_type) == [
+    assert AshEnterprise.Forecast.Cases.subject_types(@subject_type) == [
              @subject_type,
              "Elixir." <> @subject_type
            ]
 
-    assert AshEnterprise.Forecast.Runner.subject_types("Elixir." <> @subject_type) == [
+    assert AshEnterprise.Forecast.Cases.subject_types("Elixir." <> @subject_type) == [
              "Elixir." <> @subject_type,
              @subject_type
            ]
@@ -188,6 +204,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
       |> Ash.Changeset.for_create(:create, %{
         subject_type: @subject_type,
         subject_id: Ash.UUID.generate(),
+        execution_context: :live,
         definition_id: definition.id
       })
       |> Ash.create!(tenant: tenant, authorize?: false)

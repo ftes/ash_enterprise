@@ -57,9 +57,13 @@ defmodule AshEnterprise.Forecast.RunnerTest do
     assert run.population["open"] == 1
     assert run.population["cases"] == 3
     assert run.population["successes"] == 2
+    assert run.population["outcomes"]["failed"] == 1
     assert_in_delta run.result["probability"], 2 / 3, 1.0e-9
+    assert run.result["sample_size"] == 3
     assert [%{"instance_id" => subject}] = run.result["per_subject"]
     assert subject == open.id
+    # A range is earned (Claim), so an issued run states none.
+    refute Map.has_key?(run.result, "interval")
     assert run.abstention == nil
     assert run.model == "recent_history_baseline"
     assert run.as_known_at == @cutoff
@@ -106,17 +110,12 @@ defmodule AshEnterprise.Forecast.RunnerTest do
   test "a review attaches only after the window closes, and partitions outcomes", %{
     tenant: tenant
   } do
-    completed = instance!(tenant)
-    terminated = instance!(tenant)
-    still_open = instance!(tenant)
-
-    for {instance, at} <- [
-          {completed, ~U[2026-01-04 00:00:00.000000Z]},
-          {terminated, ~U[2026-01-04 00:00:00.000000Z]},
-          {still_open, ~U[2026-01-04 00:00:00.000000Z]}
-        ] do
-      event!(tenant, instance, :instance_started, at)
-    end
+    [completed, errored, failed, cancelled, still_open] =
+      for _ <- 1..5 do
+        instance = instance!(tenant)
+        event!(tenant, instance, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+        instance
+      end
 
     history = instance!(tenant)
     event!(tenant, history, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
@@ -129,17 +128,28 @@ defmodule AshEnterprise.Forecast.RunnerTest do
              Runner.review(run, tenant: tenant, observed_at: ~U[2026-01-14 00:00:00.000000Z])
 
     event!(tenant, completed, :instance_completed, ~U[2026-01-12 00:00:00.000000Z])
-    event!(tenant, terminated, :instance_cancelled, ~U[2026-01-11 00:00:00.000000Z])
+    event!(tenant, errored, :instance_errored, ~U[2026-01-11 00:00:00.000000Z])
+    event!(tenant, failed, :instance_failed, ~U[2026-01-11 00:00:00.000000Z])
+    event!(tenant, cancelled, :instance_cancelled, ~U[2026-01-11 00:00:00.000000Z])
+    event!(tenant, still_open, :instance_completed, ~U[2026-01-17 00:00:01.000000Z])
 
     {:ok, review} =
       Runner.review(run, tenant: tenant, observed_at: ~U[2026-01-18 00:00:00.000000Z])
 
     assert review.run_id == run.id
     assert review.window_end == ~U[2026-01-17 00:00:00.000000Z]
-    assert review.outcomes["completed"] == [completed.id]
-    assert review.outcomes["terminated"] == [terminated.id]
-    assert review.outcomes["still_open"] == [still_open.id]
+
+    assert review.outcomes == %{
+             "completed" => [completed.id],
+             "errored" => [errored.id],
+             "failed" => [failed.id],
+             "cancelled" => [cancelled.id],
+             "still_open" => [still_open.id],
+             "not_observed" => []
+           }
+
     assert review.counts["completed"] == 1
+    assert review.counts["not_observed"] == 0
   end
 
   test "the roll-forward replay reports the baseline and keeps abstentions visible", %{
@@ -190,6 +200,47 @@ defmodule AshEnterprise.Forecast.RunnerTest do
     # does not. Coverage is the fraction that does, never a badge.
     assert report.summary.coverage == 0.5
     assert report.summary.answered == 2
+
+    # Two cutoffs over two cases answer, and are still not enough evidence.
+    assert %{met?: false, cutoffs: 0} = report.summary.evidence
+  end
+
+  describe "enough evidence" do
+    test "a replay in which every run abstains does not meet the bar", %{tenant: tenant} do
+      cutoffs = for week <- 0..5, do: DateTime.add(@cutoff, week * 7, :day)
+
+      assert {:ok, report} = Backtest.replay(spec!(tenant, %{}), cutoffs, tenant: tenant)
+
+      assert report.summary.abstention_rate == 1.0
+      assert %{met?: false, cutoffs: 0} = report.summary.evidence
+    end
+
+    test "it takes four scored cutoffs a horizon apart, over twenty cases", %{tenant: tenant} do
+      definition = definition!(tenant)
+
+      for index <- 1..20 do
+        settled = instance!(tenant, definition)
+        event!(tenant, settled, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+        kind = if rem(index, 2) == 0, do: :instance_completed, else: :instance_errored
+        event!(tenant, settled, kind, ~U[2025-12-02 00:00:00.000000Z])
+      end
+
+      open = instance!(tenant, definition)
+      event!(tenant, open, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+
+      evidence = fn days ->
+        cutoffs = Enum.map(days, &DateTime.add(@cutoff, &1, :day))
+        spec = spec!(tenant, %{key: "evidence_#{System.unique_integer([:positive])}"})
+        {:ok, report} = Backtest.replay(spec, cutoffs, tenant: tenant)
+        assert report.summary.answered == length(days)
+        report.summary.evidence
+      end
+
+      assert %{met?: true, cutoffs: 4} = evidence.([0, 7, 14, 21])
+      assert %{met?: false, cutoffs: 3} = evidence.([0, 7, 14])
+      # Eight daily cutoffs are two windows seen again and again.
+      assert %{met?: false, cutoffs: 2} = evidence.(Enum.to_list(0..7))
+    end
   end
 
   test "a run stores a result or a typed abstention, exactly one" do
@@ -239,12 +290,15 @@ defmodule AshEnterprise.Forecast.RunnerTest do
     |> Ash.create!(tenant: tenant, authorize?: false)
   end
 
-  defp instance!(tenant) do
+  defp instance!(tenant), do: instance!(tenant, definition!(tenant))
+
+  defp instance!(tenant, definition) do
     Instance
     |> Ash.Changeset.for_create(:create, %{
       subject_type: @subject_type,
       subject_id: Ash.UUID.generate(),
-      definition_id: definition!(tenant).id
+      execution_context: :live,
+      definition_id: definition.id
     })
     |> Ash.create!(tenant: tenant, authorize?: false)
   end

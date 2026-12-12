@@ -5,11 +5,13 @@ defmodule AshEnterprise.Forecast.ForecastReview do
   One review per run, written once the run's window has closed. It never
   rebases, rewrites or reruns the run: the run's probability is what it was,
   and the review is the record that says what happened. `outcomes` partitions
-  the run's subjects into `completed` / `terminated` / `still_open` — a case
+  the run's subjects into `completed`, `errored` (the process answered "no" by
+  design), `failed` (the engine gave up), `cancelled` and `still_open` — a case
   that was still open at day 7 is a known negative for "reaches success
   within the horizon", not an abstention — while `not_observed` is the
-  typed unknown (the subject's record is no longer readable, so nobody can
-  say).
+  typed unknown (the case can no longer be read, so nobody can say). A
+  superseded subject has no partition of its own: it is followed into the
+  instance that replaced it (`AshEnterprise.Forecast.Cases`).
   """
 
   use AshEnterprise.Platform.Resource,
@@ -66,7 +68,7 @@ defmodule AshEnterprise.Forecast.ForecastReview do
       public? true
       default %{}
 
-      description "Per-partition subject references: completed, terminated, still_open, not_observed."
+      description "Per-partition subject references: completed, errored, failed, cancelled, still_open, not_observed."
     end
 
     attribute :counts, :map do

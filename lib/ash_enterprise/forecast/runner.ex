@@ -13,61 +13,54 @@ defmodule AshEnterprise.Forecast.Runner do
   complex model, win or lose. For a subject type it answers *will a case
   that is open at the cutoff reach terminal success within the horizon?*
   with the observed rate over cases whose outcome was already knowable by
-  the cutoff, a nominal binomial interval on that rate, and a per-subject
+  the cutoff, the number of cases behind that rate, and a per-subject
   probability. When the history is below the spec's minimum, or there are no
   open subjects, the run stores a typed abstention instead — never a zero.
 
+  A run carries no interval. A range is stated only once its coverage has been
+  earned (`AshEnterprise.Forecast.Claim`), and no issued run has earned one yet;
+  `AshEnterprise.Forecast.Backtest` measures the candidate interval instead.
+
+  What a case is, and how it ended, is `AshEnterprise.Forecast.Cases`' answer.
   Nothing here decides, gates or acts. A person reads the run.
   """
 
-  require Ash.Query
-
-  alias AshEnterprise.Bpmn.{Instance, ProcessEvent}
-  alias AshEnterprise.Forecast.{ForecastReview, ForecastRun, ForecastSpec}
+  alias AshEnterprise.Forecast.{Cases, ForecastReview, ForecastRun, ForecastSpec}
   alias AshEnterprise.Platform.SystemActor
 
-  @runner_version "ash_enterprise-forecast/1"
+  @runner_version "ash_enterprise-forecast/2"
   @model "recent_history_baseline"
   @model_version "1"
 
   @seconds_per_day 86_400
 
-  @terminal_kinds [
-    :instance_completed,
-    :instance_failed,
-    :instance_errored,
-    :instance_cancelled,
-    :instance_superseded
-  ]
-
-  @doc """
-  The event kinds that end a case. `:instance_completed` is the success;
-  every other terminal kind is a `terminated` outcome for the review's
-  partition.
-  """
-  @spec terminal_kinds() :: [atom()]
-  def terminal_kinds, do: @terminal_kinds
+  @history [:completed, :errored, :failed, :cancelled, :still_open]
+  @partitions @history ++ [:not_observed]
 
   @doc """
   Issues a run for `spec` at the information cutoff `as_known_at`.
 
-  Reads the `ash_bpmn` event log for the spec's subject type, restricted to
-  events recorded at or before the cutoff, and creates the `ForecastRun`
-  row. Returns the run.
+  Reads the live cases of the spec's subject type from events recorded at or
+  before the cutoff, and creates the `ForecastRun` row. Returns the run.
   """
   @spec issue(ForecastSpec.t(), DateTime.t(), keyword()) :: ForecastRun.t()
   def issue(%ForecastSpec{} = spec, %DateTime{} = as_known_at, opts \\ []) do
     tenant = Keyword.fetch!(opts, :tenant)
     actor = Keyword.get(opts, :actor) || SystemActor.process()
 
-    events = load_events(spec.subject_type, tenant, as_known_at)
-    snapshot = snapshot(events, as_known_at, spec.horizon_days)
+    snapshot =
+      spec.subject_type
+      |> Cases.known_at(tenant, as_known_at)
+      |> snapshot(as_known_at, spec.horizon_days)
+
     answer = predict(snapshot, spec.minimum_cases)
 
     population = %{
       "open" => length(snapshot.open),
       "cases" => snapshot.cases,
       "successes" => snapshot.successes,
+      "outcomes" => Map.new(snapshot.outcomes, fn {part, n} -> {to_string(part), n} end),
+      "unknown" => snapshot.unknown,
       "horizon_days" => spec.horizon_days
     }
 
@@ -99,10 +92,11 @@ defmodule AshEnterprise.Forecast.Runner do
   Attaches the observed outcomes to an issued run, once its window has
   closed.
 
-  Partitions the run's subjects into `completed`, `terminated`,
-  `still_open` (a known negative: still open at day 7) and `not_observed`
-  (the subject's record is no longer readable — the typed unknown). Refuses
-  before the window closes; never touches the run.
+  Partitions the run's subjects by how their case stood when the window closed:
+  `completed`, `errored`, `failed`, `cancelled`, `still_open` (a known negative)
+  and `not_observed` (the case can no longer be read — the typed unknown). A
+  subject superseded inside the window is followed into its replacement.
+  Refuses before the window closes; never touches the run.
   """
   @spec review(ForecastRun.t(), keyword()) ::
           {:ok, ForecastReview.t()} | {:error, :window_not_closed}
@@ -115,17 +109,8 @@ defmodule AshEnterprise.Forecast.Runner do
     if DateTime.compare(observed_at, window_end) == :lt do
       {:error, :window_not_closed}
     else
-      subjects = subject_ids(run)
-
-      outcomes =
-        subjects
-        |> classify(tenant, run.as_known_at, window_end)
-        |> Map.new(fn {part, ids} -> {to_string(part), ids} end)
-
-      counts =
-        Map.new(["completed", "terminated", "still_open", "not_observed"], fn part ->
-          {part, length(Map.fetch!(outcomes, part))}
-        end)
+      outcomes = run |> subject_ids() |> classify(tenant, window_end)
+      counts = Map.new(outcomes, fn {part, ids} -> {part, length(ids)} end)
 
       input = %{
         run_id: run.id,
@@ -153,95 +138,39 @@ defmodule AshEnterprise.Forecast.Runner do
   # --- the snapshot ---------------------------------------------------------
 
   @doc """
-  The as-known-at snapshot: which instances were open at the cutoff, and how
-  many closed-window cases behind the cutoff were successes.
+  The as-known-at snapshot: which cases were open at the cutoff, and how the
+  cases whose outcome was knowable by then turned out (`Cases.outcome/3`).
 
-  An instance is **open** when its `:instance_started` event is at or before
-  the cutoff and no terminal event is. Its outcome is **knowable** by the
-  cutoff when either its window closed (`start + horizon <= cutoff`) or a
-  terminal event was recorded by then; a case that is knowable and did not
-  complete within its window is a failure (still open at day 7 is a
-  negative for "success within the horizon", not an abstention).
+  `successes` counts the cases that completed inside their own window, out of
+  `cases`. `outcomes` is the same history by how each case stood, so that a "no"
+  the process was designed to give is never read as the engine giving up.
+  `unknown` cases are in neither count.
   """
-  @spec snapshot([ProcessEvent.t()], DateTime.t(), pos_integer()) :: %{
+  @spec snapshot([Cases.t()], DateTime.t(), pos_integer()) :: %{
           open: [Ecto.UUID.t()],
           cases: non_neg_integer(),
-          successes: non_neg_integer()
+          successes: non_neg_integer(),
+          outcomes: %{atom() => non_neg_integer()},
+          unknown: non_neg_integer()
         }
-  def snapshot(events, %DateTime{} = cutoff, horizon_days) when is_list(events) do
-    horizon = horizon_days * @seconds_per_day
+  def snapshot(cases, %DateTime{} = cutoff, horizon_days) when is_list(cases) do
+    counts = Enum.frequencies_by(cases, &Cases.outcome(&1, horizon_days, cutoff))
+    outcomes = Map.new(@history, &{&1, Map.get(counts, &1, 0)})
 
-    events
-    |> Enum.group_by(& &1.instance_id)
-    |> Enum.reduce(%{open: [], cases: 0, successes: 0}, fn {instance_id, evs}, acc ->
-      start = earliest(evs, :instance_started)
-      terminal = earliest(evs, @terminal_kinds)
-      completed = earliest(evs, :instance_completed)
-
-      if start == nil do
-        acc
-      else
-        acc
-        |> maybe_open(instance_id, start, terminal, cutoff)
-        |> maybe_history(start, terminal, completed, horizon, cutoff)
-      end
-    end)
-    |> Map.update!(:open, &Enum.sort/1)
-  end
-
-  defp maybe_open(acc, instance_id, start, terminal, cutoff) do
-    open? =
-      not after?(start, cutoff) and
-        (terminal == nil or after?(terminal, cutoff))
-
-    if open?, do: %{acc | open: [instance_id | acc.open]}, else: acc
-  end
-
-  defp maybe_history(acc, start, terminal, completed, horizon, cutoff) do
-    case outcome(start, terminal, completed, div(horizon, @seconds_per_day), cutoff) do
-      :pending -> acc
-      :success -> %{acc | cases: acc.cases + 1, successes: acc.successes + 1}
-      :failure -> %{acc | cases: acc.cases + 1}
-    end
-  end
-
-  @doc """
-  One instance's as-known-at outcome at `cutoff`: `:success` when it
-  completed inside its own window (start + horizon), `:failure` when it did
-  not, `:pending` when the cutoff is too early to know. The induction
-  seam's corpus and the issued run's history must agree on this, so it
-  lives in one place.
-  """
-  @spec outcome(DateTime.t(), DateTime.t() | nil, DateTime.t() | nil, pos_integer(), DateTime.t()) ::
-          :success | :failure | :pending
-  def outcome(start, terminal, completed, horizon_days, cutoff) do
-    horizon = horizon_days * @seconds_per_day
-    window_end = min_datetime(DateTime.add(start, horizon, :second), cutoff)
-    window_closed? = not after?(DateTime.add(start, horizon, :second), cutoff)
-    knowable? = window_closed? or (terminal != nil and not after?(terminal, cutoff))
-
-    cond do
-      not knowable? -> :pending
-      completed != nil and not after?(completed, window_end) -> :success
-      true -> :failure
-    end
-  end
-
-  defp earliest(evs, kinds) do
-    evs
-    |> Enum.filter(&(&1.kind in List.wrap(kinds)))
-    |> Enum.map(& &1.recorded_at)
-    |> case do
-      [] -> nil
-      times -> Enum.min_by(times, &DateTime.to_unix(&1, :microsecond))
-    end
+    %{
+      open: for(c <- cases, Cases.standing(c, cutoff) == :still_open, do: c.id),
+      cases: outcomes |> Map.values() |> Enum.sum(),
+      successes: outcomes.completed,
+      outcomes: outcomes,
+      unknown: Map.get(counts, :unknown, 0)
+    }
   end
 
   # --- the baseline ---------------------------------------------------------
 
   @doc """
-  The recent-history baseline for a snapshot: a result with a probability,
-  a nominal binomial interval and a per-subject list, or a typed abstention.
+  The recent-history baseline for a snapshot: a result with a probability, the
+  number of cases it rests on and a per-subject list, or a typed abstention.
 
   A case counts as a success when it completed inside its own window; every
   other knowable case counts as a failure.
@@ -268,17 +197,11 @@ defmodule AshEnterprise.Forecast.Runner do
 
   def predict(%{open: open, cases: cases, successes: successes}, _minimum_cases) do
     probability = successes / cases
-    {low, high} = wilson_interval(successes, cases)
 
     %{
       result: %{
         "probability" => probability,
-        "interval" => %{
-          "low" => low,
-          "high" => high,
-          "level" => 0.95,
-          "kind" => "nominal_binomial"
-        },
+        "sample_size" => cases,
         "per_subject" => Enum.map(open, &%{"instance_id" => &1, "probability" => probability}),
         "baseline" => "recent_history"
       }
@@ -306,61 +229,23 @@ defmodule AshEnterprise.Forecast.Runner do
 
   # --- reviews --------------------------------------------------------------
 
-  defp classify(subjects, tenant, cutoff, window_end) do
-    present =
-      Instance
-      |> Ash.Query.filter(id in ^subjects)
-      |> Ash.Query.select([:id])
-      |> Ash.read!(tenant: tenant, authorize?: false)
-      |> MapSet.new(& &1.id)
+  defp classify(subjects, tenant, window_end) do
+    cases = Cases.following(subjects, tenant, window_end)
+    by_instance = for c <- cases, id <- c.instance_ids, into: %{}, do: {id, c}
 
-    events =
-      if subjects == [] do
-        []
-      else
-        ProcessEvent
-        |> Ash.Query.filter(
-          instance_id in ^subjects and recorded_at > ^cutoff and recorded_at <= ^window_end
-        )
-        |> Ash.Query.select([:instance_id, :kind, :recorded_at])
-        |> Ash.read!(tenant: tenant, authorize?: false)
-      end
-
-    by_instance = Enum.group_by(events, & &1.instance_id)
-
-    Enum.reduce(
-      subjects,
-      %{completed: [], terminated: [], still_open: [], not_observed: []},
-      fn id, acc ->
-        cond do
-          not MapSet.member?(present, id) ->
-            %{acc | not_observed: [id | acc.not_observed]}
-
-          completed?(by_instance, id) ->
-            %{acc | completed: [id | acc.completed]}
-
-          terminal?(by_instance, id) ->
-            %{acc | terminated: [id | acc.terminated]}
-
-          true ->
-            %{acc | still_open: [id | acc.still_open]}
+    observed =
+      Enum.group_by(subjects, fn id ->
+        case by_instance do
+          %{^id => case_item} -> partition(Cases.standing(case_item, window_end))
+          _unread -> :not_observed
         end
-        |> sort_parts()
-      end
-    )
+      end)
+
+    Map.new(@partitions, &{to_string(&1), observed |> Map.get(&1, []) |> Enum.sort()})
   end
 
-  defp sort_parts(acc) do
-    Map.new(acc, fn {part, ids} -> {part, Enum.sort(ids)} end)
-  end
-
-  defp completed?(by_instance, id) do
-    by_instance |> Map.get(id, []) |> Enum.any?(&(&1.kind == :instance_completed))
-  end
-
-  defp terminal?(by_instance, id) do
-    by_instance |> Map.get(id, []) |> Enum.any?(&(&1.kind in @terminal_kinds))
-  end
+  defp partition(:unknown), do: :not_observed
+  defp partition(standing), do: standing
 
   # --- digests --------------------------------------------------------------
 
@@ -395,54 +280,10 @@ defmodule AshEnterprise.Forecast.Runner do
       Base.encode16(:crypto.hash(:sha256, Jason.encode!(term)), case: :lower)
   end
 
-  # --- reads ----------------------------------------------------------------
-
-  @doc """
-  The stored forms of a subject type name.
-
-  `ash_bpmn` writes the subject's module through `to_string/1`, so a real
-  instance carries `"Elixir.MyApp.Thing"` while a spec usually names
-  `"MyApp.Thing"`. Both name the same subject, so every reader of the log
-  filters on both - the alternative is a forecast that silently sees nothing.
-  """
-  @spec subject_types(String.t()) :: [String.t()]
-  def subject_types("Elixir." <> _ = subject_type),
-    do: [subject_type, String.replace_prefix(subject_type, "Elixir.", "")]
-
-  def subject_types(subject_type), do: [subject_type, "Elixir." <> subject_type]
-
-  defp load_events(subject_type, tenant, cutoff) do
-    instances =
-      Instance
-      |> Ash.Query.filter(subject_type in ^subject_types(subject_type))
-      |> Ash.Query.select([:id])
-      |> Ash.read!(tenant: tenant, authorize?: false)
-
-    ids = Enum.map(instances, & &1.id)
-
-    if ids == [] do
-      []
-    else
-      ProcessEvent
-      |> Ash.Query.filter(instance_id in ^ids and recorded_at <= ^cutoff)
-      |> Ash.Query.select([:instance_id, :kind, :recorded_at])
-      |> Ash.read!(tenant: tenant, authorize?: false)
-    end
-  end
-
   defp subject_ids(%ForecastRun{result: %{"per_subject" => per_subject}})
        when is_list(per_subject) do
     per_subject |> Enum.map(& &1["instance_id"]) |> Enum.uniq() |> Enum.sort()
   end
 
   defp subject_ids(_run), do: []
-
-  # --- time ----------------------------------------------------------------
-
-  defp after?(%DateTime{} = left, %DateTime{} = right),
-    do: DateTime.compare(left, right) == :gt
-
-  defp min_datetime(%DateTime{} = a, %DateTime{} = b) do
-    if after?(a, b), do: b, else: a
-  end
 end

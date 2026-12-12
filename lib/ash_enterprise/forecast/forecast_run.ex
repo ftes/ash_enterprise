@@ -107,14 +107,14 @@ defmodule AshEnterprise.Forecast.ForecastRun do
       public? true
       default %{}
 
-      description "Case counts: open subjects at the cutoff and the closed-window history behind the rate."
+      description "Case counts: open subjects at the cutoff, and the settled history behind the rate by how each case stood."
     end
 
     attribute :result, :map do
       allow_nil? true
       public? true
 
-      description "Probability, interval and per-subject list. Exactly one of `result`/`abstention` is set."
+      description "Probability, the number of cases behind it and the per-subject list. Exactly one of `result`/`abstention` is set."
     end
 
     attribute :abstention, :atom do

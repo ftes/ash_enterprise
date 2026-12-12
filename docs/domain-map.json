@@ -1563,6 +1563,10 @@
           "definition": "The declared question: subject type, horizon and the minimum evidence below which the runner abstains."
         },
         {
+          "term": "case",
+          "definition": "What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start."
+        },
+        {
           "term": "issued forecast",
           "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased."
         },

@@ -10,6 +10,10 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   instance whose own observation window has not closed by `:observed_at` is
   excluded rather than counted as a failure. **Nothing is written.**
 
+  What a case is, and how it ended, is `AshEnterprise.Forecast.Cases`' answer, as
+  it is for an issued run. `summary.evidence` says whether the walk met the
+  plan's bar for recorded history (`AshEnterprise.Forecast.Backtest.evidence/2`).
+
   `Compare` measures one split. This walks many cutoffs over the real log and
   reports the two numbers a claim must not hide: the abstention rate, and the
   coverage fraction over the cutoffs that answered. It also reports the guard
@@ -21,10 +25,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   the single load of instances and events this module does once.
   """
 
-  require Ash.Query
-
-  alias AshEnterprise.Bpmn.{Definition, Instance, ProcessEvent}
-  alias AshEnterprise.Forecast.{Induce, RuleSpace, Runner}
+  alias AshEnterprise.Forecast.{Backtest, Cases, Induce, RuleSpace, Runner}
 
   @seconds_per_day 86_400
 
@@ -40,7 +41,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
     horizon = Keyword.get(opts, :horizon_days, 7)
     minimum = Keyword.get(opts, :minimum_cases, 10)
     observed_at = Keyword.get(opts, :observed_at, DateTime.utc_now())
-    history = load(tenant, subject_type)
+    history = Cases.load(subject_type, tenant)
     cutoffs = resolve_cutoffs(opts, history)
 
     if cutoffs == [] do
@@ -51,6 +52,8 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
           row(tenant, subject_type, cutoff, history, horizon, minimum, observed_at, opts)
         end)
 
+      evidence = rows |> Enum.filter(& &1.baseline.brier) |> Backtest.evidence(horizon)
+
       {:ok,
        %{
          subject_type: subject_type,
@@ -58,7 +61,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
          horizon_days: horizon,
          minimum_cases: minimum,
          rows: rows,
-         summary: summary(rows)
+         summary: rows |> summary() |> Map.put(:evidence, evidence)
        }}
     end
   end
@@ -71,14 +74,9 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   given - a tenant with hours of history and a weekly horizon gets one
   cutoff and an abstention, which is the honest answer, not a number.
   """
-  @spec cutoffs_for_history(map(), pos_integer()) :: [DateTime.t()]
+  @spec cutoffs_for_history(Cases.log(), pos_integer()) :: [DateTime.t()]
   def cutoffs_for_history(history, step_days \\ 7) do
-    starts =
-      for {_id, evs} <- history.by_instance,
-          start = earliest(evs, :instance_started),
-          start != nil,
-          do: start
-
+    starts = for event <- history.events, event.kind == :instance_started, do: event.recorded_at
     times = Enum.map(history.events, & &1.recorded_at)
 
     case {starts, times} do
@@ -129,48 +127,51 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   # --- one cutoff ------------------------------------------------------------
 
   defp row(tenant, subject_type, cutoff, history, horizon, minimum, observed_at, opts) do
-    events = Enum.reject(history.events, &(DateTime.compare(&1.recorded_at, cutoff) == :gt))
-    snapshot = Runner.snapshot(events, cutoff, horizon)
+    cases = Cases.at(history, cutoff)
+    snapshot = Runner.snapshot(cases, cutoff, horizon)
     prediction = Runner.predict(snapshot, minimum)
 
-    open = MapSet.new(snapshot.open)
+    # The case each open subject had become by the observation instant.
+    later = for c <- Cases.at(history, observed_at), id <- c.instance_ids, into: %{}, do: {id, c}
 
     observed =
-      history.instances
-      |> Enum.filter(&MapSet.member?(open, &1.id))
-      |> Enum.map(fn instance ->
-        evs = Map.get(history.by_instance, instance.id, [])
-        start = earliest(evs, :instance_started)
-        terminal = earliest(evs, Runner.terminal_kinds())
-        completed = earliest(evs, :instance_completed)
-        {instance, start, Runner.outcome(start, terminal, completed, horizon, observed_at)}
-      end)
+      for case_item <- cases,
+          case_item.id in snapshot.open,
+          do: {case_item, observed_outcome(later[case_item.id], horizon, observed_at)}
 
-    pending = Enum.count(observed, fn {_, _, outcome} -> outcome == :pending end)
-    labelled = Enum.reject(observed, fn {_, _, outcome} -> outcome == :pending end)
+    labelled = Enum.reject(observed, fn {_, outcome} -> outcome in [:pending, :unknown] end)
 
     %{
       cutoff: cutoff,
       open: length(labelled),
-      excluded_pending: pending,
+      cases: snapshot.cases,
+      excluded_pending: Enum.count(observed, fn {_, outcome} -> outcome == :pending end),
+      excluded_unknown: Enum.count(observed, fn {_, outcome} -> outcome == :unknown end),
       abstained?: Map.has_key?(prediction, :abstention),
       abstention: Map.get(prediction, :abstention),
-      baseline: baseline_metrics(prediction, labelled),
-      induced: induced(tenant, subject_type, cutoff, labelled, history, horizon, minimum, opts)
+      baseline: baseline_metrics(prediction, snapshot, labelled),
+      induced: induced(tenant, subject_type, cutoff, labelled, horizon, minimum, opts)
     }
   end
 
-  defp baseline_metrics(%{abstention: _}, _labelled), do: empty_metrics()
+  # Not started by the observation instant, so nothing about it is settled.
+  defp observed_outcome(nil, _horizon, _observed_at), do: :pending
 
-  defp baseline_metrics(%{result: result}, labelled) do
+  defp observed_outcome(later, horizon, observed_at),
+    do: Cases.outcome(later, horizon, observed_at)
+
+  defp baseline_metrics(%{abstention: _}, _snapshot, _labelled), do: empty_metrics()
+
+  # The candidate interval is computed here to be measured; a run states none.
+  defp baseline_metrics(%{result: result}, snapshot, labelled) do
     probability = result["probability"]
-    interval = result["interval"]
+    {low, high} = interval = Runner.wilson_interval(snapshot.successes, snapshot.cases)
     labels = labels(labelled)
     observed_rate = mean(labels)
 
     %{
       probability: probability,
-      interval: interval,
+      interval: %{"low" => low, "high" => high},
       brier: mean(Enum.map(labels, &squared_error(probability, &1))),
       observed_rate: observed_rate,
       covered?: covered?(interval, observed_rate)
@@ -181,7 +182,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
     %{probability: nil, interval: nil, brier: nil, observed_rate: nil, covered?: nil}
   end
 
-  defp induced(tenant, subject_type, cutoff, labelled, history, horizon, minimum, opts) do
+  defp induced(tenant, subject_type, cutoff, labelled, horizon, minimum, opts) do
     split_at =
       DateTime.add(cutoff, -Keyword.get(opts, :holdout_days, 7) * @seconds_per_day, :second)
 
@@ -194,19 +195,14 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
          ) do
       {:ok, report} ->
         context = fit_context(tenant, subject_type, cutoff, horizon, split_at)
+        firsts = Enum.map(labelled, fn {case_item, _outcome} -> case_item.first end)
+        definitions = Induce.definition_keys(tenant, firsts)
 
         try do
           probabilities =
-            Enum.map(labelled, fn {instance, start, outcome} ->
-              case_item = %{
-                subject_id: instance.id,
-                started_at: start,
-                outcome: outcome,
-                triples:
-                  Induce.triples(instance, Map.get(history.definitions, instance.definition_id))
-              }
-
-              RuleSpace.fitted_probability(report.guard, case_item, context)
+            Enum.map(labelled, fn {case_item, outcome} ->
+              described = Induce.describe(case_item, outcome, definitions)
+              RuleSpace.fitted_probability(report.guard, described, context)
             end)
 
           labels = labels(labelled)
@@ -273,64 +269,11 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
     }
   end
 
-  # --- loading and arithmetic ------------------------------------------------
-
-  defp load(tenant, subject_type) do
-    instances =
-      Instance
-      |> Ash.Query.filter(subject_type in ^Runner.subject_types(subject_type))
-      |> Ash.Query.select([:id, :trigger_depth, :parent_instance_id, :definition_id])
-      |> Ash.read!(tenant: tenant, authorize?: false)
-
-    ids = Enum.map(instances, & &1.id)
-
-    events =
-      if ids == [] do
-        []
-      else
-        ProcessEvent
-        |> Ash.Query.filter(instance_id in ^ids)
-        |> Ash.Query.select([:instance_id, :kind, :recorded_at])
-        |> Ash.read!(tenant: tenant, authorize?: false)
-      end
-
-    %{
-      instances: instances,
-      definitions: definitions(tenant, instances),
-      events: events,
-      by_instance: Enum.group_by(events, & &1.instance_id)
-    }
-  end
-
-  defp definitions(_tenant, []), do: %{}
-
-  defp definitions(tenant, instances) do
-    ids = instances |> Enum.map(& &1.definition_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
-
-    if ids == [] do
-      %{}
-    else
-      Definition
-      |> Ash.Query.filter(id in ^ids)
-      |> Ash.Query.select([:id, :key])
-      |> Ash.read!(tenant: tenant, authorize?: false)
-      |> Map.new(&{&1.id, &1.key})
-    end
-  end
-
-  defp earliest(evs, kinds) do
-    evs
-    |> Enum.filter(&(&1.kind in List.wrap(kinds)))
-    |> Enum.map(& &1.recorded_at)
-    |> case do
-      [] -> nil
-      times -> Enum.min_by(times, &DateTime.to_unix(&1, :microsecond))
-    end
-  end
+  # --- arithmetic ------------------------------------------------
 
   defp labels(labelled) do
-    Enum.map(labelled, fn {_instance, _start, outcome} ->
-      if outcome == :success, do: 1.0, else: 0.0
+    Enum.map(labelled, fn {_case_item, outcome} ->
+      if outcome == :completed, do: 1.0, else: 0.0
     end)
   end
 
@@ -338,12 +281,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   defp squared_error(probability, label), do: :math.pow(probability - label, 2)
 
   defp covered?(_interval, nil), do: nil
-
-  defp covered?(%{"low" => low, "high" => high}, observed_rate) do
-    is_number(low) and is_number(high) and observed_rate >= low and observed_rate <= high
-  end
-
-  defp covered?(_interval, _observed_rate), do: nil
+  defp covered?({low, high}, observed_rate), do: observed_rate >= low and observed_rate <= high
 
   defp rate(_n, 0), do: nil
   defp rate(numerator, denominator), do: numerator / denominator

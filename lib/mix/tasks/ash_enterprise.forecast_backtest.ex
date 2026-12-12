@@ -21,7 +21,8 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   and Brier, and the guard the induction seam recovered (`(baseline only)`
   when the baseline already was the best model, `(refused: reason)` when the
   history was too thin to split). The summary keeps the abstention rate and
-  the coverage fraction.
+  the coverage fraction, and `evidence` says whether the history is enough to
+  report a number from at all (plan §5 F1).
   """
 
   use Mix.Task
@@ -124,7 +125,15 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
       baseline         brier #{format_number(summary.baseline.brier)} · coverage #{format_rate(summary.baseline.coverage)} over #{summary.baseline.coverage_measured} measured cutoff(s)
       induced          brier #{format_number(summary.induced.brier)} over #{summary.induced.cutoffs} cutoff(s) · improves on #{summary.induced.improves} · refused at #{summary.induced.refused}
       guards           #{format_guards(summary.guards)}
+      evidence         #{format_evidence(summary.evidence)}
     """)
+  end
+
+  defp format_evidence(evidence) do
+    verdict = if evidence.met?, do: "enough", else: "not enough"
+
+    "#{verdict} · #{evidence.cutoffs} separate cutoff(s) over at least " <>
+      "#{evidence.required_cases} settled cases, #{evidence.required_cutoffs} needed"
   end
 
   defp describe(%{guard: nil, refused: reason}), do: "(refused: #{inspect(reason)})"

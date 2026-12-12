@@ -116,6 +116,7 @@ defmodule AshEnterprise.Forecast.CompareTest do
       |> Ash.Changeset.for_create(:create, %{
         subject_type: @subject_type,
         subject_id: Ash.UUID.generate(),
+        execution_context: :live,
         definition_id: definition.id,
         trigger_depth: depth
       })

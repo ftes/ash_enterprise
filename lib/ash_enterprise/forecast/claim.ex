@@ -5,7 +5,8 @@ defmodule AshEnterprise.Forecast.Claim do
   label it 80%."
 
   `assess/2` takes the coverage results of reviewed runs — one boolean per
-  run, whether the observed rate fell inside the interval that run stated —
+  run, whether the observed rate fell inside the nominal interval on that
+  run's rate (`AshEnterprise.Forecast.Backtest` measures it) —
   and decides whether the nominal level may be attached. Below the minimum
   number of reviews it refuses; when the observed coverage is materially
   below nominal it refuses; only a load-bearing sample earns the label.

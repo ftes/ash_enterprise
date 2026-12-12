@@ -5,12 +5,31 @@ defmodule AshEnterprise.Forecast.Backtest do
   window has closed. Nothing is fitted on the future.
 
   The report is the slice's gate: per cutoff, the baseline's Brier score, the
-  observed rate against the predicted interval, and whether the run
+  observed rate against the candidate interval, and whether the run
   abstained. The summary keeps the two things a claim must not hide — the
   abstention rate and the coverage fraction over the runs that answered.
+
+  ## The candidate interval is measured here, not issued
+
+  A run states a rate and the number of cases behind it. The nominal interval on
+  that rate is computed here, from the run's own counts, to find out whether it
+  would have covered what happened. Only an earned `Claim` could put it on a run.
+
+  ## Enough evidence
+
+  A replay in which every run abstains is correct and shows nothing. So
+  `summary.evidence` says whether the replay met the plan's bar for recorded
+  history (§5 F1): at least four scored cutoffs, each resting on at least twenty
+  settled cases, and each at least one horizon after the one before, because
+  overlapping windows score the same days twice. The spec's own `minimum_cases`
+  cannot lower it. It counts rows and cannot tell a fixture from recorded work:
+  whoever quotes it names the corpus.
   """
 
   alias AshEnterprise.Forecast.{ForecastRun, ForecastSpec, Runner}
+
+  @required_cutoffs 4
+  @required_cases 20
 
   @doc """
   Replays `cutoffs` for `spec`.
@@ -33,17 +52,24 @@ defmodule AshEnterprise.Forecast.Backtest do
         %{cutoff: cutoff, run: run, review: review, metrics: metrics(run, review)}
       end)
 
-    {:ok, %{spec: spec, cutoffs: length(cutoffs), rows: rows, summary: summary(rows)}}
+    scored =
+      for row <- rows,
+          is_number(row.metrics.brier),
+          do: %{cutoff: row.cutoff, cases: row.run.population["cases"]}
+
+    summary = rows |> summary() |> Map.put(:evidence, evidence(scored, spec.horizon_days))
+
+    {:ok, %{spec: spec, cutoffs: length(cutoffs), rows: rows, summary: summary}}
   end
 
   @doc """
   One run's metrics against its review.
 
   `brier` is the mean squared error over the subjects whose outcome is
-  observed (`completed` is 1; `terminated` and `still_open` are 0;
+  observed (`completed` is 1; every other observed outcome is 0;
   `not_observed` is excluded, never counted as zero). `covered?` is whether
-  the observed rate falls inside the run's stated interval — a check on the
-  interval's *nominal* claim, not a calibration.
+  the observed rate falls inside the nominal interval on the run's rate — a
+  check on the interval's *nominal* claim, not a calibration.
   """
   @spec metrics(ForecastRun.t(), AshEnterprise.Forecast.ForecastReview.t()) :: map()
   def metrics(%ForecastRun{result: nil} = run, review) do
@@ -57,7 +83,7 @@ defmodule AshEnterprise.Forecast.Backtest do
     }
   end
 
-  def metrics(%ForecastRun{result: result} = _run, review) do
+  def metrics(%ForecastRun{result: result} = run, review) do
     per_subject = Map.get(result, "per_subject", [])
     completed = MapSet.new(Map.get(review.outcomes, "completed", []))
     not_observed = MapSet.new(Map.get(review.outcomes, "not_observed", []))
@@ -70,14 +96,8 @@ defmodule AshEnterprise.Forecast.Backtest do
     brier = brier(observed, completed)
 
     observed_rate = rate(review)
-    interval = Map.get(result, "interval", %{})
-
-    covered? =
-      cond do
-        observed_rate == nil -> nil
-        not is_number(interval["low"]) or not is_number(interval["high"]) -> nil
-        true -> observed_rate >= interval["low"] and observed_rate <= interval["high"]
-      end
+    {low, high} = Runner.wilson_interval(run.population["successes"], run.population["cases"])
+    covered? = if observed_rate, do: observed_rate >= low and observed_rate <= high
 
     %{
       abstained?: false,
@@ -105,7 +125,7 @@ defmodule AshEnterprise.Forecast.Backtest do
 
   @doc """
   The observed success rate over a review's known subjects (`completed` over
-  `completed + terminated + still_open`), or `nil` when nothing was observed.
+  every partition but `not_observed`), or `nil` when nothing was observed.
   """
   @spec rate(AshEnterprise.Forecast.ForecastReview.t()) :: float() | nil
   def rate(review) do
@@ -116,8 +136,9 @@ defmodule AshEnterprise.Forecast.Backtest do
   end
 
   defp observed_count(review) do
-    ["completed", "terminated", "still_open"]
-    |> Enum.map(&length(Map.get(review.outcomes, &1, [])))
+    review.outcomes
+    |> Map.delete("not_observed")
+    |> Enum.map(fn {_partition, ids} -> length(ids) end)
     |> Enum.sum()
   end
 
@@ -140,6 +161,35 @@ defmodule AshEnterprise.Forecast.Backtest do
         )
     }
   end
+
+  @doc """
+  Whether scored cutoffs meet the plan's bar for recorded history (§5 F1), from
+  each one's cutoff and the number of settled cases behind its rate.
+  """
+  @spec evidence([%{cutoff: DateTime.t(), cases: non_neg_integer()}], pos_integer()) :: map()
+  def evidence(scored, horizon_days) do
+    counted =
+      scored
+      |> Enum.filter(&(&1.cases >= @required_cases))
+      |> Enum.map(& &1.cutoff)
+      |> Enum.sort(DateTime)
+      |> Enum.reduce([], fn cutoff, kept ->
+        if kept == [] or not overlap?(hd(kept), cutoff, horizon_days),
+          do: [cutoff | kept],
+          else: kept
+      end)
+      |> length()
+
+    %{
+      met?: counted >= @required_cutoffs,
+      cutoffs: counted,
+      required_cutoffs: @required_cutoffs,
+      required_cases: @required_cases
+    }
+  end
+
+  defp overlap?(earlier, later, horizon_days),
+    do: DateTime.compare(later, DateTime.add(earlier, horizon_days, :day)) == :lt
 
   defp mean([]), do: nil
 
