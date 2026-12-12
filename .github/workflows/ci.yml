@@ -1030,7 +1030,8 @@ jobs:
 
       # The order of `mix setup`, then the tenants the specs sign in to: the
       # seeder's example tenant (admin@example.com), the baseline processes
-      # the flight view draws, and the clinic-demo tenant. The demo people get
+      # the flight view draws, and the clinic-demo tenant, where the receipts
+      # beside values are turned on (value_receipts.spec.ts). The demo people get
       # a random password, written to E2E_DEMO_PASSWORD_FILE for the specs to
       # read (assets/e2e/support/demo.ts) and never printed.
       - name: Create and seed the database
@@ -1043,6 +1044,9 @@ jobs:
           mix ash_enterprise.seed
           mix ash_enterprise.bpmn.publish
           mix ash_enterprise.demo --password-file "$E2E_DEMO_PASSWORD_FILE"
+          for flag in ont_why ont_steward_why; do
+            mix ash_enterprise.flags --org clinic-demo --as demo-admin@example.com on "$flag"
+          done
 
       # Measures the strangler mappings against the legacy fixture this job just
       # built (priv/legacy/schema.sql and seed.sql): the twins against the

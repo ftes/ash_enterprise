@@ -9,6 +9,10 @@ defmodule AshEnterpriseWeb.A2ui.WhyUI do
   masked text, never as an empty cell, and an answer that stops says where and why in
   a row of its own.
 
+  The same answer opens as a receipt, the way it does beside a value on other pages
+  (`AshEnterprise.Provenance.ReceiptSource`), from an address in the URL:
+  `?ctx[receipt]=<address>`. `?report[why][address]=<address>` runs the report.
+
   Served at `/app/why` behind the `ont_why` flag (`AshEnterprise.Surfaces.Doors`).
   """
 
@@ -19,6 +23,11 @@ defmodule AshEnterpriseWeb.A2ui.WhyUI do
     surface_id("why")
     title("Where a value came from")
     record_label("step")
+
+    context :receipt do
+      resource(AshA2ui.Receipt.Address)
+      picker(false)
+    end
 
     component :report, :why do
       action(:why)
@@ -37,6 +46,12 @@ defmodule AshEnterpriseWeb.A2ui.WhyUI do
         :integrity,
         :plan
       ])
+    end
+
+    component :receipt, :provenance do
+      label("Where this came from")
+      context(:receipt)
+      source(AshEnterprise.Provenance.ReceiptSource)
     end
 
     field :address do

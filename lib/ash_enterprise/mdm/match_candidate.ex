@@ -56,10 +56,6 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
 
   use AshMdm.Resources, {:match_candidate, []}
 
-  # The Why link texts are translated where they are shown (`WhyLink`); this
-  # marks them for extraction into the provenance catalog.
-  require Gettext.Macros
-
   alias AshEnterprise.Platform.Calculations.RelatedField
 
   # The questions are declared so their ids and hashes are a locked contract
@@ -258,27 +254,13 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       description "The matcher's per-rule explanation, one rule per line."
     end
 
-    # The steward's way to the Why page for the score (ADR 0078): nil, so no
-    # link, unless the reader has it turned on.
-    calculate :score_why,
+    # Why the pair matched (ADR 0078): the address the score's receipt opens
+    # on, nil when the reader is not offered one.
+    calculate :score_receipt,
               :string,
-              {AshEnterprise.Provenance.Calculations.WhyLink,
-               field: :score,
-               text:
-                 Gettext.Macros.dgettext_noop_with_backend(
-                   AshEnterpriseWeb.Gettext,
-                   "provenance",
-                   "Why it scored this"
-                 )} do
+              {AshEnterprise.Provenance.Calculations.Receipt, field: :score} do
       public? true
-      description "The text of the link to why the pair matched, when it is offered."
-    end
-
-    calculate :score_why_url,
-              :string,
-              {AshEnterprise.Provenance.Calculations.WhyLink, field: :score} do
-      public? true
-      description "The Why page answering why the pair matched, when it is offered."
+      description "The address of the score, for its receipt, when one is offered."
     end
 
     calculate :waiting_since,

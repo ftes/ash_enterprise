@@ -660,6 +660,10 @@
         {
           "term": "masked",
           "definition": "What a step shows of a value the reader may not see; never empty, which would read as a known, empty value."
+        },
+        {
+          "term": "receipt",
+          "definition": "An explanation as a page draws it beside the value: opened by an address, read as the reader, every step admitted or unknown, and the same answer for every address that opens nothing."
         }
       ],
       "edges": [

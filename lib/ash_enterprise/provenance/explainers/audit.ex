@@ -560,6 +560,16 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
   @unchecked_note "the value is hidden from you, so it was not checked against this event"
   @unverified_note "the audit chain could not be verified"
 
+  @doc """
+  Whether a step of this explainer says that the audit chain behind it could not be
+  verified: the step names a write, and the log that says so is in doubt.
+  """
+  @spec unverified?(AshProvenance.Step.t()) :: boolean()
+  def unverified?(%{summary: summary}) when is_binary(summary),
+    do: String.ends_with?(summary, @unverified_note)
+
+  def unverified?(_step), do: false
+
   defp summary(event, unchecked?, unverified) do
     notes =
       Enum.filter(

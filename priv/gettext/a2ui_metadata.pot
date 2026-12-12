@@ -2809,6 +2809,12 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/why_ui.ex:1
+msgid "Receipt"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "Received"
 msgstr ""
@@ -4130,6 +4136,12 @@ msgstr ""
 msgid "Where it stands"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/why_ui.ex:1
+msgid "Where this came from"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Where this fact came from"
 msgstr ""
@@ -4159,18 +4171,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 msgid "Why it was asked"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
-msgid "Why they matched"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
-msgid "Why this email"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
-msgid "Why this name"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1

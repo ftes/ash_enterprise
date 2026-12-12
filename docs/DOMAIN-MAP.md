@@ -613,7 +613,7 @@ The CDM-derived operational store on the temporal validity substrate.
 | `AshEnterprise.Canonical.ConversationParticipant` | — | 0 | 0 |
 | `AshEnterprise.Canonical.EventAttendee` | — | 0 | 1 |
 | `AshEnterprise.Canonical.Message` | — | 0 | 4 |
-| `AshEnterprise.Canonical.Person` | — | 3 | 8 |
+| `AshEnterprise.Canonical.Person` | — | 3 | 6 |
 | `AshEnterprise.Canonical.Project` | — | 0 | 0 |
 | `AshEnterprise.Canonical.Task` | — | 0 | 10 |
 
@@ -676,7 +676,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | `AshEnterprise.Mdm.ImportRowRefusal` | — | 0 | 0 |
 | `AshEnterprise.Mdm.Mapping` | — | 0 | 2 |
 | `AshEnterprise.Mdm.MappingProposal` | — | 0 | 0 |
-| `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 15 |
+| `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 14 |
 | `AshEnterprise.Mdm.MatchRuleProposal` | — | 0 | 4 |
 | `AshEnterprise.Mdm.MatchRuleSet` | — | 0 | 0 |
 | `AshEnterprise.Mdm.SourceIdentity` | — | 0 | 0 |
@@ -730,6 +730,7 @@ Where a value came from (ADR 0078): one explain question over any readable value
 | **explainer** | One answerer in the dispatch (package explainers, derived values, the audit log, the record columns); the first that does not pass answers, and each antecedent it names is asked again. |
 | **gap** | Where an answer stops, and why: unreadable, failed, erased, not recorded, or archived — never read as empty or as a clean answer. |
 | **masked** | What a step shows of a value the reader may not see; never empty, which would read as a known, empty value. |
+| **receipt** | An explanation as a page draws it beside the value: opened by an address, read as the reader, every step admitted or unknown, and the same answer for every address that opens nothing. |
 
 **Resources** — 1 introspected
 

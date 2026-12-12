@@ -108,17 +108,6 @@ msgstr ""
 msgid "used"
 msgstr ""
 
-#: lib/ash_enterprise/canonical/person.ex:270
-#: lib/ash_enterprise/canonical/person.ex:291
-#, elixir-autogen, elixir-format
-msgid "Where it came from"
-msgstr ""
-
-#: lib/ash_enterprise/mdm/match_candidate.ex:268
-#, elixir-autogen, elixir-format
-msgid "Why it scored this"
-msgstr ""
-
 #: lib/ash_enterprise/provenance/why.ex:126
 #, elixir-autogen, elixir-format
 msgid "keyed digest %{prefix}"
@@ -127,4 +116,29 @@ msgstr ""
 #: lib/ash_enterprise/system_one/fact_lineage/rows.ex:57
 #, elixir-autogen, elixir-format
 msgid "Where this fact came from could not be read."
+msgstr ""
+
+#: lib/ash_enterprise/provenance/receipt_source.ex:169
+#, elixir-autogen, elixir-format
+msgid "About the record, not this value alone"
+msgstr ""
+
+#: lib/ash_enterprise/provenance/receipt_source.ex:173
+#, elixir-autogen, elixir-format
+msgid "From: %{from}"
+msgstr ""
+
+#: lib/ash_enterprise/provenance/receipt_source.ex:122
+#, elixir-autogen, elixir-format
+msgid "It names no value, or the value is not yours to read."
+msgstr ""
+
+#: lib/ash_enterprise/provenance/receipt_source.ex:117
+#, elixir-autogen, elixir-format
+msgid "Nothing to show for this address"
+msgstr ""
+
+#: lib/ash_enterprise/provenance/receipt_source.ex:167
+#, elixir-autogen, elixir-format
+msgid "Plan: %{plan}"
 msgstr ""

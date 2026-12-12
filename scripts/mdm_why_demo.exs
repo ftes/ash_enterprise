@@ -323,27 +323,27 @@ defmodule MdmWhyDemo do
     )
   end
 
-  # The steward's way in: the golden record and the candidate each carry a link to the Why page,
-  # once the flags are on, that opens the same answer; and the assistant's explain tool agrees.
+  # The steward's way in: the golden record and the candidate each carry the address of a
+  # receipt, once the flags are on, that opens the same answer; and the assistant's explain tool agrees.
   defp through_the_stewards_way_in!(people, tenant, handles, admin) do
     steward = people.steward
     admin_actor = ProvenanceData.actor!(to_string(admin.email), tenant)
 
     golden =
-      Ash.get!(Person, handles.golden, tenant: tenant, actor: steward, load: [:name_why_url])
+      Ash.get!(Person, handles.golden, tenant: tenant, actor: steward, load: [:name_receipt])
 
     candidate =
       Ash.get!(MatchCandidate, handles.candidate,
         tenant: tenant,
         actor: steward,
-        load: [:score_why_url]
+        load: [:score_receipt]
       )
 
     expect!(
-      is_nil(golden.name_why_url) and is_nil(candidate.score_why_url),
-      "no link while the flags are off",
+      is_nil(golden.name_receipt) and is_nil(candidate.score_receipt),
+      "no receipt while the flags are off",
       nil,
-      {golden.name_why_url, candidate.score_why_url}
+      {golden.name_receipt, candidate.score_receipt}
     )
 
     {:error, off} = call_explain(steward, address(handles.golden, "person", "name"))
@@ -355,32 +355,22 @@ defmodule MdmWhyDemo do
     steward = ProvenanceData.actor!(WhyDemoData.steward_email(), tenant)
 
     golden =
-      Ash.get!(Person, handles.golden, tenant: tenant, actor: steward, load: [:name_why_url])
+      Ash.get!(Person, handles.golden, tenant: tenant, actor: steward, load: [:name_receipt])
 
     candidate =
       Ash.get!(MatchCandidate, handles.candidate,
         tenant: tenant,
         actor: steward,
-        load: [:score_why_url]
+        load: [:score_receipt]
       )
 
-    for {url, type, id, attribute} <- [
-          {golden.name_why_url, "person", handles.golden, "name"},
-          {candidate.score_why_url, "match_candidate", handles.candidate, "score"}
+    for {linked, type, id, attribute} <- [
+          {golden.name_receipt, "person", handles.golden, "name"},
+          {candidate.score_receipt, "match_candidate", handles.candidate, "score"}
         ] do
       expect!(
-        is_binary(url) and String.starts_with?(url, "/app/why?"),
-        "the link opens the Why page",
-        "/app/why?...",
-        url
-      )
-
-      %{"report" => %{"why" => %{"address" => linked}}} =
-        url |> URI.parse() |> Map.fetch!(:query) |> Plug.Conn.Query.decode()
-
-      expect!(
         linked == address(id, type, attribute),
-        "the link carries the value's address",
+        "the button carries the value's address",
         address(id, type, attribute),
         linked
       )
@@ -390,7 +380,7 @@ defmodule MdmWhyDemo do
 
       expect!(
         by_link.steps == direct.steps,
-        "the link answers as the direct question does",
+        "the receipt asks the direct question",
         direct.steps,
         by_link.steps
       )
