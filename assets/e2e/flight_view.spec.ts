@@ -15,11 +15,17 @@ import {signIn} from "./support/sign_in"
 test("the brief approval flight view draws the process with its marker", async ({page}) => {
   await signIn(page)
 
-  await page.goto("/app/today", {waitUntil: "networkidle"})
+  // Today looks for the day's brief after it has loaded, over the live connection, which
+  // `networkidle` does not see: the Compose button, or the brief, is there some time later.
+  await page.goto("/app/today")
   const compose = page.locator("#compose-brief")
-  if (await compose.isVisible().catch(() => false)) {
+  const brief = page.getByText("Waiting for your approval").first()
+  await expect(compose.or(brief).first()).toBeVisible({timeout: 15_000})
+  if (await compose.isVisible()) {
     await compose.click()
-    await page.waitForTimeout(2_000)
+    // The compose runs as a task of this page, and ends with it if the page is left first.
+    // The prompt goes once the brief is written.
+    await expect(compose).toBeHidden({timeout: 15_000})
   }
 
   await page.goto("/app/flights/briefs", {waitUntil: "networkidle"})
@@ -32,9 +38,10 @@ test("the brief approval flight view draws the process with its marker", async (
   await expect(svg).toBeVisible({timeout: 20_000})
   await expect(svg).toContainText("Approve the brief")
 
-  // The live marker: waiting, on the approval step.
+  // The live marker: waiting, on the approval step. A job takes the run there, and the page
+  // moves the marker when it does.
   const marker = diagram.locator('.marker[data-status="waiting"]').first()
-  await expect(marker).toBeVisible()
+  await expect(marker).toBeVisible({timeout: 20_000})
 
   await page.screenshot({path: process.env.E2E_SCREENSHOT ?? "test-results/flight_view.png", fullPage: true})
 

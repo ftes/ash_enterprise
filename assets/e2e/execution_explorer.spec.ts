@@ -159,6 +159,8 @@ test("from the activation's effect to its approval, the matched rule, the judgme
   let node: string | null = null
   for (let i = 0; i < count && !node; i++) {
     await events.nth(i).click()
+    // The selection comes back from the server: until it has, the diagram says the last one.
+    await expect(events.nth(i)).toHaveAttribute("aria-current", "true")
     node = await admin.locator("#diagram-selection").getAttribute("data-node")
   }
   expect(node, "a process event on an element of the diagram").toBeTruthy()
