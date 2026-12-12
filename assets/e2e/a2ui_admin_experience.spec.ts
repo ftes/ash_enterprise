@@ -113,7 +113,7 @@ test.describe.serial("a2ui admin experience", () => {
     await expect(panel).not.toBeVisible()
   })
 
-  test("view flow: read-only definition list, no submit control", async () => {
+  test("view flow: read-only field group, no submit control", async () => {
     await gotoTeams(page)
 
     await page.getByRole("button", {name: "View"}).first().click()
@@ -121,9 +121,9 @@ test.describe.serial("a2ui admin experience", () => {
     await expect(panel).toBeVisible()
     await expect(panel.locator("section.panel")).toHaveAttribute("aria-label", "View team")
 
-    // Read-only values render as a definition list of field displays -- text
+    // Read-only values render as a group of field displays -- text
     // semantics, never disabled inputs.
-    const fields = panel.locator("dl.panel-fields")
+    const fields = panel.locator("div.panel-fields")
     await expect(fields).toBeVisible()
     await expect(fields.locator("ash-admin-field-display").first()).toBeVisible()
     await expect(panel.locator("input, select, textarea")).toHaveCount(0)

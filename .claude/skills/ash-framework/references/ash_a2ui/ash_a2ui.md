@@ -103,8 +103,10 @@ Work down this ladder and stop at the first rung that fits:
 3. The page needs bespoke interactions, custom widgets, or pixel-level
    control → **write plain LiveView** (or use Backpex for Ecto-first admin
    panels). Don't fight the fixed component catalog. A *linear* multi-step
-   form over one Ash action is not a reason to leave: declare form `step`s.
-   Branching flows, uploads and steps that wait on background jobs are.
+   form over one Ash action is not a reason to leave: declare form `step`s,
+   and a form field over an `Ash.Type.File` argument takes files (admin
+   catalog, through `AshA2ui.LiveRenderer`). Branching flows and steps that
+   wait on background jobs are.
 4. Only one Phoenix web client exists and nothing needs to consume a UI
    protocol → plain LiveView; the protocol indirection buys nothing yet.
 
@@ -245,6 +247,10 @@ end
   list fields explicitly.
 - Use `field` blocks for presentation (`label`, `widget`, `order`, `hidden`,
   `format`) instead of renaming attributes or adding calculated duplicates.
+- Name an action argument with an `argument` block (`label`, `help`,
+  `placeholder`), and the keys of a list-of-maps argument's items with
+  `column` inside it. A `field` names a resource field; a name is declared
+  by one or the other, never both.
 - `belongs_to` form fields (name matching the relationship's
   `source_attribute`) render as selects automatically; `source` field paths
   render table columns through loaded relationships — see

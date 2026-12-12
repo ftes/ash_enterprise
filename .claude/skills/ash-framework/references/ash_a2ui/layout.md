@@ -70,10 +70,97 @@ topics for the full contracts.
 - The panel's primary label reads "Next" until the last step, then the
   usual "Create X" / "Save changes"; the submit button appears only on the
   last step.
-- Use steps for linear, server-validated flows. Branching flows, uploads,
-  and steps that wait on background jobs belong in a LiveView. Agent-composed
+- Use steps for linear, server-validated flows. A step may hold a field
+  that takes files (see "Form fields that take files"): Next never checks
+  the files, which go with the submit. Branching flows and steps that wait
+  on background jobs belong in a LiveView. Agent-composed
   (`AshA2ui.Dynamic`) specs have no step vocabulary; the importer rejects
   them visibly.
+
+## Form fields that take files
+
+- A `:form` field whose name is an `Ash.Type.File` argument of the form's
+  action takes files: `:file` for one, `{:array, :file}` for several. Its
+  `argument` entity declares the limits:
+
+  ```elixir
+  component :form do
+    create_action :submit
+    fields [:title, :attachments]
+  end
+
+  argument :attachments do
+    label "Supporting documents"
+    help "PDF, DOC or DOCX, up to 100 MB each"   # the line under the drop zone
+    placeholder "Click to upload files"          # the call to choose
+    accept [".pdf", ".doc", ".docx"]             # extensions or MIME types
+    max_file_size 100_000_000                    # bytes, default 8_000_000
+    max_files 10                                 # a list only, default 10
+  end
+  ```
+
+- The action receives each file as a `Plug.Upload` (`Ash.Type.File` casts
+  it): read it with `Ash.Type.File.path/1`, `filename/1` and
+  `content_type/1` inside the action. The file is removed after the action
+  runs, so copy what you keep.
+- Admin catalog only, through `AshA2ui.LiveRenderer` (it calls
+  `allow_upload/3` and draws the hidden inputs). A page with its own
+  `render/1` adds
+  `<AshA2ui.LiveRenderer.upload_inputs uploads={@uploads} names={@ash_a2ui_upload_names} />`.
+  The basic catalog draws no upload field, and the `:surfaces` take none.
+- Each file is checked when it is chosen, on its own; a refused one shows
+  its own error and the others stay. LiveView checks them again when they
+  arrive, and a refused one refuses the submit at the field.
+- The browser keeps the chosen files until the submit, by surface and
+  field. A flow whose pages are separate LiveViews keeps them across a
+  live navigation (`push_navigate`, a live link, within one
+  `live_session`) away and back, not across a full page load. A
+  successful submit forgets them.
+- A flow's later page whose `carried_document` runs the action takes
+  files the same way, without a form: `fields [:attachments]` on the
+  `carried_document` (admin catalog 3.43, see the documents rules).
+- Don't read `/form/<field>` as files: it holds descriptions
+  (`[%{"id", "name", "type", "size"}]`) for drawing, and the server never
+  passes it to the action.
+
+## A line under the page's title (`description`)
+
+- `description` puts one short line under the surface's title (admin
+  catalog 3.34), and under the "Step N of M" eyebrow when there is one. The
+  plain heading and a declared `page_header` draw it alike:
+
+  ```elixir
+  description "Only records in %{group}'s library.", bind: [group: {:page, :group_name}]
+  description "Records of %{owner}.", bind: [owner: {:context, :account, :name}]
+  ```
+
+- The text is translated in the metadata domain with its placeholders kept.
+  Each `%{name}` needs a source in `bind`, and each source a placeholder:
+  `{:page, key}` (a host page value at `/page/<key>`) or `{:context,
+  context, field}` (a public field of the record selected into a declared
+  context, read with it into `/detail/<context>`). All compile-verified;
+  one `description` per surface.
+- On the wire it is the entityPage's `description`: the text, or a
+  `formatString` call (`"Records of ${/detail/account/name}."`) that
+  follows the values as they change. An empty value reads as nothing. A
+  host swap reads it as `props.description`, or `headerModel().description`
+  under a declared header. The basic catalog draws none.
+- A host page value can pick the text (3.45), as `secondary_action`'s
+  `label_page`/`labels` pick its words. `text` stays the one for a missing
+  value or one without an entry; every text is translated and may use
+  `bind`'s placeholders:
+
+  ```elixir
+  description "Check the details, then continue.",
+    text_page: :start,
+    texts: [blank: "Fill in the details yourself, then continue."]
+  ```
+
+  On the wire: `descriptionPagePath` (`/page/start`) and `descriptions`
+  (`[{value, text}]`). The stock element follows the page value; a swap
+  reads the text in force from `pageDescription(props)` (or
+  `headerModel().description`).
+- Not a table's `description`: that is the table card's caption.
 
 ## A page's place in a flow of pages (`flow_progress`)
 
@@ -110,10 +197,103 @@ topics for the full contracts.
   library's. The basic catalog draws none.
 - `current` must name a step, step names are unique, and the current step
   takes no `skip_when_page` (all compile-verified).
+- A flow can frame the page instead (admin catalog 3.29): `placement
+  :top_bar` draws the flow progress in a bar above the header, after an
+  optional `back_link`; `step_eyebrow true` draws "Step N of M" over the
+  title, counting only the steps not skipped on this visit:
+
+  ```elixir
+  flow_progress do
+    current :details
+    placement :top_bar
+    step_eyebrow true
+    back_link "Back to records", href: "/records", page: :back
+
+    flow_step :template, label: "Choose a template"
+    flow_step :source, label: "Choose a source", skip_when_page: :from_source
+    flow_step :details, label: "Check details"
+  end
+  ```
+
+  The entityPage then carries `topBar` (`{progress: "flow_progress",
+  back: {label, href?, pagePath?, live?}}`, the progress no longer among
+  its children) and `eyebrow` bound to `/flow/eyebrow`. `back_link` takes
+  `href`, `page` (a host page value that replaces `href` when set) and
+  `live`, like a breadcrumb `crumb`; it needs `placement :top_bar` and an
+  address. A host whose layout owns the top bar swaps the entityPage and
+  draws `topBarModel()` there (the account controls stay the host's).
 - Not a wizard: `step` entities on a `:form` split one form over one action
   on one surface. Use `flow_progress` when a step is a page of its own.
   Moving between pages is the host's (links, buttons, `push_navigate`); the
   flow progress only shows the place.
+
+## A step's bar (`step_bar`, `select_row`)
+
+- A page that is one step of a flow can pin its way back and its ways on
+  to the bottom of the page (admin catalog 3.37): `previous` at the start,
+  the `step_action`s at the end, the secondary ones first, then
+  `separator` (when both kinds are there), then the primary ones:
+
+  ```elixir
+  component :table do
+    fields [:name, :owner]
+    row_actions [:archive]
+    select_row true          # one row at a time, at /ui/selected/table
+  end
+
+  step_bar do
+    separator "or"
+    previous "Previous: Choose a template", href: "/records/new", live: :navigate
+    step_action :blank, label: "Start blank", href: "/records/new/details"
+
+    step_action :proceed do
+      label "Proceed with selected"
+      variant :primary
+      selection :table        # disabled until a row is selected there
+      href_field :continue_href
+    end
+  end
+  ```
+
+- A step action is a navigation (`href`, `page` and `live`, like a
+  breadcrumb `crumb`, or `href_field`, a field of the selected row) or an
+  action (`run`, one of the selection table's `row_actions`, sent as that
+  row's own `"invoke"`: the server re-reads the record as the actor). Both
+  `href_field` and `run` need `selection`, a `:table` declared `select_row
+  true`. All compile-verified.
+- An action's emphasis can follow the selection (3.44): `when_selected
+  variant: :secondary, selection: :table` is the variant while that table
+  has a selected row (`selection:` defaults to the action's own), and
+  `until_selected :hidden` leaves a waiting action out of the bar instead
+  of drawing it disabled. Only primary actions while nothing is picked
+  means no separator until a row is:
+
+  ```elixir
+  step_action :blank do
+    label "Start blank"
+    href "/records/new/details"
+    variant :primary
+    when_selected variant: :secondary, selection: :table
+  end
+
+  step_action :proceed do
+    label "Proceed with selected"
+    variant :primary
+    selection :table
+    href_field :continue_href
+    until_selected :hidden
+  end
+  ```
+- `select_row` draws a "Select" button per row ("Selected" on the chosen
+  one) and lets the row itself select; choosing it again clears it. The
+  client keeps the whole row at `/ui/selected/<table>`. Not with
+  `select_context` or `primary_action`, not on a board. A row carries
+  `_step_<action>` for each `href_field` that reads it.
+- On the wire: the entityPage's last child `step_bar`, a `stepBar`
+  (`{label, previous?, separator?, actions}`), and the dataGrid's
+  `selectRow` (`{path, label, selectedLabel}`). A host swap draws its own
+  bar from `barModel()` and calls `onAction(action)`. The basic catalog
+  draws neither.
 
 ## Card-style table rows
 
@@ -747,6 +927,11 @@ topics for the full contracts.
 - `lead` is for `:detail` components outside any `section`; `visible` gates
   lead components only. `alert` draws a `:detail` as an `alertBanner`; the
   basic catalog draws it as a card with its title and message.
+- `variant` is `:info` (default), `:success`, `:warning`, `:danger`,
+  `:neutral` or `:ai` (catalog 3.32): content filled in for the person,
+  values they should check. The stock admin catalog draws `:ai` as `:info`
+  (`data-variant="ai"` on the alert, for a host stylesheet); a host that
+  swaps `alertBanner` draws its own icon and colour.
 - A review banner sums up a record's `review` fields with `review_summary`
   on an alert (catalog 3.6): the count still waiting (`pending` or
   `missing`) and a link to the first in declaration order, to its card's
@@ -777,9 +962,34 @@ topics for the full contracts.
   end
   ```
 
+- A link inside the alert's sentence (catalog 3.42): declare `message` as
+  the text, with a `%{link}` placeholder, and a `message_link` whose `label`
+  and `href` are fields of the record. The text translates as one pattern,
+  the placeholder kept. The stock alert draws the link inline (`new_tab`
+  opens a new tab); a record with no address leaves the words plain, and a
+  `javascript:`/`vbscript:`/`data:` address is never followed. A host that
+  swaps `alertBanner` gets `messageLink` `{before, label, href, newTab?,
+  after}`. The alert's own `link_href`/`link_label` button is separate.
+
+  ```elixir
+  alert do
+    variant :ai
+    title "These values were filled in for you"
+    message "Filled in from the %{link} request."
+
+    message_link do
+      label :request_title
+      href :request_url
+      new_tab true
+    end
+  end
+  ```
+
 - A header field, a nav entry that does not start a section, a `run` that is
   not an update action, a button with both or neither of `run` and `href`,
-  or a lead component with a `section` does not compile.
+  a lead component with a `section`, or a `message_link` without a message
+  text naming `%{link}` exactly once (or such a text without one) does not
+  compile.
 
 ## Table card headers (`heading`, `description`)
 
@@ -822,12 +1032,43 @@ topics for the full contracts.
 - Tables only, and not on a board (a lane has no card): elsewhere they do
   not compile.
 
+## Optional tables (`hide_when_empty`)
+
+- A table that is one optional part of a page (a record's attachments, its
+  notes) can leave the page while it has no rows, instead of showing its
+  empty state:
+
+  ```elixir
+  component :table, :attachments do
+    heading "Attachments"
+    hide_when_empty true
+    resource MyApp.Attachment
+    fields [:file_name, :size]
+    context_filter record_id: :record
+  end
+  ```
+
+- Everything the table puts on the page leaves with it: its `heading` and
+  `description`, the basic catalog's heading from `label`, its empty state,
+  pagination and create button. It comes back when a re-read (a context
+  selection, a refresh after an action) returns rows. A `section` heading
+  the table shares with other components stays.
+- On the wire the table's root children sit in a zero-or-one `List`
+  (`table_gate<suffix>`) over the `_rows_visible<suffix>` sentinel
+  (`[{"id": "on"}]` while there are rows, `[]` while there are none),
+  written with every records rewrite beside `_empty_visible`. Only basic
+  components, so every catalog and swap draws it; no catalog change.
+- Tables only, and not with `display :board` or `:calendar`, a `sections`
+  block, or a `query` with search, filters or presets: a search with no
+  results would hide its own box. Those do not compile.
+
 ## Table columns
 
 - A `column` entity on a `:table` says how the admin data grid draws one
   field's cell beyond its value: `subtitle` (a second line), `icon` (a
   leading icon picked per row through `icon_names`, with `icon_tones` and
-  `icon_labels`), `more` (a count field; 2 or more adds "+N more") and
+  `icon_labels`), `tag` (a status tag after the value, 3.38, below), `more`
+  (a count field; 2 or more adds "+N more") and
   `detail` (a line under the value, its text per value in `detail_text`,
   `{date}` filled from `detail_date`, after an optional icon per value in
   `detail_icon_names` / `detail_icon_tones`):
@@ -854,9 +1095,24 @@ topics for the full contracts.
   field a column reads from cannot be a column itself.
 - Icons come from a small generic vocabulary (`AshA2ui.Column.icons/0`:
   `:check`, `:x`, `:user_check`, `:user_x`, `:alert`, `:clock`, `:info`,
-  `:refresh`, `:extend`);
+  `:refresh`, `:extend`, the file icons `:file`, `:file_pdf`,
+  `:file_doc`, `:file_image`, `:chevron_right`, and `:eye`);
   each renderer maps the names onto its own icons. Give every meaningful
   icon an `icon_labels` entry — it is the icon's accessible name.
+- The icon is chosen per row from the `icon` field's value, so a list of
+  files marks each one by its kind: map every kind the field can hold
+  (a value without an entry gets no icon, so give the catch-all kind
+  `:file`). Values are matched by name, atoms or strings alike:
+
+  ```elixir
+  column :file_name do
+    icon :file_kind
+    icon_names pdf: :file_pdf, doc: :file_doc, docx: :file_doc,
+               png: :file_image, jpg: :file_image, other: :file
+    icon_labels pdf: "PDF", doc: "Word document", docx: "Word document",
+                png: "Image", jpg: "Image", other: "File"
+  end
+  ```
 - Rows carry the computed parts at reserved keys: `_icon_<column>`,
   `_icon_tone_<column>`, `_icon_label_<column>`, `_detail_<column>`, and
   with detail icons `_detail_icon_<column>` and `_detail_icon_tone_<column>`
@@ -891,6 +1147,26 @@ topics for the full contracts.
   - `sort_first :desc` — the header's first click sorts descending (a date
     read newest first). The column carries `"sortFirst": "desc"`.
   - On the badge column, `badge_help` (on the `row_layout`, see above).
+- Catalog 3.38 adds `tag :field` — another field's value drawn as a status
+  tag after the column's text, so a title column carries its record's
+  status ("Snow clearing · Awarded") instead of a column of its own:
+
+  ```elixir
+  column :title do
+    tag :status
+    tag_labels awarded: "Awarded", open: "Open"
+    tag_tones awarded: :success, open: :info
+  end
+  ```
+
+  `tag_labels` gives the words per value (translated in the metadata
+  domain; default the humanized value), `tag_tones` the colour per value
+  from the badge tones (default `:neutral`). A `nil` or `""` value draws no
+  tag. The field is folded into the column like `subtitle`; rows carry
+  `_tag_<column>` and `_tag_tone_<column>`, and the column
+  `"tag": {"path", "tonePath"}` (`tonePath` only with `tag_tones`).
+  `tag_labels`/`tag_tones` need `tag`. Admin-only, like the other column
+  hints.
 - `column_order :fields` on a table with a `row_layout` orders the admin
   grid's columns as the component's `fields` (default `:layout`: title,
   badge, meta). The badge column keeps its `badge_text`/`badge_tones`
@@ -926,6 +1202,64 @@ topics for the full contracts.
   `visible_when` instead).
 - The table needs a row click: a `select_context`, or a `:form` on the
   surface with the table over the surface's own resource (verified).
+- `icon` (catalog 3.35) draws an icon from the column icon vocabulary in
+  the button beside its label, `icon_position :leading` (default) or
+  `:trailing`: a trailing `:chevron_right` on a "Select" that moves on to
+  the next step. It is decorative; the label stays the button's name.
+  `rowClick` gains `icon` and `iconPosition`.
+
+  ```elixir
+  primary_action do
+    label "Select"
+    icon :chevron_right
+    icon_position :trailing
+  end
+  ```
+
+- `icons` (catalog 3.46) picks the icon per `label_from` value, matched
+  like `labels` and `variants`: a name, or `nil` for no icon on those rows.
+  `icon` stays the one for values without an entry; `icon_position`
+  places it on every row. Rows carry `_primary_icon` (`""` for none) and
+  `rowClick` gains `iconPath`.
+
+  ```elixir
+  primary_action do
+    label_from :choice
+    labels current: "Selected"
+    variants current: :primary
+    icon :chevron_right
+    icons current: :check
+    icon_position :trailing
+  end
+  ```
+
+## Row link (admin dataGrid)
+
+- `row_link` on a `:table` draws a quiet secondary link in each row, before
+  the primary action ("Preview" beside "Select"). Its address comes from the
+  row, so each row links to its own page:
+
+  ```elixir
+  row_link do
+    label "Preview"
+    icon :eye
+    href :preview_url    # a public attribute, calculation or aggregate
+    new_tab true
+  end
+  ```
+
+- `href` names a field whose value is the address (a path or an absolute
+  address); it is loaded for the table without becoming a column. A row
+  whose value is `nil` or `""` has no link. `icon` is from the cell icon
+  vocabulary (`AshA2ui.Column.icons/0`), drawn after the words and
+  decorative. `new_tab` opens it in a new tab (`rel="noopener
+  noreferrer"`). The label translates in the metadata domain.
+- Rows carry `_row_link_href`; the grid carries `"rowLink": {"label",
+  "hrefPath", "icon", "newTab"}` (admin catalog 3.39). It is a plain link,
+  not an action: no envelope reaches the server, and clicking it never
+  clicks the row. The stock grid draws no address with a `javascript:`,
+  `vbscript:` or `data:` scheme. The basic catalog leaves it out, as it
+  does the primary action.
 
 ## Boards
 

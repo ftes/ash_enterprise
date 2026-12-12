@@ -55,7 +55,7 @@ end
   table's `context_filter`; `select_context` must name a context over the
   table's own resource;
   `context_filter`/`require_context`/`context_record`/`select_context` are
-  table-only and `context` is detail-only; on sectioned tables
+  table-only and `context` is for `:detail` and `:form`; on sectioned tables
   `select_context` is boards-only (`display :board`: one select control per
   card). All compile-time verified
   (`AshA2ui.Verifiers.VerifyContexts`) — fix declarations, don't work
@@ -197,6 +197,16 @@ with `?ctx[<context>]=<id>`), its `:detail` cards and its related tables:
   column) and CSV exports keep an empty cell. The admin catalog's
   `fieldDisplay` and dataGrid columns carry a `masked` binding to the
   reason when — and only when — a field policy covers the field.
+- **A form over the record.** `component :form do context :order;
+  update_action :attach_copy; fields [...] end` edits the context's
+  record: open in edit mode whenever the context has one, filled from it,
+  with no Cancel and no table row Edit (ADR 0019). Its submit re-reads the
+  record through the context's read, as the actor, and ignores the
+  client's `recordId`; after a success the form refills and the context's
+  `:detail` cards re-read. The context is over the surface's resource; the
+  form declares `update_action`, no `create_action`, no steps. `label` is
+  its heading, `submit_label` its button. Upload fields work as on any
+  form.
 - Values from related records are calculations on the context's resource:
   a detail field cannot take a `source` path.
 
