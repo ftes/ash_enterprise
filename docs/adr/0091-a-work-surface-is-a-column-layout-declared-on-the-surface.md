@@ -16,6 +16,15 @@
   the record inspectors on `/app/users`, `/app/acknowledgements`, `/app/audit`, `/app/business-units`,
   `/app/compliance/catalogs`, `/app/credentialing`, `/app/mdm/match-rules`, `/app/teams`,
   `/app/judgments/question-proposals`, `/app/webhook-deliveries` and `/app/webhook-endpoints`.
+- **Amendment 2026-12-12 (rows):** a layout may have a second row. `column` takes `row: 1 | 2` (default 1). A
+  layout has at most two rows and six columns; a row has two or three columns, or one when there are two rows.
+  Exactly one column is `expanded` in the whole layout, not one per row. Each row is divided by its own columns'
+  `min` and `weight`. From 64rem of container both rows show in full. Below 64rem there is one tab strip over every
+  column, in declared order: from 48rem the active and the expanded column show, stacked when they are in different
+  rows, and below 48rem only the active one. A layout without `row` compiles and encodes as before. The second row
+  is for what is read across the columns above it, such as a history or a log; it is not a sixth archetype. A
+  component kind becomes placeable in the change that adds the component. Needs `ash_a2ui` admin catalog 3.50.0.
+  No surface declares a second row yet.
 
 ## Context
 

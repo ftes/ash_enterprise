@@ -210,7 +210,53 @@ with `?ctx[<context>]=<id>`), its `:detail` cards and its related tables:
 - Values from related records are calculations on the context's resource:
   a detail field cannot take a `source` path.
 
+## Where a value came from: `component :receipt`
+
+```elixir
+context :receipt do
+  resource AshA2ui.Receipt.Address
+  picker false
+end
+
+field :score do
+  receipt true                   # the address is in :score_receipt
+end
+
+component :receipt, :why do
+  label "Where this came from"
+  context :receipt
+  source MyApp.ReceiptSource     # AshA2ui.Receipt.Source
+end
+```
+
+- A value with a `receipt` has a button beside it, on tables and `:detail`
+  cards. It selects the value's address in the receipt's context, so with
+  `deep_link: true` an open receipt has a URL (`?ctx[receipt]=<address>`).
+- `receipt true` on `field :score` reads the address from `score_receipt`, a
+  public attribute or calculation of the same record. `receipt {:calc, :name}`
+  reads another one. `row_layout do title :name; receipt ... end` is the same
+  for the row's title. A record whose address is empty has no button.
+- The source answers `explain(address, opts)` with `{:ok, receipt}`, or
+  `{:error, receipt}` when it could not be read to the end (`t:AshA2ui.Receipt.t/0`).
+  `opts` is `[actor:, tenant:, as_of:, locale:]`. The address came from a
+  browser: it says which value is asked about and gives no right to read it.
+- Say what is not known. A step that cannot be read, was erased or was never
+  recorded is a step with a `gap: %{kind:, detail:}`, not a step left out. A
+  step with a gap is drawn as unknown whatever its `mark` says. A value the
+  reader may not see is `:masked`, never `nil`. An answer cut short has
+  `cut?: true` and its `bounds`.
+- `mark` is `:admitted` (settled), `:proposed` (waiting for a decision) or
+  `:unknown`. A step without one is malformed and is drawn as a failure.
+- Put the component in a `layout` column and it is a pane there; leave it out
+  and the admin catalog opens it as a drawer on the right. The basic catalog
+  writes the steps as nested lists.
+- A surface with a `receipt` button has receipts over exactly one context.
+
 ## Avoid list
+
+- ❌ A receipt source that leaves out the steps it could not read, or answers
+  `{:ok, receipt}` with no steps for "not found". Say it with a `gap`, or
+  with `{:error, receipt}`.
 
 - ❌ Modeling a simple enum/status narrowing as a context — that's a query
   `filter`. Contexts are for record *selection* that scopes sections.

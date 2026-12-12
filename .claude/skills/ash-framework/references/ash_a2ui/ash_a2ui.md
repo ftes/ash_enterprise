@@ -30,7 +30,8 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   of one attribute by another).
 - `ash_a2ui:contexts` — surface `context` entities (server-validated
   selections, dependent options, `context_filter`/`require_context`/
-  `select_context`) and `:detail` components.
+  `select_context`), `:detail` components and the `:receipt` component
+  (where a value came from, `AshA2ui.Receipt.Source`).
 - `ash_a2ui:dynamic` — agent-composed surfaces (`AshA2ui.Dynamic`): the
   runtime JSON surface spec, the resource allowlist, the server-held
   surface contract, LLM tool integration, and the spec lifecycle
@@ -60,7 +61,8 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   and what is and is not translated.
 - `ash_a2ui:time-travel` — surfaces read as of an instant (`:as_of`,
   `?as_of=`, `AshA2ui.AsOf`) over Ash temporal resources, why a pinned
-  surface is view-only, and the `AshA2ui.TimeScrubber` control.
+  surface is view-only, the `:tape` component (a timeline on the surface,
+  `AshA2ui.Tape.Source`) and the `AshA2ui.TimeScrubber` control.
 - `ash_a2ui:zero-jank` — the Zero Jank Manifesto translated to A2UI
   surfaces: instant feedback is client-side (optimistic data-model writes,
   typed feedback, in-flight action buttons, the bootstrap skeleton), what

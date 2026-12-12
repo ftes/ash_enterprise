@@ -9,6 +9,13 @@
   [ADR 0078](0078-values-explain-themselves.md) (values explain themselves),
   [ADR 0081](0081-the-ontology-view-is-derived.md) (the ontology view is derived),
   [ADR 0085](0085-the-domain-map-is-generated.md) (the domain map is generated)
+- **Amendment 2026-12-12 (chart types and labels):** `:chart` has two more types, `:calibration` and `:dots`, and the
+  options `rules`, `events`, `simulated` and `synthetic`. No option hides the two labels: they are drawn in every
+  state of the chart and written into its title and series names. A calibration states `synthetic true` or
+  `synthetic false`, or it does not compile, so "this set is real" is a claim a reviewer can read in the source. A
+  bucket with a count of 0 is said to have no data, and without a bucket to draw there is no plot. Thresholds carry
+  `band_source` and `band_age`, or say "not recorded". Hatching is not used in a chart. Needs `ash_a2ui` admin
+  catalog 3.51.0. No surface declares either type yet; the conversions below are still to do.
 
 ## Context
 

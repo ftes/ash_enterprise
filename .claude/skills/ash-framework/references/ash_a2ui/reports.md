@@ -103,15 +103,26 @@ actions) and `export` blocks (server-generated CSV via a
 ## `:chart` components
 
 - Draw a generic action's rows with `component :chart, <name>`: `action`,
-  `params` (like a report), `type :line | :stacked_bar`, `x`, `y` and the
-  optional `band` (two numbers, or two row keys for a range per x). All
-  shape rules compile-verify; `band` is `:line` only.
+  `params` (like a report), `type :line | :stacked_bar | :dots |
+  :calibration`, `x`, `y` and the optional `band` (two numbers, or two row
+  keys for a range per x). All shape rules compile-verify; `band` is
+  `:line` only, `rules` `:calibration` only, `events` `:line` and `:dots`
+  only.
 - The action runs actor-scoped like a report run; rows land at
-  `/chart/<name>/points` trimmed to `[x | y | band keys]`. Keep the
+  `/chart/<name>/points` trimmed to the row keys the chart names. Keep the
   action cheap: the whole response rewrites the points.
-- Label a simulated series through its `field` label — there is no chart
-  option for it until a second use exists (0/1/N).
-- A `field` override labels the chart, a series or a param, shared with
+- Declare `simulated true` on a chart whose rows come from a simulation, and
+  `synthetic true` when they were made up. Nothing hides the labels; do not
+  write them into a `field` label yourself.
+- A `:calibration` does not compile without `synthetic true` or `synthetic
+  false`. `false` claims that its predictions and outcomes really happened:
+  write it only when you know that they did, and ask when you do not.
+- A `:calibration` row is a bucket: `x`, the one `y`, and `count`; with
+  `rules` also `band_source` and `band_age`. Send a bucket with nothing in
+  it with `count: 0`, never with a guessed `observed`: the chart says it has
+  no data.
+- `events` names a row key with a list of `%{at:, label:, tone:}`.
+- A `field` override labels the chart, a row key it names or a param, shared with
   the surface's other components; `param_placeholders` applies as for a
   report.
 - Charts need the admin catalog and the host's chart engine entry
