@@ -8,6 +8,7 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
 
   use AshBrowserTests.Case, async: true
 
+  alias AshBrowserTests.Anchors
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
@@ -95,7 +96,7 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
     conn = conn |> visit("/field/board") |> assert_connected() |> mark() |> leave()
     assert page(conn) == own
 
-    eval_js(conn, "history.back()")
+    conn = Anchors.back(conn)
     conn = conn |> assert_path("/field/board") |> assert_has("#field-page") |> assert_connected()
     assert %{"skin" => "field", "theme" => "light", "stored" => nil} = page(conn)
   end

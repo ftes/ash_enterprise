@@ -19,6 +19,7 @@ defmodule AshBrowserTests.Anchors do
   alias AshBrowserTests.Browser
   alias AshBrowserTests.Settle
 
+  @connection PlaywrightEx.Supervisor.Connection
   @wait_ms 15_000
   @poll_ms 100
 
@@ -211,11 +212,25 @@ defmodule AshBrowserTests.Anchors do
     end
   end
 
-  @doc "Goes back one entry in the browser's history, as the Back button does."
+  @doc """
+  Goes back one entry in the browser's history, as the Back button does.
+
+  The driver presses Back and answers once the page it leads to is committed, whether
+  that is a new document or the same one at another address. `history.back()` run in the
+  page cannot say that: the navigation it starts may destroy the page before the page has
+  answered, and the call then fails although Back worked.
+  """
   @spec back(struct()) :: struct()
   def back(conn) do
-    true = eval(conn, "(() => { window.history.back(); return true })()")
-    conn
+    message = %{guid: conn.page_id, method: :go_back, params: %{wait_until: :commit}}
+
+    case PlaywrightEx.Connection.send(@connection, message, @wait_ms) do
+      %{error: error} ->
+        raise ExUnit.AssertionError, message: "the browser did not go back: #{inspect(error)}"
+
+      _went_back ->
+        conn
+    end
   end
 
   defp helpers_js do

@@ -56,11 +56,27 @@ defmodule AshEnterprise.Execution.PrecheckTest do
   defp notes(tenant, title),
     do: Notes.list_notes!(query: [filter: [title: title]], tenant: tenant, authorize?: false)
 
-  defp roles_of(user, tenant),
+  defp role_ids(user, tenant),
     do:
       UserRole
       |> Ash.Query.filter(user_id == ^user.id)
       |> Ash.read!(authorize?: false, tenant: tenant)
+      |> Enum.map(& &1.role_id)
+      |> Enum.sort()
+
+  defp unheld_role!(admin) do
+    Security.Role
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        name: "Unheld #{System.unique_integer([:positive])}",
+        owning_business_unit_id: admin.user.owning_business_unit_id
+      },
+      actor: AshEnterprise.Platform.SystemActor.seed(),
+      tenant: admin.tenant
+    )
+    |> Ash.create!()
+  end
 
   describe "the action's own refusal moves to request time" do
     test "a validation the pre-check runs rejects the row, sealed, and asks no one", %{
@@ -98,9 +114,12 @@ defmodule AshEnterprise.Execution.PrecheckTest do
     } do
       newbie = member!(admin, "Newbie #{System.unique_integer([:positive])}", [])
 
-      # Any role id the action would take: the refusal is the principal's, and is
-      # not about the arguments at all.
-      [role | _] = Security.Role |> Ash.read!(authorize?: false, tenant: admin.tenant)
+      # A role id the action would take, and one the newcomer does not hold: it was made
+      # after their own, for nobody. The refusal is the principal's, and is not about the
+      # arguments at all.
+      role = unheld_role!(admin)
+      held = role_ids(newbie.user, admin.tenant)
+      refute role.id in held
 
       row =
         invoke!(nurse, @assign, %{
@@ -115,9 +134,9 @@ defmodule AshEnterprise.Execution.PrecheckTest do
       read = Execution.get_invocation!(row.id, oban(nurse) ++ [load: [:rejection_details]])
       assert read.rejection_details == %{"errors" => [%{"message" => "not permitted"}]}
 
-      # Nothing ran: the role the request named was not assigned (the member's own
-      # empty-privilege role, from `member!`, is the only one they hold).
-      refute Enum.any?(roles_of(newbie.user, admin.tenant), &(&1.role_id == role.id))
+      # Nothing ran: the role the request named was not assigned, and what the newcomer
+      # held before (their own empty role, from `member!`) is all they hold.
+      assert role_ids(newbie.user, admin.tenant) == held
       refute_enqueued(worker: ExecuteWorker)
     end
   end
