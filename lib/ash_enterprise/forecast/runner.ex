@@ -397,10 +397,24 @@ defmodule AshEnterprise.Forecast.Runner do
 
   # --- reads ----------------------------------------------------------------
 
+  @doc """
+  The stored forms of a subject type name.
+
+  `ash_bpmn` writes the subject's module through `to_string/1`, so a real
+  instance carries `"Elixir.MyApp.Thing"` while a spec usually names
+  `"MyApp.Thing"`. Both name the same subject, so every reader of the log
+  filters on both - the alternative is a forecast that silently sees nothing.
+  """
+  @spec subject_types(String.t()) :: [String.t()]
+  def subject_types("Elixir." <> _ = subject_type),
+    do: [subject_type, String.replace_prefix(subject_type, "Elixir.", "")]
+
+  def subject_types(subject_type), do: [subject_type, "Elixir." <> subject_type]
+
   defp load_events(subject_type, tenant, cutoff) do
     instances =
       Instance
-      |> Ash.Query.filter(subject_type == ^subject_type)
+      |> Ash.Query.filter(subject_type in ^subject_types(subject_type))
       |> Ash.Query.select([:id])
       |> Ash.read!(tenant: tenant, authorize?: false)
 

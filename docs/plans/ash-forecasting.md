@@ -1,6 +1,6 @@
 # The forecasting programme
 
-- **Status:** partly built (2026-12-12): F1–F3 landed; F4 gated. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
+- **Status:** partly built (2026-12-12): F1–F3 and the real-corpus backtest harness landed; F4 gated. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
   Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
   uses.
 - **Scope:** the *engine* side — records, runner, backtesting and the induction seam. A forecast lens in the
@@ -149,6 +149,26 @@ receipts, and the divergence test: two programs that fit the past but diverge by
 disagreement branches, never averaged.
 *Gate:* F2 and F3 green, and a named caller whose question genuinely needs a path (shared queues/calendars),
 not a single-case success probability.
+
+**The real corpus (2026-12-12).** `HistoryBacktest` and `mix ash_enterprise.forecast_backtest` walk the
+tenant's own log: at each cutoff the baseline's snapshot and prediction read events at or before it, the
+induced model is fitted on closed-window cases started before the split, and labels come from what the open
+instances later did — an instance whose own window has not closed by the observation instant is excluded,
+never counted as a failure. With no window given, the cutoffs walk the span the tenant actually recorded.
+
+Pointing it at the seeded clinic tenant did two things. It found a defect the fixtures had masked:
+`ash_bpmn` writes the subject's module through `to_string/1`, so a real instance carries
+`"Elixir.AshEnterprise.Credentialing.Credential"` while every forecast reader filtered on the bare name — a
+production forecast would have silently seen zero history. `Runner.subject_types/1` now yields both forms,
+the runner, the seam and the backtest all filter on it, and a regression test stores an instance under the
+prefixed name. And it reported the honest state of this environment: the demo's history spans about
+thirteen seconds, so the only derived cutoff has no closed-window case behind it and the baseline abstains
+(`:insufficient_history`) rather than printing a Brier score; the one subject whose outcome later became
+knowable was counted, not dropped.
+
+The consequence for sequencing is unchanged and now measured: a Brier or coverage number needs a corpus
+with weeks behind the cutoff. F4 stays gated; the next useful corpus is wherever this application runs long
+enough to accumulate one.
 
 ## §6 Placement
 

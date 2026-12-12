@@ -176,7 +176,7 @@ defmodule AshEnterprise.Forecast.Induce do
   defp cases(tenant, subject_type, cutoff, horizon_days) do
     instances =
       Instance
-      |> Ash.Query.filter(subject_type == ^subject_type)
+      |> Ash.Query.filter(subject_type in ^Runner.subject_types(subject_type))
       |> Ash.Query.select([:id, :trigger_depth, :parent_instance_id, :definition_id])
       |> Ash.read!(tenant: tenant, authorize?: false)
 
@@ -239,16 +239,27 @@ defmodule AshEnterprise.Forecast.Induce do
     end
   end
 
+  @doc """
+  The feature triples for one instance: everything knowable about it at its
+  own start. The history backtest hands the same triples to the model the
+  seam fits, so an open subject and a closed-window case are described by one
+  vocabulary.
+  """
+  @spec triples(map(), term()) :: [{term(), atom(), term()}]
+  def triples(instance, definition_key) do
+    [
+      {instance.id, :trigger_depth, instance.trigger_depth},
+      {instance.id, :has_parent, instance.parent_instance_id != nil}
+    ] ++ if(definition_key, do: [{instance.id, :definition_key, definition_key}], else: [])
+  end
+
   defp build_case(instance, start, outcome, definitions) do
-    key = Map.get(definitions, instance.definition_id)
-
-    triples =
-      [
-        {instance.id, :trigger_depth, instance.trigger_depth},
-        {instance.id, :has_parent, instance.parent_instance_id != nil}
-      ] ++ if(key, do: [{instance.id, :definition_key, key}], else: [])
-
-    %{subject_id: instance.id, started_at: start, outcome: outcome, triples: triples}
+    %{
+      subject_id: instance.id,
+      started_at: start,
+      outcome: outcome,
+      triples: triples(instance, Map.get(definitions, instance.definition_id))
+    }
   end
 
   defp earliest(evs, kinds) do

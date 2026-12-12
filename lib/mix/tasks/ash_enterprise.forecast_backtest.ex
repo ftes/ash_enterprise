@@ -1,0 +1,192 @@
+defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
+  @shortdoc "Rolling-origin backtest over the tenant's recorded workflow history"
+
+  @moduledoc """
+  Asks the forecast question at historical cutoffs - from information at or
+  before each only - then scores those predictions against what the
+  instances went on to do. Writes nothing; the report is printed.
+
+      mix ash_enterprise.forecast_backtest --tenant clinic-demo --from 2026-11-01 --to 2026-12-10
+      mix ash_enterprise.forecast_backtest --tenant clinic-demo --from 2026-11-01 --to 2026-12-10 --json
+
+  Options: `--tenant` (an organization's `unique_name`, default
+  `clinic-demo`), `--subject-type` (default
+  `AshEnterprise.Credentialing.Credential`), `--from` and `--to`
+  (`YYYY-MM-DD`, UTC midnight; give both or neither - neither walks the
+  span the tenant actually recorded), `--step-days` (7), `--horizon-days`
+  (7), `--minimum-cases` (10), `--json`.
+
+  Per cutoff it prints the instances open then, how many were excluded
+  because their own window had not closed by now, the baseline's probability
+  and Brier, and the guard the induction seam recovered (`(baseline only)`
+  when the baseline already was the best model, `(refused: reason)` when the
+  history was too thin to split). The summary keeps the abstention rate and
+  the coverage fraction.
+  """
+
+  use Mix.Task
+
+  require Ash.Query
+
+  alias AshEnterprise.Accounts.Organization
+  alias AshEnterprise.Forecast.HistoryBacktest
+
+  @requirements ["app.config"]
+
+  @subject_type "AshEnterprise.Credentialing.Credential"
+
+  @impl Mix.Task
+  def run(argv) do
+    opts = parse!(argv)
+    boot!()
+    tenant = tenant!(opts[:tenant] || "clinic-demo")
+    report = report!(tenant, opts[:subject_type] || @subject_type, report_opts(opts))
+
+    if opts[:json] do
+      IO.puts(Jason.encode!(report, pretty: true))
+    else
+      print(report)
+    end
+  end
+
+  defp parse!(argv) do
+    {opts, _rest} =
+      OptionParser.parse!(argv,
+        strict: [
+          tenant: :string,
+          subject_type: :string,
+          from: :string,
+          to: :string,
+          step_days: :integer,
+          horizon_days: :integer,
+          minimum_cases: :integer,
+          json: :boolean
+        ]
+      )
+
+    opts
+  end
+
+  # Iron Law 23: a read-only diagnostic starts the data layer and its repo,
+  # not the application (whose Oban and endpoint a backtest has no business
+  # draining or binding).
+  defp boot! do
+    for app <- [:postgrex, :ecto_sql, :ash, :ash_postgres],
+        do: {:ok, _} = Application.ensure_all_started(app)
+
+    {:ok, _repo} = AshEnterprise.Repo.start_link()
+  end
+
+  defp report!(tenant, subject_type, report_opts) do
+    case HistoryBacktest.rolling(tenant.id, subject_type, report_opts) do
+      {:ok, report} -> report
+      {:error, reason} -> Mix.raise("the backtest could not run: #{inspect(reason)}")
+    end
+  end
+
+  defp report_opts(opts) do
+    maybe_window(
+      [
+        step_days: opts[:step_days] || 7,
+        horizon_days: opts[:horizon_days] || 7,
+        minimum_cases: opts[:minimum_cases] || 10
+      ],
+      opts
+    )
+  end
+
+  defp print(report) do
+    Mix.shell().info("""
+    #{report.subject_type} · #{report.cutoffs} cutoff(s) · horizon #{report.horizon_days}d · minimum #{report.minimum_cases} closed-window case(s)
+    """)
+
+    Mix.shell().info(
+      Enum.map_join(report.rows, "\n", fn row ->
+        [
+          Calendar.strftime(row.cutoff, "%Y-%m-%d"),
+          pad(row.open),
+          pad(row.excluded_pending),
+          pad(row.abstained?),
+          pad(row.baseline.probability),
+          pad(row.baseline.brier),
+          pad(row.induced.brier),
+          describe(row.induced)
+        ]
+        |> Enum.join("  ")
+      end)
+    )
+
+    summary = report.summary
+
+    Mix.shell().info("""
+    Summary
+      cutoffs          #{summary.cutoffs} · answered #{summary.answered} · abstention rate #{format_rate(summary.abstention_rate)} · population #{summary.population}
+      baseline         brier #{format_number(summary.baseline.brier)} · coverage #{format_rate(summary.baseline.coverage)} over #{summary.baseline.coverage_measured} measured cutoff(s)
+      induced          brier #{format_number(summary.induced.brier)} over #{summary.induced.cutoffs} cutoff(s) · improves on #{summary.induced.improves} · refused at #{summary.induced.refused}
+      guards           #{format_guards(summary.guards)}
+    """)
+  end
+
+  defp describe(%{guard: nil, refused: reason}), do: "(refused: #{inspect(reason)})"
+  defp describe(%{guard: []}), do: "(baseline only)"
+  defp describe(%{guard: guard}), do: format_guard(guard)
+
+  defp format_guard(guard) do
+    Enum.map_join(guard, " and ", fn {:has, name, value} ->
+      "#{name} == #{format_value(value)}"
+    end)
+  end
+
+  defp format_guards(guards) when map_size(guards) == 0, do: "none"
+
+  defp format_guards(guards) do
+    Enum.map_join(guards, ", ", fn {guard, count} ->
+      "#{format_guard(guard)} × #{count}"
+    end)
+  end
+
+  defp format_value(value) when is_boolean(value), do: to_string(value)
+  defp format_value(value), do: inspect(value)
+
+  defp format_rate(nil), do: "-"
+  defp format_rate(rate), do: "#{Float.round(rate, 3)}"
+
+  defp format_number(nil), do: "-"
+  defp format_number(number), do: "#{Float.round(number, 3)}"
+
+  defp pad(nil), do: "-"
+  defp pad(true), do: "yes"
+  defp pad(false), do: "no"
+  defp pad(number) when is_float(number), do: "#{Float.round(number, 2)}"
+  defp pad(other), do: to_string(other)
+
+  defp tenant!(slug) do
+    Organization
+    |> Ash.Query.filter(unique_name == ^slug)
+    |> Ash.read_one!(authorize?: false)
+    |> case do
+      nil -> Mix.raise("no organization has the unique_name #{inspect(slug)}")
+      organization -> organization
+    end
+  end
+
+  defp maybe_window(report_opts, opts) do
+    case {opts[:from], opts[:to]} do
+      {nil, nil} ->
+        report_opts
+
+      {from, to} when is_binary(from) and is_binary(to) ->
+        report_opts ++ [from: date!(from, :from), to: date!(to, :to)]
+
+      _ ->
+        Mix.raise("--from and --to go together (YYYY-MM-DD), or neither")
+    end
+  end
+
+  defp date!(value, key) do
+    case Date.from_iso8601(value) do
+      {:ok, date} -> DateTime.new!(date, ~T[00:00:00.000000], "Etc/UTC")
+      {:error, _} -> Mix.raise("--#{key} must be a date like 2026-11-01, got #{inspect(value)}")
+    end
+  end
+end
