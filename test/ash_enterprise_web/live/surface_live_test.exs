@@ -58,6 +58,10 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
         do: module
   end
 
+  # This application's own, without the page the suite's test extension adds.
+  defp own_generated,
+    do: Enum.filter(Surfaces.generated(), &is_nil(Surfaces.extension(&1)))
+
   defp app_modules do
     {:ok, modules} = :application.get_key(:ash_enterprise, :modules)
     modules
@@ -103,7 +107,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
 
   describe "the generated pages" do
     test "each renders its entry's UI, named after its key, with deep links" do
-      generated = Surfaces.generated()
+      generated = own_generated()
       assert length(generated) == 33
 
       for surface <- generated do
@@ -115,7 +119,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     end
 
     test "are routed at the addresses they had before" do
-      generated = Map.new(Surfaces.generated(), &{&1.path, &1.live})
+      generated = Map.new(own_generated(), &{&1.path, &1.live})
       assert Enum.sort(Map.keys(generated)) == Enum.sort(@thin_paths)
 
       for path <- @thin_paths do

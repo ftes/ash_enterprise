@@ -1,6 +1,9 @@
 # ADR 0088 — Host applications extend the platform through declared extension points
 
-- **Status:** accepted, not built (2026-12-04)
+- **Status:** accepted (2026-12-04); built in part (2026-12-12): surfaces and doors
+- **Amendment 2026-12-12:** the surface registry is converted, its groups, menus and doors with it, and an extension
+  may name a skin. See [the amendment](#amendment-2026-12-12-surfaces-groups-menus-doors-and-a-skin). No other
+  registry is converted.
 - **Date:** 2026-12-04
 - **Related:** [ADR 0070](0070-upstream-first-placement.md) (upstream-first placement),
   [ADR 0085](0085-the-domain-map-is-generated.md) (the domain map is generated),
@@ -85,6 +88,58 @@ supplied the same way, as the first host.**
   by the configuration key or the DSL section the registry's moduledoc names.
 - Enumerating tests become tests of the derivation, which is the thing that can break.
 - This application's main stays deployable after every conversion, because each keeps behaviour and tests unchanged.
+
+## Amendment, 2026-12-12: surfaces, groups, menus, doors and a skin
+
+The surface registry and its doors take entries from outside. The shape is decision 2: one configuration key and one
+behaviour.
+
+```elixir
+config :ash_enterprise, :surface_extensions, [MyApp.Field.Extension]
+```
+
+`AshEnterprise.Surfaces.Extension` is the behaviour and, in its documentation, the guide for someone writing one. A
+module lists its `surfaces/0` and `groups/0` and, where it needs them, `menus/0`, `doors/0` with `open?/2`,
+`audience/1` and `closed/1`, and `skin/0`. Routes, menus, the launcher, the palettes and the ACP commands follow from
+those.
+
+1. **The merge happens while the registry compiles.** `AshEnterprise.Surfaces` and `AshEnterprise.Surfaces.Doors` read
+   the configured modules through a macro, so each module, and the configuration key, is a compile-time dependency of
+   both. An extension therefore compiles before the registry: it lives in the application or in a package the
+   application depends on. A package that depends on this application cannot be one.
+
+2. **An extension adds and never changes.** A door is an authority boundary, so these are compile errors, not a
+   precedence rule: a door, surface key, path, LiveView, command, group or menu that is already there; a surface
+   placed in a group that is not the extension's own; a path or LiveView that a route of this application serves; and a
+   feature flag the catalogue does not declare. Where several surfaces could answer, as when a record is linked, this
+   application's own does.
+
+3. **A door is closed unless it is certainly open.** Both transports ask `AshEnterprise.Surfaces.open?/2`, which asks
+   `Doors.open?/2`, whose last clause asks the extension that declared the door. With no actor the extension is not
+   asked. A missing callback, a raise, a throw, an exit and an answer that is not a boolean all close the door and are
+   logged. A door nobody declared is closed.
+
+4. **A second surface is not a way around a door.** Some resources here have only a door in front of them (the
+   compliance records, ADR 0035). An extension's surface over a resource this application already shows therefore also
+   needs one of this application's own surfaces over it to be open to the person. This is checked when the surface is
+   opened and not at compile time, because an extension may well show such a resource to people who hold both.
+
+5. **Each surface is routed at its literal path, in a live session of the extension's own.** There is no routing
+   callback. Every routed page is then a registry entry, so `SurfaceDoor` always finds a door to check; it lets a
+   LiveView that is no registry entry through. A page about one record keeps the record in the query string, as the
+   generated pages do. An extension that needs a path parameter is the caller that would justify a callback for it.
+
+6. **A skin is a name and a default theme.** `<html>` carries `data-skin` on the extension's pages only. Moving between
+   live sessions loads the page again, so the attribute cannot be left behind. The default theme applies while the
+   person has stored no choice, is set by the script that runs before first paint, and is never stored. The rules for a
+   skin are in the application's stylesheet, scoped by the attribute, over the tokens of ADR 0050.
+
+**Decision 3 is not applied to this registry yet.** This application's own entries stay in `AshEnterprise.Surfaces`,
+where the guides and the rest of the module are derived from them. Moving them changes nothing for a host that adds
+surfaces, and it can be its own change.
+
+To reverse it, delete `Surfaces.Extension` and `Surfaces.Extensions`, the last block of the router and the two
+attributes in the root layout. With nothing configured the registry is what it was.
 
 ## Reversal
 

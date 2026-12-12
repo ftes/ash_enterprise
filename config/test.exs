@@ -296,6 +296,14 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
     "test.beta" => "A second synthetic flag, for isolation between keys."
   }
 
+# The registry is built with two extensions, so the whole suite runs with the extension
+# points in use (`AshEnterprise.Surfaces.Extension`, ADR 0088). Their surfaces open only for a
+# person the tests mark as a field lead, or for nobody.
+config :ash_enterprise, :surface_extensions, [
+  AshEnterprise.Test.FieldExtension,
+  AshEnterprise.Test.FaultyExtension
+]
+
 # MDM proposals: tests stub the LLM MFA per test; no default model runs.
 config :ash_enterprise, :mdm_proposal_llm, nil
 

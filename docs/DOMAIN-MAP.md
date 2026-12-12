@@ -1390,7 +1390,7 @@ The agent-client wire adapter: sessions and permission requests over host behavi
 
 <!-- domain-map:context:surfaces:start -->
 
-Plane: **Surfaces** · Packages: `ash_a2ui` · ADRs: [ADR 5](adr/0005-admin-and-a2ui-division-of-labour.md) (accepted), [ADR 33](adr/0033-experience-layer-adoption.md) (accepted), [ADR 61](adr/0061-judgment-surfaces-ship-with-the-package.md) (accepted)
+Plane: **Surfaces** · Packages: `ash_a2ui` · ADRs: [ADR 5](adr/0005-admin-and-a2ui-division-of-labour.md) (accepted), [ADR 33](adr/0033-experience-layer-adoption.md) (accepted), [ADR 61](adr/0061-judgment-surfaces-ship-with-the-package.md) (accepted), [ADR 88](adr/0088-host-applications-extend-the-platform-through-declared-extension-points.md) (accepted)
 
 The agent-renderable experience layer bound to host resources.
 
@@ -1401,6 +1401,8 @@ The agent-renderable experience layer bound to host resources.
 | **surface** | A surface renders from a payload the experience library encodes; it renders declared actions and adds no authorization of its own. |
 | **payload** | The agent-renderable payload generated from the resource declarations. |
 | **client catalog** | A client-side catalog renders the payload. |
+| **door** | Who may open a surface: one predicate over the actor's precomputed grants, asked by the web and by ACP before either opens it, and closed unless it is certainly open. |
+| **surface extension** | A module that an application built on this one names in configuration to add surfaces, groups, menus, doors and a skin to the registry; it adds, and never changes what is there (ADR 0088). |
 
 
 <!-- domain-map:context:surfaces:end -->

@@ -7,6 +7,9 @@
   repository with the rest of the contracting proof of concept. The sweep result stands as recorded.
 - **Amendment 2026-12-06 (ADR 0090):** the "no component library" clause no longer holds; the token sheet, the two
   bridges and dark-by-default stand.
+- **Amendment 2026-12-12 (ADR 0088):** the pages a surface extension adds may name a skin, `data-skin` on `<html>`,
+  under which a stylesheet re-declares these tokens, and a default theme of their own. Every other page is still dark
+  by default, and a default is still never stored.
 
 ## Context
 

@@ -2,8 +2,16 @@
 <%!-- The request's locale (AshEnterpriseWeb.Locale): set by the PutLocale plug on
       a controller page and by AshEnterpriseWeb.LiveLocale on a LiveView. The root
       layout renders once per page load, so a changed preference shows here after
-      a full reload (see LiveLocale's moduledoc). --%>
-<html lang={AshEnterpriseWeb.Locale.html_lang(assigns[:locale])}>
+      a full reload (see LiveLocale's moduledoc).
+
+      The skin (AshEnterprise.Surfaces.Extension) comes from AshEnterpriseWeb.SurfaceDoor,
+      on an extension's pages only. They are a live session of their own, so moving in or
+      out loads the page again and neither attribute is left behind. --%>
+<html
+  lang={AshEnterpriseWeb.Locale.html_lang(assigns[:locale])}
+  data-skin={assigns[:skin] && @skin.name}
+  data-default-theme={assigns[:skin] && @skin.theme}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,17 +32,19 @@
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
     <%!-- The theme script runs before first paint so the page never flashes the
-          wrong palette. Dark is the default: with nothing stored the page is dark,
+          wrong palette. Dark is the default, unless the page's skin names another
+          (data-default-theme above): with nothing stored the page takes the default,
           "system" is an explicit, stored choice that follows the OS, and "light" and
           "dark" pin a palette. The tokens behind both palettes are in
           assets/css/neobrutalism.css. --%>
     <script>
       (() => {
+        const defaultTheme = document.documentElement.dataset.defaultTheme || "dark";
         const systemTheme = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
         // Applies a choice without storing it: the boot default is not a preference.
         const applyTheme = (theme, source) => {
-          const choice = ["system", "light", "dark"].includes(theme) ? theme : "dark";
+          const choice = ["system", "light", "dark"].includes(theme) ? theme : defaultTheme;
           document.documentElement.setAttribute("data-theme", choice === "system" ? systemTheme() : choice);
           document.documentElement.setAttribute("data-theme-source", choice === "system" ? "system" : source);
         };
@@ -44,9 +54,9 @@
         };
         if (!document.documentElement.hasAttribute("data-theme")) {
           const stored = localStorage.getItem("phx:theme");
-          applyTheme(stored || "dark", stored ? "user" : "default");
+          applyTheme(stored || defaultTheme, stored ? "user" : "default");
         }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && applyTheme(e.newValue || "dark", e.newValue ? "user" : "default"));
+        window.addEventListener("storage", (e) => e.key === "phx:theme" && applyTheme(e.newValue || defaultTheme, e.newValue ? "user" : "default"));
         window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
 
         matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {

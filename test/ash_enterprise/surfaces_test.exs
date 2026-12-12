@@ -16,6 +16,9 @@ defmodule AshEnterprise.SurfacesTest do
   alias AshEnterprise.Surfaces.Doors
   alias AshEnterpriseWeb.A2ui
 
+  # This application's own, without the ones the suite's test extensions add.
+  defp own_surfaces, do: Enum.filter(Surfaces.all(), &is_nil(Surfaces.extension(&1)))
+
   describe "the registry" do
     test "keys and paths are unique, and every entry is grouped" do
       surfaces = Surfaces.all()
@@ -26,7 +29,7 @@ defmodule AshEnterprise.SurfacesTest do
       assert Enum.all?(surfaces, &(&1.group in group_keys))
 
       assert Enum.all?(
-               surfaces,
+               own_surfaces(),
                &(&1.door in [
                    :signed_in,
                    :operator,
@@ -59,7 +62,7 @@ defmodule AshEnterprise.SurfacesTest do
             not String.contains?(path, ":"),
             do: path
 
-      assert Enum.sort(routed) == Enum.sort(Enum.map(Surfaces.all(), & &1.path))
+      assert Enum.sort(routed) == Enum.sort(Enum.map(own_surfaces(), & &1.path))
     end
 
     test "a UI module is over its entry's resource, and declares its context" do

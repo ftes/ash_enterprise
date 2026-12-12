@@ -33,7 +33,6 @@ defmodule AshEnterprise.Journeys.Audience do
   require Ash.Expr
 
   alias AshEnterprise.Surfaces
-  alias AshEnterprise.Surfaces.Doors
   alias AshJourneys.{Index, Lock}
 
   @impl true
@@ -79,7 +78,9 @@ defmodule AshEnterprise.Journeys.Audience do
   end
 
   defp open?(nil, _actor), do: false
-  defp open?(surface, actor), do: Doors.open?(surface.door, actor)
+  # A guide is no surface to act on, and asking it would ask this module again.
+  defp open?(%{door: :guide}, _actor), do: false
+  defp open?(surface, actor), do: Surfaces.open?(surface, actor)
 
   @doc """
   The surfaces a reader must be able to open to read `journey`'s guide, as registry

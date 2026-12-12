@@ -37,6 +37,15 @@ defmodule AshEnterprise.Surfaces do
   The doors are neutral for the same reason (`AshEnterprise.Surfaces.Doors`):
   one predicate, enforced by both transports.
 
+  ## An application built on this one
+
+  It adds its own surfaces, groups, menus and doors without editing this file: a module
+  named in `config :ash_enterprise, :surface_extensions` (`AshEnterprise.Surfaces.Extension`,
+  ADR 0088). They are read in while this module compiles, after the entries below, and
+  one that would change any of those is a compile error
+  (`AshEnterprise.Surfaces.Extensions`). Wherever several surfaces could answer, this
+  application's own does.
+
   ## Topics are derived, never spelled
 
   `topics/1` reads a surface's PubSub topics off its resource's `pub_sub`
@@ -49,14 +58,18 @@ defmodule AshEnterprise.Surfaces do
 
   alias AshEnterprise.Agents.{Console, MorningBrief}
   alias AshEnterprise.Bpmn.HumanTask
+  alias AshEnterprise.Flags
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Surfaces.{Doors, Surface}
+  alias AshEnterprise.Surfaces.{Doors, Extensions, Surface}
   alias AshEnterpriseWeb.A2ui
   alias AshEnterpriseWeb.A2uiLive
   alias AshEnterpriseWeb.DailyLive
   alias AshJourneys.L10n
 
+  require Extensions
+
+  @extensions Extensions.declared()
   @groups [
     %{
       key: :day,
@@ -1496,7 +1509,11 @@ defmodule AshEnterprise.Surfaces do
 
   @guides (with {:ok, declared} <- AshJourneys.Lock.declared(@journeys),
                 {:ok, lock} <- AshJourneys.Lock.read(Path.expand("../..", __DIR__)) do
-             by_key = Map.new(@surfaces, &{Atom.to_string(&1.key), &1})
+             by_key =
+               Map.new(
+                 @surfaces ++ Enum.flat_map(@extensions, & &1.surfaces),
+                 &{Atom.to_string(&1.key), &1}
+               )
 
              for {{id, %{module: module, ir: ir}}, order} <-
                    declared |> Enum.sort() |> Enum.with_index(),
@@ -1537,7 +1554,8 @@ defmodule AshEnterprise.Surfaces do
   @surfaces @surfaces ++ @guides
 
   # Every surface says who it is for, from the closed set.
-  for %Surface{key: key, audience: audience} <- @surfaces,
+  for %Surface{key: key, audience: audience} <-
+        @surfaces ++ Enum.flat_map(@extensions, & &1.surfaces),
       audience == [] or not Enum.all?(audience, &Keyword.has_key?(@audiences, &1)) do
     raise ArgumentError,
           "surface #{inspect(key)} has audience #{inspect(audience)}; " <>
@@ -1547,26 +1565,52 @@ defmodule AshEnterprise.Surfaces do
   # A thin surface names its UI and no LiveView: the registry names the page
   # it gets, which AshEnterpriseWeb.SurfaceLive defines and the router routes.
   # A guide names its journey: its page is AshEnterpriseWeb.GuideLive's.
-  @surfaces Enum.map(@surfaces, fn
-              %Surface{live: nil, journey: {_module, id}} = surface ->
-                live = Module.concat(AshEnterpriseWeb.GuideLive, Macro.camelize("#{id}"))
-                %{surface | live: live, renderer: :specialist}
+  name_page = fn
+    %Surface{live: nil, journey: {_module, id}} = surface ->
+      live = Module.concat(AshEnterpriseWeb.GuideLive, Macro.camelize("#{id}"))
+      %{surface | live: live, renderer: :specialist}
 
-              %Surface{live: nil, ui: nil, key: key} ->
-                raise ArgumentError,
-                      "surface #{inspect(key)} names neither a LiveView nor a UI to generate one from"
+    %Surface{live: nil, ui: nil, key: key} ->
+      raise ArgumentError,
+            "surface #{inspect(key)} names neither a LiveView nor a UI to generate one from"
 
-              %Surface{live: nil, key: key} = surface ->
-                live = Module.concat(AshEnterpriseWeb.SurfaceLive, Macro.camelize("#{key}"))
-                %{surface | live: live, renderer: :generated}
+    %Surface{live: nil, key: key} = surface ->
+      live = Module.concat(AshEnterpriseWeb.SurfaceLive, Macro.camelize("#{key}"))
+      %{surface | live: live, renderer: :generated}
 
-              surface ->
-                surface
-            end)
+    surface ->
+      surface
+  end
 
+  @surfaces Enum.map(@surfaces, name_page)
+  @extensions Enum.map(@extensions, fn extension ->
+                %{extension | surfaces: Enum.map(extension.surfaces, name_page)}
+              end)
+
+  # An extension only adds. From here on its entries sit beside the ones above, after
+  # them, in its own groups.
+  Extensions.validate!(@extensions, %{
+    surfaces: @surfaces,
+    groups: @groups,
+    menus: @menus,
+    flags:
+      :ash_enterprise
+      |> Application.compile_env([Flags.Catalogue, :flags], %{})
+      |> Map.keys()
+  })
+
+  @groups @groups ++ Enum.flat_map(@extensions, & &1.groups)
+  @menus @menus ++ Enum.flat_map(@extensions, & &1.menus)
   @group_rank @groups |> Enum.with_index() |> Map.new(fn {g, i} -> {g.key, i} end)
-  @sorted Enum.sort_by(@surfaces, &{Map.fetch!(@group_rank, &1.group), &1.order})
+  @sorted Enum.sort_by(
+            @surfaces ++ Enum.flat_map(@extensions, & &1.surfaces),
+            &{Map.fetch!(@group_rank, &1.group), &1.order}
+          )
   @by_key Map.new(@sorted, &{&1.key, &1})
+  @extension_of for extension <- @extensions,
+                    surface <- extension.surfaces,
+                    into: %{},
+                    do: {surface.key, Map.delete(extension, :surfaces)}
 
   # -- reading the registry ---------------------------------------------------
 
@@ -1588,6 +1632,25 @@ defmodule AshEnterprise.Surfaces do
   """
   @spec guides() :: [Surface.t()]
   def guides, do: Enum.filter(@sorted, & &1.journey)
+
+  @doc """
+  The surfaces each extension added (`AshEnterprise.Surfaces.Extension`):
+  `[{extension, [Surface.t()]}]`. The router gives each extension a live session of its
+  own.
+  """
+  @spec extensions() :: [{module(), [Surface.t()]}]
+  def extensions, do: unquote(Macro.escape(Enum.map(@extensions, &{&1.module, &1.surfaces})))
+
+  @doc "The extension that added `surface`, or `nil` for one of this application's own."
+  @spec extension(Surface.t()) :: module() | nil
+  def extension(%Surface{key: key}), do: extension_of()[key][:module]
+
+  @doc "The skin of the extension `surface` belongs to: `%{name:, theme:}`, or `nil`."
+  @spec skin(Surface.t() | nil) :: %{name: String.t(), theme: String.t()} | nil
+  def skin(nil), do: nil
+  def skin(%Surface{key: key}), do: extension_of()[key][:skin]
+
+  defp extension_of, do: @extension_of
 
   @doc """
   A registry label or blurb in the current process's Gettext locale. The texts
@@ -1688,19 +1751,29 @@ defmodule AshEnterprise.Surfaces do
   `record_match` the record satisfies — a Slack conversation opens in Slack,
   a Gmail thread in the Inbox — falling back to the first. The record may be a map
   of only the fields `record_match` reads (`AshEnterprise.Canonical.Calculations.OriginRef`
-  passes `%{external_system: source}`).
+  passes `%{external_system: source}`). A resource this application shows itself is
+  linked to its own surface, never to an extension's.
   """
   @spec record_surface(module(), map() | nil) :: Surface.t() | nil
   def record_surface(resource, record \\ nil)
 
-  def record_surface(resource, nil), do: resource |> for_resource() |> List.first()
+  def record_surface(resource, nil), do: resource |> linkable() |> List.first()
 
   def record_surface(resource, record) do
-    candidates = for_resource(resource)
+    candidates = linkable(resource)
 
     Enum.find(candidates, &(&1.record_match != [] and matches?(&1.record_match, record))) ||
       Enum.find(candidates, &(&1.record_match == [])) ||
       List.first(candidates)
+  end
+
+  defp linkable(resource) do
+    candidates = for_resource(resource)
+
+    case Enum.filter(candidates, &is_nil(extension(&1))) do
+      [] -> candidates
+      own -> own
+    end
   end
 
   @doc """
@@ -1766,12 +1839,35 @@ defmodule AshEnterprise.Surfaces do
   Whether `actor` may open `surface`: its door (`AshEnterprise.Surfaces.Doors`). A
   guide's door is its journey's audience (`AshEnterprise.Journeys.Audience`), the
   grant that lets a reader read its `AshEnterprise.Journeys.JourneyGuide`.
+
+  Both transports ask here. A surface that names a `flag` also needs it on for the
+  actor. An extension's surface over a resource this application already shows needs one
+  of this application's own surfaces over it open to the actor too: a few of those
+  resources have only a door in front of them (`AshEnterprise.Surfaces.Doors`), and a
+  second surface over one must not be a way around it.
   """
   @spec open?(Surface.t(), term()) :: boolean()
   def open?(%Surface{door: :guide, journey: {_module, id}}, actor),
     do: AshEnterprise.Journeys.Audience.admits?(Atom.to_string(id), actor)
 
-  def open?(%Surface{door: door}, actor), do: Doors.open?(door, actor)
+  def open?(%Surface{door: door} = surface, actor) do
+    Doors.open?(door, actor) and flag_on?(surface, actor) and
+      (is_nil(extension(surface)) or shown_already?(surface, actor))
+  end
+
+  defp flag_on?(%Surface{flag: nil}, _actor), do: true
+
+  defp flag_on?(%Surface{flag: flag}, actor),
+    do: Flags.enabled?(ActorContext.for_actor(actor), flag)
+
+  defp shown_already?(%Surface{resource: nil}, _actor), do: true
+
+  defp shown_already?(%Surface{resource: resource}, actor) do
+    case Enum.filter(@sorted, &(&1.resource == resource and is_nil(extension(&1)))) do
+      [] -> true
+      own -> Enum.any?(own, &open?(&1, actor))
+    end
+  end
 
   # -- ACP ---------------------------------------------------------------------
 

@@ -339,7 +339,7 @@ defmodule AshEnterprise.Acp.Commands do
     if Surfaces.open?(surface, actor) do
       surface_route(surface.key, rest, surface, tenant)
     else
-      {:error, "#{surface.label} is for #{Doors.audience(surface.door)}."}
+      {:error, Doors.refusal(surface)}
     end
   end
 
@@ -516,7 +516,7 @@ defmodule AshEnterprise.Acp.Commands do
         {A2ui.ActionItemsUI, []}
       )
     else
-      {:error, "#{surface.label} is for #{Doors.audience(surface.door)}."}
+      {:error, Doors.refusal(surface)}
     end
   end
 

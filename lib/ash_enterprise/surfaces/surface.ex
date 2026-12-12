@@ -8,7 +8,7 @@ defmodule AshEnterprise.Surfaces.Surface do
   | `label` | Human name, used in nav, the launcher and page headers |
   | `blurb` | One on-screen sentence (launcher card, page header) |
   | `description` | Model-facing: when the helper should pick this surface. `nil` means the helper may not host it |
-  | `group` | `:day`, `:operator`, `:org`, `:processes`, `:data`, `:mdm`, `:compliance`, `:judgments`, `:credentialing`, `:guides` or `:legacy` |
+  | `group` | `:day`, `:operator`, `:org`, `:processes`, `:data`, `:mdm`, `:compliance`, `:judgments`, `:credentialing`, `:guides` or `:legacy`, or a group an extension declares (`AshEnterprise.Surfaces.Extension`) |
   | `order` | Position within its group |
   | `icon` | Heroicon name for the launcher card |
   | `path` | The web route (`/app/...`) |
@@ -18,7 +18,8 @@ defmodule AshEnterprise.Surfaces.Surface do
   | `resource` | The Ash resource the surface is about |
   | `context` | The A2UI context on `ui` that selects one `resource` record for detail, or `nil` |
   | `record_match` | Attribute values a record must have to be *this* surface's, when several surfaces show the same resource (Inbox and Slack over `Conversation`); `[]` matches any |
-  | `door` | `:signed_in`, `:operator`, `:compliance`, `:lineage`, `:audit`, `:builder` (the builder capability, a grant), `:why` (the `ont_why` flag, which offers the page and never authorizes it), `:guide` (a guide's: its journey's audience) or `:model_map` (the builder capability *and* the `ont_model_map` flag); checked by `AshEnterprise.Surfaces.Doors` on web and ACP |
+  | `door` | `:signed_in`, `:operator`, `:compliance`, `:lineage`, `:audit`, `:builder` (the builder capability, a grant), `:why` (the `ont_why` flag, which offers the page and never authorizes it), `:guide` (a guide's: its journey's audience) or `:model_map` (the builder capability *and* the `ont_model_map` flag), or a door an extension declares; checked by `AshEnterprise.Surfaces.Doors` on web and ACP |
+  | `flag` | The feature flag (`AshEnterprise.Flags`) that must be on for the person, beside the door, or `nil`. An extension's flag that the catalogue does not declare does not compile |
   | `audience` | Who the surface is for, one or more of `:member` (anyone signed in, about their own day), `:reviewer` (decides or checks what others did), `:builder` (shapes processes, rules and mappings) and `:operator` (runs the platform). The launcher's views filter by it. Not a door: it never refuses anybody |
   | `searchable` | Attributes of `resource` that identify one record to a person, a business reference such as a licence number, or `:id` for a run id. `AshEnterprise.Surfaces.Search` looks a typed value up in them; `[]` keeps the surface out of search. Needs a `context`, since a hit opens in detail |
   | `acp` | `nil` or the ACP command spec, see below |
@@ -80,6 +81,7 @@ defmodule AshEnterprise.Surfaces.Surface do
     :acp,
     :renderer,
     :journey,
+    :flag,
     record_match: [],
     audience: [],
     searchable: [],
@@ -100,6 +102,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           | :why
           | :guide
           | :model_map
+          | (extension :: atom())
   @type group ::
           :day
           | :operator
@@ -112,6 +115,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           | :credentialing
           | :guides
           | :legacy
+          | (extension :: atom())
 
   @type t :: %__MODULE__{
           key: atom(),
@@ -129,6 +133,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           context: atom() | nil,
           record_match: keyword(),
           door: door(),
+          flag: String.t() | nil,
           audience: [audience(), ...],
           searchable: [atom()],
           query_in_url: boolean(),

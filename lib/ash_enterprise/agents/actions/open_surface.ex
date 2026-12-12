@@ -26,7 +26,7 @@ defmodule AshEnterprise.Agents.Actions.OpenSurface do
         if Surfaces.open?(surface, context.actor) do
           {:ok, text(surface)}
         else
-          {:error, DoorClosed.exception(label: surface.label, door: surface.door)}
+          {:error, DoorClosed.exception(surface: surface)}
         end
     end
   end

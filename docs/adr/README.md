@@ -124,7 +124,7 @@ change its status in the same commit.
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
 | [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted, not built (2026-12-03) |
-| [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted, not built (2026-12-04) |
+| [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted (2026-12-04), built in part (2026-12-12): surfaces and doors |
 | [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
 | [0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md) | UI elements for generated surfaces come from one permissive Lit foundation (default Vaadin core), chosen by probe; concepts are borrowed from OpenBridge and the enterprise systems | accepted, not built (2026-12-06) |
 | [0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md) | A work surface is a `layout` of two or three columns of existing components; five archetypes are compositions | accepted (2026-12-06) |
@@ -164,10 +164,11 @@ tools and the Cucumber Messages export. It amends 0065: a span links a journey s
 row is the proof.
 0087 is `accepted, not built (2026-12-03)`: the generic platform base moves into the public `ash_platform`
 package, the host declares its base, system actors and actor context through it, and no table moves.
-0088 is `accepted, not built (2026-12-04)`: each registry in this application that lists its own resources, domains,
-integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource where the
-entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change, with
-migrations staying with each host. None is converted yet.
+0088 is `accepted (2026-12-04)`, built in part: each registry in this application that lists its own resources,
+domains, integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource
+where the entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change,
+with migrations staying with each host. Built: surfaces, groups, menus and doors, with a skin
+(`AshEnterprise.Surfaces.Extension`). Not built: every other registry in its table.
 0089 is `accepted (2026-12-04)`: a mission is the goal-bound unit of agent work, a public `ash_agent` fragment binding
 a goal held as `ash_acceptance` criteria, an envelope, a write scope and an agent version, approved by a person. A
 done-condition decides when a run under it is done, agent runs become an `ash_acceptance` evidence source, the judge

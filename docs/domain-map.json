@@ -1351,7 +1351,8 @@
       "adrs": [
         5,
         33,
-        61
+        61,
+        88
       ],
       "terms": [
         {
@@ -1365,6 +1366,14 @@
         {
           "term": "client catalog",
           "definition": "A client-side catalog renders the payload."
+        },
+        {
+          "term": "door",
+          "definition": "Who may open a surface: one predicate over the actor's precomputed grants, asked by the web and by ACP before either opens it, and closed unless it is certainly open."
+        },
+        {
+          "term": "surface extension",
+          "definition": "A module that an application built on this one names in configuration to add surfaces, groups, menus, doors and a skin to the registry; it adds, and never changes what is there (ADR 0088)."
         }
       ],
       "edges": [

@@ -39,6 +39,12 @@ defmodule AshEnterprise.Surfaces.Doors do
       none (`AshEnterprise.Journeys.Audience`). `AshEnterprise.Surfaces.open?/2` checks
       it; on its own, without a journey, it admits nobody.
 
+  An extension (`AshEnterprise.Surfaces.Extension`) adds doors of its own and answers for
+  them. It cannot add one of the doors above: that does not compile, and these clauses
+  come first. Its answer is taken only when it is exactly `true`. A callback that is
+  missing, raises or answers something else leaves the door closed, and a door nobody
+  declared is closed.
+
   Reads the actor's precomputed `ActorContext` (attached once per request or
   ACP session); `ActorContext.for_actor/1` only builds one for an actor that
   arrives without it.
@@ -46,6 +52,15 @@ defmodule AshEnterprise.Surfaces.Doors do
 
   alias AshEnterprise.Flags
   alias AshEnterprise.Security.ActorContext
+  alias AshEnterprise.Surfaces.{Extensions, Surface}
+
+  require Extensions
+  require Logger
+
+  @built_in ~w(signed_in operator compliance lineage audit builder why guide model_map)a
+
+  # Which extension answers for each door it added.
+  @owners Extensions.door_owners!(Extensions.declared(), @built_in)
 
   @gates %{
     operator: AshEnterprise.Erasure.Scope,
@@ -54,8 +69,12 @@ defmodule AshEnterprise.Surfaces.Doors do
     audit: AshEnterprise.Audit.EventLog
   }
 
+  @doc "The doors this application declares, which no extension may declare."
+  @spec built_in() :: [Surface.door()]
+  def built_in, do: @built_in
+
   @doc "Whether `door` is open for `actor`."
-  @spec open?(AshEnterprise.Surfaces.Surface.door(), term()) :: boolean()
+  @spec open?(Surface.door(), term()) :: boolean()
   def open?(_door, nil), do: false
   def open?(:signed_in, _actor), do: true
   def open?(:why, actor), do: Flags.enabled?(ActorContext.for_actor(actor), "ont_why")
@@ -78,28 +97,69 @@ defmodule AshEnterprise.Surfaces.Doors do
     context.system? or grant.global? or grant.basic? or MapSet.size(grant.business_unit_ids) > 0
   end
 
-  def open?(_unknown, _actor), do: false
+  def open?(door, actor) do
+    case owner(door) do
+      # A door nobody declared.
+      nil -> false
+      extension -> ask(extension, door, actor)
+    end
+  end
+
+  # An extension's answer opens the door only when it is `true`. Anything that goes
+  # wrong while asking leaves it closed, so a fault in an extension shows nobody a page.
+  # Public for the test of an extension that has no `open?/2` at all.
+  @doc false
+  def ask(extension, door, actor) do
+    case extension.open?(door, actor) do
+      answer when is_boolean(answer) -> answer
+      other -> refuse(extension, door, "answered #{inspect(other)}, not a boolean")
+    end
+  rescue
+    error -> refuse(extension, door, Exception.format(:error, error, __STACKTRACE__))
+  catch
+    kind, reason -> refuse(extension, door, Exception.format(kind, reason, __STACKTRACE__))
+  end
+
+  defp refuse(extension, door, problem) do
+    Logger.error("The door #{inspect(door)} is closed: #{inspect(extension)}.open?/2 #{problem}")
+    false
+  end
+
+  # `[]` rather than `Map.get/2`, which warns in a build with no extension that an empty
+  # map has no doors.
+  defp owner(door), do: owners()[door]
+  defp owners, do: @owners
 
   @typedoc "What a closed door does: a redirect to the launcher with a message, or no route at all."
   @type closed ::
-          {:redirect, String.t(), (AshEnterprise.Surfaces.Surface.t() -> String.t())} | :no_route
+          {:redirect, String.t(), (Surface.t() -> String.t())} | :no_route
 
   @doc """
   What happens when `door` is closed: most doors redirect to the launcher with
   a flash naming who the surface is for. `:model_map` has no route for someone
   it is not for — it answers `:no_route`, and the transport answers 404 rather
-  than offering a page that is not theirs.
+  than offering a page that is not theirs. An extension's door redirects unless its
+  `c:AshEnterprise.Surfaces.Extension.closed/1` answers `:no_route`.
   """
-  @spec closed(AshEnterprise.Surfaces.Surface.door(), AshEnterprise.Surfaces.Surface.t()) ::
-          closed()
+  @spec closed(Surface.door(), Surface.t()) :: closed()
   def closed(:model_map, _surface), do: :no_route
 
-  def closed(_door, _surface),
-    do:
-      {:redirect, "/app", fn surface -> "#{surface.label} is for #{audience(surface.door)}." end}
+  def closed(door, _surface) do
+    if answer(door, :closed, :redirect) == :no_route,
+      do: :no_route,
+      else: {:redirect, "/app", &refusal/1}
+  end
+
+  @doc "The sentence a person gets at a closed surface: who it is for."
+  @spec refusal(Surface.t()) :: String.t()
+  def refusal(%Surface{flag: nil} = surface),
+    do: "#{surface.label} is for #{audience(surface.door)}."
+
+  def refusal(%Surface{} = surface),
+    do: "#{surface.label} is for #{audience(surface.door)} who have it turned on."
 
   @doc "Who a door admits, as the end of a sentence (`\"… is for <audience>.\"`)."
-  @spec audience(AshEnterprise.Surfaces.Surface.door()) :: String.t()
+  @spec audience(Surface.door()) :: String.t()
   def audience(:operator), do: "the platform operator"
   def audience(:compliance), do: "people with a compliance grant"
   def audience(:lineage), do: "people with a lineage grant"
@@ -108,5 +168,26 @@ defmodule AshEnterprise.Surfaces.Doors do
   def audience(:why), do: "people who have it turned on"
   def audience(:guide), do: "people who can open the surfaces it acts on"
   def audience(:model_map), do: "people with the builder capability and the flag on"
-  def audience(_door), do: "signed-in people"
+  def audience(:signed_in), do: "signed-in people"
+
+  def audience(door) do
+    case answer(door, :audience, nil) do
+      audience when is_binary(audience) -> audience
+      _none -> "the people it is open to"
+    end
+  end
+
+  # An extension's optional word on one of its doors, or `default`. Never a reason to
+  # fail: this runs while a refusal is being written.
+  defp answer(door, callback, default) do
+    extension = owner(door)
+
+    if extension && Code.ensure_loaded?(extension) && function_exported?(extension, callback, 1),
+      do: apply(extension, callback, [door]),
+      else: default
+  rescue
+    _error -> default
+  catch
+    _kind, _reason -> default
+  end
 end

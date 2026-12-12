@@ -17,6 +17,10 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
       (`AshEnterpriseWeb.SessionContext`). Pass it on:
       `<Layouts.app page={assigns[:page]}>`.
 
+    * `:skin` — the skin and default theme of the extension whose page this is
+      (`AshEnterprise.Surfaces.skin/1`), which the root layout writes on `<html>`; `nil`
+      on every page of this application's own.
+
   A closed door halts the mount and sends the person to the launcher with a
   flash naming who the surface is for. A closed door that has no route for
   whoever knocked (`AshEnterprise.Surfaces.Doors.closed/2` answers
@@ -58,7 +62,12 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
         context: SessionContext.for_actor(actor)
       }
 
-      {:cont, Phoenix.Component.assign(socket, surface: surface, page: page)}
+      {:cont,
+       Phoenix.Component.assign(socket,
+         surface: surface,
+         page: page,
+         skin: Surfaces.skin(surface)
+       )}
     else
       closed(socket, surface)
     end

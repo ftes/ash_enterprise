@@ -273,7 +273,9 @@ defmodule AshEnterpriseWeb.Router do
         AshEnterpriseWeb.Tour
       ] do
       scope "/", alias: false do
-        for surface <- AshEnterprise.Surfaces.generated() do
+        # An extension's are routed at the end of this file.
+        for surface <- AshEnterprise.Surfaces.generated(),
+            is_nil(AshEnterprise.Surfaces.extension(surface)) do
           live surface.path, surface.live
         end
 
@@ -725,5 +727,40 @@ defmodule AshEnterpriseWeb.Router do
         live "/canvas", CanvasLive
       end
     end
+  end
+
+  # --- Surfaces an application built on this one adds (ADR 0088) ----------------
+  #
+  # Each extension's surfaces, at their paths (AshEnterprise.Surfaces.Extension). One live
+  # session each, so entering or leaving an extension loads the page again and its skin
+  # goes with it. Every page here is a registry entry, so SurfaceDoor always has a door to
+  # check. Last in the file, and compared with every route above once the router is
+  # compiled: an extension never serves an address or a LiveView that is already served.
+  for {extension, surfaces} <- AshEnterprise.Surfaces.extensions() do
+    scope "/" do
+      pipe_through :browser
+
+      ash_authentication_live_session extension,
+        on_mount: [
+          {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
+          AshEnterpriseWeb.LiveLocale,
+          AshEnterpriseWeb.SurfaceDoor,
+          AshEnterpriseWeb.Tour
+        ] do
+        for surface <- surfaces do
+          live surface.path, surface.live, surface.live_action
+        end
+      end
+    end
+  end
+
+  @after_compile __MODULE__
+
+  @doc false
+  def __after_compile__(_env, _bytecode) do
+    AshEnterprise.Surfaces.Extensions.refuse_served!(
+      AshEnterprise.Surfaces.extensions(),
+      __routes__()
+    )
   end
 end
