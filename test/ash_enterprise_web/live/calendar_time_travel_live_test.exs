@@ -63,6 +63,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
 
     {:ok, view, html} = live(conn, week_path(DateTime.add(moved, -1, :minute)))
     assert html =~ "Your calendar as it was known on"
+    assert has_element?(view, "#context-as-of")
 
     model = bootstrap(view)
     window = model["query"]["table"]["window"]
@@ -93,6 +94,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
       live(sign_in(build_conn(), ctx.user), "/app/calendar?week=2030-03-18")
 
     refute html =~ "as it was known"
+    refute has_element?(live_view, "#context-as-of")
     assert days(bootstrap(live_view)) == [{"SYNTHETIC design review", "2030-03-20"}]
     render_async(live_view)
     assert has_element?(live_view, "#calendar-timeline-mark-0", "Moved: SYNTHETIC design review")

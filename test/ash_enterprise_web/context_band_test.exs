@@ -3,7 +3,9 @@ defmodule AshEnterpriseWeb.ContextBandTest do
   The context band in the app layout (`AshEnterpriseWeb.Layouts.context_band/1`) and what
   it is built from (`AshEnterpriseWeb.SessionContext`): the tenant, whom the person acts
   as, and the operator behind them when they act on someone else's behalf. A tenant or
-  operator that cannot be read is said to be unknown, never left blank.
+  operator that cannot be read is said to be unknown, never left blank. On a page read at
+  an instant it names the instant; the pages that are have their own tests
+  (`AshEnterpriseWeb.TimeTravelLiveTest`, `AshEnterpriseWeb.CalendarTimeTravelLiveTest`).
   """
 
   use AshEnterpriseWeb.ConnCase, async: false
@@ -22,7 +24,8 @@ defmodule AshEnterpriseWeb.ContextBandTest do
     |> Plug.Conn.put_session("user_token", token)
   end
 
-  defp band(context), do: render_component(&Layouts.context_band/1, context: context)
+  defp band(context, assigns \\ []),
+    do: render_component(&Layouts.context_band/1, [context: context] ++ assigns)
 
   defp text(html, selector),
     do: html |> LazyHTML.from_fragment() |> LazyHTML.query(selector) |> LazyHTML.text()
@@ -40,6 +43,25 @@ defmodule AshEnterpriseWeb.ContextBandTest do
         assert has_element?(view, "#context-identity", "Signed in as"), path
         assert has_element?(view, "#context-identity", ctx.email), path
         refute has_element?(view, "#context-impersonation"), path
+      end
+    end
+
+    test "a page that reads now does not call its records old, whatever the address says", %{
+      conn: conn
+    } do
+      ctx = tenant!()
+
+      for path <- ~w(/app /app/today /app/teams /app/calendar /app/time-travel) do
+        {:ok, view, _html} = live(sign_in(conn, ctx.user), path)
+        refute has_element?(view, "#context-as-of"), path
+      end
+
+      # These ignore `?as_of=`, so the band must not repeat it.
+      for path <- ~w(/app/today /app/teams /app/time-travel) do
+        {:ok, view, _html} =
+          live(sign_in(conn, ctx.user), path <> "?as_of=2026-03-04T05:06:07Z")
+
+        refute has_element?(view, "#context-as-of"), path
       end
     end
 
@@ -104,6 +126,19 @@ defmodule AshEnterpriseWeb.ContextBandTest do
   end
 
   describe "context_band/1" do
+    test "names the instant the page reads at, with its year and zone" do
+      context = %{tenant: :none, identity: "ines@example.com", impersonator: nil}
+      at = ~U[2025-03-04 05:06:07.123456Z]
+      html = band(context, as_of: at)
+
+      assert text(html, "#context-as-of dt") == "As of"
+      assert text(html, "#context-as-of time") =~ AshEnterprise.Platform.LocalTime.dated(at)
+      assert text(html, "#context-as-of time") =~ "2025-03-04"
+      assert html =~ ~s(datetime="2025-03-04T05:06:07.123456Z")
+
+      refute band(context) =~ "context-as-of"
+    end
+
     test "renders the tenant and identity" do
       html =
         band(%{
@@ -160,6 +195,36 @@ defmodule AshEnterpriseWeb.ContextBandTest do
     test "an actor with no email is described, not left blank" do
       html = band(%{tenant: :none, identity: nil, impersonator: nil})
       assert text(html, "#context-identity") =~ "an actor with no email"
+    end
+  end
+
+  describe "the rail" do
+    defp page(assigns) do
+      base = [flash: %{}, inner_block: [%{inner_block: fn _, _ -> "The page." end}]]
+      LazyHTML.from_fragment(render_component(&Layouts.app/1, base ++ assigns))
+    end
+
+    test "a page without one is laid out as before" do
+      html = page([])
+
+      assert LazyHTML.attribute(LazyHTML.query(html, "main"), "class") == [
+               "px-4 py-10 sm:px-6 lg:px-8"
+             ]
+
+      assert Enum.empty?(LazyHTML.query(html, "#page-rail"))
+    end
+
+    test "a page with one has it beside its content, as a named landmark" do
+      html = page(rail: [%{inner_block: fn _, _ -> "Elsewhere." end}])
+
+      assert html |> LazyHTML.query("main > nav#page-rail") |> LazyHTML.text() =~ "Elsewhere."
+
+      assert LazyHTML.attribute(LazyHTML.query(html, "#page-rail"), "aria-label") == [
+               "Related pages"
+             ]
+
+      assert html |> LazyHTML.query("main > nav#page-rail + div") |> LazyHTML.text() =~
+               "The page."
     end
   end
 end

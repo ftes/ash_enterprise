@@ -252,7 +252,7 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
 
   def render(%{live_action: :person} = assigns) do
     ~H"""
-    <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-5xl">
+    <Layouts.app flash={@flash} page={assigns[:page]} as_of={@as_of} width="max-w-5xl">
       <div :if={assigns[:history]} class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -331,7 +331,7 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
 
   def render(%{live_action: :facts} = assigns) do
     ~H"""
-    <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-5xl">
+    <Layouts.app flash={@flash} page={assigns[:page]} as_of={@as_of} width="max-w-5xl">
       <div :if={assigns[:subject]} class="space-y-6">
         <div>
           <.link navigate={~p"/app/time-travel"} class="text-sm underline">Time travel</.link>

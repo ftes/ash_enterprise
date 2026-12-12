@@ -105,6 +105,11 @@ defmodule AshEnterprise.Platform.LocalTime do
   def stamp(nil), do: "never"
   def stamp(%DateTime{} = datetime), do: "#{day(datetime)} #{time(datetime)}"
 
+  @doc "`2026-10-12 09:30 UTC`, in the display zone: an instant that may be in another year."
+  @spec dated(DateTime.t()) :: String.t()
+  def dated(%DateTime{} = datetime),
+    do: datetime |> to_local() |> Calendar.strftime("%Y-%m-%d %H:%M %Z")
+
   @doc """
   How long ago, coarsely: `just now`, `12 min ago`, `3 h ago`, `2 d ago`.
   Relative to the real clock; nil reads `never`.

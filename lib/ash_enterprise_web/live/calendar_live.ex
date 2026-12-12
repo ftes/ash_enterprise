@@ -110,7 +110,12 @@ defmodule AshEnterpriseWeb.DailyLive.Calendar do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-7xl">
+    <Layouts.app
+      flash={@flash}
+      page={assigns[:page]}
+      as_of={@ash_a2ui_as_of}
+      width="max-w-7xl"
+    >
       <div :if={@week} class="space-y-3">
         <.status_message id="calendar-as-of" show={@ash_a2ui_as_of != nil} kind={:warning}>
           Your calendar as it was known on {LocalTime.stamp(@ash_a2ui_as_of)}. Who was invited, and

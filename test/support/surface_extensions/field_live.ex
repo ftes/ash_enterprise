@@ -7,9 +7,13 @@ defmodule AshEnterpriseWeb.Test.FieldLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={@page}>
+      <:rail>
+        <ul class="space-y-2">
+          <li><.link id="field-teams" navigate="/field/teams">Field teams</.link></li>
+          <li><.link id="field-leave" navigate={~p"/app"}>All apps</.link></li>
+        </ul>
+      </:rail>
       <p id="field-page">{@surface.label}</p>
-      <p><.link id="field-teams" navigate="/field/teams">Field teams</.link></p>
-      <p><.link id="field-leave" navigate={~p"/app"}>All apps</.link></p>
     </Layouts.app>
     """
   end

@@ -410,7 +410,12 @@ defmodule AshEnterpriseWeb.A2uiLive do
 
     def render(%{ash_a2ui_as_of: %DateTime{}} = assigns) do
       ~H"""
-      <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-7xl">
+      <Layouts.app
+        flash={@flash}
+        page={assigns[:page]}
+        as_of={@ash_a2ui_as_of}
+        width="max-w-7xl"
+      >
         <.status_message id="golden-as-of" kind={:warning}>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <span>
