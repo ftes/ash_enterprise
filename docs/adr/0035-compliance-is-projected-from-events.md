@@ -91,6 +91,22 @@ layered:
 * the **reversal** is recorded below — the policy gap closes when the package
   ships resource macros, and the door keeps working unchanged.
 
+### Amendment, 2026-12-13 — whose rows a read returns
+
+The door asks whether someone may look at compliance. It does not ask at whose, and nothing else did: the fourteen
+resources carry an `organization_id` and no multitenancy, so a page over the plain `:read` listed every tenant's rows to
+anyone the door let in. `:for_organization` takes the tenant as an argument, and a surface names a read action and
+cannot give it one.
+
+The scope is now on the resources. `ash_compliance` puts one read policy on each, and this application answers the one
+thing it asks, which organization an actor reads in (`AshEnterprise.Compliance.ReadScope`, named by
+`config :ash_compliance, read_scope:`). Every authorized read is filtered to that organization's rows and the shared
+ones, the catalogs, controls, profiles, mappings and rule sets whose `organization_id` is nil. Machinery reads with
+`authorize?: false`, as it did. The grant is still the door's to check; that half of the envelope stands.
+
+The compliance event log, which this application owns, is kept to the reader's tenant by a policy beside its grants
+(`AshEnterprise.Security.Checks.OwnTenantRow`).
+
 ## Consequences
 
 **Easy:** replaying any finding (delete the projection, re-fold the events,

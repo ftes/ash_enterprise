@@ -102,6 +102,12 @@ defmodule AshEnterprise.Forecast.ForecastSpec do
     bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
+
+    # Any person reads these, with no grant, so nothing else bounds a call that names no
+    # tenant: the spec is the reader's tenant's.
+    policy action_type([:read, :update]) do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+    end
   end
 
   actions do

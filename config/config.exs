@@ -273,7 +273,11 @@ config :ash_compliance,
   # Where evidence older than the hot window lives (`AshEnterprise.Audit.Retention`).
   # Every read of evidence for a period (the freshness sweep, the audit package) takes
   # the hot table and this archive together.
-  evidence_archive: AshEnterprise.Audit.ArchivedEvidence
+  evidence_archive: AshEnterprise.Audit.ArchivedEvidence,
+  # Whose rows an actor reads. The resources carry an `organization_id` and no
+  # multitenancy (a catalog or rule set may be every organization's), so without this a
+  # plain read returns every organization's rows.
+  read_scope: AshEnterprise.Compliance.ReadScope
 
 # The projector engine: one config for the repo it drains against, the PubSub
 # server wake-ups broadcast on, the event log it scans, and the projectors it

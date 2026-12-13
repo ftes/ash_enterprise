@@ -156,12 +156,16 @@ defmodule AshEnterprise.Security.Privilege do
   # tenant role's `:global` read would let it call `activate` directly, past the governed
   # act's four-eyes approval. The governed act reaches it through
   # `AshEnterprise.Security.Checks.GovernedCall`, which needs no role.
+  #
+  # A provider's webhook deliveries (ADR 0063) name no tenant, only the provider's id for
+  # what changed, and that can be any tenant's.
   @operator_only [
     "AshEnterprise.Credentialing.RegistryApi",
     "AshEnterprise.Erasure.Key",
     "AshEnterprise.Erasure.PersonErasure",
     "AshEnterprise.Erasure.Scope",
-    "AshEnterprise.Ingestion.SourceObject"
+    "AshEnterprise.Ingestion.SourceObject",
+    "AshEnterprise.Integration.Operations.Delivery"
   ]
 
   @doc """

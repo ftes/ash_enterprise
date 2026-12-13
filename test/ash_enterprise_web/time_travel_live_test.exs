@@ -175,6 +175,7 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
           value: value,
           holds: value == "yes",
           grade: :grant,
+          scope: %{"organization" => ctx.tenant},
           admission_id: Ash.UUID.generate(),
           effective_at: at
         })

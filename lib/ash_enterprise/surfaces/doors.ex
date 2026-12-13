@@ -11,7 +11,9 @@ defmodule AshEnterprise.Surfaces.Doors do
   so, instead of looking at an empty table — and, for the compliance
   surfaces, because the foreign `ash_compliance` resources cannot carry this
   application's policy block (ADR 0035), so the door *is* where the grant
-  those policies would check gets checked.
+  those policies would check gets checked. Which tenant's rows they show is
+  not the door's: it is their read policy's
+  (`AshEnterprise.Compliance.ReadScope`).
 
     * `:signed_in` — any actor.
     * `:operator` — a read grant on erasure scopes, whose privileges are

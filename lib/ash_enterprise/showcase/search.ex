@@ -112,7 +112,7 @@ defmodule AshEnterprise.Showcase.Search do
   @spec seed!(map(), map()) :: %{facts: non_neg_integer()}
   def seed!(organization, coordinator) do
     DemoTenant.ensure_demo!(organization, "seed the search beat in")
-    admit_facts!()
+    admit_facts!(organization.id)
     grant_reading!(organization.id, coordinator)
     %{facts: Enum.sum(for {_id, _name, _city, scan} <- @clinicians, do: 1 + facts_of(scan))}
   end
@@ -120,20 +120,22 @@ defmodule AshEnterprise.Showcase.Search do
   defp facts_of(:not_assessed), do: 0
   defp facts_of(_known), do: 1
 
-  defp admit_facts! do
+  defp admit_facts!(tenant) do
     for {id, _name, city, scan} <- @clinicians do
-      admit!(id, "city", city, true)
+      admit!(tenant, id, "city", city, true)
 
       case scan do
-        :legible -> admit!(id, question_id(), true, true)
-        :illegible -> admit!(id, question_id(), false, false)
-        :expired -> admit!(id, question_id(), true, true, valid_until: @expired)
+        :legible -> admit!(tenant, id, question_id(), true, true)
+        :illegible -> admit!(tenant, id, question_id(), false, false)
+        :expired -> admit!(tenant, id, question_id(), true, true, valid_until: @expired)
         :not_assessed -> :ok
       end
     end
   end
 
-  defp admit!(id, predicate, value, holds, opts \\ []) do
+  # The scope says whose the fact is: nothing else on it does, and a fact of no tenant is
+  # nobody's to read (`AshEnterprise.Security.Checks.OwnTenantRow`).
+  defp admit!(tenant, id, predicate, value, holds, opts \\ []) do
     {:ok, _outcome} =
       Materialiser.materialise(%{
         result: :admitted,
@@ -142,7 +144,7 @@ defmodule AshEnterprise.Showcase.Search do
         value: value,
         holds: holds,
         grade: :grant,
-        scope: nil,
+        scope: %{"organization" => tenant},
         valid_until: opts[:valid_until],
         id: Ash.UUID.generate()
       })

@@ -3,9 +3,10 @@ defmodule AshEnterprise.Attention.Sources.Findings do
   The compliance findings of the reader's tenant (`AshCompliance.Resources.Finding`), behind
   the compliance door.
 
-  The resource is the package's, so it carries neither this application's policies nor its
-  tenancy (ADR 0035): the door (`AshEnterprise.Surfaces.Doors`, `:compliance`) is what
-  protects it, and this read names the tenant itself. The door comes first. Someone it
+  The resource is the package's, so it does not carry this application's grants (ADR 0035):
+  the door (`AshEnterprise.Surfaces.Doors`, `:compliance`) says who may look. Whose findings
+  a reader gets is the resource's own read policy (`AshEnterprise.Compliance.ReadScope`),
+  and this read names the tenant as well. The door comes first. Someone it
   refuses is told nothing, not that findings exist, nor that there was something they may not
   see, nor that a read failed.
 

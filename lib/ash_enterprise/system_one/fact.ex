@@ -118,5 +118,11 @@ defmodule AshEnterprise.SystemOne.Fact do
     policy action_type(:read) do
       authorize_if AshPlatform.Security.Checks.RoleGrant
     end
+
+    # The table carries no organization, so a `:global` grant alone would reach every
+    # tenant's facts. Beside the grant: the fact is the reader's tenant's.
+    policy action_type(:read) do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+    end
   end
 end

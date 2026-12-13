@@ -2011,19 +2011,19 @@ msgid "Caution"
 msgstr "Prudence"
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/findings.ex:129
+#: lib/ash_enterprise/attention/sources/findings.ex:130
 #, elixir-autogen, elixir-format
 msgid "Compliance findings could not be read. Whether a control is met is not known."
 msgstr "Les constats de conformité n’ont pas pu être lus. On ne sait pas si un contrôle est respecté."
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/findings.ex:119
+#: lib/ash_enterprise/attention/sources/findings.ex:120
 #, elixir-autogen, elixir-format
 msgid "Control %{control} is met again"
 msgstr "Le contrôle %{control} est de nouveau respecté"
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/findings.ex:116
+#: lib/ash_enterprise/attention/sources/findings.ex:117
 #, elixir-autogen, elixir-format
 msgid "Control %{control} is not met"
 msgstr "Le contrôle %{control} n’est pas respecté"
@@ -2041,7 +2041,7 @@ msgid "More agent runs wait than the %{count} listed."
 msgstr "D’autres exécutions d’agent attendent, en plus des %{count} affichées."
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/findings.ex:133
+#: lib/ash_enterprise/attention/sources/findings.ex:134
 #, elixir-autogen, elixir-format
 msgid "More compliance findings are open than the %{count} listed."
 msgstr "D’autres constats de conformité sont ouverts, en plus des %{count} affichés."
@@ -2071,7 +2071,7 @@ msgid "What needs someone, worst first: at most the 100 worst from each source, 
 msgstr "Ce qui demande quelqu’un, le plus grave d’abord : au plus les 100 cas les plus graves de chaque source, et ce qui n’a pas pu être lu."
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/findings.ex:122
+#: lib/ash_enterprise/attention/sources/findings.ex:123
 #, elixir-autogen, elixir-format
 msgid "Whether control %{control} is met is not known"
 msgstr "On ne sait pas si le contrôle %{control} est respecté"

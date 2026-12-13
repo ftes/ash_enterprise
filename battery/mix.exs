@@ -58,7 +58,7 @@ defmodule AshEnterpriseBattery.MixProject do
       # lives at a ref, and the pins-match check compares the options too.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       ref: "ffdaa624775017b6e44c519d5df59e1b6cef29c5",
        override: true},
       # --- Business processes and the decisions they route on -----------------
       # NOTE: ash_decisions brings boxic_dmn, which shells out to `xmllint`:

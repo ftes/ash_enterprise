@@ -24,8 +24,8 @@ defmodule AshEnterprise.Attention do
       shorter, or calmer, without saying why (`AshEnterprise.Attention.Reading`).
     * **Unknown is never a pass.** A state that means "not known" is `:blocked`, and so is a
       state this reads for the first time (`AshEnterprise.Attention.Scale.blocked?/1`).
-    * **A closed door is silence.** The compliance findings carry no policies of their own;
-      a door guards them (ADR 0035). To a person it refuses, they contribute nothing: no
+    * **A closed door is silence.** A finding's own policy says whose it is, not who may
+      look at compliance; a door says that (ADR 0035). To a person it refuses, they contribute nothing: no
       item, no count, no severity, and no word that there was something to refuse.
     * **The order is total.** Severity, then active before resolved, then unacknowledged
       first, then newest, then the item's id, so the same items always come in the same

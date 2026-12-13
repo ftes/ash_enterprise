@@ -455,10 +455,12 @@ defmodule AshEnterprise.MixProject do
       # projector engine) arrives transitively through `ash_compliance` and is
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
-      # Pinned by ref — publish to Hex, then bump.
+      # Pinned by ref — publish to Hex, then bump. The ref is the head of the branch
+      # that adds `AshCompliance.ReadScope`, which `AshEnterprise.Compliance.ReadScope`
+      # answers (lukegalea/ash_compliance#63, not merged yet): move it to the merge commit.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       ref: "ffdaa624775017b6e44c519d5df59e1b6cef29c5",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------

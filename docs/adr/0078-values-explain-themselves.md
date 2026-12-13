@@ -457,12 +457,13 @@ A token gives nobody a right. It means an address can be asked about, and then t
 the resource's public primary read. That is only safe where the row policies decide who reads a row, so these are left
 out (`AshEnterprise.Provenance.Registry.left_out/0`):
 
-- **No row policies.** The compliance records are protected by a grant checked at the door
-  ([ADR 0035](0035-compliance-is-projected-from-events.md)), and an address has no door of its own. The legacy twins and the event
-  projections' bookkeeping have no policies either.
-- **In no tenant.** A grant on a table with no organization reaches every tenant's rows. Accounts, organizations, model
-  calls, outbound deliveries, erasure scopes and the rest of the untenanted tables are left out for that. A trace can
-  still name a model call as `model_call:<id>`; that reference is not an address.
+- **No grant on the row.** The compliance records say whose they are, and the grant to look at them is checked at the door
+  ([ADR 0035](0035-compliance-is-projected-from-events.md), amended 2026-12-13); an address has no door of its own. The
+  legacy twins and the event projections' bookkeeping have no policies at all.
+- **In no tenant.** A grant on a table with no organization reaches every tenant's rows. (Since 2026-12-13 accounts and
+  organizations are kept to the reader's tenant by a policy beside the grant; they have no explainer.) Accounts,
+  organizations, model calls, outbound deliveries, erasure scopes and the rest of the untenanted tables are left out for
+  that. A trace can still name a model call as `model_call:<id>`; that reference is not an address.
 - **A credential.** API keys, tokens and linked identities.
 - **No stored row.** What is computed for one request, or only runs actions.
 

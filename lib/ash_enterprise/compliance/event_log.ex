@@ -100,6 +100,12 @@ defmodule AshEnterprise.Compliance.EventLog do
     policy always() do
       authorize_if AshPlatform.Security.Checks.RoleGrant
     end
+
+    # The log has an `organization_id` and no multitenancy, so a `:global` grant alone
+    # reads every tenant's events. Beside the grant: the event is the reader's tenant's.
+    policy action_type(:read) do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+    end
   end
 
   changes do

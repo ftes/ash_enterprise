@@ -17,7 +17,7 @@ defmodule AshEnterprise.Provenance.Registry do
   the reader, through the resource's public primary read.
 
   That is only safe where the row policies decide who reads a row. So a resource is
-  left out (`left_out/0`) when nothing but a door protects it, when its rows are in no
+  left out (`left_out/0`) when only a door asks for the grant to read it, when its rows are in no
   tenant and carry something of one, or when there is no row to read. `tenancy/1` says,
   for the few that are registered and in no tenant, why that is safe.
 
@@ -179,7 +179,7 @@ defmodule AshEnterprise.Provenance.Registry do
   # Who may not be asked about, and why. The walk refuses an address for any of these
   # the way it refuses a token nobody declared.
   @left_out [
-    {"No row policies: a grant checked at the door is all that protects it (ADR 0035).",
+    {"No grant on the row: its policy says whose it is, and only a door asks who may look (ADR 0035).",
      [
        AshCompliance.Resources.Catalog,
        AshCompliance.Resources.CatalogVersion,
@@ -190,6 +190,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshCompliance.Resources.EvidenceArtifact,
        AshCompliance.Resources.Finding,
        AshCompliance.Resources.PolicyBundle,
+       AshCompliance.Resources.PolicyOverride,
        AshCompliance.Resources.Profile,
        AshCompliance.Resources.ProfileRevision,
        AshCompliance.Resources.RuleSetRevision,
@@ -205,15 +206,11 @@ defmodule AshEnterprise.Provenance.Registry do
      ]},
     {"In no tenant: a grant on it reaches every tenant's rows, and a row does not say whose it is.",
      [
-       AshCompliance.Resources.PolicyOverride,
        AshEnterprise.AI.ModelCall,
-       AshEnterprise.Accounts.Organization,
        AshEnterprise.Accounts.SignInLockout,
-       AshEnterprise.Accounts.User,
        AshEnterprise.Audit.ArchiveRun,
        AshEnterprise.Audit.ArchivedEvidence,
        AshEnterprise.Audit.ExportCursor,
-       AshEnterprise.Compliance.EventLog,
        AshEnterprise.Erasure.Scope,
        AshEnterprise.Integration.Operations.Delivery,
        AshEnterprise.Integration.ProjectionCursor,
@@ -222,6 +219,12 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Security.AuthenticationEvent,
        AshEnterprise.Security.BreakGlassSession,
        AshEnterprise.SystemOne.StandingHead
+     ]},
+    {"In no tenant: its own policy keeps it to the reader's, but no explainer answers for it.",
+     [
+       AshEnterprise.Accounts.Organization,
+       AshEnterprise.Accounts.User,
+       AshEnterprise.Compliance.EventLog
      ]},
     {"For people only: an address can be asked about by an agent's lookup, and no model is given a comment.",
      [

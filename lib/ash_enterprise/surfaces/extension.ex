@@ -101,7 +101,7 @@ defmodule AshEnterprise.Surfaces.Extension do
   never queries: it runs for every surface each time a menu is drawn.
 
   A door does not protect rows. Each resource's policies do that, whatever the door
-  says. Because a few resources here have only a door in front of them (the compliance
+  says. Because the grant on a few resources here is checked only at a door (the compliance
   records, ADR 0035), an extension's surface over a resource this application already
   shows also needs one of this application's own surfaces over it to be open to the
   person.

@@ -1981,17 +1981,17 @@ msgstr ""
 msgid "Caution"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/findings.ex:129
+#: lib/ash_enterprise/attention/sources/findings.ex:130
 #, elixir-autogen, elixir-format
 msgid "Compliance findings could not be read. Whether a control is met is not known."
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/findings.ex:119
+#: lib/ash_enterprise/attention/sources/findings.ex:120
 #, elixir-autogen, elixir-format
 msgid "Control %{control} is met again"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/findings.ex:116
+#: lib/ash_enterprise/attention/sources/findings.ex:117
 #, elixir-autogen, elixir-format
 msgid "Control %{control} is not met"
 msgstr ""
@@ -2006,7 +2006,7 @@ msgstr ""
 msgid "More agent runs wait than the %{count} listed."
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/findings.ex:133
+#: lib/ash_enterprise/attention/sources/findings.ex:134
 #, elixir-autogen, elixir-format
 msgid "More compliance findings are open than the %{count} listed."
 msgstr ""
@@ -2031,7 +2031,7 @@ msgstr ""
 msgid "What needs someone, worst first: at most the 100 worst from each source, and what could not be read."
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/findings.ex:122
+#: lib/ash_enterprise/attention/sources/findings.ex:123
 #, elixir-autogen, elixir-format
 msgid "Whether control %{control} is met is not known"
 msgstr ""

@@ -1866,7 +1866,7 @@ defmodule AshEnterprise.Surfaces do
   Both transports ask here. A surface that names a `flag` also needs it on for the
   actor. An extension's surface over a resource this application already shows needs one
   of this application's own surfaces over it open to the actor too: a few of those
-  resources have only a door in front of them (`AshEnterprise.Surfaces.Doors`), and a
+  resources ask for the grant only at a door (`AshEnterprise.Surfaces.Doors`), and a
   second surface over one must not be a way around it.
   """
   @spec open?(Surface.t(), term()) :: boolean()
@@ -1898,7 +1898,7 @@ defmodule AshEnterprise.Surfaces do
   (`AshEnterprise.Provenance.Walk`).
 
   True when no surface shows the resource, and otherwise when the door of at least one
-  of them is open to the actor. A few resources have only a door in front of them, so
+  of them is open to the actor. A few resources ask for the grant only at a door, so
   another way in has to ask it too. This application's own surfaces decide when there
   are any, as in `open?/2`. A surface's `flag` is not asked: it offers a page and
   protects nothing.

@@ -86,7 +86,7 @@ defmodule AshEnterprise.Provenance.ReachTest do
       end
     end
 
-    test "a resource with no row policies, whose door is all there is, has no address" do
+    test "a resource whose grant only a door asks for has no address" do
       for resource <- [
             AshCompliance.Resources.Finding,
             AshCompliance.Resources.ComplianceEvaluation,

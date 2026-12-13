@@ -21,8 +21,8 @@ defmodule AshEnterprise.Provenance.Walk do
     labels, addresses and gaps; the walk never lets a target resource's own
     Forbidden or NotFound escape.
 
-  * **A door stays a door.** A few resources are protected by the door in front of
-    their surfaces and by nothing on the row (ADR 0035). Those are not registered
+  * **A door stays a door.** On a few resources the door in front of their surfaces
+    is all that asks for a grant; the row says only whose it is (ADR 0035). Those are not registered
     (`AshEnterprise.Provenance.Registry.left_out/0`), and the walk asks the door too
     (`AshEnterprise.Surfaces.shown_to?/2`), from the reader's precomputed context and
     before any read.

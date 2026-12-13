@@ -57,9 +57,9 @@ context band on every page carries the badge.
   it has a part in. The badge then says that not everything could be read, or that the answer is not known. A
   severity or a state a source has that this does not know reads as critical and as blocked. A refused read is an
   error and not an empty list.
-- **A source behind a door is silent to whom the door refuses.** The compliance findings carry no policies of their
-  own ([ADR 0035](0035-compliance-is-projected-from-events.md)), so the door is asked first, and the read names the
-  tenant.
+- **A source behind a door is silent to whom the door refuses.** A compliance finding's own policy says whose
+  it is and not who may look ([ADR 0035](0035-compliance-is-projected-from-events.md), amended 2026-12-13), so the door
+  is asked first, and the read names the tenant.
 - **A bound, and it is stated.** Each source gives its 100 worst, sorted in the database; one that had more adds an
   item that says so, and the badge says "more than". The order is total: after newest comes the item's id.
 - **A run that waits on its own tool calls is not an item.** It goes on by itself, and the approval or the question
