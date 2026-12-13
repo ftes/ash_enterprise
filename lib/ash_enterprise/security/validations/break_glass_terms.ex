@@ -10,13 +10,13 @@ defmodule AshEnterprise.Security.Validations.BreakGlassTerms do
 
   The reason's length is the attribute's constraint. A subject or an approver who is not in
   the operator's organization is not looked at here: the base refuses them as it refuses
-  nobody's id (`AshEnterprise.Platform.Changes.OwnTenantReferences`).
+  nobody's id (`AshPlatform.Changes.OwnTenantReferences`).
   """
   use Ash.Resource.Validation
 
   alias AshEnterprise.Accounts.User
-  alias AshEnterprise.Platform.Changes.OwnTenantReferences
   alias AshEnterprise.Security.BreakGlassSession
+  alias AshPlatform.Changes.OwnTenantReferences
 
   @impl true
   def validate(changeset, _opts, context) do

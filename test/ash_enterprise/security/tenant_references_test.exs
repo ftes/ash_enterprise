@@ -1,7 +1,7 @@
 defmodule AshEnterprise.Security.TenantReferencesTest do
   @moduledoc """
   A person refers only to rows of their own organization
-  (`AshEnterprise.Platform.Changes.OwnTenantReferences`): an administrator, whose grants are
+  (`AshPlatform.Changes.OwnTenantReferences`): an administrator, whose grants are
   `:global`, writes through the ordinary authorized action and names a row of another
   organization, which is refused in the words an id that is nobody's gets.
 
@@ -38,6 +38,8 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     UserRole
   }
 
+  alias AshEnterprise.Process.Resolver
+  alias AshPlatform.Changes.OwnTenantReferences
   alias AshPlatform.Security.ActionReach
 
   setup do
@@ -332,6 +334,55 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     end
   end
 
+  # Every tenant runs the platform organization's process and decision definitions.
+  describe "a definition" do
+    setup do
+      platform = Seeder.seed_platform_organization()
+      Resolver.forget_platform_tenant()
+      on_exit(&Resolver.forget_platform_tenant/0)
+      %{platform: platform.id}
+    end
+
+    test "of the platform organization is everybody's, another organization's is not", ctx do
+      for definition <- [AshEnterprise.Bpmn.Definition, AshEnterprise.Decisions.Definition] do
+        referring =
+          for resource <- platform_resources(),
+              {column, ^definition} <- TenantReferences.references(resource),
+              do: {resource, column}
+
+        assert referring != []
+
+        key = "shared-#{System.unique_integer([:positive])}"
+
+        [baseline, ours, theirs] =
+          for tenant <- [ctx.platform, ctx.ours.tenant, ctx.theirs.tenant] do
+            create!(
+              definition,
+              :create,
+              %{key: key, name: key, xml: "<definitions/>"},
+              system(tenant)
+            ).id
+          end
+
+        for {resource, column} <- referring do
+          refers? = fn id ->
+            resource
+            |> Ash.Changeset.new()
+            |> Ash.Changeset.set_tenant(ctx.ours.tenant)
+            |> Ash.Changeset.force_change_attribute(column, id)
+            |> OwnTenantReferences.refers_within_tenant?(column, ctx.ours.admin)
+          end
+
+          assert Enum.map([baseline, ours, theirs, Ash.UUID.generate()], refers?) ==
+                   [true, true, false, false],
+                 "#{inspect(resource)}.#{column}"
+        end
+      end
+    end
+
+    defp system(tenant), do: [actor: SystemActor.process(), tenant: tenant]
+  end
+
   describe "a document in the evidence store" do
     test "of another organization is not read through a record of one's own", ctx do
       [our_version, their_version] =
@@ -509,7 +560,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     carrying = fn resource ->
       Enum.any?(
         Info.changes(resource),
-        &match?(%{change: {AshEnterprise.Platform.Changes.OwnTenantReferences, _}}, &1)
+        &match?(%{change: {OwnTenantReferences, _}}, &1)
       )
     end
 
@@ -529,7 +580,9 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
   defp platform_resources do
     for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
         resource <- Ash.Domain.Info.resources(domain),
-        TenantReferences in Spark.extensions(resource),
+        AshPlatform.SystemAttributes in Spark.extensions(resource),
+        # It writes no row: each write is an action of its source, which carries the check.
+        AshStrangler.Facade not in Spark.extensions(resource),
         uniq: true,
         do: resource
   end

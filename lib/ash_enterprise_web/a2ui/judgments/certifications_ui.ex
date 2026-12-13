@@ -7,8 +7,6 @@ defmodule AshEnterpriseWeb.A2ui.Judgments.CertificationsUI do
   same click. Served at
   `/app/judgments/certifications`.
   """
-  # GAP: the package's revoke action has no tone (lukegalea/ash_judgments#67), so its
-  # button is drawn as any other until that pin moves.
   use AshJudgments.A2ui.Certifications,
     resource: AshEnterprise.SystemOne.BandTableCertification,
     revoke_action: :revoke_now

@@ -19,6 +19,7 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
   alias AshEnterprise.Test.Quality.BandTables
   alias AshEnterpriseWeb.A2ui.Judgments.FactsUI
   alias AshEnterpriseWeb.A2ui.UserUI
+  alias AshPlatform.Changes.OwnTenantReferences
 
   setup do
     ours = tenant()
@@ -183,6 +184,21 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
       assert nil == Ash.get!(User, person.id, actor: operator, not_found_error?: false)
       assert {:error, %Ash.Error.Forbidden{}} = place.(placed, ours.unit.id)
       assert person.id in listed(UserUI, theirs)
+    end
+
+    # What stops an administrator is a policy as well. This is the reference check alone.
+    test "may be given a unit of any organization by the operator alone", ctx do
+      refers? = fn person, unit, actor ->
+        person
+        |> Ash.Changeset.new()
+        |> Ash.Changeset.set_tenant(ctx.ours.tenant)
+        |> Ash.Changeset.force_change_attribute(:owning_business_unit_id, unit.id)
+        |> OwnTenantReferences.refers_within_tenant?(:owning_business_unit_id, actor)
+      end
+
+      assert refers?.(ctx.person, ctx.theirs.unit, ctx.operator)
+      refute refers?.(ctx.person, ctx.theirs.unit, ctx.ours.admin)
+      refute refers?.(ctx.ours.user, ctx.theirs.unit, ctx.operator)
     end
 
     # The operator's grants may name no right on users at all.

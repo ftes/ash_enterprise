@@ -25,7 +25,8 @@ defmodule AshEnterprise.Platform.Resource do
   |---|---|
   | `:event_log` | `AshEnterprise.Audit.EventLog`, the one central log (ADR 0002) |
   | `:audit_changes` | `AshEnterprise.Platform.Changes.StampCorrelation`: the request's correlation id on every audit event; `AshEnterprise.Worlds.Changes.KeepToWorld`: a write asked for in a scenario stays in it (ADR 0080) |
-  | `:extensions` | `AshAdmin.Resource`; `AshOpenLineage.Extension` (ADR 0012); `AshGreenmask.Resource` (ADR 0032); `AshEnterprise.Platform.TenantReferences`, which keeps a person's references in their tenant |
+  | `:extensions` | `AshAdmin.Resource`; `AshOpenLineage.Extension` (ADR 0012); `AshGreenmask.Resource` (ADR 0032) |
+  | `:tenant_references` | `AshEnterprise.Platform.TenantReferences`: a person refers only to rows of their own tenant |
   | `:lineage` | `AshEnterprise.Lineage.Transport`, a silent no-op until `:http_base_url` is configured |
   | `:engines` | the `ash_bpmn` and `ash_decisions` interaction checks (ADR 0009) |
   """
@@ -39,9 +40,9 @@ defmodule AshEnterprise.Platform.Resource do
     extensions: [
       AshAdmin.Resource,
       AshOpenLineage.Extension,
-      AshGreenmask.Resource,
-      AshEnterprise.Platform.TenantReferences
+      AshGreenmask.Resource
     ],
+    tenant_references: AshEnterprise.Platform.TenantReferences,
     lineage: AshEnterprise.Lineage.Transport,
     engines: [AshBpmn.Checks.AshBpmnInteraction, AshDecisions.Checks.AshDecisionsInteraction]
 end

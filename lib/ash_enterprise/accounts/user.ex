@@ -161,7 +161,7 @@ defmodule AshEnterprise.Accounts.User do
       row that changed for unknown reasons.
 
       A person moves only within their organization: the unit must be in the
-      actor's (`AshEnterprise.Platform.Changes.OwnTenantReferences`). A person in
+      actor's (`AshPlatform.Changes.OwnTenantReferences`). A person in
       no unit is in no organization, and only the platform operator places them,
       in any organization's unit. So a person changes organization in two acts:
       their administrator takes them out of their unit, and the operator places

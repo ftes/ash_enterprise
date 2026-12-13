@@ -107,9 +107,12 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    interface. A host with tenants sets `config :ash_compliance, read_scope:
    MyApp.ComplianceReadScope` (an `AshCompliance.ReadScope`): every authorized
    read is then filtered to the actor's organization and the shared rows.
-   Without it the plain `:read` returns every organization's rows. Writes are
-   not scoped: check the organization before you call one for an actor, and
-   never leave `organization_id` out of a tenant's row, which shares it with all.
+   Without it the plain `:read` returns every organization's rows. It sets
+   `write_scope:` too (an `AshCompliance.WriteScope`; the same module will do):
+   every authorized write is then held to the actor's organization, and a write
+   with no actor is refused, so seeds and jobs pass `authorize?: false`. Without
+   it, check the organization before you call a write for an actor, and never
+   leave `organization_id` out of a tenant's row, which shares it with all.
    `ApprovalAttempt` and `PolicyOverride` stand as an approval on record, so
    they refuse every write from an actor. Write them through
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action
@@ -211,8 +214,11 @@ an unknown rule probes: `"rule"`, `"message"`, `"evidence"`, `"subject"`,
 
 `use AshCompliance.Web.RulesetEditorLive, domain: ..., organization: ...,
 actor: ...` mounts the operator editor: `:domain` is required;
-`:organization` is an MFA or literal (a route `:organization_id`/`:org` param
-wins; neither raises at mount); `:actor` is an optional MFA threaded through
+`:organization` is an MFA or literal, and then the only source of the
+organization: no parameter overrides it. Without it, the editor takes the
+route's path parameter `:organization_id` (never the query string), and the
+host must check that the person belongs to it. Neither raises at mount. Only
+that organization's revisions open. `:actor` is an optional MFA threaded through
 with `authorize?: true`. The editor edits **structured facts and rules** —
 rows for {name, type, one_of, missing semantics} and {name, id, severity,
 when_requires/fails_when triples, outcome, gap}, `$name` for a variable —

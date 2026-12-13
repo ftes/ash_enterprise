@@ -64,7 +64,7 @@ If a check needs something the context does not have, add it to the context.
 ## What a grant does not check: the ids written into a row
 
 A grant says who may write a row, and the tenant boundary whose row it is. Neither looks at the ids the write
-puts in it. `AshEnterprise.Platform.Changes.OwnTenantReferences` does, on every create and update of every
+puts in it. `AshPlatform.Changes.OwnTenantReferences` does, on every create and update of every
 platform resource: a person may refer only to rows of their own tenant, and another tenant's id is refused in the
 same words as an id that is nobody's ("does not exist"). It is a change, so it may query.
 

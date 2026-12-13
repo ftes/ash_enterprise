@@ -1,88 +1,59 @@
 defmodule AshEnterprise.Platform.TenantReferences do
   @moduledoc """
-  Every resource's references to other rows, and the check that a person refers only to
-  rows of their own tenant.
+  What this application adds to `ash_platform`'s check that a person refers only to rows of
+  their own tenant (`AshPlatform.Changes.OwnTenantReferences`).
 
-  Listed in the base's `:extensions` (`AshEnterprise.Platform.Resource`), so every resource
-  carries it: it adds `AshEnterprise.Platform.Changes.OwnTenantReferences` to the
-  resource's creates and updates. Nothing is declared per resource; `references/1` reads
-  what refers to a row from the resource itself:
+  Named on the base (`AshEnterprise.Platform.Resource`, `:tenant_references`), so every
+  resource's creates and updates carry the check. Which columns refer to a row is read from
+  each resource (`AshPlatform.Security.TenantReferences`). Declared here:
 
-  | Column | Refers to |
-  |---|---|
-  | the source of a `belongs_to` | its destination |
-  | `owning_business_unit_id`, `owning_user_id`, `owning_team_id` | a business unit, a person, a team. The base's own columns, which are not relationships |
-  | `owner_id`, `principal_id` | a person or a team, as `owner_type` or `principal_type` says |
-  | `record_id` beside a `resource_name` | a row of the resource it names |
-  | `document_version_id`, `source_version_id` | a document in the evidence store, which has a repo of its own and so no foreign key |
-  | `organization_id` on a resource the data layer does not scope | the tenant itself |
+    * **The evidence store's documents.** `document_version_id` and `source_version_id` name a
+      row of a repo of its own, so they are no `belongs_to` and have no foreign key.
+    * **Whose a row is**, where the data layer does not say: `AshEnterprise.Security.TenantRows`,
+      which the read side asks too.
+    * **The baselines.** A process or decision definition of the platform organization is one
+      every tenant runs (`AshEnterprise.Process.Resolver`), so every tenant refers to it.
+    * **The one write let through to any tenant**: the platform operator placing a person who is
+      in no business unit (`AshEnterprise.Security.Checks.UnplacedPeople`). That person is in no
+      tenant yet, and placing them is how they come to be in one.
 
   Any other id a caller may write, such as an occurrence or a provenance pointer, is not
   covered, and `test/ash_enterprise/security/tenant_references_test.exs` fails on a new one
-  until it is either declared as one of these or listed there with the reason.
+  until it is either declared here or listed there with the reason.
   """
 
-  use Spark.Dsl.Extension,
-    transformers: [AshEnterprise.Platform.TenantReferences.CheckWrites]
+  use AshPlatform.Security.TenantReferences,
+    business_unit: AshEnterprise.Accounts.BusinessUnit,
+    team: AshEnterprise.Accounts.Team,
+    user: AshEnterprise.Accounts.User,
+    columns: [
+      document_version_id: AshEvidence.DocumentVersion,
+      source_version_id: AshEvidence.DocumentVersion
+    ]
 
-  alias Ash.Resource.Info
-  alias AshEnterprise.Accounts.{BusinessUnit, Organization, Team, User}
+  alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Execution.Authority
+  alias AshEnterprise.Process.Resolver
+  alias AshEnterprise.Security.TenantRows
 
-  @typedoc """
-  What a column refers to: a resource; a person or team, by the column naming which; or a
-  row of the resource a column names.
-  """
-  @type target :: Ash.Resource.t() | {:principal, atom()} | {:named_by, atom()}
+  @baseline [AshEnterprise.Bpmn.Definition, AshEnterprise.Decisions.Definition]
 
-  @owning [
-    owning_business_unit_id: BusinessUnit,
-    owning_user_id: User,
-    owning_team_id: Team
-  ]
+  @impl true
+  def tenant_filter(resource, tenant), do: TenantRows.filter(resource, tenant)
 
-  @documents [
-    document_version_id: AshEvidence.DocumentVersion,
-    source_version_id: AshEvidence.DocumentVersion
-  ]
+  @impl true
+  def shared_tenants(resource) when resource in @baseline,
+    do: List.wrap(Resolver.platform_tenant())
 
-  @principals [owner_id: :owner_type, principal_id: :principal_type]
+  def shared_tenants(_resource), do: []
 
-  @doc "The columns of `resource` that refer to another row, and what each refers to."
-  @spec references(Ash.Resource.t()) :: %{atom() => target()}
-  def references(resource) do
-    %{}
-    |> add(@owning ++ @documents, resource)
-    |> add(principals(resource), resource)
-    |> add(named(resource), resource)
-    |> add(tenant(resource), resource)
-    |> Map.merge(belongs_to(resource))
-  end
+  @impl true
+  def any_tenant?(
+        %{resource: User, action_type: :update, data: %{owning_business_unit_id: nil}},
+        :owning_business_unit_id,
+        actor
+      ),
+      do: Authority.operator?(actor)
 
-  defp add(references, columns, resource) do
-    for {column, target} <- columns, Info.attribute(resource, column), into: references do
-      {column, target}
-    end
-  end
-
-  defp belongs_to(resource) do
-    for %{type: :belongs_to} = relationship <- Info.relationships(resource), into: %{} do
-      {relationship.source_attribute, relationship.destination}
-    end
-  end
-
-  defp principals(resource) do
-    for {column, type} <- @principals,
-        match?(%{type: AshPlatform.Types.OwnerType}, Info.attribute(resource, type)),
-        do: {column, {:principal, type}}
-  end
-
-  defp named(resource) do
-    if Info.attribute(resource, :resource_name),
-      do: [record_id: {:named_by, :resource_name}],
-      else: []
-  end
-
-  defp tenant(resource) do
-    if Info.multitenancy_strategy(resource), do: [], else: [organization_id: Organization]
-  end
+  def any_tenant?(_changeset, _column, _actor), do: false
 end

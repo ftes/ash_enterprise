@@ -15,7 +15,7 @@ defmodule AshEnterprise.Security.TenantRows do
   | any other | nothing says |
 
   The read side (`AshEnterprise.Security.Checks.OwnTenantRow`) and the write side
-  (`AshEnterprise.Platform.Changes.OwnTenantReferences`) both ask here, so a row a person
+  (`AshPlatform.Changes.OwnTenantReferences`) both ask here, so a row a person
   may read as their tenant's and a row they may refer to are the same rows.
   """
 

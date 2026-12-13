@@ -17,6 +17,7 @@ defmodule AshEnterpriseWeb.A2ui.ButtonTonesTest do
     {A2ui.ApprovalsUI, :reject},
     {A2ui.CertificationReviewUI, :reject},
     {A2ui.ErasureUI, :shred},
+    {A2ui.Judgments.CertificationsUI, :revoke_now},
     {A2ui.MdmMatchRuleProposalUI, :reject},
     {A2ui.MdmStewardUI, :reject},
     {A2ui.PlanningUI, :reject},
@@ -26,9 +27,6 @@ defmodule AshEnterpriseWeb.A2ui.ButtonTonesTest do
 
   # Red already, because it asks first.
   @asks [{A2ui.UserUI, :deactivate}]
-
-  # Declared by a package, without a tone yet (lukegalea/ash_judgments#67).
-  @package [{A2ui.Judgments.CertificationsUI, :revoke_now}]
 
   @refusing ~w(reject revoke cancel deactivate disable shred withdraw stop remove delete suspend
                decline dismiss drop)
@@ -45,7 +43,7 @@ defmodule AshEnterpriseWeb.A2ui.ButtonTonesTest do
           action.tone != :danger,
           do: {ui, action.name}
 
-    assert Enum.sort(plain) == Enum.sort(@asks ++ @package)
+    assert Enum.sort(plain) == Enum.sort(@asks)
   end
 
   test "the act that cannot be undone still asks for a typed confirmation" do
