@@ -89,6 +89,7 @@ defmodule AshEnterpriseWeb.A2ui.WebhookEndpointsUI do
 
     action :disable do
       label "Disable"
+      tone :danger
       visible_when status: [:active, :failing]
     end
 

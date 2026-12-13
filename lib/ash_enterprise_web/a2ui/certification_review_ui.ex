@@ -77,6 +77,7 @@ defmodule AshEnterpriseWeb.A2ui.CertificationReviewUI do
 
     action :reject do
       label "Reject"
+      tone :danger
       visible_when decidable: true
       prompt_fields [:reason]
       prompt_title "Reject: the criterion does not hold here"

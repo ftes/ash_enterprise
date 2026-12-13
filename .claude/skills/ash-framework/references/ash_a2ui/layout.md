@@ -912,6 +912,10 @@ topics for the full contracts.
   `/detail/<context>`. A host that reloads its page afterwards catches that
   message in its own `handle_event("a2ui:message", ...)`. A pinned (`as_of`)
   surface offers none.
+- A button that refuses, removes or stops is drawn red with `tone :danger`,
+  declared on the `action` it runs. A link, which runs none, declares it on the
+  `header_action` or `step_action` itself. See "Tone" in
+  [actions](actions.md).
 - `live: :navigate` (or `:patch`) on a `crumb` makes it a live link
   (catalog 3.7): the `AshA2ui` hook follows a plain click inside the
   LiveView (`push_navigate` / `push_patch` semantics), which a link drawn

@@ -130,6 +130,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     action :reject do
       label "Reject"
+      tone :danger
       visible_when disposition: [:proposed, :approved]
       refreshes [:candidates]
     end

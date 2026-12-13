@@ -98,6 +98,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
 
     action :reject do
       label "Reject"
+      tone :danger
       visible_when status: :proposed
     end
 

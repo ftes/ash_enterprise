@@ -87,6 +87,7 @@ defmodule AshEnterpriseWeb.A2ui.AccountsUI do
     end
 
     action :deactivate do
+      tone :danger
       visible_when lifecycle_status: :active
     end
 
@@ -222,6 +223,7 @@ defmodule AshEnterpriseWeb.A2ui.ErasureUI do
     end
 
     action :shred do
+      tone :danger
       prompt_fields [:confirm, :reason]
 
       prompt_title "Shred permanently: type this scope's ref in Confirm, and give a reason (audited). Its key is destroyed; this cannot be undone."

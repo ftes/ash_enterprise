@@ -148,6 +148,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     action :reject do
       label "Reject match"
+      tone :danger
       visible_when status: :pending
     end
 

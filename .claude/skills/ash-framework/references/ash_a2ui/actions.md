@@ -231,6 +231,32 @@ action reachability are compile-time verified. `refreshes` may be omitted
 when the entity only carries `prompt_fields`/`visible_when` — omitted means
 "refresh every table" (the default).
 
+## Tone
+
+```elixir
+action :reject do
+  label "Reject"
+  tone :danger          # red, and runs on the click
+end
+```
+
+- `tone :danger` is for an action that refuses, removes or stops. Every button
+  that runs the action is drawn in it: its row, bulk, prompt and Confirm
+  buttons, a `field_action`, the form's submit, and a `header_action` or
+  `step_action` that `run`s it. One of those two that is a link (`href`, `page`)
+  declares its own `tone`.
+- It is colour and nothing else. **It asks nothing.** `confirm :destructive` asks
+  first, and is red as well. Use `confirm` when a wrong click does harm, `tone`
+  when it does not, and never `tone` in place of a confirmation. A destroy always
+  asks and needs neither.
+- The label has to say what the button does ("Reject", not "Continue"): a tone is
+  not announced, and not everyone sees red.
+- `variant` is how loud a button is, and goes with it: a primary one gets a red
+  face, any other red words.
+- A form has one submit for creating and editing. Declare the tone on both
+  actions, or on none; the compiler refuses one of two.
+- The save bar, inline edits and a click on a row have no tone.
+
 ## Prompts and conditional visibility on `action` entities
 
 ```elixir
@@ -247,6 +273,7 @@ end
   destroy. Use it for an update whose effect is drastic but reversible
   (deactivating a person); the dialog does not say it cannot be undone.
   Not with `prompt_fields`: the prompt already is the confirmation.
+  To colour a button without asking, use `tone :danger` (see "Tone" below).
 - `label` is the text of the action's row, bulk and admin buttons, its
   prompt heading, its bulk status line and its success status ("Confirm
   match: done."; without a label, `Action "confirm_merge" completed.`). Use it instead of a thin

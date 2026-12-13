@@ -49,6 +49,9 @@ end
   board's `counts_source` or `refreshes` of single lanes.
 - **Every key is drawn or refused**, with its path: a misspelt one at any
   depth, and one that another kind of component draws (`"query"` on a form).
+- **A spec cannot name a `"tone"` on an action.** Whether an action refuses,
+  removes or stops is the host's statement. A composed surface draws it in its
+  ordinary variant.
 - A composed board follows the DSL board rules plus four of its own:
   - no `source`;
   - attribute names and label/tone keys are existing-atom lookups;

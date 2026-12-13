@@ -101,6 +101,7 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
     end
 
     action :reject do
+      tone :danger
       via {AshEnterprise.Agents.BriefDecision, :decide, ["rejected"]}
       visible_when status: :pending_approval
     end
@@ -819,6 +820,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     end
 
     action :reject do
+      tone :danger
       prompt_fields [:comment]
       prompt_title "Reject — add a note for the record (optional)"
     end
@@ -827,6 +829,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     # recovery surface's cancel.
     action :cancel_request do
       label "Cancel request"
+      tone :danger
       prompt_fields [:reason]
       prompt_title "Cancel — say why, for the record"
     end
