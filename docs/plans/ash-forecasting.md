@@ -225,6 +225,103 @@ claim needs. `mix ash_enterprise.demo` now seeds one question with eighty days o
 (`Forecast.DemoData`). A backtest over it measures how that history was written, so it does not meet the
 recorded-history bar.
 
+**A second host's corpus, and a null result (2026-12-13).** A private deployment's health vertical (a
+different host, a different subject, a different timescale) ran the same discipline on one person's recorded
+continuous-glucose series: 243 half-day windows (about four months), a chronological 65/35 split (157
+discovery, 86 held out), the question and the bar written down before the run. The bar was this plan's, now
+`AshInduction.Contest.verdict/3`: beat the constant rate **and** the previous window's outcome by at least five
+percent relative Brier, on at least sixty held-out windows. It ran once, with no tuning.
+
+| Question (12-hour window) | positive rate | constant | persistence | induced | Verdict |
+|---|---|---|---|---|---|
+| time in range at least 70% | 0.597 | 0.244 | 0.419 | 0.245 | no claim: loses to the constant rate |
+| any reading below 70 mg/dL | 0.267 | 0.268 | 0.454 | 0.258 | no claim: beats both, by 3.5%, short of 5% |
+
+What it taught, in order of weight:
+
+1. **The honest result is a null, and the system said so.** A closed vocabulary of start-of-window history
+   guards (previous-day mean, time in range, minimum, insulin, carbohydrate, time of day) does not beat a
+   constant rate for this person on either question. The time-in-range guard buys nothing; the low-glucose
+   guard buys 3.5%, which is below the bar fixed in advance, and was not chased afterwards.
+2. **Persistence is not a safe weak baseline.** It lost to the constant rate on both questions (0.419, 0.454):
+   low-glucose events alternate from window to window, so "the same as last time" is anti-correlated. The
+   first pilot on a smaller corpus found forty-five guards that beat a seven-window recent-history rate and
+   every one lost to a constant rate. The baseline is the strongest *trivial* comparator, never the
+   convenient one, which is why `Forecast.Compare` carries persistence as a named contender.
+3. **The comparison is shared, not copied.** Both hosts score through `AshInduction.Contest` (ADR 0070's
+   second use). One behaviour was decided on the way: an abstained case is counted and reported and does not
+   enter the Brier average; `Compare` previously scored persistence's abstentions at the overall rate.
+4. **What would be a fair next question** needs features this corpus did not project (insulin on board, the
+   pump's device status, sleep and exercise markers), stated as a new question with its own bar before it is
+   run. More guard families on the same features is exploration, not evidence, once a held-out slice has
+   been read.
+
+The data stays in the private deployment; nothing here is a reading, a person or a number about one beyond the
+aggregate scores above.
+
+**Pre-registration: the next question on that corpus (2026-12-13, written before anything runs).** The null
+result above used up its held-out slice: it was read twice. A new claim therefore needs windows nobody has
+scored, which means *prospective* windows - the model is frozen now and scored on windows that arrive after it.
+This section is the registration. It is committed before the model is fitted, and it changes only by a new dated
+section, never by an edit.
+
+*The question.* Will this 12-hour window contain a glucose reading below 70 mg/dL? (`any_low70`, the only
+direction that came near the bar.) Windows are the same fixed 12-hour slices; a window with fewer than 60
+readings is not kept and does not count toward any total.
+
+*The model, frozen.* The existing closed vocabulary of start-of-window guards, plus **one** added feature:
+insulin on board at the window's start, the sum over insulin events in the preceding four hours of
+`units x (1 - elapsed/4h)`, from the recorded insulin events only (no pump status, no sleep or exercise
+markers - none are projected, and adding features after a look is not allowed). Fitted once, on every kept
+window that closed before **2026-12-14 00:00 UTC**; the fitted guard and its digest are recorded before the
+first prospective window opens. No refit, no retuning, no second guard family, for the life of this
+registration. A different model is a different registration.
+
+*The comparators.* The constant discovery rate and the previous window's outcome (persistence), both fixed at
+the same moment. Contest scores them identically (`AshInduction.Contest`); abstentions drop out of Brier and
+are reported.
+
+*The data.* Only windows opening at or after 2026-12-14 00:00 UTC, in the order they close. The sync must be
+current before the first one counts; a gap in the source pauses the count, it does not reset it, and a
+window the source could not fill is dropped, never imputed.
+
+*Why two stages.* Sixty held-out windows is a floor for stability, not a measure of power. For a 12-hour
+window the outcome is rare (about 27%), the guard and the constant rate differ in a few cases, and five
+percent of a 0.27 Brier is 0.013. [INFERENCE: with a per-window paired-error spread of 0.1 to 0.15, an
+effect that size needs roughly 400 to 1,000 windows to tell from noise, which is seven months to
+sixteen.] Sixty windows cannot confirm a five percent effect; it can only show that there is nothing
+there. So:
+
+1. **Stage 1, at 60 prospective windows (about 30 days).** A *futility* look only. The registration continues
+   iff the induced model's Brier is below **both** comparators' (any margin). Otherwise it stops and the
+   null is recorded. **No claim is possible at Stage 1**, however good the numbers; a pass means only that
+   the experiment is worth finishing.
+2. **Stage 2, at 300 prospective windows (about five months).** The confirmatory test, and the only place a
+   claim can be made. Two conditions, both required: `Contest.verdict/3` with both comparators,
+   `min_relative: 0.05`, `min_cases: 300`; **and** the per-window Brier difference against the *better*
+   comparator has a 95% paired-bootstrap interval (10,000 resamples, fixed seed) that lies wholly on the
+   induced model's side of zero. `Contest.verdict/3` compares point estimates, so on its own a five percent
+   observed gain at 300 windows is well inside noise; the interval is what makes the claim a claim. The
+   interval is built into `AshInduction.Contest` before Stage 2 is read, and not before Stage 1 (which makes
+   no claim). Short of either condition, no claim, and no relaxing the bar afterwards. A report carries its
+   stage and its window count.
+
+   This is deliberately conservative: by the estimate above, 300 windows has roughly even odds of
+   detecting a *true* five percent effect, so a real but small effect can end here as "no claim". That is
+   accepted - a registered false negative is cheaper than a claimed false positive on a person's glucose
+   - and the way to resolve it is a *later* registration with more windows, not a lower bar.
+
+*Kill conditions.* The registration stops, and records why, if: the fitted model is refitted or its guard
+changes; a feature is added; a window is scored before its close; or the source is replaced by another
+person's or another sensor's series. Nothing here reads, prints or stores a reading outside the private
+deployment; this section contains no data.
+
+*What is not on offer.* A shorter window (six hours doubles the windows per day but they overlap in
+information and are not independent, so the count would lie about its own evidence); a second person's data
+(none exists in the deployment); and older pump history from the Tandem source, which would be unread but
+backward in time and unverified - if it proves retrievable it is a *separate* registration with its own
+train-later, test-earlier caveat, not a way to shorten this one.
+
 ## §6 Placement
 
 All three records, the runner and the harness start in the host (`AshEnterprise.Forecast`), because the
