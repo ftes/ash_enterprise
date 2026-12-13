@@ -136,6 +136,22 @@ defmodule AshEnterprise.Audit.EventLog do
   `docs/plans/event-triggered-processes.md` §2 has the measurements and the design
   that rests on them.
 
+  ## Lock order
+
+  An audited update takes the tenant's advisory lock and then writes its row. A
+  transaction that locks a row first and writes an audited event after it takes the same
+  two in the other order, and Postgres ends one of the two with `40P01` when they meet on
+  one row. So the tenant's lock comes first, always:
+
+    * An AshOban trigger whose action writes an audited row in a transaction sets
+      `lock_for_update? false` (`AshEnterprise.Platform.TriggerLocksTest` checks every one).
+      The lock AshOban would take adds nothing here: the platform's `optimistic_lock` on
+      `version_number` already refuses the write when the row changed after the job read it,
+      the job ends as `:trigger_no_longer_applies`, and the next sweep finds the row again
+      if it still qualifies.
+    * A transaction that needs a row lock of its own, or another advisory lock, takes
+      `AshEnterprise.Repo.AdvisoryLock.xact_lock_audit_log!/2` before it.
+
   ## Retention
 
   Ninety days hot, then archived; never purged before four hundred days

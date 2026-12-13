@@ -64,7 +64,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
   }
 
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{Approval, Invocation}
+  alias AshEnterprise.Execution.{Approval, Decision, Invocation}
   alias AshEnterprise.Platform.DemoData
   alias AshEnterprise.Platform.Seeder
   alias AshEnterprise.Platform.SystemActor
@@ -253,7 +253,8 @@ defmodule AshEnterprise.Credentialing.DemoData do
       |> Ash.run_action!()
     end
 
-    Execution.apply_invocation_decision!(row, actor: SystemActor.oban(), tenant: tenant)
+    {:ok, applied} = Decision.apply_now(row, actor: SystemActor.oban(), tenant: tenant)
+    applied
   end
 
   defp person!(email, role, root, tenant, actor, password) do

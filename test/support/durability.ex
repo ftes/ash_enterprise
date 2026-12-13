@@ -139,4 +139,31 @@ defmodule AshEnterprise.Durability do
     Enum.each(tasks, &send(&1.pid, :go))
     Task.await_many(tasks, timeout)
   end
+
+  @doc """
+  Waits until `count` connections are waiting for an advisory lock. A test that holds the
+  lock uses it to queue other writers behind it one by one; Postgres grants them in that
+  order.
+  """
+  @spec await_advisory_waiters(pos_integer(), non_neg_integer()) :: :ok
+  def await_advisory_waiters(count, attempts \\ 500) do
+    %{rows: [[waiting]]} =
+      Repo.query!(
+        "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted " <>
+          "AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+      )
+
+    cond do
+      waiting >= count ->
+        :ok
+
+      attempts == 0 ->
+        flunk("#{waiting} of #{count} connections were waiting on an advisory lock")
+
+      true ->
+        # Polled because Postgres has no notification for a backend starting to wait.
+        Process.sleep(20)
+        await_advisory_waiters(count, attempts - 1)
+    end
+  end
 end

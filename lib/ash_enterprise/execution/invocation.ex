@@ -272,6 +272,7 @@ defmodule AshEnterprise.Execution.Invocation do
   end
 
   oban do
+    # `lock_for_update? false`: see `AshEnterprise.Audit.EventLog`, "Lock order".
     triggers do
       # The ready row's job, enqueued in the transaction that made it ready. The
       # scheduler is the sweep: a ready row whose job was lost (pruned, cancelled, a
@@ -295,7 +296,7 @@ defmodule AshEnterprise.Execution.Invocation do
 
       # A person decided the row's approval, or it expired undecided: apply it. The
       # sweep is the only path, so a crash between the decision and its application
-      # heals on the next run. The update keeps ash_oban's default lock on the row.
+      # heals on the next run.
       trigger :apply_decision do
         action :apply_decision
 
@@ -310,6 +311,7 @@ defmodule AshEnterprise.Execution.Invocation do
         queue :execution
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
@@ -328,6 +330,7 @@ defmodule AshEnterprise.Execution.Invocation do
         queue :execution
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
@@ -375,6 +378,7 @@ defmodule AshEnterprise.Execution.Invocation do
         queue :execution
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()

@@ -114,29 +114,4 @@ defmodule AshEnterprise.Durability.MdmRefoldLockOrderTest do
   end
 
   defp merge(changeset), do: Ash.update(changeset, tenant: changeset.tenant, authorize?: false)
-
-  # Polled because Postgres has no notification for a backend starting to wait.
-  defp await_advisory_waiters(count, attempts \\ 500) do
-    %{rows: [[waiting]]} =
-      Repo.query!(
-        "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted " <>
-          "AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
-      )
-
-    cond do
-      waiting >= count ->
-        :ok
-
-      attempts == 0 ->
-        flunk("#{waiting} of #{count} connections were waiting on an advisory lock")
-
-      true ->
-        poll_again(count, attempts)
-    end
-  end
-
-  defp poll_again(count, attempts) do
-    Process.sleep(20)
-    await_advisory_waiters(count, attempts - 1)
-  end
 end

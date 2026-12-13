@@ -88,6 +88,7 @@ defmodule AshEnterprise.Quality.SuiteRun do
   end
 
   oban do
+    # `lock_for_update? false`: see `AshEnterprise.Audit.EventLog`, "Lock order".
     triggers do
       # A suite run whose cases have all finished. Only the sweep finds them.
       trigger :finish do
@@ -97,6 +98,7 @@ defmodule AshEnterprise.Quality.SuiteRun do
         queue :quality
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor SystemActor.oban()

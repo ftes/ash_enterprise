@@ -183,7 +183,7 @@ defmodule AshEnterprise.Credentialing.ReleaseDemoData do
   answers each case from its transcript, and the run's jobs are drained here until its
   cases settle; a queue that is running meanwhile only shares the work.
   """
-  @spec settle!(map(), Ash.UUID.t(), non_neg_integer()) :: :ok | map()
+  @spec settle!(map(), Ash.UUID.t(), non_neg_integer()) :: :ok
   def settle!(run, tenant, rounds \\ 20)
 
   def settle!(_run, _tenant, 0), do: raise("the licence reader's suite run did not settle")
@@ -198,11 +198,24 @@ defmodule AshEnterprise.Credentialing.ReleaseDemoData do
         :ok
 
       current.settled ->
-        Quality.finish_suite_run!(current, actor: SystemActor.oban(), tenant: tenant)
+        finish!(current, tenant)
 
       true ->
         if steps + calls == 0, do: Process.sleep(250)
         settle!(run, tenant, rounds - 1)
+    end
+  end
+
+  # The run's own sweep may finish it at the same moment, and then this write is refused as
+  # stale: a run the sweep finished is finished.
+  defp finish!(run, tenant) do
+    with {:error, error} <-
+           Quality.finish_suite_run(run, actor: SystemActor.oban(), tenant: tenant),
+         %{status: status} when status != :finished <-
+           Quality.get_suite_run!(run.id, authorize?: false, tenant: tenant) do
+      raise error
+    else
+      _finished -> :ok
     end
   end
 

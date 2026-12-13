@@ -34,7 +34,7 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
   alias AshEnterprise.Credentialing
   alias AshEnterprise.Credentialing.{LicenceDocument, LicenceReader, ReleaseDemoData}
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.Invocation
+  alias AshEnterprise.Execution.{Decision, Invocation}
   alias AshEnterprise.Platform.DemoData
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
@@ -286,7 +286,7 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
     )
     |> Ash.run_action!()
 
-    Execution.apply_invocation_decision!(row, oban)
+    {:ok, _applied} = Decision.apply_now(row, oban)
     :succeeded = run!(row.id, tenant, oban)
     :ok
   end

@@ -153,6 +153,7 @@ defmodule AshEnterprise.Execution.Run do
   end
 
   oban do
+    # `lock_for_update? false`: see `AshEnterprise.Audit.EventLog`, "Lock order".
     triggers do
       # A run with a step to take: queued, or waiting on tool calls that have all
       # finished. The worker is unique per run while a job waits to run, not while one
@@ -184,6 +185,7 @@ defmodule AshEnterprise.Execution.Run do
         queue :agent_runs
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
@@ -206,6 +208,7 @@ defmodule AshEnterprise.Execution.Run do
         queue :agent_runs
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
