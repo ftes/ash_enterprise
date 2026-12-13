@@ -156,6 +156,7 @@ defmodule AshEnterpriseWeb.A2ui.ActionItemsUI do
 
     action :dismiss_mine do
       label "Dismiss"
+      tone :danger
       visible_when lane: :proposed
       refreshes [:board, :due_calendar]
     end
@@ -180,6 +181,7 @@ defmodule AshEnterpriseWeb.A2ui.ActionItemsUI do
 
     action :drop_mine do
       label "Drop"
+      tone :danger
       visible_when lane: [:inbox, :today, :later]
       refreshes [:board, :due_calendar]
     end

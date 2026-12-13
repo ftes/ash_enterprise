@@ -7,8 +7,12 @@ defmodule AshEnterpriseWeb.A2ui.ButtonTonesTest do
 
   alias AshEnterpriseWeb.A2ui
 
+  # Dismiss and Drop cancel the item: it leaves the board, and Reopen is offered on Done only.
   @red [
     {A2ui.AccountsUI, :deactivate},
+    {A2ui.AcknowledgementUI, :decline},
+    {A2ui.ActionItemsUI, :dismiss_mine},
+    {A2ui.ActionItemsUI, :drop_mine},
     {A2ui.ApprovalsUI, :cancel_request},
     {A2ui.ApprovalsUI, :reject},
     {A2ui.CertificationReviewUI, :reject},
@@ -26,7 +30,8 @@ defmodule AshEnterpriseWeb.A2ui.ButtonTonesTest do
   # Declared by a package, without a tone yet (lukegalea/ash_judgments#67).
   @package [{A2ui.Judgments.CertificationsUI, :revoke_now}]
 
-  @refusing ~w(reject revoke cancel deactivate disable shred withdraw stop remove delete suspend)
+  @refusing ~w(reject revoke cancel deactivate disable shred withdraw stop remove delete suspend
+               decline dismiss drop)
 
   test "the acts that refuse, withdraw, stop or destroy are red, and no other is" do
     assert Enum.sort(for {ui, action} <- actions(), action.tone == :danger, do: {ui, action.name}) ==

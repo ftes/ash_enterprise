@@ -40,6 +40,16 @@ defmodule AshEnterprise.Canonical.Message do
     table "canonical_messages"
     repo AshEnterprise.Repo
 
+    custom_indexes do
+      # A conversation's `message_count` and `last_message_at` read this table once per
+      # conversation, and the Inbox sorts every conversation by the second. The tenant
+      # comes first on its own, so this is (organization_id, conversation_id, sent_at).
+      # `concurrently`: a mailbox sync writes here while a deployment migrates.
+      index [:conversation_id, :sent_at],
+        name: "canonical_messages_conversation_sent_index",
+        concurrently: true
+    end
+
     references do
       reference :erasure_scope, on_delete: :restrict
     end

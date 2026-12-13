@@ -104,6 +104,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     action :decline do
       label "Decline"
+      tone :danger
       visible_when status: [:notified, :viewed]
       prompt_fields [:reason]
       prompt_title "Decline: why you are not acknowledging"
