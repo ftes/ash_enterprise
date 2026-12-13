@@ -24,6 +24,10 @@ defmodule AshEnterprise.Forecast.Claim do
   @spec nominal() :: float()
   def nominal, do: @nominal
 
+  @doc "How many reviewed runs it takes before the level can be assessed at all."
+  @spec minimum_runs() :: pos_integer()
+  def minimum_runs, do: @minimum_runs
+
   @doc """
   Assesses whether the nominal level is earned on `results` (a list of
   booleans, one per reviewed run).

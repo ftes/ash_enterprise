@@ -14,6 +14,13 @@ defmodule AshEnterprise.Forecast do
   * `ForecastReview` — what was later observed, attached to a run after its
     window closed. A review never rebases or rewrites the run.
 
+  Two reads over them have no table, and compute nothing again. Both answer for the
+  person asking: a case that person may not read is not disclosed.
+
+  * `CaseForecast` — what one run says about each open case.
+  * `TrackRecord` — how each model's runs for a question turned out, with the
+    baseline's at the same cutoffs.
+
   `AshEnterprise.Forecast.Runner` computes a run from the recorded
   `ash_bpmn` event log; `AshEnterprise.Forecast.Backtest` replays frozen
   cutoffs and reports the metrics the plan's slices are gated on.
@@ -40,6 +47,14 @@ defmodule AshEnterprise.Forecast do
     resource AshEnterprise.Forecast.ForecastReview do
       define :record_forecast_review, action: :record
       define :list_forecast_reviews, action: :read
+    end
+
+    resource AshEnterprise.Forecast.CaseForecast do
+      define :list_case_forecasts, action: :for_run, args: [:run_id]
+    end
+
+    resource AshEnterprise.Forecast.TrackRecord do
+      define :list_track_records, action: :for_spec, args: [:spec_key]
     end
   end
 end

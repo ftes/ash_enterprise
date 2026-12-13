@@ -266,6 +266,8 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Execution.HumanInput,
        AshEnterprise.Execution.StartProcess,
        AshEnterprise.Exports.Export,
+       AshEnterprise.Forecast.CaseForecast,
+       AshEnterprise.Forecast.TrackRecord,
        AshEnterprise.Integration.Calendar.Sync,
        AshEnterprise.Integration.Gmail,
        AshEnterprise.Integration.GoogleCalendar,

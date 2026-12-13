@@ -1633,6 +1633,14 @@
         {
           "term": "review",
           "definition": "What was later observed, attached to a run once its window closed; it never rewrites the run."
+        },
+        {
+          "term": "case forecast",
+          "definition": "What a run says about one open case, for a reader who may read that case; a run with others says only that there are some."
+        },
+        {
+          "term": "track record",
+          "definition": "How one model's runs for a question turned out, from its reviews, beside the baseline's at the same cutoffs; a run that cannot be scored is counted as such, never as right, wrong or zero."
         }
       ],
       "edges": []

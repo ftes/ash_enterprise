@@ -40,6 +40,10 @@ defmodule AshEnterprise.Forecast.Runner do
   @history [:completed, :errored, :failed, :cancelled, :still_open]
   @partitions @history ++ [:not_observed]
 
+  @doc "The name every run of the recent-history baseline is issued under."
+  @spec baseline_model() :: String.t()
+  def baseline_model, do: @model
+
   @doc """
   Issues a run for `spec` at the information cutoff `as_known_at`.
 
@@ -322,5 +326,7 @@ defmodule AshEnterprise.Forecast.Runner do
     per_subject |> Enum.map(& &1["instance_id"]) |> Enum.uniq() |> Enum.sort()
   end
 
-  defp subject_ids(_run), do: []
+  # A run with an abstention names no subject. Any other run must name them: a review of an
+  # answer that could not be read would say that nothing was observed.
+  defp subject_ids(%ForecastRun{result: nil}), do: []
 end

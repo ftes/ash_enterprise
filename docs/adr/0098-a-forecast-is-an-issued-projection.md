@@ -126,3 +126,44 @@ about a subject the reader cannot read is not disclosed.
 Delete the three records and the runner; every issued forecast remains a historical artifact that nothing in
 serving depended on. No fact, judgment, rule or plan is altered by the programme, so nothing has to be
 migrated back.
+
+## Amendment, 2026-12-13 — what a person reads of a run, and a model's track record
+
+The section above says that a forecast about a subject the reader cannot read is not disclosed. A run stores one
+answer for all its cases, and it and its review name every one of them. This amendment decides how they are read,
+before any page shows them.
+
+1. **No person reads the whole answer.** `ForecastRun.result` and `ForecastReview.outcomes` and `counts` are read
+   by the system actor only, by field policy, and cannot be filtered or sorted on. That includes the administrator,
+   because a grant on a run says nothing about what its cases are about. The runner and the reads below read them
+   as the system. A person still reads which run it is: the question, the cutoff, the horizon, the model and
+   versions, the digests, and an abstention with its reason. The audit log keeps its copy, like that of every
+   audited write, behind its own grant.
+2. **A case is read through `CaseForecast`, and only by someone who may read it.** One row per open case, with
+   the numbers the run stored and nothing worked out again. The reader must be able to read the process instance
+   and the record it is about, each through its own policies. It has no table. A run whose stored answer does not
+   hold together is an error as a whole, because a shorter list would pass for a complete one.
+3. **What a reader of some of the cases is told about the rest** is that there are some:
+   `ForecastRun.cases_withheld`. Not which, not how many, and not the run's mean or its case counts. With those,
+   and the rows they can read, they could work out what was forecast for the case they cannot.
+4. **These aggregates stay open.** Beside a case: how many settled cases of that age there were and how each stood.
+   They are the evidence for the probability, they count the whole organization, and they name nobody. On a run
+   that abstained as a whole: how many cases were open. It has no forecast for any case, so there is nothing to
+   work out.
+5. **`TrackRecord` is computed from runs and their reviews, and not stored.** One row per question, model and
+   version. Every run is in exactly one of seven numbers: scored, unobserved, not due, unreviewed, abstained,
+   unreadable, withheld. Only a scored run says how good a model is; none of the others is right, wrong or zero. A
+   run with a case the reader may not read adds one to `withheld` and nothing to any other number, for the reason
+   in 3. Two readers can therefore see two different records, each true of the runs that reader can read in full.
+6. **Only the newest run for a cutoff counts.** Issuing again for the same cutoff, with the same model and
+   version, supersedes the earlier run in the track record; otherwise one week would count twice. The earlier run
+   is counted as superseded and can still be opened as it was issued.
+7. **The baseline stands beside a model at the same cutoffs** (Decision 6). A cutoff the baseline has no run for is
+   its own number and never a tie. `Claim.assess/2` decides whether a range may carry its percentage, over the
+   scored runs only, and the row says how many more it needs.
+
+**Cost.** A reader who lost one case, because it was archived or moved, loses the whole run from their track record.
+That is the price of 3, and `withheld` says it happened.
+
+**What reopens this:** a reader who must see a whole run whatever its cases are (an auditor), which would be a
+declared capability and not a wider default; or organizations whose track records are mostly withheld.

@@ -191,7 +191,8 @@ named caller. It amends thesis 8 (0038): models observe; induction proposes; dec
 `ForecastReview` triple whose run pins the as-known-at cutoff, model, runner and judgments and stores a result
 or a typed abstention; a working scenario (0080's R1 twin) rebases and is not a forecast; predictive is not
 causal and a model's fit is not an authority; the three scores stay separate; v1 does not advance a clock; and
-external engines are offline challengers. The programme plan is [`docs/plans/ash-forecasting.md`](../plans/ash-forecasting.md).
+external engines are offline challengers. Amended 2026-12-13: a person reads a run through `CaseForecast` and
+`TrackRecord`, which disclose no case that person may not read. The programme plan is [`docs/plans/ash-forecasting.md`](../plans/ash-forecasting.md).
 **0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
 status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to

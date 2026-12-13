@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:2e79ec297b5b2c6e8ed89fd2cf6392a8d45ae15d792afa5c1bc5a505aec0fc6d",
-  "digest": "sha256:94f2bb5b03f931369445e127522bede17ba004afa793992101f4972baaa69546",
+  "manifest_digest": "sha256:2d3485f17e3f9c50653e23c320a9fcab58e0fc66cbc369ad5d021c0fed874ec9",
+  "digest": "sha256:9c6ac454deed32e1d2fc1d4e954a057055986e5f73f0b9e768db163eed10fd2a",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6719,6 +6719,23 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Forecast.CaseForecast",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_run",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.Forecast.ForecastReview",
       "domain": "AshEnterprise.Forecast",
       "kind": "owned",
@@ -6801,6 +6818,23 @@
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Forecast.TrackRecord",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_spec",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
         }
       ],
       "relationships": []

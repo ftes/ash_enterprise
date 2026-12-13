@@ -83,7 +83,7 @@ flowchart LR
     ctx_automation["Automation<br/>2 resources"]
     ctx_execution["Execution<br/>12 resources"]
     ctx_execution-sources["Execution sources"]
-    ctx_forecast["Forecast<br/>3 resources"]
+    ctx_forecast["Forecast<br/>5 resources"]
   end
   subgraph agency["Agents & models"]
     ctx_agents["Agents<br/>6 resources"]
@@ -1096,14 +1096,18 @@ Issued projections over recorded workflow history: a question declared once, a r
 | **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. |
 | **abstention** | A typed reason a run has no result — never zero, never a missing row. |
 | **review** | What was later observed, attached to a run once its window closed; it never rewrites the run. |
+| **case forecast** | What a run says about one open case, for a reader who may read that case; a run with others says only that there are some. |
+| **track record** | How one model's runs for a question turned out, from its reviews, beside the baseline's at the same cutoffs; a run that cannot be scored is counted as such, never as right, wrong or zero. |
 
-**Resources** — 3 introspected
+**Resources** — 5 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
+| `AshEnterprise.Forecast.CaseForecast` | — | 0 | 0 |
 | `AshEnterprise.Forecast.ForecastReview` | — | 0 | 0 |
-| `AshEnterprise.Forecast.ForecastRun` | — | 0 | 0 |
+| `AshEnterprise.Forecast.ForecastRun` | — | 0 | 1 |
 | `AshEnterprise.Forecast.ForecastSpec` | — | 0 | 0 |
+| `AshEnterprise.Forecast.TrackRecord` | — | 0 | 0 |
 
 
 <!-- domain-map:context:forecast:end -->

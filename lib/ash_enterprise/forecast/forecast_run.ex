@@ -12,6 +12,15 @@ defmodule AshEnterprise.Forecast.ForecastRun do
   There is deliberately no update action. Issuing again is a new run; a
   later observation is a `ForecastReview`, never a change here. Nothing in
   the tree reads a run to decide an outcome.
+
+  ## What a person reads
+
+  Any person of the organization reads which run it is: the question, the cutoff, the
+  model, the digests, and an abstention with its reason. `result` names every case the run
+  is about, so no person reads it, and no grant opens it:
+  `AshEnterprise.Forecast.CaseForecast` gives each reader the cases they may read, and
+  `cases_withheld` says whether there are others. `population` counts the cases, and is
+  read only on a run that abstained, which forecast nothing for any of them.
   """
 
   use AshEnterprise.Platform.Resource,
@@ -110,12 +119,18 @@ defmodule AshEnterprise.Forecast.ForecastRun do
       public? true
       default %{}
 
+      filterable? false
+      sortable? false
+
       description "Case counts: open subjects at the cutoff, and how many of them got a probability."
     end
 
     attribute :result, :map do
       allow_nil? true
       public? true
+
+      filterable? false
+      sortable? false
 
       description "Per open subject, its age, the settled cases of that age by how each stood, and its probability or its own abstention; with the mean probability and the fewest cases behind one. Exactly one of `result`/`abstention` is set."
     end
@@ -174,6 +189,28 @@ defmodule AshEnterprise.Forecast.ForecastRun do
     # tenant: the run is the reader's tenant's.
     policy action_type(:read) do
       authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+    end
+  end
+
+  field_policies do
+    field_policy :result do
+      authorize_if AshPlatform.Security.Checks.SystemActor
+    end
+
+    field_policy :population do
+      authorize_if AshPlatform.Security.Checks.SystemActor
+      authorize_if expr(not is_nil(abstention))
+    end
+
+    field_policy :* do
+      authorize_if always()
+    end
+  end
+
+  calculations do
+    calculate :cases_withheld, :boolean, AshEnterprise.Forecast.Calculations.CasesWithheld do
+      public? true
+      description "Whether the run is about a case the reader may not read."
     end
   end
 

@@ -12,6 +12,10 @@ defmodule AshEnterprise.Forecast.ForecastReview do
   typed unknown (the case can no longer be read, so nobody can say). A
   superseded subject has no partition of its own: it is followed into the
   instance that replaced it (`AshEnterprise.Forecast.Cases`).
+
+  `outcomes` names every case of the run, and `counts` counts them, so no person reads
+  either: `AshEnterprise.Forecast.CaseForecast` gives how a case the reader may read stood,
+  and `AshEnterprise.Forecast.TrackRecord` how a model's runs turned out.
   """
 
   use AshEnterprise.Platform.Resource,
@@ -67,6 +71,8 @@ defmodule AshEnterprise.Forecast.ForecastReview do
       allow_nil? false
       public? true
       default %{}
+      filterable? false
+      sortable? false
 
       description "Per-partition subject references: completed, errored, failed, cancelled, still_open, not_observed."
     end
@@ -75,6 +81,8 @@ defmodule AshEnterprise.Forecast.ForecastReview do
       allow_nil? false
       public? true
       default %{}
+      filterable? false
+      sortable? false
     end
 
     attribute :source_ref, :string do
@@ -109,6 +117,16 @@ defmodule AshEnterprise.Forecast.ForecastReview do
     # tenant: the review is the reader's tenant's.
     policy action_type(:read) do
       authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+    end
+  end
+
+  field_policies do
+    field_policy [:outcomes, :counts] do
+      authorize_if AshPlatform.Security.Checks.SystemActor
+    end
+
+    field_policy :* do
+      authorize_if always()
     end
   end
 
