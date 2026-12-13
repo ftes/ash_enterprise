@@ -33,7 +33,7 @@ defmodule AshEnterprise.Channels.ParityTest do
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Channels
   alias AshEnterprise.Credentialing.Credential
-  alias AshEnterprise.Execution.{AgentVersion, Intervention, ReleaseManifest, StartProcess}
+  alias AshEnterprise.Execution.{AgentVersion, Intervention, ReleaseManifest, Run, StartProcess}
   alias AshEnterprise.Security.UserRole
   alias AshEnterprise.Signatures.{Request, Signer}
   alias AshEnterprise.Surfaces
@@ -69,6 +69,9 @@ defmodule AshEnterprise.Channels.ParityTest do
         "confirmation it waits on, through approve and reject on both channels",
     {StartProcess, :start} =>
       "an agent's tool (`start_process`); a person confirms it through approve and reject",
+    {Run, :delegate} =>
+      "an agent's tool (`run_delegate`), refused to a call its run did not make; a person " <>
+        "starts an agent themselves, and confirms what either run asks for",
     {ReplyDraft, :draft} =>
       "an agent's tool (`draft_reply`); a person confirms it through approve and reject",
     {Credential, :request_documents} =>

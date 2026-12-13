@@ -12,6 +12,11 @@ defmodule AshEnterprise.Execution.Changes.SealingScope do
     * **For an agent run's tool call with no such subject, its run's scope.** The model
       wrote the arguments from what the run was given and read, so they belong where the
       run's own content is: under the run's subject's scope when it names one.
+    * **For a run another run started, its parent's scope** (`AshAgent.Delegation`), before
+      anything else: its task is the parent's own text and its report goes back to it, so
+      both are erased together. Its `variables` are not sealed, and what a model would put
+      there is its parent's text too, so a child is given none: what it needs to know goes
+      in its task.
     * **For a rerun, the scope its original was sealed under**
       (`AshEnterprise.Execution.Changes.Rerun`): its arguments are a copy of the
       original's, typed by whoever asked first, so they are erased with the original's.
@@ -56,6 +61,21 @@ defmodule AshEnterprise.Execution.Changes.SealingScope do
       end
     else
       changeset
+    end
+  end
+
+  # The parent as `delegate` read it, in the transaction that starts the child. No scope is
+  # looked up or opened there.
+  defp scope(%{context: %{ash_agent_delegation: %{parent: parent}}} = changeset, _actor) do
+    cond do
+      Ash.Changeset.get_attribute(changeset, :variables) not in [nil, %{}] ->
+        {:error, "a run started by another takes no variables: say it in the task"}
+
+      is_nil(parent.erasure_scope_id) ->
+        {:error, "the run that started it has no erasure scope"}
+
+      true ->
+        {:ok, parent.erasure_scope_id}
     end
   end
 

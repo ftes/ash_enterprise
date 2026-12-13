@@ -279,7 +279,7 @@ defmodule AshEnterprise.Execution.ReviewPacket do
   def evidence(invocation, trace) do
     subject =
       for %{"resource" => resource, "id" => id} = precondition <- invocation.preconditions || [],
-          do: "#{short(resource)}:#{id}@#{precondition["version_number"]}"
+          do: subject_ref(short(resource), id, precondition)
 
     case trace do
       {:ok, entries, reports} ->
@@ -294,6 +294,14 @@ defmodule AshEnterprise.Execution.ReviewPacket do
         {:incomplete, subject, why}
     end
   end
+
+  # A call to start another agent is bound to that agent's version
+  # (`AshAgent.Delegation.Binding`): the approver is shown which one.
+  defp subject_ref(_resource, _id, %{"agent" => agent, "version" => version}),
+    do: "agent:#{agent}@#{version}"
+
+  defp subject_ref(resource, id, precondition),
+    do: "#{resource}:#{id}@#{precondition["version_number"]}"
 
   # Every source bears on evidence: any one not read whole leaves it incomplete.
   defp read_whole(refs, reports) do

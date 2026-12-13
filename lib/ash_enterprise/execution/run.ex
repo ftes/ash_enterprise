@@ -73,6 +73,20 @@ defmodule AshEnterprise.Execution.Run do
       step; what it already asked for goes on, and so does its deadline (ADR 0056).
     * **Comments.** What people say about its steps is `AshEnterprise.Execution.Comment`,
       which nothing that runs reads.
+    * **Giving a part of the task to another agent** (`AshAgent.Delegation`, ADR 0056). An
+      agent whose published toolset holds `delegate` may start a child run, which has fewer
+      tools, a share of the budget and the same person. `delegate` is self-service for a
+      person's own run, and `AshEnterprise.Security.Checks.AgentDelegation` admits an
+      automation principal acting for one; `hold_grant` and `settle_grant` are the
+      package's own writes. A child is owned by the same person, keeps its parent's
+      correlation id, is sealed under its parent's erasure scope
+      (`AshEnterprise.Execution.Changes.SealingScope`) and names the process instance its
+      parent does. It is a run like any other: every sweep, pause, cancellation and
+      announcement here applies to it.
+    * **A run's `budget_spent` includes its children's**, each from when it ended (until then
+      its grant is held). Never add it up over a tree. The
+      model calls (`AshEnterprise.AI.ModelCall`) are each run's own, and are what a total is
+      taken from.
     * **The `:recover` trigger.** A running run whose lease expired (its worker died, or
       its model call failed) is queued again. Only the sweep finds them.
   """
@@ -82,12 +96,22 @@ defmodule AshEnterprise.Execution.Run do
     ownership: :user_owned,
     lifecycle?: false,
     archival?: false,
-    self_service: [:start, :read],
+    self_service: [:start, :read, :delegate],
     human_only: [:pause, :resume],
-    machinery_only: [:claim_step, :record_step, :reserve, :settle, :recover, :step],
+    machinery_only: [
+      :claim_step,
+      :record_step,
+      :reserve,
+      :settle,
+      :recover,
+      :step,
+      :hold_grant,
+      :settle_grant
+    ],
+    extra_grants: [AshEnterprise.Security.Checks.AgentDelegation],
     notifiers: [Ash.Notifier.PubSub],
-    extra_extensions: [AshCloak, AshOban],
-    fragments: [AshAgent.Run]
+    extra_extensions: [AshCloak, AshOban, AshAgent.Effects],
+    fragments: [AshAgent.Run, AshAgent.Delegation]
 
   alias AshEnterprise.Execution.AgentRuntime
 
@@ -99,12 +123,28 @@ defmodule AshEnterprise.Execution.Run do
       reference :erasure_scope, on_delete: :restrict
       reference :agent_version, on_delete: :restrict
       reference :process_instance, on_delete: :restrict
+      reference :parent_run, on_delete: :restrict
     end
 
     # The sweeps' queries, across tenants, every minute.
     custom_indexes do
       index [:status, :lease_expires_at], all_tenants?: true
+      # A run's children: read when it ends, and by everyone who looks at it.
+      index [:parent_run_id]
+      # A tree, read from any run of it (`AshEnterprise.ExecutionSources.Run`).
+      index [:root_run_id]
     end
+  end
+
+  # Starting a child writes only here, in the transaction of the call that asked, and its own
+  # calls are governed one by one. Not idempotent: a call that started a child is refused when
+  # it runs again, so a retry after a crash starts no second one.
+  effects do
+    action :delegate,
+      kind: :execute,
+      destructive?: false,
+      open_world?: false,
+      intent: :execute
   end
 
   # Who follows a run: a page waiting on an answer
@@ -243,6 +283,19 @@ defmodule AshEnterprise.Execution.Run do
       description "The version the run is pinned to."
     end
 
+    belongs_to :parent_run, __MODULE__ do
+      public? true
+      define_attribute? false
+      description "The run that started this one, when one did."
+    end
+
+    has_many :child_runs, __MODULE__ do
+      public? true
+      destination_attribute :parent_run_id
+      sort created_on: :asc
+      description "The runs this one started."
+    end
+
     has_many :steps, AshEnterprise.Execution.Step do
       public? true
       sort seq: :asc
@@ -264,6 +317,15 @@ defmodule AshEnterprise.Execution.Run do
     keep(:envelope,
       because:
         "the mission's meters copied onto the run: token and tool-call limits and a deadline, numbers only"
+    )
+
+    keep(:delegation,
+      because:
+        "what narrowed a child run: its tools' names and digests, the mission's write scope (action names) and its meters, numbers"
+    )
+
+    keep(:delegated,
+      because: "what a run gave its children of its budget: run ids and meters, numbers only"
     )
 
     keep(:encrypted_input,

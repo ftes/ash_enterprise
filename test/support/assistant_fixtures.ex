@@ -255,7 +255,8 @@ defmodule AshEnterprise.Test.AssistantFixtures do
       * `{:exit, reason}` — the stream opens, then the process reading it exits
         with `reason`, as a worker that dies during its model call;
       * `{:pause, text}` — one chunk of `text`, then waits for
-        `:scripted_continue` before sending the rest (a slow model).
+        `:scripted_continue` before sending the rest (a slow model);
+      * `{:pause, text, rest}` — the same, with the `rest` it sends.
 
     The script lives in a named Agent so a run in another process (the
     LiveView's) reads the same one. Synthetic text only.
@@ -337,7 +338,10 @@ defmodule AshEnterprise.Test.AssistantFixtures do
       {:ok, %{response | stream: Stream.map([1], fn _ -> exit(reason) end)}}
     end
 
-    defp respond({:pause, text}, model, context) do
+    defp respond({:pause, text}, model, context),
+      do: respond({:pause, text, " SYNTHETIC-REST"}, model, context)
+
+    defp respond({:pause, text, rest}, model, context) do
       stream =
         Stream.resource(
           fn -> :first end,
@@ -347,7 +351,7 @@ defmodule AshEnterprise.Test.AssistantFixtures do
 
             :wait ->
               receive do
-                :scripted_continue -> {[ReqLLM.StreamChunk.text(" SYNTHETIC-REST")], :done}
+                :scripted_continue -> {[ReqLLM.StreamChunk.text(rest)], :done}
               after
                 5_000 -> {:halt, :done}
               end

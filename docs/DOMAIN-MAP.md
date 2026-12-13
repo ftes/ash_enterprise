@@ -1219,6 +1219,7 @@ Governed invocations, durable runs, the coding-agent bridge; effects declared pe
 | **agent session** | A persistent coding-agent session identity and lifecycle. |
 | **agent run** | One requested unit of coding-agent work: a prompt handed to the process of a session, the messages it streamed back, and the tool invocations it asked for. |
 | **tool call** | A coding agent's tool call, asked of the person its run belongs to. |
+| **delegation** | An agent's run gives a part of its task to a run of another agent, which works for the same person with no tool its parent lacks and a share of its budget, and reports back. |
 | **console** | The terminal's prompts, each answering from ordinary reads as the calling actor — the same read actions, under the same policies, the matching web surface uses. |
 
 **Resources** — 6 introspected
@@ -1611,7 +1612,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 3b0f372a | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ a0da1054 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ 69a5791f | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ eaa75181 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |

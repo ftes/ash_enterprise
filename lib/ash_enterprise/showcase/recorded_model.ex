@@ -28,6 +28,11 @@ defmodule AshEnterprise.Showcase.RecordedModel do
   "parts": [...]}`, its parts in `AshAi.Transcript`'s shape (`"text"`, and
   `"tool_call"` with `"id"`, `"name"` and `"arguments"`).
 
+  A turn may be a list of them, for an agent whose next words depend on what it was told: the
+  first whose `"after"` text is in the conversation's last message is replayed, and one
+  with no `"after"` is always. So a recorded agent that was told of a failure does not go on as
+  if it had not been.
+
   Which turn answers is decided by the conversation, never by a counter: the n-th call
   of a run, counting the model's turns already in its journal, gets the n-th turn. A
   call made again after its first attempt failed (the model timed out) is answered with
@@ -95,12 +100,19 @@ defmodule AshEnterprise.Showcase.RecordedModel do
 
     with {:ok, %{"cases" => cases} = transcript} <- transcript(key),
          {:ok, turns} <- case_for(cases, Map.get(transcript, "when", %{}), messages),
-         %{} = recorded <- Enum.at(turns, turn) do
+         %{} = recorded <- turns |> Enum.at(turn) |> told(messages) do
       response(recorded, model, context)
     else
       _none -> {:error, %NoRecordedTurn{agent: key, turn: turn + 1}}
     end
   end
+
+  defp told(turns, messages) when is_list(turns) do
+    last = messages |> List.last() |> text()
+    Enum.find(turns, &(not is_map_key(&1, "after") or String.contains?(last, &1["after"])))
+  end
+
+  defp told(turn, _messages), do: turn
 
   defp response(%{"parts" => parts} = recorded, model, context) do
     chunks = chunks(parts)

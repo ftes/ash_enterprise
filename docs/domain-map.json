@@ -1186,6 +1186,10 @@
           "definition": "A coding agent's tool call, asked of the person its run belongs to."
         },
         {
+          "term": "delegation",
+          "definition": "An agent's run gives a part of its task to a run of another agent, which works for the same person with no tool its parent lacks and a share of its budget, and reports back."
+        },
+        {
           "term": "console",
           "definition": "The terminal's prompts, each answering from ordinary reads as the calling actor \u2014 the same read actions, under the same policies, the matching web surface uses."
         }

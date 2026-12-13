@@ -289,6 +289,19 @@
       ]
     },
     {
+      "id": "bounded-delegation",
+      "area": "agents",
+      "capability": "Delegation between agents",
+      "status": "existing",
+      "summary": "An agent whose published tools include delegate may give part of its task to another agent, which runs as the same person with no tool its parent lacks and a share of its budget. Each of its calls is governed and approved on its own, and one that ran out or gave no readable report is never read as a success.",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "a child does its part under its parent, and the parent reads its report"},
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "that used up its budget ends as exhausted, cannot be extended, and its parent may start another"},
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "its calls ask for their own approval, which starting it did not give"}
+      ]
+    },
+    {
       "id": "tool-approvals",
       "area": "agents",
       "capability": "Tool approvals",
@@ -362,10 +375,10 @@
     {
       "id": "multi-agent-delegation",
       "area": "agents",
-      "capability": "Multi-agent delegation",
+      "capability": "Delegation from an outside coding session",
       "status": "refused",
-      "summary": "An agent cannot start another agent: no run-starting action is exposed as a tool.",
-      "gap": "Refused until bounded child runs (a subset of tools and a carved-out budget) are designed.",
+      "summary": "A coding agent that reads this application from outside (an omp session) cannot start a run: no run-starting action is exposed to it as a tool.",
+      "gap": "An agent that runs here gives work to another through a governed call, with its own tools and budget cut down (bounded-delegation). An outside session has neither a run to count against nor a budget to share.",
       "deps": [],
       "tests": [
         {"file": "test/ash_enterprise/agents_test.exs", "test": "only the read actions are typed tools — never run-start (no nesting)"}

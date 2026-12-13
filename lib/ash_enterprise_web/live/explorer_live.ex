@@ -579,6 +579,7 @@ defmodule AshEnterpriseWeb.ExplorerLive do
           <dd class="break-all">{value}</dd>
         <% end %>
       </dl>
+      <.related_runs :if={@detail.type == :run} detail={@detail} />
       <.arguments :if={Map.has_key?(@detail, :args)} id="detail-args" args={@detail.args} />
       <div :if={@detail[:calls] not in [nil, []]} id="detail-calls" class="space-y-2">
         <h3 class="font-base">{gettext("Tool calls")}</h3>
@@ -651,6 +652,62 @@ defmodule AshEnterpriseWeb.ExplorerLive do
   end
 
   defp record(assigns), do: ~H""
+
+  attr :detail, :map, required: true
+
+  # A run another run started, and the runs it started itself, each with how it stands.
+  defp related_runs(assigns) do
+    ~H"""
+    <div :if={@detail.parent} id="detail-parent-run">
+      <h3 class="font-base">{gettext("Started by the run")}</h3>
+      <p :if={@detail.parent == :unreadable}>{gettext("You may not read it.")}</p>
+      <p :if={@detail.parent == :failed}>{gettext("It could not be read.")}</p>
+      <.related_run :if={is_map(@detail.parent)} run={@detail.parent} />
+    </div>
+    <p :if={@detail.children == :failed} id="detail-child-runs-failed">
+      {gettext("The runs it started could not be read.")}
+    </p>
+    <div
+      :if={is_list(@detail.children) and @detail.children != []}
+      id="detail-child-runs"
+      class="space-y-1"
+    >
+      <h3 class="font-base">{gettext("Runs it started")}</h3>
+      <ul class="space-y-1">
+        <li :for={child <- @detail.children}><.related_run run={child} /></li>
+      </ul>
+    </div>
+    """
+  end
+
+  attr :run, :map, required: true
+
+  defp related_run(assigns) do
+    ~H"""
+    <div
+      id={"related-run-" <> @run.id}
+      data-outcome={@run.outcome}
+      class="flex flex-wrap items-center gap-2"
+    >
+      <.link
+        patch={~p"/app/explorer?#{%{root: "run:" <> @run.id, selected: "run:" <> @run.id}}"}
+        class="font-mono break-all underline underline-offset-2"
+      >
+        {@run.agent_key}
+      </.link>
+      <.badge tone={outcome_tone(@run.outcome)}>
+        {outcome_label(@run.outcome)}
+      </.badge>
+    </div>
+    """
+  end
+
+  defp outcome_label(:exhausted), do: gettext("Ran out of budget or time")
+  defp outcome_label(:unreadable), do: gettext("Its report was not read")
+  defp outcome_label(outcome), do: status_label(outcome)
+
+  defp outcome_tone(outcome) when outcome in [:exhausted, :unreadable], do: "red"
+  defp outcome_tone(outcome), do: entry_tone(outcome)
 
   attr :id, :string, required: true
   attr :args, :any, required: true
@@ -833,9 +890,16 @@ defmodule AshEnterpriseWeb.ExplorerLive do
   defp not_recorded_label(%{source: :model_call}), do: gettext("not recorded")
   defp not_recorded_label(_entry), do: gettext("erased")
 
+  # A run's tokens include its child runs', each from when it ended; they are listed with
+  # their own.
+  defp tokens_label(%{children: true, tokens: n}),
+    do: gettext("%{n} tokens, with the ended runs it started", n: n)
+
+  defp tokens_label(%{tokens: n}), do: gettext("%{n} tokens", n: n)
+
   defp cost_label(cost) do
     [
-      cost[:tokens] && gettext("%{n} tokens", n: cost[:tokens]),
+      cost[:tokens] && tokens_label(cost),
       cost[:duration_ms] && gettext("%{n} ms", n: cost[:duration_ms])
     ]
     |> Enum.reject(&is_nil/1)

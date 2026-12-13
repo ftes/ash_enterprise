@@ -54,6 +54,8 @@
 #   - AshEnterprise.Execution.Invocation: :encrypted_rejection_details — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Mission: :write_scope — the action targets and path globs a mission may change: configuration, no person's data
+#   - AshEnterprise.Execution.Run: :delegated — what a run gave its children of its budget: run ids and meters, numbers only
+#   - AshEnterprise.Execution.Run: :delegation — what narrowed a child run: its tools' names and digests, the mission's write scope (action names) and its meters, numbers
 #   - AshEnterprise.Execution.Run: :encrypted_input — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Run: :encrypted_output — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Run: :envelope — the mission's meters copied onto the run: token and tool-call limits and a deadline, numbers only

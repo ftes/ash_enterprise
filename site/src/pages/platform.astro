@@ -134,7 +134,7 @@ const operate = chips([
   { q: 'q11', label: 'Replay from the log' },
 ]);
 
-const delegation = capability('multi-agent-delegation');
+const delegation = capability('bounded-delegation');
 
 /**
  * The surfaces mounted beside the LiveView screens, from the router. The
@@ -476,7 +476,7 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           leaves a run that is resumed and answered once.
         </p>
         <p>
-          Refused on purpose: an agent starting another agent. {delegation.gap}
+          {delegation.summary}
         </p>
         {
           hasRoute('/app/models') && (

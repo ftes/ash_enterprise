@@ -52,6 +52,7 @@ defmodule AshEnterprise.Showcase.Credentialing do
     Clinician,
     Credential,
     DemoData,
+    FileReviewer,
     Findings,
     LicenceReader,
     Registry
@@ -241,14 +242,17 @@ defmodule AshEnterprise.Showcase.Credentialing do
   """
   @spec start_reading(Ash.UUID.t(), term(), String.t() | nil) ::
           {:ok, struct()} | {:error, term()}
-  def start_reading(credential_id, actor, run_key \\ nil) do
+  def start_reading(credential_id, actor, run_key \\ nil),
+    do: start_about(credential_id, actor, @reader, &reading_input/1, run_key)
+
+  defp start_about(credential_id, actor, agent, input, run_key \\ nil) do
     opts = [actor: actor, tenant: ActorContext.tenant(actor)]
 
     with {:ok, credential} <- Credentialing.get_credential(credential_id, opts),
          {:ok, number} <- visible_number(credential) do
       Execution.start_agent_run(
-        @reader,
-        reading_input(number),
+        agent,
+        input.(number),
         Map.reject(
           %{
             subject_type: inspect(Clinician),
@@ -260,6 +264,18 @@ defmodule AshEnterprise.Showcase.Credentialing do
         opts
       )
     end
+  end
+
+  @doc """
+  `actor` starts the file reviewer (`AshEnterprise.Credentialing.FileReviewer`) on the
+  credential `credential_id`: a run that gives the reading to a licence reader of its own.
+  Its subject, and who may ask, are as for `start_reading/3`.
+  """
+  @spec start_review(Ash.UUID.t(), term()) :: {:ok, struct()} | {:error, term()}
+  def start_review(credential_id, actor) do
+    start_about(credential_id, actor, FileReviewer.key(), fn number ->
+      "Say whether the file of credential #{number} was read, and what was found in it."
+    end)
   end
 
   defp visible_number(%{number: %Ash.ForbiddenField{field: field}}) do
@@ -283,13 +299,22 @@ defmodule AshEnterprise.Showcase.Credentialing do
     * `calls`, every tool call, with its arguments as read now (erased once shredded).
   """
   @spec readings(term()) :: [map()]
-  def readings(actor) do
+  def readings(actor), do: runs_of(@reader, actor)
+
+  @doc """
+  The file reviewer's runs (`AshEnterprise.Credentialing.FileReviewer`) that `actor` may
+  read, newest first, as `readings/1` gives the licence reader's.
+  """
+  @spec reviews(term()) :: [map()]
+  def reviews(actor), do: runs_of(FileReviewer.key(), actor)
+
+  defp runs_of(agent, actor) do
     tenant = ActorContext.tenant(actor)
     opts = [actor: actor, tenant: tenant]
 
     runs =
       Execution.list_agent_runs!(
-        Keyword.put(opts, :query, filter: [agent_key: @reader], sort: [created_on: :desc])
+        Keyword.put(opts, :query, filter: [agent_key: agent], sort: [created_on: :desc])
       )
 
     readings(runs, actor, opts)
