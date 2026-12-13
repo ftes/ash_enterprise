@@ -164,8 +164,10 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   end
 
   defp describe(%{guard: nil, refused: reason}), do: "(refused: #{inspect(reason)})"
-  defp describe(%{guard: []}), do: "(baseline only)"
+  defp describe(%{guard: []}), do: "(#{format_guard([])})"
   defp describe(%{guard: guard}), do: format_guard(guard)
+
+  defp format_guard([]), do: "baseline only"
 
   defp format_guard(guard) do
     Enum.map_join(guard, " and ", fn {:has, name, value} ->

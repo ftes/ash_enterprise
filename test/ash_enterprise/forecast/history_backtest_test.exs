@@ -207,6 +207,24 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
              Enum.frequencies(searched)
   end
 
+  test "the printed summary names the baseline when no guard beats it", %{
+    tenant: tenant,
+    slug: slug
+  } do
+    # Every case has the same trigger depth, so no guard can separate them.
+    log!(tenant, definition!(tenant), 0..69, fn n ->
+      if rem(n, 2) == 0,
+        do: {:instance_completed, 9, 0},
+        else: {:instance_errored, 12, 0}
+    end)
+
+    args = ~w(--tenant #{slug} --from 2025-12-28 --to 2025-12-28 --minimum-cases 5)
+    output = capture_io(fn -> ForecastBacktest.run(args) end)
+
+    assert output =~ ~r/^2025-12-28 .*\(baseline only\)$/m
+    assert output =~ ~r/^  guards +baseline only × 1$/m
+  end
+
   test "a subject that had not started by the observation instant is pending", %{tenant: tenant} do
     seed!(tenant, definition!(tenant), "2025-12-10", nil, nil)
 
