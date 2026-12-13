@@ -1,6 +1,6 @@
 # ADR 0080 — What-if is a scenario on the simulation twin, and every act carries its execution context
 
-- **Status:** accepted (2026-12-06), built in part; see the 2026-12-06 amendment
+- **Status:** accepted (2026-12-06), built in part; see the 2026-12-06 and 2026-12-13 amendments
 - **Date:** 2026-11-19
 - **Related:** [ADR 0058](0058-agent-quality-and-releases.md) (effect-free evaluation runs, and why they do not use a
   rolled-back transaction), [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (a consequential act is a
@@ -224,3 +224,62 @@ Phase 2a built the parts of this decision that sit on the effect path. Each line
 open, and the scenario ladder beyond what is listed above. A context the host did not state is refused where the effect
 would happen, so a path that has not adopted the stamp finds out at its first effect rather than by one that should not
 have happened.
+
+## Amendment, 2026-12-13 — a world is part of the address
+
+Which world a page shows is part of its address: `?world=<ref>`, beside `?as_of=` and `?ctx[...]`. A ref names records that
+already exist. It is not a store, and no list of worlds is kept. No ref is live, and nothing else is.
+`AshEnterprise.Worlds` says what a ref means; `ash_a2ui` (admin catalog 3.55.0 or later) reads and acts through it.
+
+| Ref | Names | State |
+|---|---|---|
+| `plan:<scenario_ref>` | the planning runs asked for under that `scenario_ref`, with their candidates and check results | built, at `/app/planning` |
+| `sim:<simulation_run>` | a run of the simulation twin | not available: no resource of this application has rows of one |
+| `mission:<id>` | a workspace | never a world |
+
+The last two are refused with the same words whatever id follows. `sim:` becomes readable when a projection keyed on its run
+(decision 8) exists here.
+
+**Reading.**
+
+- `config :ash_enterprise, :world_resources` lists the resources with rows of a world, each with its path to the run that
+  names it. A read of any other resource in a world refuses the page, with no records and a line that says so. The same
+  holds when a relationship, a filter or a count reaches one. Refusing was chosen over an empty table because an empty
+  table reads as "this plan has none".
+- What a resource declares itself (calculations, aggregates, the filters of its read actions) is not narrowed by a query.
+  `preview_status` read the live tasks for a scenario's candidate too. It now answers `scenario` and reads nothing. A test
+  holds the list of what the three resources declare, so the next one is read before it is added.
+- A ref that is malformed, unknown, another organization's or not the person's to read shows nothing. The last three are one
+  answer: before any read, the person must be able to read a run of the scenario in their tenant. That is a read, not a
+  policy check, so no check queries. The label is made from the ref alone.
+- A page that does not read worlds shows no records when its address names one. `AshEnterpriseWeb.WorldAddress` answers for
+  every address of the browser pipeline, because the launcher, the designers, the assistant and the hand-written pages
+  would each have ignored the parameter and shown live records.
+
+**Acting.**
+
+- The provider sets `execution_context: :scenario` and the ref on every action (decision 2). No input names either.
+- What may be done is a closed list, `AshEnterprise.Worlds.actions/0`: a candidate's `approve`, `reject` and `fork_world`.
+  Every other action is refused before it runs. So is one whose world cannot be read.
+- `StampCorrelation` still stamps a write that states no context as `live`; it labels and does not refuse. So the list is
+  closed, and `AshEnterprise.Worlds.Changes.KeepToWorld` refuses, on every audited resource, a write that carries a world and
+  is not of it, or whose context is missing, unreadable or live.
+- **How far the context reaches.** It is under `shared:`, so it reaches an action called with the caller's context
+  (`Ash.Context.to_opts/1`, `scope:`). It does not reach an action called with only `actor:` and `tenant:`, an Oban job (its
+  arguments hold ids), or a process start (`StartProcess` and the others state `:live`). An action that does any of these is
+  not on the list. Putting one there needs the context carried by that path first.
+- A subscription that starts a process from a scenario's act starts it in `:scenario`, from the stamp. Its service tasks are
+  then refused or answered by a stub (decision 5), but its human tasks are tasks in a person's list. No such subscription
+  is shipped.
+
+**Making one.** `fork_world` is a generic action of `Candidate`. It asks for a run with the model version and binding of one of
+the person's own runs, under a `scenario_ref` the server makes, and answers with the ref. Nothing here solves the run: it
+opens as a scenario with a run and no candidates. No action changes the world of a run or a candidate, and none promotes
+one (decision 6).
+
+**What still reads live on a page in a world:** the shell around it (the menus, the attention badge, the command palette and
+its search), and a page that a link opens. An exported file does not name its world. The line at the top of the page offers
+the live records and a fork; it does not list the worlds there are.
+
+**Not built:** worlds on any other page. `lineage/diagram.ex`, `process/flight_diagram.ex` and `AshEnterprise.Agents.BriefDecision`
+do not say that they know worlds, so the library does not call them in one.

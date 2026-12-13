@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
   Read-only over structural fields. The sealed `assignments` are never listed;
   the unresolved obligations are ids and reason codes only. A candidate's
   detail names its run, and the run's preparation and solve axes, optimality,
-  world and `complete?` read from the run's own detail context.
+  world read from the run's own detail context, and `complete?` from the table of runs.
 
   Every button runs the candidate's `human_only` update (`:approve`,
   `:reject`, `:apply`) as the clicking person, under their own grants: neither
@@ -19,6 +19,12 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
   (the preview counts) or why there is no preview (stale, decided, erased).
   Reads are the self-service reads, bounded to the signed-in person's own runs
   and candidates in their tenant.
+
+  It can be read in a scenario (`?world=plan:<scenario_ref>`, `AshEnterprise.Worlds`): the
+  runs and candidates are then that scenario's only, Approve and Reject mark its own
+  candidates, and Apply is not offered, since a scenario is never applied (ADR 0080). "Plan a
+  scenario from here" asks for a plan under a new one. On the live page both kinds are listed,
+  told apart by the World column.
 
   Known Atlas gap: the per-CheckResult breakdown (checker verdict vs
   independent-validator verdict, with outputs) has no detail component — only
@@ -64,7 +70,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
     end
 
     component :table, :candidates do
-      fields [:index, :check_status, :freshness, :disposition, :run_id, :created_on]
+      fields [:index, :check_status, :freshness, :disposition, :world, :run_id, :created_on]
       read_action :read
       query :candidates
       row_actions [:approve, :reject, :apply]
@@ -108,11 +114,12 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
     component :detail, :run_detail do
       context :run
 
+      # GAP: a detail of a field ending in `?` (lukegalea/ash_a2ui#273). `complete?` is in the
+      # table of runs; here it would stop the whole page from being drawn.
       fields [
         :preparation_status,
         :solve_status,
         :optimality,
-        :complete?,
         :world,
         :scenario_ref,
         :outcome_reason,
@@ -137,8 +144,17 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     action :apply do
       label "Apply"
-      visible_when disposition: :approved, check_status: :correct, freshness: :current
+      # A scenario's plan is never applied (ADR 0080): the action refuses it too.
+      visible_when disposition: :approved,
+                   check_status: :correct,
+                   freshness: :current,
+                   world: :operational
+
       refreshes [:candidates]
+    end
+
+    action :fork_world do
+      label "Plan a scenario from here"
     end
 
     field :index do

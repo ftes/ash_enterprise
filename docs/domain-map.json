@@ -941,7 +941,8 @@
         "solverl"
       ],
       "adrs": [
-        62
+        62,
+        80
       ],
       "terms": [
         {
@@ -963,6 +964,10 @@
         {
           "term": "check result",
           "definition": "One check of one candidate."
+        },
+        {
+          "term": "scenario",
+          "definition": "The planning runs asked for under one `scenario_ref`, with their candidates and checks: a world a page opens at `?world=plan:<scenario_ref>`, never applied."
         }
       ],
       "edges": [

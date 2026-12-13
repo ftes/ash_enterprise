@@ -45,6 +45,7 @@ defmodule AshEnterpriseWeb.SurfaceLive do
           ui: unquote(surface.ui),
           deep_link: true,
           query_in_url: unquote(surface.query_in_url),
+          worlds: unquote(surface.worlds),
           actor_fn: &AshEnterpriseWeb.SurfaceLive.actor/1,
           tenant_fn: &AshEnterpriseWeb.SurfaceLive.tenant/1
 

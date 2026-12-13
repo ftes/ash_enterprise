@@ -394,6 +394,29 @@ defmodule AshEnterprise.Surfaces do
       }
     },
     %Surface{
+      key: :planning,
+      audience: [:member],
+      label: dgettext_noop("default", "Planning review"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "The plans proposed for your week, what applying one would write, and your what-if scenarios."
+        ),
+      description:
+        "Planning review: the person's own planning runs and the candidate plans they " <>
+          "proposed, with each one's check, freshness and decision, and the act of approving, " <>
+          "rejecting or applying one. Ask for this when the request is about a proposed plan or " <>
+          "schedule for the person's week, or why one was not applied.",
+      group: :day,
+      order: 47,
+      icon: "hero-puzzle-piece",
+      path: "/app/planning",
+      ui: A2ui.PlanningUI,
+      resource: AshEnterprise.Planning.Candidate,
+      context: :candidate,
+      worlds: true
+    },
+    %Surface{
       key: :approvals,
       audience: [:member, :reviewer],
       label: dgettext_noop("default", "Approvals"),

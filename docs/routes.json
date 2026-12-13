@@ -481,6 +481,13 @@
       "verb": "GET"
     },
     {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Planning",
+      "path": "/app/planning",
+      "verb": "GET"
+    },
+    {
       "action": "processes",
       "kind": "live",
       "module": "AshEnterpriseWeb.Bpmn.CatalogLive",

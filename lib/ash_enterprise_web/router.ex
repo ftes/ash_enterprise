@@ -102,6 +102,9 @@ defmodule AshEnterpriseWeb.Router do
     # through the tenant it resolved (ADR 0060). Stored in the session for the
     # LiveView mount, which runs AshEnterpriseWeb.LiveLocale.
     plug AshEnterpriseWeb.Plugs.PutLocale, session: true
+    # After the locale, which its answer is written in: an address that names a world
+    # (`?world=`) the page cannot show gets a page that says so, with no records.
+    plug AshEnterpriseWeb.WorldAddress
   end
 
   pipeline :api do

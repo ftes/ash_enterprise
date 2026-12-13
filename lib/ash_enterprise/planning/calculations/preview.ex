@@ -17,6 +17,8 @@ defmodule AshEnterprise.Planning.Calculations.Preview do
     * `:no_preview`: the model declares no preview.
     * `:erased`: the plan was sealed under a scope that has been shredded.
     * `:unreadable`: the plan or its sources could not be read.
+    * `:scenario`: the plan is a scenario's, which is never applied (ADR 0080). Nothing is
+      read: a count of live tasks would be a live figure in the middle of a what-if.
 
   The counts are nil unless the status is `:ready`.
   """
@@ -44,6 +46,8 @@ defmodule AshEnterprise.Planning.Calculations.Preview do
 
   @doc "The preview of one candidate as `{status, counts}`, read as `context`'s actor."
   @spec preview(struct(), map()) :: {atom(), map() | nil}
+  def preview(%{world: :scenario}, _context), do: {:scenario, nil}
+
   def preview(candidate, context) do
     tenant = context.tenant
 

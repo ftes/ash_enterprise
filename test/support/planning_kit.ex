@@ -202,6 +202,31 @@ defmodule AshEnterprise.Planning.TestKit do
     {solved, payload}
   end
 
+  @doc """
+  The same week planned as the scenario `ref`: a `:scenario` run of the world's admin, solved
+  and checked. Returns its candidate, with the run loaded.
+  """
+  def scenario!(world, ref) do
+    run =
+      Planning.request_planning_run!(
+        %{
+          binding_id: world.binding.id,
+          model_version_id: world.mv.id,
+          world: :scenario,
+          scenario_ref: ref
+        },
+        world.aopts
+      )
+
+    {run, _payload} = solved!(%{world | run: run})
+    :ok = AshEnterprise.Planning.CheckPipeline.process(run)
+
+    [candidate] =
+      Planning.list_planning_candidates!(world.aopts ++ [query: [filter: [run_id: run.id]]])
+
+    Ash.load!(candidate, :run, world.aopts)
+  end
+
   def event(%{admin: admin}, title, starts_at, minutes),
     do: event!(admin, title, 0, minutes, starts_at: starts_at)
 end

@@ -747,6 +747,16 @@ config :ash_enterprise, :planning,
   backends: %{"solverl" => AshPlanning.Backend.Solverl},
   sweep_orphans_on_boot?: true
 
+# The resources with rows of a world (ADR 0080, `AshEnterprise.Worlds`), each with its path
+# of relationships to the planning run whose `scenario_ref` names it. In a world every other
+# resource is refused, never read live. Before adding one, read its calculations, aggregates and
+# read filters: they are not narrowed, and one over live rows is a live figure in a what-if.
+config :ash_enterprise, :world_resources, [
+  {AshEnterprise.Planning.Run, []},
+  {AshEnterprise.Planning.Candidate, [:run]},
+  {AshEnterprise.Planning.CheckResult, [:candidate, :run]}
+]
+
 # The adjudication orchestrator's plumbing knobs (AST-152). Two numbers, and
 # neither is a threshold in the law-4 sense: nothing here decides what is
 # admitted — bands stay versioned DMN band tables, the assertion records what
@@ -873,6 +883,9 @@ config :phoenix, :json_library, Jason
 # app-wide -- every surface is `AshA2ui.Standalone`-based, so nothing
 # per-surface is needed. See docs/adr/0033-experience-layer-adoption.md.
 config :ash_a2ui, catalog: :admin_v1
+
+# What a `?world=<ref>` in an address names (ADR 0080).
+config :ash_a2ui, :world_provider, AshEnterprise.Worlds
 
 # The modules that declare journeys (`AshJourneys`), for its tasks: `mix
 # ash_journeys.lock --check` and `mix ash_journeys.gettext.extract

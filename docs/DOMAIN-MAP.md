@@ -980,7 +980,7 @@ DMN decisions as versioned resources over a native expression engine; band table
 
 <!-- domain-map:context:planning:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Planning` · Packages: `ash_planning`, `solverl` · ADRs: [ADR 62](adr/0062-planning-proposes-declarations-and-people-commit.md) (accepted)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Planning` · Packages: `ash_planning`, `solverl` · ADRs: [ADR 62](adr/0062-planning-proposes-declarations-and-people-commit.md) (accepted), [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted)
 
 Constraint models propose; declarations and people commit.
 
@@ -993,6 +993,7 @@ Constraint models propose; declarations and people commit.
 | **run** | One planning run. |
 | **candidate** | One candidate plan a run proposed. |
 | **check result** | One check of one candidate. |
+| **scenario** | The planning runs asked for under one `scenario_ref`, with their candidates and checks: a world a page opens at `?world=plan:<scenario_ref>`, never applied. |
 
 **Resources** — 5 introspected
 

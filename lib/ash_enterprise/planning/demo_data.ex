@@ -12,7 +12,9 @@ defmodule AshEnterprise.Planning.DemoData do
 
     * `planner_email/0` holds the candidate for the week. Nothing in the seed applies it, so a
       scripted check can preview it, approve it, apply it and ask where a scheduled time came
-      from;
+      from. They also hold the same week planned from a later start, as the scenario
+      `scenario_ref/0`: it is read at `/app/planning?world=plan:<ref>` (ADR 0080) and is never
+      applied;
     * `late_planner_email/0` holds a second candidate over a second set of tasks, which the
       scripted check lets go stale by moving one of the tasks, to show the refusal;
     * `outsider_email/0` holds no grant at all, so no plan, candidate or task of the others is
@@ -44,6 +46,8 @@ defmodule AshEnterprise.Planning.DemoData do
   @planner "planning-demo-planner@example.com"
   @late_planner "planning-demo-late-planner@example.com"
   @outsider "planning-demo-outsider@example.com"
+
+  @scenario_ref "demo-later-start"
 
   @key "demo_personal_week"
   @version 1
@@ -86,6 +90,10 @@ defmodule AshEnterprise.Planning.DemoData do
   @doc "The person whose candidate the scripted check previews, approves and applies."
   @spec planner_email() :: String.t()
   def planner_email, do: @planner
+
+  @doc "The planner's scenario, as their runs in it name it."
+  @spec scenario_ref() :: String.t()
+  def scenario_ref, do: @scenario_ref
 
   @doc "The person whose candidate the scripted check lets go stale."
   @spec late_planner_email() :: String.t()
@@ -137,6 +145,12 @@ defmodule AshEnterprise.Planning.DemoData do
 
     planner = candidate!(people.planner, tenant, version, binding, @tasks[@planner])
     late = candidate!(people.late_planner, tenant, version, binding, @tasks[@late_planner])
+
+    candidate!(people.planner, tenant, version, binding, @tasks[@planner],
+      world: :scenario,
+      scenario_ref: @scenario_ref,
+      first_slot: 480
+    )
 
     %{model_version: version.id, planner_candidate: planner.id, late_candidate: late.id}
   end
@@ -281,25 +295,37 @@ defmodule AshEnterprise.Planning.DemoData do
 
   # -- a person's plan -------------------------------------------------------
 
-  defp candidate!(person, tenant, version, binding, tasks) do
+  # `plan` is the run's world and scenario, and the slot its recorded answer starts at.
+  defp candidate!(person, tenant, version, binding, tasks, plan \\ []) do
     opts = [actor: person, tenant: tenant]
+    world = Keyword.get(plan, :world, :operational)
     for {title, minutes} <- tasks, do: task!(person, tenant, title, minutes)
 
     run =
-      Enum.find(Planning.my_planning_runs!(opts), &(&1.model_version_id == version.id)) ||
+      Enum.find(
+        Planning.my_planning_runs!(opts),
+        &(&1.model_version_id == version.id and &1.world == world)
+      ) ||
         Planning.request_planning_run!(
-          %{binding_id: binding.id, model_version_id: version.id},
+          %{
+            binding_id: binding.id,
+            model_version_id: version.id,
+            world: world,
+            scenario_ref: plan[:scenario_ref]
+          },
           opts
         )
 
-    if is_nil(run.solve_status), do: solve!(run, tenant)
+    if is_nil(run.solve_status), do: solve!(run, tenant, Keyword.get(plan, :first_slot, 400))
 
-    case Planning.list_planning_candidates!(opts) do
+    of_run = Keyword.put(opts, :query, filter: [run_id: run.id])
+
+    case Planning.list_planning_candidates!(of_run) do
       [] ->
         :ok =
           CheckPipeline.process(Ash.get!(Planning.Run, run.id, tenant: tenant, authorize?: false))
 
-        hd(Planning.list_planning_candidates!(opts))
+        hd(Planning.list_planning_candidates!(of_run))
 
       [candidate | _] ->
         candidate
@@ -331,8 +357,8 @@ defmodule AshEnterprise.Planning.DemoData do
   end
 
   # The run is prepared (the snapshot is sealed), started under a recorded session, and given
-  # one feasible candidate that places every task from slot 400, as the machinery actor does.
-  defp solve!(run, tenant) do
+  # one feasible candidate that places every task from `first_slot`, as the machinery actor does.
+  defp solve!(run, tenant, first_slot) do
     oban = [actor: SystemActor.oban(), tenant: tenant]
     {:ok, prepared} = SnapshotBuilder.prepare(run)
     {:ok, payload} = SnapshotBuilder.problem_payload(prepared)
@@ -346,7 +372,7 @@ defmodule AshEnterprise.Planning.DemoData do
       "checker_ok" => true,
       "data" => %{
         "scheduled" => List.duplicate(true, tasks),
-        "start" => Enum.map(0..(tasks - 1)//1, &(400 + &1 * 10)),
+        "start" => Enum.map(0..(tasks - 1)//1, &(first_slot + &1 * 10)),
         "attended" => List.duplicate(true, meetings)
       }
     }

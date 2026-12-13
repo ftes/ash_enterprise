@@ -2689,6 +2689,10 @@ msgid "Plan"
 msgstr "Plan"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Plan a scenario from here"
+msgstr "Planifier un scénario à partir d'ici"
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Planning review"
 msgstr "Revue de planification"
 

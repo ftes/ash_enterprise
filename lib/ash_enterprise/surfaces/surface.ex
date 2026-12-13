@@ -24,6 +24,7 @@ defmodule AshEnterprise.Surfaces.Surface do
   | `searchable` | Attributes of `resource` that identify one record to a person, a business reference such as a licence number, or `:id` for a run id. `AshEnterprise.Surfaces.Search` looks a typed value up in them; `[]` keeps the surface out of search. Needs a `context`, since a hit opens in detail |
   | `acp` | `nil` or the ACP command spec, see below |
   | `query_in_url` | For a `:generated` page, whether its address keeps its table's query state (`AshA2ui.LiveRenderer`'s `query_in_url`): the URL's `q` params follow the preset, filters, search, sort and page, so going back to the page restores them. Defaults to `false` |
+  | `worlds` | For a `:generated` page, whether it can be read in a scenario (`?world=<ref>`, `AshEnterprise.Worlds`). Every resource it shows must be in `:world_resources`. Defaults to `false`: the page shows no records when it is given one |
   | `journey` | For a guide, `{module, id}`: the journey (`AshJourneys.Journeys`) whose approved run the page shows. The registry gives it its page, see `renderer` |
 
   ## `acp`
@@ -86,6 +87,7 @@ defmodule AshEnterprise.Surfaces.Surface do
     audience: [],
     searchable: [],
     query_in_url: false,
+    worlds: false,
     icon: "hero-squares-2x2",
     door: :signed_in
   ]
@@ -137,6 +139,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           audience: [audience(), ...],
           searchable: [atom()],
           query_in_url: boolean(),
+          worlds: boolean(),
           acp: map() | nil,
           renderer: renderer(),
           journey: {module(), atom()} | nil

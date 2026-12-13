@@ -18,7 +18,9 @@ defmodule AshEnterprise.Planning.Candidate do
       system-actor bypass reaches them, so only the calling person's own grants authorize
       one. A person's decision is never made by machinery, and an agent reaches `apply` only
       through a governed invocation a person approves.
-    * `read` is a self-service read bounded to the actor's own candidates.
+    * `read` is a self-service read bounded to the actor's own candidates, and `fork_world` a
+      self-service act over their own runs: it asks for a plan under a new scenario and answers
+      with its ref (`AshEnterprise.Planning.Actions.ForkScenario`, ADR 0080).
 
   ## Apply and preview
 
@@ -45,7 +47,7 @@ defmodule AshEnterprise.Planning.Candidate do
     ownership: :user_owned,
     lifecycle?: false,
     archival?: false,
-    self_service: [:read],
+    self_service: [:read, :fork_world],
     machinery_only: [:propose, :record_check, :mark_stale, :supersede],
     human_only: [:approve, :reject, :apply],
     extra_extensions: [AshCloak],
@@ -85,12 +87,24 @@ defmodule AshEnterprise.Planning.Candidate do
            where: action_is(:apply)
   end
 
+  actions do
+    action :fork_world, :string do
+      description "Ask for a plan like one of the actor's own under a new scenario, and return the scenario's ref."
+
+      argument :from, :string do
+        description "The ref of the scenario to start from. Nil for the actor's newest operational run."
+      end
+
+      run AshEnterprise.Planning.Actions.ForkScenario
+    end
+  end
+
   calculations do
     calculate :preview_status,
               :atom,
               {AshEnterprise.Planning.Calculations.Preview, part: :status} do
       public? true
-      constraints one_of: [:ready, :stale, :decided, :no_preview, :erased, :unreadable]
+      constraints one_of: [:ready, :stale, :decided, :no_preview, :erased, :unreadable, :scenario]
 
       description "Whether applying the candidate now has a preview, and why not when it has none."
     end
