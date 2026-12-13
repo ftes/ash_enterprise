@@ -10,43 +10,47 @@ defmodule AshEnterprise.Erasure.LiveScope do
   projection would otherwise still get new plaintext rows derived from the
   content it just destroyed.
 
-  `run/2` opens a transaction, takes a `FOR SHARE` lock on each scope row and
-  reads its status, then calls `fun` with the set of scope ids that are live.
+  `run/3` opens a transaction, takes the audit lock of the tenant it writes in
+  (`AshEnterprise.Audit.LockOrder`) and a `FOR SHARE` lock on each scope row,
+  and reads its status, then calls `fun` with the set of scope ids that are live.
   `Scope.shred` updates the scope row, so it waits for this transaction (and
   this one waits for a shred already in flight): a shred either reaches every
   row the projection wrote, or the projection sees the scope shredded and
   writes nothing derived from it. `fun` returning `{:error, _}` rolls back.
 
-      LiveScope.run([scope_id], fn live ->
+      LiveScope.run([scope_id], tenant, fn live ->
         if MapSet.member?(live, scope_id), do: write_everything(), else: {:ok, :shredded}
       end)
   """
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Erasure.LiveScope.Aborted
   alias AshEnterprise.Erasure.Scope
 
   @doc """
-  Lock `scope_ids` and call `fun.(live_scope_ids)` inside one transaction.
+  Lock `scope_ids` and call `fun.(live_scope_ids)` inside one transaction, for
+  a `fun` that writes in `tenant`.
   Returns `{:ok, value}` for a `fun` returning `{:ok, value}` (or any other
   value), and `{:error, reason}`, rolled back, for one returning
   `{:error, reason}`.
   """
-  @spec run([Ash.UUID.t()], (MapSet.t() -> term())) :: {:ok, term()} | {:error, term()}
-  def run(scope_ids, fun) when is_list(scope_ids) and is_function(fun, 1) do
+  @spec run([Ash.UUID.t()], Ash.UUID.t(), (MapSet.t() -> term())) ::
+          {:ok, term()} | {:error, term()}
+  def run(scope_ids, tenant, fun) when is_list(scope_ids) and is_function(fun, 1) do
     ids = scope_ids |> Enum.filter(&is_binary/1) |> Enum.uniq() |> Enum.sort()
 
     Scope
-    |> Ash.transact(fn -> ids |> lock_live() |> fun.() |> carry() end)
+    |> Ash.transact(fn -> ids |> lock_live(tenant) |> fun.() |> carry() end)
     |> unwrap()
   end
 
-  defp lock_live(ids) do
+  defp lock_live(ids, tenant) do
     Scope
     |> Ash.Query.filter(id in ^ids)
     |> Ash.Query.sort(:id)
-    |> Ash.Query.lock("FOR SHARE")
+    |> LockOrder.lock_rows("FOR SHARE", tenant)
     |> Ash.read!(authorize?: false)
     |> Enum.filter(&(&1.status == :active))
     |> MapSet.new(& &1.id)

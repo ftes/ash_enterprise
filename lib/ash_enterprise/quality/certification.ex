@@ -24,6 +24,8 @@ defmodule AshEnterprise.Quality.Certification do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
+
   alias AshEnterprise.Quality.{
     CertificationCandidate,
     CertificationReviewItem,
@@ -127,13 +129,14 @@ defmodule AshEnterprise.Quality.Certification do
   @doc """
   The candidate `id` in `tenant`, read inside the caller's transaction with its row
   locked: deciding, waiving and signing one candidate are taken one at a time, so a
-  decision cannot land between a signature's check and its write.
+  decision cannot land between a signature's check and its write. The tenant's audit lock
+  is taken before it, as the candidate's own writes do.
   """
   @spec lock_candidate!(Ash.UUID.t(), Ash.UUID.t()) :: map() | nil
   def lock_candidate!(id, tenant) do
     CertificationCandidate
     |> Ash.Query.filter(id == ^id)
-    |> Ash.Query.lock(:for_update)
+    |> LockOrder.lock_rows(:for_update, tenant)
     |> Ash.read_one!(authorize?: false, tenant: tenant)
   end
 

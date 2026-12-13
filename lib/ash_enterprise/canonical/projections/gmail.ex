@@ -296,7 +296,7 @@ defmodule AshEnterprise.Canonical.Projections.Gmail do
     messages = Enum.sort_by(messages, &{DateTime.to_unix(&1.sent_at, :microsecond), &1.id})
     scope_id = hd(messages).erasure_scope_id
 
-    LiveScope.run([scope_id], fn live ->
+    LiveScope.run([scope_id], context.tenant_id, fn live ->
       if MapSet.member?(live, scope_id),
         do: write_thread(thread_id, messages, scope_id, context),
         else: {:ok, :shredded}

@@ -441,7 +441,7 @@ defmodule AshEnterprise.Canonical.Projections.Slack do
   end
 
   defp live_person(email, name, scope_id, context) do
-    LiveScope.run([scope_id], fn live ->
+    LiveScope.run([scope_id], context.tenant_id, fn live ->
       if MapSet.member?(live, scope_id), do: upsert_person(email, name, context), else: {:ok, nil}
     end)
   end

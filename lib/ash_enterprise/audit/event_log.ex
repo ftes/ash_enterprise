@@ -149,8 +149,14 @@ defmodule AshEnterprise.Audit.EventLog do
       `version_number` already refuses the write when the row changed after the job read it,
       the job ends as `:trigger_no_longer_applies`, and the next sweep finds the row again
       if it still qualifies.
-    * A transaction that needs a row lock of its own, or another advisory lock, takes
-      `AshEnterprise.Repo.AdvisoryLock.xact_lock_audit_log!/2` before it.
+    * A transaction that needs a row lock of its own, `FOR SHARE` included, takes it with
+      `AshEnterprise.Audit.LockOrder.lock_rows/3`, and an action whose package code locks
+      rows takes `AshEnterprise.Audit.Changes.AuditLockFirst` before that code
+      (`AshEnterprise.Audit.LockOrderTest` checks both).
+    * A transaction that needs another advisory lock takes
+      `AshEnterprise.Audit.LockOrder.audit_lock!/1` before it.
+    * A transaction that writes in no tenant and in a tenant's chain (a shred that releases
+      documents, a person write that opens an erasure scope) takes the tenant's lock first.
 
   ## Retention
 

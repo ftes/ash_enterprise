@@ -79,6 +79,12 @@ defmodule AshEnterprise.Planning.Candidate do
 
     change AshEnterprise.Planning.Changes.StampExecutionContext
 
+    # The package locks the candidate, and `PersonalWeek` the sources, before the apply
+    # writes anything audited.
+    change AshEnterprise.Audit.Changes.AuditLockFirst,
+      on: [:update],
+      where: action_is(:apply)
+
     change {AshPlanning.Changes.ApplyCandidate,
             models: [AshEnterprise.Planning.PersonalWeek],
             machinery_actor: {AshEnterprise.Platform.SystemActor, :oban, []},

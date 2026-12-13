@@ -35,9 +35,10 @@ defmodule AshEnterprise.Planning.PersonalWeek do
 
   The horizon is the UTC ISO week containing the knowledge cutoff. Each input records
   `(resource, id, version_number)` and a content hash, never a value. `current_inputs/2` reads
-  the same rows as they are now, built the same way, each row `FOR SHARE`: a concurrent edit
-  that has not committed waits for the apply's transaction, and one that committed first is
-  seen by the fence.
+  the same rows as they are now, built the same way. In the apply's transaction each row is read
+  `FOR SHARE`: a concurrent edit that has not committed waits for that transaction, and one that
+  committed first is seen by the fence. A preview has no transaction to hold them in, writes
+  nothing, and only reads them.
 
   ## The payload
 
@@ -59,10 +60,12 @@ defmodule AshEnterprise.Planning.PersonalWeek do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Canonical.{CalendarEvent, Task}
   alias AshEnterprise.Decisions
   alias AshEnterprise.Planning.{Lowering, Run}
   alias AshEnterprise.Process.Resolver
+  alias AshEnterprise.Repo
   alias AshOpenLineage.Snapshot.{CanonicalJSON, Definition, Input}
 
   @decision_key "canonical_planning.requirements"
@@ -228,22 +231,25 @@ defmodule AshEnterprise.Planning.PersonalWeek do
   # The requester's open tasks and the meetings overlapping the horizon (as of `as_of`, or now
   # when nil). Read as the system on the requester's own rows: the snapshot's scope is the
   # requester's week.
-  defp read(tenant, owner, week_start, as_of, lock \\ nil) do
+  defp read(tenant, owner, week_start, as_of, hold \\ nil) do
     horizon_end = DateTime.add(week_start, 7 * 86_400, :second)
     opts = [tenant: tenant, authorize?: false]
 
     event_opts = if as_of, do: Keyword.put(opts, :as_of, as_of), else: opts
 
-    with {:ok, tasks} <- tasks_query(owner, lock) |> Ash.read(opts),
+    with {:ok, tasks} <- owner |> tasks_query() |> hold(hold, tenant) |> Ash.read(opts),
          {:ok, events} <-
-           events_query(owner, week_start, horizon_end, lock) |> Ash.read(event_opts) do
+           owner
+           |> events_query(week_start, horizon_end)
+           |> hold(hold, tenant)
+           |> Ash.read(event_opts) do
       {:ok, %{tasks: tasks, events: events, horizon_end: horizon_end}}
     else
       {:error, _} -> {:error, :read_failed}
     end
   end
 
-  defp tasks_query(owner, lock) do
+  defp tasks_query(owner) do
     Task
     |> Ash.Query.filter(owner_id == ^owner and owner_type == :user and status == :open)
     |> Ash.Query.select([
@@ -255,21 +261,19 @@ defmodule AshEnterprise.Planning.PersonalWeek do
       :scheduled_end_at,
       :status
     ])
-    |> lock(lock)
   end
 
-  defp events_query(owner, from, until, lock) do
+  defp events_query(owner, from, until) do
     CalendarEvent
     |> Ash.Query.filter(
       owner_id == ^owner and owner_type == :user and status != :cancelled and
         starts_at < ^until and ends_at > ^from
     )
     |> Ash.Query.select([:id, :version_number, :starts_at, :ends_at, :status])
-    |> lock(lock)
   end
 
-  defp lock(query, nil), do: query
-  defp lock(query, lock), do: Ash.Query.lock(query, lock)
+  defp hold(query, nil, _tenant), do: query
+  defp hold(query, :held, tenant), do: LockOrder.lock_rows(query, "FOR SHARE", tenant)
 
   defp classify(%{tasks: rows, events: events, horizon_end: horizon_end}, week_start, reqs) do
     {pinned, free} =
@@ -460,7 +464,7 @@ defmodule AshEnterprise.Planning.PersonalWeek do
              snapshot.authority.actor_id,
              snapshot.effective_at,
              nil,
-             "FOR SHARE"
+             if(Repo.in_transaction?(), do: :held)
            ) do
       {:ok, classify(reads, snapshot.effective_at, %{}).inputs}
     end

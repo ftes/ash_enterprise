@@ -26,6 +26,12 @@ defmodule AshEnterprise.Documents.Paper.Changes.ShredDocuments do
   A failure fails the shred: the key, the bytes and the references go
   together or not at all, and the operator retries.
 
+  Releasing a reference is an audited write in the run's tenant, so the shred
+  takes the audit lock of every tenant it will write in before it writes the
+  scope's own row (`AshEnterprise.Audit.LockOrder`): whatever seals under the
+  scope takes them in that order too. A document issued in another tenant
+  between that and the scope's row fails the shred, which is then asked again.
+
   Before counting, the shred locks the runs that reference the version
   (`FOR UPDATE`, in its own transaction), so a concurrent shred of another
   scope sharing it waits, then sees the first one's released reference and
@@ -36,15 +42,40 @@ defmodule AshEnterprise.Documents.Paper.Changes.ShredDocuments do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Documents.PaperRun
 
   @impl true
   def change(changeset, _opts, _context),
-    do: Ash.Changeset.after_action(changeset, fn _changeset, scope -> shred(scope) end)
+    do:
+      changeset
+      |> Ash.Changeset.before_action(&lock_tenants/1)
+      |> Ash.Changeset.after_action(&shred(&2, &1.context.shred_tenants))
 
-  defp shred(scope) do
+  defp lock_tenants(changeset) do
+    tenants =
+      changeset.data.id |> referencing() |> Enum.map(& &1.organization_id) |> Enum.uniq()
+
+    # One order for every shred.
+    tenants |> Enum.sort() |> Enum.each(&LockOrder.audit_lock!/1)
+    Ash.Changeset.set_context(changeset, %{shred_tenants: tenants})
+  end
+
+  defp shred(scope, tenants) do
     runs = referencing(scope.id)
 
+    if Enum.all?(runs, &(&1.organization_id in tenants)),
+      do: shred_documents(scope, runs),
+      else: {:error, issued_meanwhile()}
+  end
+
+  defp issued_meanwhile do
+    Ash.Error.Changes.InvalidChanges.exception(
+      message: "a document was issued under this scope as it was being shredded; shred it again"
+    )
+  end
+
+  defp shred_documents(scope, runs) do
     result =
       runs
       |> Enum.uniq_by(&{&1.organization_id, &1.document_version_id})
@@ -94,7 +125,7 @@ defmodule AshEnterprise.Documents.Paper.Changes.ShredDocuments do
         document_version_id == ^run.document_version_id
     )
     |> Ash.Query.sort(:id)
-    |> Ash.Query.lock(:for_update)
+    |> LockOrder.lock_rows(:for_update, run.organization_id)
     |> Ash.read!(authorize?: false)
   end
 

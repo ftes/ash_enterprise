@@ -341,7 +341,7 @@ defmodule AshEnterprise.Canonical.Projections.Calendar do
   defp write_complete(system, external_id, attrs, context) do
     scope_id = context.erasure_scope_id
 
-    LiveScope.run([scope_id], fn live ->
+    LiveScope.run([scope_id], context.tenant_id, fn live ->
       if MapSet.member?(live, scope_id),
         do: write_live(system, external_id, attrs, context),
         else: {:ok, %{outcome: :shredded, people: []}}

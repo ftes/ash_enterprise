@@ -2,8 +2,9 @@ defmodule AshEnterprise.Compliance.Policy.Actions.Publish do
   @moduledoc """
   `Policy.publish`: ingest the bytes, supersede the key's current version, mint the next.
 
-  Runs inside the action's transaction. The key's rows are read `FOR UPDATE`, so two
-  publishes of one key take turns; for a key with no rows yet the partial unique index
+  Runs inside the action's transaction. The key's rows are read `FOR UPDATE`, behind the
+  tenant's audit lock (`AshEnterprise.Audit.LockOrder`), so two publishes of one key take
+  turns; for a key with no rows yet the partial unique index
   is what refuses the second one.
   """
 
@@ -11,6 +12,7 @@ defmodule AshEnterprise.Compliance.Policy.Actions.Publish do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Compliance
   alias AshEnterprise.Compliance.Policy
 
@@ -52,7 +54,7 @@ defmodule AshEnterprise.Compliance.Policy.Actions.Publish do
   defp lock_versions(key, opts) do
     Policy
     |> Ash.Query.for_read(:versions_of, %{policy_key: key}, opts)
-    |> Ash.Query.lock("FOR UPDATE")
+    |> LockOrder.lock_rows("FOR UPDATE", opts[:tenant])
     |> Ash.read()
   end
 

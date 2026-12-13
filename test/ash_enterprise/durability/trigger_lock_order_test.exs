@@ -18,7 +18,6 @@ defmodule AshEnterprise.Durability.TriggerLockOrderTest do
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.{Decision, Invocation, Run}
-  alias AshEnterprise.Repo.AdvisoryLock
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterprise.Test.Execution.Intake
 
@@ -44,7 +43,7 @@ defmodule AshEnterprise.Durability.TriggerLockOrderTest do
       Execution.request_agent_run_cancel(run(run), actor: admin.actor, tenant: admin.tenant)
     end
 
-    {person, job} = in_turn(run, cancel, job(run, Run.RecoverWorker))
+    {person, job} = in_turn(run.organization_id, cancel, job(run, Run.RecoverWorker))
 
     assert {:ok, %{status: :cancelled}} = person
     assert job == {:cancel, :trigger_no_longer_applies}
@@ -81,14 +80,24 @@ defmodule AshEnterprise.Durability.TriggerLockOrderTest do
     end
 
     test "the click first: it applies, and the job finds nothing to do", ctx do
-      {click, job} = in_turn(ctx.call, ctx.click, job(ctx.call, Invocation.ApplyDecisionWorker))
+      {click, job} =
+        in_turn(
+          ctx.call.organization_id,
+          ctx.click,
+          job(ctx.call, Invocation.ApplyDecisionWorker)
+        )
 
       assert {:ok, %{status: :ready}} = click
       assert job == {:cancel, :trigger_no_longer_applies}
     end
 
     test "the job first: it applies, and the click answers with the applied row", ctx do
-      {job, click} = in_turn(ctx.call, job(ctx.call, Invocation.ApplyDecisionWorker), ctx.click)
+      {job, click} =
+        in_turn(
+          ctx.call.organization_id,
+          job(ctx.call, Invocation.ApplyDecisionWorker),
+          ctx.click
+        )
 
       assert {:ok, %{status: :ready}} = job
       assert {:ok, %{status: :ready}} = click
@@ -103,32 +112,5 @@ defmodule AshEnterprise.Durability.TriggerLockOrderTest do
     }
 
     fn -> worker.perform(job) end
-  end
-
-  # Holds the tenant's audit lock until `first`, then `second`, wait for it.
-  defp in_turn(row, first, second) do
-    test_pid = self()
-
-    holder =
-      Task.async(fn ->
-        Repo.transaction(fn ->
-          AdvisoryLock.xact_lock_audit_log!(Run, row.organization_id)
-          send(test_pid, :holding_audit_lock)
-
-          receive do
-            :release -> :ok
-          end
-        end)
-      end)
-
-    assert_receive :holding_audit_lock, 10_000
-    first = Task.async(first)
-    await_advisory_waiters(1)
-    second = Task.async(second)
-    await_advisory_waiters(2)
-    send(holder.pid, :release)
-
-    assert {:ok, :ok} = Task.await(holder, 20_000)
-    {Task.await(first, 20_000), Task.await(second, 20_000)}
   end
 end

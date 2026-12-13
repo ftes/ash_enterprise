@@ -502,6 +502,7 @@ defmodule AshEnterprise.Canonical.Person do
 
       accept []
       require_atomic? false
+      change AshEnterprise.Audit.Changes.AuditLockFirst
       change AshEnterprise.Canonical.Changes.SealLegacy
     end
   end

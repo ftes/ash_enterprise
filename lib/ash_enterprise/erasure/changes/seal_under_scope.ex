@@ -52,6 +52,7 @@ defmodule AshEnterprise.Erasure.Changes.SealUnderScope do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Erasure.{Keyring, Scope}
 
   @scope_attribute :erasure_scope_id
@@ -114,11 +115,13 @@ defmodule AshEnterprise.Erasure.Changes.SealUnderScope do
   # already shredded. Inside the transaction, take a FOR SHARE lock on the
   # scope row and re-check it: `Scope.shred` updates that row, so the two
   # writes serialize -- either this landing commits first (and the shred then
-  # reaches it), or the shred does and this landing is refused.
+  # reaches it), or the shred does and this landing is refused. The tenant's
+  # audit lock comes before it, as it does for whoever shreds a scope inside a
+  # longer transaction (`AshEnterprise.Audit.LockOrder`).
   defp recheck_scope_live(changeset, scope_id) do
     Scope
     |> Ash.Query.filter(id == ^scope_id)
-    |> Ash.Query.lock("FOR SHARE")
+    |> LockOrder.lock_rows("FOR SHARE", changeset.tenant)
     |> Ash.read_one(authorize?: false)
     |> case do
       {:ok, %Scope{status: :active}} ->
