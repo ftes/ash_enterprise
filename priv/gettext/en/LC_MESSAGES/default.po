@@ -168,17 +168,17 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:453
+#: lib/ash_enterprise_web/components/layouts.ex:454
 #, elixir-autogen, elixir-format
 msgid "Use dark theme"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:444
+#: lib/ash_enterprise_web/components/layouts.ex:445
 #, elixir-autogen, elixir-format
 msgid "Use light theme"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:435
+#: lib/ash_enterprise_web/components/layouts.ex:436
 #, elixir-autogen, elixir-format
 msgid "Use system theme"
 msgstr ""

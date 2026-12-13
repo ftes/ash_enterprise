@@ -168,17 +168,17 @@ msgstr "Une erreur s’est produite."
 msgid "Today"
 msgstr "Aujourd’hui"
 
-#: lib/ash_enterprise_web/components/layouts.ex:453
+#: lib/ash_enterprise_web/components/layouts.ex:454
 #, elixir-autogen, elixir-format
 msgid "Use dark theme"
 msgstr "Utiliser le thème sombre"
 
-#: lib/ash_enterprise_web/components/layouts.ex:444
+#: lib/ash_enterprise_web/components/layouts.ex:445
 #, elixir-autogen, elixir-format
 msgid "Use light theme"
 msgstr "Utiliser le thème clair"
 
-#: lib/ash_enterprise_web/components/layouts.ex:435
+#: lib/ash_enterprise_web/components/layouts.ex:436
 #, elixir-autogen, elixir-format
 msgid "Use system theme"
 msgstr "Utiliser le thème du système"

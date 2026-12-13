@@ -126,6 +126,33 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
     end
   end
 
+  test "the chosen theme's icon takes the ink of the accent it stands on", %{conn: conn} do
+    conn = conn |> visit("/field/board") |> assert_connected()
+
+    # A skin whose accent is dark in light, with light ink on it.
+    eval_js(conn, """
+    document.head.appendChild(Object.assign(document.createElement("style"), {textContent:
+      ':root[data-skin="field"][data-theme="light"] ' +
+      "{ --main: rgb(31, 52, 81); --main-foreground: rgb(255, 250, 240); }"
+    }))
+    """)
+
+    for theme <- ~w(light system) do
+      conn = PhoenixTest.Playwright.click(conn, "button[data-phx-theme=#{theme}]")
+
+      # The browser's preference is light, so "system" is the light palette too.
+      assert %{"skin" => "field", "theme" => "light"} = page(conn)
+
+      assert eval_js(conn, """
+             (() => {
+               const button = document.querySelector("button[data-phx-theme=#{theme}]")
+               const thumb = button.parentElement.querySelector(":scope > div")
+               return [getComputedStyle(button).color, getComputedStyle(thumb).backgroundColor]
+             })()
+             """) == ["rgb(255, 250, 240)", "rgb(31, 52, 81)"]
+    end
+  end
+
   test "a person's own choice wins over the skin's default, and clearing it restores it",
        %{conn: conn} do
     conn = conn |> visit("/app") |> assert_connected()

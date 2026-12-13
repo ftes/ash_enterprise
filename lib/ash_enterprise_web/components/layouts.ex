@@ -422,14 +422,15 @@ defmodule AshEnterpriseWeb.Layouts do
   """
   def theme_toggle(assigns) do
     ~H"""
-    <%!-- A segmented control: the blue block slides under the active choice,
-          and the active icon switches to black ink so it reads on the blue.
+    <%!-- A segmented control: the accent block slides under the active choice,
+          and the active icon takes the accent's own ink. A skin sets the two
+          together (--main, --main-foreground), so the icon reads on both.
           Dark is active when nothing is stored (data-theme-source="default"). --%>
     <div class="relative flex h-8 w-[6.5rem] flex-row items-center overflow-hidden rounded-full border-2 border-border bg-secondary-background shadow-press">
       <div class="absolute left-0 h-full w-1/3 rounded-full bg-main transition-[left] [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0" />
 
       <button
-        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [[data-theme-source=system]_&]:text-on-vivid"
+        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [[data-theme-source=system]_&]:text-main-foreground"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="system"
         aria-label={gettext("Use system theme")}
@@ -438,7 +439,7 @@ defmodule AshEnterpriseWeb.Layouts do
       </button>
 
       <button
-        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=light]:not([data-theme-source=system])_&]:text-on-vivid"
+        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=light]:not([data-theme-source=system])_&]:text-main-foreground"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="light"
         aria-label={gettext("Use light theme")}
@@ -447,7 +448,7 @@ defmodule AshEnterpriseWeb.Layouts do
       </button>
 
       <button
-        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=dark]:not([data-theme-source=system])_&]:text-on-vivid"
+        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=dark]:not([data-theme-source=system])_&]:text-main-foreground"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
         aria-label={gettext("Use dark theme")}
