@@ -406,3 +406,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "You cannot deactivate your own account. Ask another administrator to do it."
 msgstr ""
+
+#: lib/ash_enterprise/accounts/validations/issued_to_self.ex:48
+#, elixir-autogen, elixir-format
+msgid "an API key cannot be issued while acting as someone else"
+msgstr ""
+
+#: lib/ash_enterprise/accounts/validations/issued_to_self.ex:64
+#, elixir-autogen, elixir-format
+msgid "must be you: a person issues an API key only for themselves"
+msgstr ""

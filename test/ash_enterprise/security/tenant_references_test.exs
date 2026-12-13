@@ -16,7 +16,6 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
   alias Ash.Resource.Info
 
   alias AshEnterprise.Accounts.{
-    ApiKey,
     BusinessUnit,
     Position,
     Team,
@@ -172,12 +171,10 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     scope = %{scoping_business_unit_id: ours.unit.id}
     role = Map.merge(scope, %{user_id: ours.colleague.id, role_id: ours.role.id})
     share = %{principal_type: :user, resource_name: inspect(Team), rights_mask: 1}
-    key = %{name: "key", expires_at: DateTime.add(DateTime.utc_now(), 5, :day)}
     glass = %{reason: "Looking into a report", duration_minutes: 30}
     identity = %{strategy: "oidc", oauth_tokens: %{}}
 
     [
-      {:user_id, ApiKey, :issue, key, & &1.colleague.id},
       {:user_id, UserIdentity, :upsert,
        Map.put(identity, :user_info, %{"sub" => Ash.UUID.generate()}), & &1.colleague.id},
       {:subject_id, BreakGlassSession, :open, Map.put(glass, :approver_id, person(ours.unit).id),
@@ -252,23 +249,29 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
 
     test "to a person whose own state an action looks at says nothing of it", ctx do
       inactive = ctx.theirs.unit |> person() |> deactivate!()
+      approver = person(ctx.ours.unit)
 
-      issue = fn id ->
-        ApiKey
+      open = fn id ->
+        BreakGlassSession
         |> Ash.Changeset.for_create(
-          :issue,
-          %{user_id: id, name: "key", expires_at: DateTime.add(DateTime.utc_now(), 5, :day)},
+          :open,
+          %{
+            subject_id: id,
+            approver_id: approver.id,
+            reason: "Looking into a report",
+            duration_minutes: 30
+          },
           as(ctx.ours)
         )
         |> Ash.create()
         |> refusal()
       end
 
-      assert [{_, :user_id, "does not exist"}] = refused = issue.(inactive.id)
-      assert refused == issue.(ctx.theirs.user.id)
+      assert [{_, :subject_id, "does not exist"}] = refused = open.(inactive.id)
+      assert refused == open.(ctx.theirs.user.id)
 
-      assert [{_, :user_id, "must be an active user"}] =
-               issue.(deactivate!(ctx.ours.colleague).id)
+      assert [{_, :subject_id, "must be an active user"}] =
+               open.(deactivate!(ctx.ours.colleague).id)
     end
 
     test "that leaves a scope out borrows none from the other organization", ctx do

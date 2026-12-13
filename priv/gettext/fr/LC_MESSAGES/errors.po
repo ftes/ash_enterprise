@@ -398,3 +398,15 @@ msgstr "la valeur doit être renseignée"
 #, elixir-autogen, elixir-format
 msgid "You cannot deactivate your own account. Ask another administrator to do it."
 msgstr "Vous ne pouvez pas désactiver votre propre compte. Demandez à un autre administrateur de le faire."
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise/accounts/validations/issued_to_self.ex:48
+#, elixir-autogen, elixir-format
+msgid "an API key cannot be issued while acting as someone else"
+msgstr "une clé d'API ne peut pas être émise pendant que vous agissez au nom de quelqu'un d'autre"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise/accounts/validations/issued_to_self.ex:64
+#, elixir-autogen, elixir-format
+msgid "must be you: a person issues an API key only for themselves"
+msgstr "doit être vous : une personne n'émet une clé d'API que pour elle-même"
