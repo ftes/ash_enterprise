@@ -19,6 +19,9 @@ defmodule AshEnterprise.Surfaces.Doors do
     * `:operator` — a read grant on erasure scopes, whose privileges are
       reserved to the Platform Operator
       (`AshEnterprise.Security.Privilege.operator_only?/1`).
+    * `:platform_operator` — the platform operator in person
+      (`c:AshAgent.Approval.Authority.operator?/1`): no read grant, however wide, opens it,
+      and no system actor passes. For the people who are in no organization yet.
     * `:compliance` — a read grant on `AshCompliance.Resources.Finding`, the
       exact `(role, privilege, depth)` tuple the derived catalogue creates and
       the seeded Administrator role picks up.
@@ -52,6 +55,7 @@ defmodule AshEnterprise.Surfaces.Doors do
   arrives without it.
   """
 
+  alias AshEnterprise.Execution.Authority
   alias AshEnterprise.Flags
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces.{Extensions, Surface}
@@ -59,7 +63,7 @@ defmodule AshEnterprise.Surfaces.Doors do
   require Extensions
   require Logger
 
-  @built_in ~w(signed_in operator compliance lineage audit builder why guide model_map)a
+  @built_in ~w(signed_in operator platform_operator compliance lineage audit builder why guide model_map)a
 
   # Which extension answers for each door it added.
   @owners Extensions.door_owners!(Extensions.declared(), @built_in)
@@ -80,6 +84,8 @@ defmodule AshEnterprise.Surfaces.Doors do
   def open?(_door, nil), do: false
   def open?(:signed_in, _actor), do: true
   def open?(:why, actor), do: Flags.enabled?(ActorContext.for_actor(actor), "ont_why")
+
+  def open?(:platform_operator, actor), do: Authority.operator?(actor)
 
   # The builder capability is a grant, never a role name
   # (`ActorContext.builder?/1`), and its own predicate because a system actor
@@ -162,7 +168,7 @@ defmodule AshEnterprise.Surfaces.Doors do
 
   @doc "Who a door admits, as the end of a sentence (`\"… is for <audience>.\"`)."
   @spec audience(Surface.door()) :: String.t()
-  def audience(:operator), do: "the platform operator"
+  def audience(door) when door in [:operator, :platform_operator], do: "the platform operator"
   def audience(:compliance), do: "people with a compliance grant"
   def audience(:lineage), do: "people with a lineage grant"
   def audience(:audit), do: "people with an audit grant"

@@ -170,6 +170,18 @@ defmodule AshEnterprise.Accounts.User do
 
       accept [:owning_business_unit_id]
       require_atomic? false
+      change AshEnterprise.Accounts.Changes.StampUnplaced
+    end
+
+    read :unplaced do
+      description """
+      The active people in no business unit: who waits to be placed. Like every read of
+      them, it answers the platform operator alone
+      (`AshEnterprise.Security.Checks.UnplacedPeople`).
+      """
+
+      filter expr(is_nil(owning_business_unit_id) and lifecycle_status == :active)
+      pagination offset?: true, keyset?: true, countable: true, required?: false
     end
 
     read :get_by_subject do
@@ -559,6 +571,17 @@ defmodule AshEnterprise.Accounts.User do
     end
 
     attribute :confirmed_at, :utc_datetime_usec
+
+    attribute :unplaced_on, :utc_datetime_usec do
+      description "When the person was taken out of their business unit; empty for one who is in a unit or never was."
+    end
+  end
+
+  calculations do
+    calculate :waiting_since, :utc_datetime_usec, expr(unplaced_on || created_on) do
+      public? true
+      description "Since when somebody in no business unit has been in none."
+    end
   end
 
   relationships do
@@ -590,6 +613,13 @@ defmodule AshEnterprise.Accounts.User do
     # to the OIDC strategy so the relationship exists whether or not it is configured.
     has_many :identities, AshEnterprise.Accounts.UserIdentity do
       destination_attribute :user_id
+    end
+
+    # The units a person may be placed in, of every organization: what the operator picks from
+    # (`AshEnterpriseWeb.A2ui.PlacementUI`). Not where the person is.
+    has_many :placement_units, AshEnterprise.Accounts.PlacementUnit do
+      public? true
+      no_attributes? true
     end
 
     has_many :direct_reports, __MODULE__ do

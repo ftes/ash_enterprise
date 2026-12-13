@@ -107,6 +107,7 @@ defmodule AshEnterprise.Accounts do
     end
 
     resource AshEnterprise.Accounts.BusinessUnit
+    resource AshEnterprise.Accounts.PlacementUnit
 
     resource AshEnterprise.Accounts.Team do
       # Undo a delete within the restore window (q10): find it among the archived, then

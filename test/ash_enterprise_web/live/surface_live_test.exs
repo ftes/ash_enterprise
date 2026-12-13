@@ -20,8 +20,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     use AshA2ui.LiveRenderer, ui: AshEnterpriseWeb.A2ui.UserUI
   end
 
-  # The addresses the thin pages were served at before they were generated.
-  # They must keep working.
+  # The addresses the generated pages are served at. They must keep working.
   @thin_paths ~w(
     /app/users /app/teams /app/roles /app/business-units
     /app/mdm /app/mdm/mappings /app/mdm/match-rules /app/mdm/batches
@@ -33,6 +32,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     /app/deliveries /app/webhook-endpoints /app/webhook-deliveries
     /app/documents/paper-questions /app/documents/document-wording /app/documents/clause-tables
     /app/why /app/certification/review /app/ontology /app/attention /app/planning
+    /app/placement
   )
 
   @specialists ~w(
@@ -108,7 +108,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   describe "the generated pages" do
     test "each renders its entry's UI, named after its key, with deep links" do
       generated = own_generated()
-      assert length(generated) == 35
+      assert length(generated) == 36
 
       for surface <- generated do
         config = surface.live.__ash_a2ui_config__()
@@ -118,7 +118,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
       end
     end
 
-    test "are routed at the addresses they had before" do
+    test "are routed at these addresses" do
       generated = Map.new(own_generated(), &{&1.path, &1.live})
       assert Enum.sort(Map.keys(generated)) == Enum.sort(@thin_paths)
 

@@ -485,6 +485,28 @@ defmodule AshEnterprise.Surfaces do
       }
     },
     %Surface{
+      key: :placement,
+      audience: [:operator],
+      label: dgettext_noop("default", "People to place"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "People who are in no business unit yet, and placing them in an organization."
+        ),
+      description:
+        "The people who registered or were taken out of their business unit and belong to no " <>
+          "organization, with since when, and placing one in a business unit of an " <>
+          "organization. Ask for this when the request is about somebody who signed up and " <>
+          "cannot see anything, or who still has to be placed.",
+      group: :operator,
+      order: 5,
+      icon: "hero-user-plus",
+      path: "/app/placement",
+      ui: A2ui.PlacementUI,
+      resource: AshEnterprise.Accounts.User,
+      door: :platform_operator
+    },
+    %Surface{
       key: :erasure,
       audience: [:operator],
       label: dgettext_noop("default", "Erasure scopes"),

@@ -39,6 +39,7 @@ defmodule AshEnterprise.SurfacesTest do
                    :builder,
                    :why,
                    :guide,
+                   :platform_operator,
                    :model_map
                  ])
              )

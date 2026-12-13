@@ -483,6 +483,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Placement",
+      "path": "/app/placement",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.SurfaceLive.Planning",
       "path": "/app/planning",
       "verb": "GET"

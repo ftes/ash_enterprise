@@ -566,6 +566,7 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
 msgid "Business unit"
 msgstr ""
 
@@ -1308,6 +1309,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/legacy_user_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/projected_user_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "Email"
@@ -1447,6 +1449,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:72
 msgid "Every running brief, on the step it is on now."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
+msgid "Everybody who registered is in a business unit."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
@@ -2328,6 +2334,10 @@ msgctxt "one_of:result"
 msgid "No table"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
+msgid "Nobody is waiting"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Noncompliant"
@@ -2631,6 +2641,10 @@ msgstr ""
 msgid "People"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
+msgid "People to place"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "Per provider"
 msgstr ""
@@ -2652,6 +2666,18 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:279
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Person detail"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
+msgid "Place"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
+msgid "Place in a business unit"
+msgstr ""
+
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Placement unit"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
@@ -4076,6 +4102,10 @@ msgctxt "one_of:signature_verdict"
 msgid "Unknown secret"
 msgstr ""
 
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Unplaced"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Unresolved"
 msgstr ""
@@ -4182,6 +4212,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Waiting since"
@@ -4456,6 +4487,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "n"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
+msgid "person"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1

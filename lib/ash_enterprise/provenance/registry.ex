@@ -245,6 +245,7 @@ defmodule AshEnterprise.Provenance.Registry do
      [
        AshEnterprise.AI.ModelProfile,
        AshEnterprise.AI.RequestClassifier,
+       AshEnterprise.Accounts.PlacementUnit,
        AshEnterprise.Agents.Console,
        AshEnterprise.Agents.ToolCall,
        AshEnterprise.Assistant.Compose,

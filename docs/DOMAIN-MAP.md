@@ -44,7 +44,7 @@ flowchart LR
 
   subgraph platform["Platform"]
     ctx_platform["Platform"]
-    ctx_accounts["Accounts<br/>12 resources"]
+    ctx_accounts["Accounts<br/>13 resources"]
     ctx_security["Security<br/>11 resources"]
     ctx_flags["Flags<br/>1 resources"]
     ctx_audit["Audit<br/>6 resources"]
@@ -247,7 +247,7 @@ Identity: users, teams, from the published schema commons.
 | **business unit** | A node in the organizational hierarchy, and the unit of the Local and Deep access levels. |
 | **team** | A group of users; by type either a principal that can own records and hold roles, or a lightweight bucket for sharing. |
 
-**Resources** — 12 introspected
+**Resources** — 13 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -255,13 +255,14 @@ Identity: users, teams, from the published schema commons.
 | `AshEnterprise.Accounts.BusinessUnit` | — | 1 | 5 |
 | `AshEnterprise.Accounts.Offboarding` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Organization` | — | 0 | 2 |
+| `AshEnterprise.Accounts.PlacementUnit` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Position` | — | 0 | 2 |
 | `AshEnterprise.Accounts.ProjectedUser` | — | 0 | 5 |
 | `AshEnterprise.Accounts.SignInLockout` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Team` | — | 0 | 4 |
 | `AshEnterprise.Accounts.TeamMembership` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Token` | — | 0 | 0 |
-| `AshEnterprise.Accounts.User` | — | 0 | 2 |
+| `AshEnterprise.Accounts.User` | — | 0 | 3 |
 | `AshEnterprise.Accounts.UserIdentity` | — | 0 | 0 |
 
 
