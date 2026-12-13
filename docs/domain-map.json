@@ -1961,7 +1961,7 @@
       "context": [
         "system-one"
       ],
-      "role": "The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard (ADR 0096)."
+      "role": "The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096)."
     }
   ],
   "adopted": [

@@ -186,6 +186,10 @@ defmodule AshEnterprise.Forecast.CompareTest do
     # The fresh definition's first case has no prior at all; its second case's
     # predecessor closed in time, so exactly one abstention.
     assert persistence.abstentions == 1
+
+    # The abstained case does not enter the average: the one answered case is
+    # the fresh definition's second, whose prior was a :success -> exact.
+    assert persistence.brier == 0.0
   end
 
   # --- fixtures -------------------------------------------------------------

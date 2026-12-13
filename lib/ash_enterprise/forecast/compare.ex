@@ -4,7 +4,8 @@ defmodule AshEnterprise.Forecast.Compare do
   guard model and the statistical challenger, on the same discovery and
   held-out split.
 
-  Per contender: Brier, log loss, the interval it states for each stratum,
+  Per contender (Brier, log loss and abstentions by `AshInduction.Contest`;
+  a case a contender abstained on is counted, never averaged in): Brier, log loss, the interval it states for each stratum,
   the case-weighted interval width, coverage (whether each stratum's
   observed held-out rate falls inside that stratum's interval) and the
   number of held-out cases that got no estimate. The baseline is always in
@@ -16,6 +17,7 @@ defmodule AshEnterprise.Forecast.Compare do
   """
 
   alias AshEnterprise.Forecast.{Challenger, Induce, RuleSpace, Runner}
+  alias AshInduction.Contest
 
   @doc """
   Builds the table for one subject type at a cutoff, split by start time.
@@ -104,8 +106,16 @@ defmodule AshEnterprise.Forecast.Compare do
         }
       end)
 
-    brier = mean(Enum.map(rows, &:math.pow(&1.probability - label(&1.case_item), 2)))
-    log_loss = mean(Enum.map(rows, &neg_log_loss(&1.probability, label(&1.case_item))))
+    # Brier, log loss and the abstention count are `AshInduction.Contest`'s:
+    # an abstained case is counted and reported, and does not enter either
+    # average - a contender is not scored on a case it declined to answer.
+    scored =
+      Contest.score(
+        name,
+        rows,
+        fn row -> {row.probability, row.abstained?} end,
+        &label(&1.case_item)
+      )
 
     groups = Enum.group_by(rows, & &1.stratum)
 
@@ -127,13 +137,13 @@ defmodule AshEnterprise.Forecast.Compare do
 
     %{
       contender: name,
-      cases: length(rows),
-      brier: brier,
-      log_loss: log_loss,
+      cases: scored.cases,
+      brier: scored.brier,
+      log_loss: scored.log_loss,
       coverage:
         if(measured == [], do: nil, else: Enum.count(measured, & &1.covered?) / length(measured)),
       width: weighted_width(measured),
-      abstentions: Enum.count(rows, & &1.abstained?)
+      abstentions: scored.abstentions
     }
   end
 
@@ -188,11 +198,6 @@ defmodule AshEnterprise.Forecast.Compare do
 
   defp label(%{outcome: :success}), do: 1.0
   defp label(_case_item), do: 0.0
-
-  defp neg_log_loss(probability, y) do
-    p = probability |> max(1.0e-6) |> min(1.0 - 1.0e-6)
-    -(:math.log(p) * y + :math.log(1 - p) * (1 - y))
-  end
 
   defp mean([]), do: nil
   defp mean(values), do: Enum.sum(values) / length(values)
