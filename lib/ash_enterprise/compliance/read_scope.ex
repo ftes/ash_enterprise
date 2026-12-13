@@ -1,6 +1,6 @@
 defmodule AshEnterprise.Compliance.ReadScope do
   @moduledoc """
-  Which organization's compliance rows an actor reads: the one their
+  Which organization's compliance rows an actor reads and writes: the one their
   `AshEnterprise.Security.ActorContext` was built for.
 
   Findings, evaluations, bundles, catalogs and the rest are `ash_compliance`'s resources.
@@ -10,12 +10,18 @@ defmodule AshEnterprise.Compliance.ReadScope do
   the actor's own rows and the shared ones: a page, a lookup by id, or any read added
   later.
 
-  A system actor reads every organization's, as it does on this application's own
+  Writes ask it too (`write_scope:`, `AshCompliance.WriteScope`). A person creates and
+  changes their own organization's rows, and never a shared one or another organization's,
+  whoever calls the action and from where. This application's own writes (the seeds, the
+  projectors and the workers) name `authorize?: false`.
+
+  A system actor reads and writes every organization's, as it does on this application's own
   resources. Nobody, a person of no organization, and the `ai` label, which carries no
-  authority, read nothing.
+  authority, read and write nothing.
 
   The scope says whose rows these are. Whether someone may look at compliance at all is
-  the `:compliance` door (`AshEnterprise.Surfaces.Doors`).
+  the `:compliance` door (`AshEnterprise.Surfaces.Doors`), and no page, API or tool here
+  offers one of these writes.
 
   Never queries for an actor whose context is attached, as every request's is.
   """

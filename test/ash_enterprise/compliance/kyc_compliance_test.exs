@@ -438,7 +438,8 @@ defmodule AshEnterprise.Compliance.KycComplianceTest do
   defp activate_compiled(org) do
     current = active_bundle(org)
 
-    {:ok, bundle} = Ash.create(PolicyBundle, %{organization_id: org}, action: :compile)
+    {:ok, bundle} =
+      Ash.create(PolicyBundle, %{organization_id: org}, action: :compile, authorize?: false)
 
     bundle =
       bundle

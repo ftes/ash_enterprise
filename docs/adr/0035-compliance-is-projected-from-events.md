@@ -107,6 +107,16 @@ ones, the catalogs, controls, profiles, mappings and rule sets whose `organizati
 The compliance event log, which this application owns, is kept to the reader's tenant by a policy beside its grants
 (`AshEnterprise.Security.Checks.OwnTenantRow`).
 
+### Amendment, 2026-12-13 — whose rows a write changes
+
+Writes ask the same module (`write_scope:`, `AshCompliance.WriteScope`). An authorized write makes or changes a row of
+the actor's own organization and no other: a shared row is for machinery alone, and nobody writes nothing. No page, API
+or tool here offers such a write; this holds for code added later.
+
+This application's own writers are the seeds, the projectors and the workers. They have no person behind them and say
+`authorize?: false`. The seeds look for a row before they write it and raise when they cannot, so a refusal is never
+taken for a row that was there already, and a second seed with nothing changed keeps the bundle it finds.
+
 ## Consequences
 
 **Easy:** replaying any finding (delete the projection, re-fold the events,

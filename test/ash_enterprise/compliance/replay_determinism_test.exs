@@ -145,7 +145,8 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
     # projector, which is the lifecycle working, not a bug to work around.
     previous = active_bundle(org)
 
-    {:ok, new_bundle} = Ash.create(PolicyBundle, %{organization_id: org}, action: :compile)
+    {:ok, new_bundle} =
+      Ash.create(PolicyBundle, %{organization_id: org}, action: :compile, authorize?: false)
 
     new_bundle =
       new_bundle

@@ -77,46 +77,57 @@ defmodule AshEnterprise.Mdm.QualityReview do
            |> Ash.Query.filter(organization_id == ^tenant and name == "MDM Quality")
            |> Ash.read_one!(authorize?: false) do
         nil ->
-          Ash.create!(Catalog, %{
-            organization_id: tenant,
-            name: "MDM Quality",
-            description: "The MDM golden-record quality baseline (ADR 0054 §10).",
-            oscal_uuid: "00000000-0000-0000-0000-00000000bd00"
-          })
+          Ash.create!(
+            Catalog,
+            %{
+              organization_id: tenant,
+              name: "MDM Quality",
+              description: "The MDM golden-record quality baseline (ADR 0054 §10).",
+              oscal_uuid: "00000000-0000-0000-0000-00000000bd00"
+            },
+            authorize?: false
+          )
 
         catalog ->
           catalog
       end
 
-    Enum.each(
-      [
-        {"mdm.contact", "Golden records carry a contact address"},
-        {"mdm.provenance", "Golden records keep provenance open"},
-        {"mdm.freshness", "Golden records are freshly maintained"}
-      ],
-      fn {gap, title} ->
-        case Ash.create(Control, %{
-               organization_id: tenant,
-               catalog_id: catalog.id,
-               control_id: gap,
-               title: title
-             }) do
-          {:ok, control} ->
-            {:ok, _} =
-              Ash.create(ControlRevision, %{
-                control_id: control.id,
-                version: "1",
-                statement: title,
-                status: :active
-              })
-
-          {:error, _} ->
-            :ok
-        end
-      end
-    )
+    for {control_id, title} <- [
+          {"mdm.contact", "Golden records carry a contact address"},
+          {"mdm.provenance", "Golden records keep provenance open"},
+          {"mdm.freshness", "Golden records are freshly maintained"}
+        ],
+        not control?(tenant, control_id),
+        do: seed_control(tenant, catalog, control_id, title)
 
     :ok
+  end
+
+  defp control?(tenant, control_id) do
+    Control
+    |> Ash.Query.filter(organization_id == ^tenant and control_id == ^control_id)
+    |> Ash.exists?(authorize?: false)
+  end
+
+  # Raises when it cannot write: a control that is there already was found above.
+  defp seed_control(tenant, catalog, control_id, title) do
+    control =
+      Ash.create!(
+        Control,
+        %{
+          organization_id: tenant,
+          catalog_id: catalog.id,
+          control_id: control_id,
+          title: title
+        },
+        authorize?: false
+      )
+
+    Ash.create!(
+      ControlRevision,
+      %{control_id: control.id, version: "1", statement: title, status: :active},
+      authorize?: false
+    )
   end
 
   @doc """
