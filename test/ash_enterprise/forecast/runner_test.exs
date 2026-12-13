@@ -25,23 +25,27 @@ defmodule AshEnterprise.Forecast.RunnerTest do
     %{admin: admin, tenant: admin.tenant}
   end
 
-  test "the snapshot is as-known-at: open subjects, and only knowable history", %{
+  test "the snapshot is as-known-at: open subjects, and the history of their age", %{
     tenant: tenant
   } do
-    # Closed-window successes and failures before the cutoff.
+    # Both still open at six days, as the open case is now.
     success = instance!(tenant)
     event!(tenant, success, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
-    event!(tenant, success, :instance_completed, ~U[2025-12-03 00:00:00.000000Z])
+    event!(tenant, success, :instance_completed, ~U[2025-12-09 00:00:00.000000Z])
 
     failure = instance!(tenant)
     event!(tenant, failure, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
-    event!(tenant, failure, :instance_failed, ~U[2025-12-04 00:00:00.000000Z])
+    event!(tenant, failure, :instance_failed, ~U[2025-12-10 00:00:00.000000Z])
 
-    # Started and completed before the cutoff, but its window is still open:
-    # the outcome is already knowable, so it counts.
-    early = instance!(tenant)
-    event!(tenant, early, :instance_started, ~U[2026-01-09 00:00:00.000000Z])
-    event!(tenant, early, :instance_completed, ~U[2026-01-09 12:00:00.000000Z])
+    # Finished on its second day: it never was an open six-day-old case.
+    quick = instance!(tenant)
+    event!(tenant, quick, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, quick, :instance_completed, ~U[2025-12-03 00:00:00.000000Z])
+
+    # Was open at six days and has completed, but that window closes on 01-12.
+    recent = instance!(tenant)
+    event!(tenant, recent, :instance_started, ~U[2025-12-30 00:00:00.000000Z])
+    event!(tenant, recent, :instance_completed, ~U[2026-01-06 00:00:00.000000Z])
 
     # Open at the cutoff.
     open = instance!(tenant)
@@ -54,19 +58,84 @@ defmodule AshEnterprise.Forecast.RunnerTest do
     spec = spec!(tenant, %{minimum_cases: 2})
     run = Runner.issue(spec, @cutoff, tenant: tenant)
 
-    assert run.population["open"] == 1
-    assert run.population["cases"] == 3
-    assert run.population["successes"] == 2
-    assert run.population["outcomes"]["failed"] == 1
-    assert_in_delta run.result["probability"], 2 / 3, 1.0e-9
-    assert run.result["sample_size"] == 3
-    assert [%{"instance_id" => subject}] = run.result["per_subject"]
-    assert subject == open.id
+    assert run.population == %{"open" => 1, "answered" => 1, "horizon_days" => 7}
+    assert run.result["probability"] == 0.5
+    assert run.result["sample_size"] == 2
+
+    assert [subject] = run.result["per_subject"]
+    assert subject["instance_id"] == open.id
+    assert subject["age_days"] == 6.0
+    assert subject["probability"] == 0.5
+    assert subject["sample_size"] == 2
+    assert %{"completed" => 1, "failed" => 1, "still_open" => 0} = subject["outcomes"]
+
     # A range is earned (Claim), so an issued run states none.
     refute Map.has_key?(run.result, "interval")
     assert run.abstention == nil
     assert run.model == "recent_history_baseline"
     assert run.as_known_at == @cutoff
+  end
+
+  test "a case stuck for weeks is not given a new case's odds", %{tenant: tenant} do
+    definition = definition!(tenant)
+
+    case! = fn started, kind, ended ->
+      instance = instance!(tenant, definition)
+      event!(tenant, instance, :instance_started, started)
+      if kind, do: event!(tenant, instance, kind, ended)
+      instance
+    end
+
+    start = ~U[2025-11-01 00:00:00.000000Z]
+    # Ten finish in three days. Of the four that last twenty, one ever completes.
+    for _ <- 1..10, do: case!.(start, :instance_completed, DateTime.add(start, 3, :day))
+    case!.(start, :instance_completed, DateTime.add(start, 24, :day))
+    for _ <- 1..3, do: case!.(start, :instance_cancelled, DateTime.add(start, 40, :day))
+
+    new = case!.(DateTime.add(@cutoff, -1, :day), nil, nil)
+    stuck = case!.(DateTime.add(@cutoff, -20, :day), nil, nil)
+
+    run = Runner.issue(spec!(tenant, %{minimum_cases: 4}), @cutoff, tenant: tenant)
+    by_id = Map.new(run.result["per_subject"], &{&1["instance_id"], &1})
+
+    # The stuck case has itself outlived one day, so it counts against the new one.
+    assert by_id[new.id]["probability"] == 10 / 15
+    assert by_id[stuck.id]["probability"] == 1 / 4
+    assert_in_delta run.result["probability"], (10 / 15 + 1 / 4) / 2, 1.0e-9
+    assert run.result["sample_size"] == 4
+
+    # A score rests on its thinnest probability, and its range is the mean of the
+    # two. A subject nobody could observe is in none of it.
+    answered = Runner.answered(run)
+    score = Backtest.score(answered, %{new.id => "still_open", stuck.id => "completed"})
+    {low, _high} = Runner.wilson_interval(10, 15)
+    {stuck_low, _high} = Runner.wilson_interval(1, 4)
+    assert %{observed_count: 2, observed_rate: 0.5, cases: 4} = score
+    assert_in_delta score.interval["low"], (low + stuck_low) / 2, 1.0e-9
+
+    assert %{observed_count: 1, observed_rate: +0.0, cases: 15} =
+             Backtest.score(answered, %{new.id => "still_open", stuck.id => "not_observed"})
+
+    # Asking for more cases than ever got that old, the stuck one has no answer.
+    # It says so, the new one keeps its own, and the review still follows both.
+    cautious = spec!(tenant, %{key: "cautious", minimum_cases: 5})
+    run = Runner.issue(cautious, @cutoff, tenant: tenant)
+    by_id = Map.new(run.result["per_subject"], &{&1["instance_id"], &1})
+
+    assert by_id[stuck.id]["abstention"] == "insufficient_history"
+    refute Map.has_key?(by_id[stuck.id], "probability")
+    assert run.result["probability"] == 10 / 15
+    assert %{"open" => 2, "answered" => 1} = run.population
+
+    event!(tenant, stuck, :instance_completed, DateTime.add(@cutoff, 1, :day))
+    {:ok, review} = Runner.review(run, tenant: tenant, observed_at: Runner.window_end(run))
+    assert review.outcomes["completed"] == [stuck.id]
+    assert review.outcomes["still_open"] == [new.id]
+
+    # Only the answered one is scored: its case did not complete.
+    metrics = Backtest.metrics(run, review)
+    assert %{observed_count: 1, unanswered: 1, observed_rate: +0.0} = metrics
+    assert_in_delta metrics.brier, :math.pow(10 / 15, 2), 1.0e-9
   end
 
   test "an empty or thin history is a typed abstention, never a zero", %{tenant: tenant} do
@@ -92,7 +161,7 @@ defmodule AshEnterprise.Forecast.RunnerTest do
 
     history = instance!(tenant)
     event!(tenant, history, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
-    event!(tenant, history, :instance_completed, ~U[2025-12-02 00:00:00.000000Z])
+    event!(tenant, history, :instance_completed, ~U[2025-12-09 00:00:00.000000Z])
 
     spec = spec!(tenant, %{minimum_cases: 1})
 
@@ -119,7 +188,7 @@ defmodule AshEnterprise.Forecast.RunnerTest do
 
     history = instance!(tenant)
     event!(tenant, history, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
-    event!(tenant, history, :instance_completed, ~U[2025-12-02 00:00:00.000000Z])
+    event!(tenant, history, :instance_completed, ~U[2025-12-09 00:00:00.000000Z])
 
     spec = spec!(tenant, %{minimum_cases: 1})
     run = Runner.issue(spec, @cutoff, tenant: tenant)
@@ -155,14 +224,18 @@ defmodule AshEnterprise.Forecast.RunnerTest do
   test "the roll-forward replay reports the baseline and keeps abstentions visible", %{
     tenant: tenant
   } do
-    # Two closed-window history cases: one success, one failure.
-    s = instance!(tenant)
-    event!(tenant, s, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
-    event!(tenant, s, :instance_completed, ~U[2025-12-02 00:00:00.000000Z])
-
-    f = instance!(tenant)
-    event!(tenant, f, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
-    event!(tenant, f, :instance_failed, ~U[2025-12-03 00:00:00.000000Z])
+    # Four cases that were still open at six days. One completes in the week
+    # after that; of the two still open at sixteen days, one completes then.
+    for {kind, ended} <- [
+          {:instance_completed, ~U[2025-12-09 00:00:00.000000Z]},
+          {:instance_failed, ~U[2025-12-10 00:00:00.000000Z]},
+          {:instance_completed, ~U[2025-12-21 00:00:00.000000Z]},
+          {:instance_cancelled, ~U[2025-12-31 00:00:00.000000Z]}
+        ] do
+      past = instance!(tenant)
+      event!(tenant, past, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+      event!(tenant, past, kind, ended)
+    end
 
     # Two open cases at the first cutoff: one resolves, one does not.
     # Open at the first cutoff, and resolves inside the seven-day window.
@@ -185,14 +258,15 @@ defmodule AshEnterprise.Forecast.RunnerTest do
 
     first = hd(report.rows)
     assert first.metrics.abstained? == false
-    assert is_number(first.metrics.brier)
-    assert is_boolean(first.metrics.covered?)
+    assert first.metrics.probability == 0.25
+    assert_in_delta first.metrics.brier, (0.75 ** 2 + 0.25 ** 2) / 2, 1.0e-9
     assert first.metrics.observed_rate == 0.5
 
-    # At the second cutoff both cases are still open (b never resolved, a is
-    # gone from the open set), so the run answers from history again.
+    # At the second cutoff only b is open, and it is sixteen days old: its odds
+    # are those of the two past cases that lasted as long.
     second = Enum.at(report.rows, 1)
-    assert second.metrics.abstained? == false
+    assert second.metrics.probability == 0.5
+    assert second.metrics.cases == 2
 
     assert is_number(report.summary.mean_brier)
     assert report.summary.abstention_rate == 0.0
@@ -201,7 +275,7 @@ defmodule AshEnterprise.Forecast.RunnerTest do
     assert report.summary.coverage == 0.5
     assert report.summary.answered == 2
 
-    # Two cutoffs over two cases answer, and are still not enough evidence.
+    # Two cutoffs over a handful of cases are still not enough evidence.
     assert %{met?: false, cutoffs: 0} = report.summary.evidence
   end
 
@@ -220,9 +294,10 @@ defmodule AshEnterprise.Forecast.RunnerTest do
 
       for index <- 1..20 do
         settled = instance!(tenant, definition)
-        event!(tenant, settled, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+        # Older than the open case gets in any of these replays.
+        event!(tenant, settled, :instance_started, ~U[2025-11-01 00:00:00.000000Z])
         kind = if rem(index, 2) == 0, do: :instance_completed, else: :instance_errored
-        event!(tenant, settled, kind, ~U[2025-12-02 00:00:00.000000Z])
+        event!(tenant, settled, kind, ~U[2025-12-11 00:00:00.000000Z])
       end
 
       open = instance!(tenant, definition)

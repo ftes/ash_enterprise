@@ -37,7 +37,10 @@ defmodule AshEnterprise.Forecast.ForecastRun do
       because: "the Gate 0 manifest: split names and digests; no record values"
     )
 
-    keep(:result, because: "probabilities, intervals and instance references; no record values")
+    keep(:result,
+      because: "probabilities, ages, case counts and instance references; no record values"
+    )
+
     keep(:population, because: "case counts; no record values")
     keep(:judgments, because: "question hashes and model digests; no record values")
   end
@@ -107,14 +110,14 @@ defmodule AshEnterprise.Forecast.ForecastRun do
       public? true
       default %{}
 
-      description "Case counts: open subjects at the cutoff, and the settled history behind the rate by how each case stood."
+      description "Case counts: open subjects at the cutoff, and how many of them got a probability."
     end
 
     attribute :result, :map do
       allow_nil? true
       public? true
 
-      description "Probability, the number of cases behind it and the per-subject list. Exactly one of `result`/`abstention` is set."
+      description "Per open subject, its age, the settled cases of that age by how each stood, and its probability or its own abstention; with the mean probability and the fewest cases behind one. Exactly one of `result`/`abstention` is set."
     end
 
     attribute :abstention, :atom do

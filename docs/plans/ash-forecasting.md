@@ -50,7 +50,15 @@ ForecastRun    spec_ref, as_known_at (cutoff), subject_scope (digest),
 ForecastReview run_ref, observed_at, outcome per subject, source_ref
 ```
 
-- `result` per subject: probability by the horizon, plus the aggregate and the number of cases it rests on.
+- The question is always about the window after the cutoff: *a case is open now; will it have completed one
+  horizon from now?* It is never about the window after the case started.
+- The history that answers it is the case's **comparable cases**: past cases that were themselves still open at
+  the same age, and whose horizon from that age has closed. A case stuck for weeks is compared with cases that
+  lasted weeks. A quick ending enters the history when its window closes, as a slow one does; counted at once, it
+  would fill the recent history with quick endings.
+- `result` per subject: its age, its comparable cases by how each stood, and a probability by the horizon, plus the
+  mean probability and the fewest cases behind any of them. A subject with fewer comparable cases than the spec's
+  minimum has its own `insufficient_history` in that list instead; when no subject has enough, the run abstains.
   An interval only where a calibration run earned its coverage: until then an issued run carries none, and the
   backtest computes the candidate interval from the run's counts to measure it. `abstention`: reason
   (`:insufficient_history`, `:feature_unavailable`, `:judgment_missing`, `:out_of_model`), and the fallback
@@ -61,7 +69,7 @@ ForecastReview run_ref, observed_at, outcome per subject, source_ref
   not live), and a superseded instance is one case with the instance that replaced it, from the first start.
 - A case stands as `completed`, `errored` (the process answered "no" by design), `failed` (the engine gave up),
   `cancelled` or `still_open`. `completed` is the only success; the others are never merged into one count.
-  `failed` can be retried, so it settles a case only when its window closes. A case whose replacement cannot be
+  `failed` can be retried, and no case settles before its window closes. A case whose replacement cannot be
   read is unknown: `not_observed` in a review, and counted apart from the history behind a rate.
 - A run pins its subject scope as a digest over the as-known-at snapshot, so two runs over different corpora
   never compare as if they were the same question.
@@ -91,6 +99,9 @@ fallback     := recent-history baseline
 
 - **Rolling origin.** For a set of issue dates, build the as-known-at snapshot, run every candidate, then
   attach what happened. Fit and selection use earlier information only.
+- **One question, one score.** `Backtest` (issued runs) and `HistoryBacktest` (the log, nothing written) predict
+  with `Runner.predict/2` and score with `Backtest.score/2`: how each case stood one horizon after the cutoff. A
+  test runs both over one log and requires the same numbers.
 - **Four contenders per date:** (1) recent-history baseline — always shown; (2) the induced rule model;
   (3) the small statistical challenger (smoothed stratified rate / step-wise survival), whose job is to test
   whether symbolic complexity buys anything; (4) **persistence** — the previous observation of the same
@@ -103,7 +114,10 @@ fallback     := recent-history baseline
 - **Metrics:** Brier, log loss, calibration slope/intercept on the calibration split, interval coverage and
   width, abstention rate. A range without an earned coverage claim carries no percentage label.
 - **Corpora:** discovery (optimise) → calibration → test → audit, via `Splits`; one case's snapshots never
-  cross the boundary; the audit sample stays random and untouched by any queue ordering.
+  cross the boundary; the audit sample stays random and untouched by any queue ordering. That rule is about
+  split corpora (`Induce.search`, `Compare`), where each case appears once, from its start. At a rolling-origin
+  cutoff an old open case is also a comparable case for younger ones: it did reach their age and did not
+  complete, and leaving it out would count only the cases that ended.
 - **Power:** a small test split cannot certify a small error rate; any statement about rare harm names its
   sample size.
 
@@ -118,8 +132,8 @@ frozen cutoffs.
 reviews attach the observed outcomes, every run reports the baseline's point estimate and its sample size (or an
 abstention with its reason), and re-running the same cutoff reproduces the same run digests.
 *Pass bar on recorded history (the evidence):* the same replay over one named corpus of recorded live cases
-scores at least **4 cutoffs**, each resting on at least **20 settled cases** and each at least one horizon after
-the one before. `Backtest` and `HistoryBacktest` report this as `summary.evidence`; a replay in which every run abstains is correct
+scores at least **4 cutoffs**, each with at least **20 comparable settled cases** behind every probability it
+scores, and each at least one horizon after the one before. `Backtest` and `HistoryBacktest` report this as `summary.evidence`; a replay in which every run abstains is correct
 and does not meet it. Meeting it says F1 has something to measure, not that the baseline is any good. No F1–F3
 number is a claim about recorded work until it is met.
 *Built 2026-12-12:* `AshEnterprise.Forecast.{ForecastSpec, ForecastRun, ForecastReview}` on the platform base
@@ -134,6 +148,10 @@ coverage fraction. **The recorded-history bar is not met:** see "The real corpus
 the review, F2's corpus and the history backtest alike. Version 1 counted instances of every execution context, counted a superseded
 instance as a failure and its replacement as a second case, merged four endings into `terminated`, and put an
 unearned 95% interval on the run.
+*Amended 2026-12-13 (runner version 3, baseline version 2):* the rate is taken over comparable cases (§2) and every
+label is measured from the cutoff. Version 2 measured "completed within 7 days of **starting**" and gave it to open
+cases of any age; its review then scored the 7 days after the cutoff, and `HistoryBacktest` the 7 days after the
+start, so the two backtests answered different questions. Runs issued by versions 1 and 2 stay as they were issued.
 *Kill:* any forecast read by a serving path or a policy check; any unknown coded as zero; any review that
 rewrites a run.
 
@@ -178,9 +196,9 @@ not a single-case success probability.
 
 **The real corpus (2026-12-12).** `HistoryBacktest` and `mix ash_enterprise.forecast_backtest` walk the
 tenant's own log: at each cutoff the baseline's snapshot and prediction read events at or before it, the
-induced model is fitted on closed-window cases started before the split, and labels come from what the open
-instances later did — an instance whose own window has not closed by the observation instant is excluded,
-never counted as a failure. With no window given, the cutoffs walk the span the tenant actually recorded.
+induced guard is chosen over the cases comparable at the median open age and its rates are fitted at each open
+case's own age, and labels come from how the open cases stood one horizon after the cutoff — a cutoff whose window
+has not closed by the observation instant labels nothing, and is never counted as a failure. With no window given, the cutoffs walk the span the tenant actually recorded.
 
 Pointing it at the seeded clinic tenant did two things. It found a defect the fixtures had masked:
 `ash_bpmn` writes the subject's module through `to_string/1`, so a real instance carries

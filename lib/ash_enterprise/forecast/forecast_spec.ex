@@ -72,7 +72,7 @@ defmodule AshEnterprise.Forecast.ForecastSpec do
       default 20
       constraints min: 1
 
-      description "Closed-window history cases below which the runner abstains."
+      description "Settled cases of the same age a probability needs; an open case with fewer gets an abstention."
     end
 
     attribute :status, :atom do

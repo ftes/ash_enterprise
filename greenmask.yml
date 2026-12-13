@@ -12,7 +12,7 @@
 #   - AshEnterprise.Forecast.ForecastSpec: :question — the declared question; no record values
 #   - AshEnterprise.Forecast.ForecastRun: :judgments — question hashes and model digests; no record values
 #   - AshEnterprise.Forecast.ForecastRun: :population — case counts; no record values
-#   - AshEnterprise.Forecast.ForecastRun: :result — probabilities, intervals and instance references; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :result — probabilities, ages, case counts and instance references; no record values
 #   - AshEnterprise.Forecast.ForecastRun: :split_manifest — the Gate 0 manifest: split names and digests; no record values
 #   - AshEnterprise.Forecast.ForecastReview: :counts — outcome counts; no record values
 #   - AshEnterprise.Forecast.ForecastReview: :outcomes — instance references by subject; no record values

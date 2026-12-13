@@ -3,11 +3,15 @@ defmodule AshEnterprise.Forecast.Induce do
   F2: does a three-valued guard over start-time features buy anything the
   recent-history baseline does not?
 
-  The corpus is the closed-window history at a cutoff, split by start time
-  into a discovery set and a later held-out set. The kernel searches the
-  closed guard vocabulary (`RuleProposer`) over the discovery cases with the
-  Brier scorer, and the winner's fitted stratum rates are measured on the
-  held-out cases that the search never saw — beside the baseline, always.
+  `search/3` asks about cases that have just started: the corpus is the
+  closed-window history at a cutoff, split by start time into a discovery set and
+  a later held-out set. The kernel searches the closed guard vocabulary
+  (`RuleProposer`) over the discovery cases with the Brier scorer, and the
+  winner's fitted stratum rates are measured on the held-out cases that the
+  search never saw — beside the baseline, always.
+
+  `discover/2` is the search alone, over whatever comparable cases it is given.
+  The history backtest uses it at the age of the cases open at a cutoff.
 
   Nothing is written. The report is a ranking and two numbers; a guard that
   is worth a proposal is the sleep pass's question, not this module's.
@@ -36,15 +40,19 @@ defmodule AshEnterprise.Forecast.Induce do
   def schema, do: @schema
 
   @doc """
-  The corpus at a cutoff: every live case whose outcome was knowable then, with
-  its start-time feature triples. The issued runner's history and this corpus
+  The corpus at a cutoff for a case that has just started: every live case whose
+  window from its start had closed by then, with its start-time feature triples. The issued runner's history and this corpus
   share one rule for what a case is and how it ended
   (`AshEnterprise.Forecast.Cases`). The features are those of the instance the
   case started as, whatever superseded it later.
   """
   @spec corpus(term(), String.t(), DateTime.t(), pos_integer()) :: [map()]
-  def corpus(tenant, subject_type, cutoff, horizon_days \\ 7),
-    do: cases(tenant, subject_type, cutoff, horizon_days)
+  def corpus(tenant, subject_type, cutoff, horizon_days \\ 7) do
+    known = Cases.known_at(subject_type, tenant, cutoff)
+    definitions = definition_keys(tenant, Enum.map(known, & &1.first))
+
+    known |> Cases.comparable(0, horizon_days, cutoff) |> examples(definitions)
+  end
 
   @doc """
   Searches the guard vocabulary over the discovery split and measures the
@@ -60,7 +68,7 @@ defmodule AshEnterprise.Forecast.Induce do
     horizon_days = Keyword.get(opts, :horizon_days, 7)
     minimum = Keyword.get(opts, :minimum_cases, 10)
 
-    cases = cases(tenant, subject_type, cutoff, horizon_days)
+    cases = corpus(tenant, subject_type, cutoff, horizon_days)
 
     {discovery, held_out} =
       Enum.split_with(cases, &(DateTime.compare(&1.started_at, split_at) == :lt))
@@ -73,62 +81,81 @@ defmodule AshEnterprise.Forecast.Induce do
         {:error, :empty_holdout}
 
       true ->
-        run(discovery, held_out, opts)
+        with_context(discovery, &measure(&1, held_out, opts))
     end
   end
 
-  defp run(discovery, held_out, opts) do
+  defp measure(%{cases: discovery} = context, held_out, opts) do
+    %{winner: winner, root: root, result: result} = discover(context, opts)
+
+    {:ok,
+     %{
+       guard: winner.candidate,
+       baseline: "recent_history",
+       discovery: %{
+         cases: length(discovery),
+         brier_baseline: mean_error(root, length(discovery)),
+         brier_induced: mean_error(winner, length(discovery)),
+         candidates: top_candidates(result, 3)
+       },
+       held_out:
+         held_out_report(
+           winner.candidate,
+           RuleSpace.baseline_probability(context),
+           held_out,
+           context
+         ),
+       search: %{
+         evaluations: result.evaluations,
+         pruned: result.pruned,
+         generations: result.generations_run,
+         stop_reason: result.stop_reason
+       }
+     }}
+  end
+
+  @doc """
+  Searches the guard vocabulary over a context's cases (`with_context/2`). The
+  winner is the root, the baseline itself, unless a guard scores better.
+  """
+  @spec discover(map(), keyword()) :: %{winner: map(), root: map() | nil, result: map()}
+  def discover(%{cases: discovery} = context, opts \\ []) do
+    {:ok, result} =
+      AshInduction.search(RuleSpace, [RuleProposer], RuleScorer, discovery,
+        context: context,
+        max_generations: 1,
+        early_stop_rounds: 0,
+        top_k_total: 5,
+        proposer_cap: 500,
+        seed: Keyword.get(opts, :seed, 0)
+      )
+
+    root = Enum.find(result.candidates, &(&1.proposer == :root))
+
+    winner =
+      result.candidates
+      |> Enum.reject(&(&1.proposer == :root))
+      |> Enum.find(fn candidate ->
+        root == nil or candidate.total_score < root.total_score - 1.0e-12
+      end)
+      |> Kernel.||(root)
+
+    %{winner: winner, root: root, result: result}
+  end
+
+  @doc "Runs `fun` with the context the guards are fitted in over these cases."
+  @spec with_context([map()], (map() -> result)) :: result when result: term()
+  def with_context(cases, fun) do
     cache = :ets.new(:forecast_rule_counts, [:set, :public])
 
-    context = %{
-      features: @features,
-      schema: @schema,
-      cases: discovery,
-      cache: cache,
-      all_triples: Enum.flat_map(discovery, & &1.triples)
-    }
-
     try do
-      {:ok, result} =
-        AshInduction.search(RuleSpace, [RuleProposer], RuleScorer, discovery,
-          context: context,
-          max_generations: 1,
-          early_stop_rounds: 0,
-          top_k_total: 5,
-          proposer_cap: 500,
-          seed: Keyword.get(opts, :seed, 0)
-        )
-
-      root = Enum.find(result.candidates, &(&1.proposer == :root))
-
-      winner =
-        result.candidates
-        |> Enum.reject(&(&1.proposer == :root))
-        |> Enum.find(fn candidate ->
-          root == nil or candidate.total_score < root.total_score - 1.0e-12
-        end)
-        |> Kernel.||(root)
-
-      baseline = RuleSpace.baseline_probability(context)
-
-      {:ok,
-       %{
-         guard: winner.candidate,
-         baseline: "recent_history",
-         discovery: %{
-           cases: length(discovery),
-           brier_baseline: mean_error(root, length(discovery)),
-           brier_induced: mean_error(winner, length(discovery)),
-           candidates: top_candidates(result, 3)
-         },
-         held_out: held_out_report(winner.candidate, baseline, held_out, context),
-         search: %{
-           evaluations: result.evaluations,
-           pruned: result.pruned,
-           generations: result.generations_run,
-           stop_reason: result.stop_reason
-         }
-       }}
+      fun.(%{
+        features: @features,
+        schema: @schema,
+        cases: cases,
+        cache: cache,
+        all_triples: Enum.flat_map(cases, & &1.triples)
+      })
     after
       :ets.delete(cache)
     end
@@ -175,13 +202,14 @@ defmodule AshEnterprise.Forecast.Induce do
 
   # --- the corpus ------------------------------------------------------------
 
-  defp cases(tenant, subject_type, cutoff, horizon_days) do
-    known = Cases.known_at(subject_type, tenant, cutoff)
-    definitions = definition_keys(tenant, Enum.map(known, & &1.first))
-
-    for case_item <- known,
-        outcome = Cases.outcome(case_item, horizon_days, cutoff),
-        outcome not in [:pending, :unknown],
+  @doc """
+  Comparable cases (`Cases.comparable/4`) as the guards read them. A case whose
+  outcome is unknown is left out: it is neither a success nor a failure.
+  """
+  @spec examples([{Cases.t(), Cases.standing()}], %{Ecto.UUID.t() => String.t()}) :: [map()]
+  def examples(comparable, definitions) do
+    for {case_item, outcome} <- comparable,
+        outcome != :unknown,
         do: describe(case_item, outcome, definitions)
   end
 

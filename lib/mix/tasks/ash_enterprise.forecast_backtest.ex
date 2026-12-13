@@ -16,12 +16,13 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   span the tenant actually recorded), `--step-days` (7), `--horizon-days`
   (7), `--minimum-cases` (10), `--json`.
 
-  Per cutoff it prints the instances open then, how many were excluded
-  because their own window had not closed by now, the baseline's probability
-  and Brier, and the guard the induction seam recovered (`(baseline only)`
-  when the baseline already was the best model, `(refused: reason)` when the
-  history was too thin to split). The summary keeps the abstention rate and
-  the coverage fraction, and `evidence` says whether the history is enough to
+  Per cutoff it prints the open cases whose outcome is known, how many were
+  excluded because the window after the cutoff has not closed yet, whether the
+  baseline abstained, its mean probability and Brier, the induced Brier, and the
+  guard the induction seam recovered (`(baseline only)` when the baseline already
+  was the best model, `(refused: reason)` when the history was too thin). The
+  summary keeps the abstention rate, the open cases that got no probability
+  because too few past cases reached their age, and the coverage fraction, and `evidence` says whether the history is enough to
   report a number from at all (plan §5 F1).
   """
 
@@ -98,7 +99,7 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
 
   defp print(report) do
     Mix.shell().info("""
-    #{report.subject_type} · #{report.cutoffs} cutoff(s) · horizon #{report.horizon_days}d · minimum #{report.minimum_cases} closed-window case(s)
+    #{report.subject_type} · #{report.cutoffs} cutoff(s) · horizon #{report.horizon_days}d · minimum #{report.minimum_cases} settled case(s) of the same age
     """)
 
     Mix.shell().info(
@@ -121,7 +122,7 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
 
     Mix.shell().info("""
     Summary
-      cutoffs          #{summary.cutoffs} · answered #{summary.answered} · abstention rate #{format_rate(summary.abstention_rate)} · population #{summary.population}
+      cutoffs          #{summary.cutoffs} · answered #{summary.answered} · abstention rate #{format_rate(summary.abstention_rate)} · population #{summary.population} · unanswered #{summary.unanswered}
       baseline         brier #{format_number(summary.baseline.brier)} · coverage #{format_rate(summary.baseline.coverage)} over #{summary.baseline.coverage_measured} measured cutoff(s)
       induced          brier #{format_number(summary.induced.brier)} over #{summary.induced.cutoffs} cutoff(s) · improves on #{summary.induced.improves} · refused at #{summary.induced.refused}
       guards           #{format_guards(summary.guards)}

@@ -31,9 +31,20 @@ defmodule AshEnterprise.Forecast.Cases do
   | `:still_open` | none of these yet |
   | `:unknown` | its replacement cannot be read |
 
-  `:failed` can be retried, so it settles nothing until the window has closed.
-  `ash_bpmn` records no event for the retry itself: a retried case reads as
-  `:failed` until it ends some other way.
+  `:failed` can be retried, and `ash_bpmn` records no event for the retry itself:
+  a retried case reads as `:failed` until it ends some other way.
+
+  ## One question, asked at an age
+
+  A forecast asks whether a case open at an instant will have completed within the
+  horizon after *that instant* (`outcome/4`), never after the case started. The
+  history that answers it is `comparable/4`: the cases that were themselves still
+  open at the same age. A case that has been stuck for weeks is compared with
+  others that lasted weeks, not with every case that ever started.
+
+  A case enters that history only when its whole window has closed, however early
+  it ended. Counting the quick endings as soon as they happen, and the slow ones a
+  week later, would fill the recent history with quick endings.
   """
 
   require Ash.Query
@@ -48,8 +59,6 @@ defmodule AshEnterprise.Forecast.Cases do
   }
 
   @kinds [:instance_started, :instance_superseded | Map.keys(@endings)]
-
-  @seconds_per_day 86_400
 
   @typedoc "What was recorded about one subject type: its live instances and their events."
   @type log :: %{instances: [Instance.t()], events: [ProcessEvent.t()]}
@@ -119,22 +128,49 @@ defmodule AshEnterprise.Forecast.Cases do
     |> elem(1)
   end
 
+  @doc "The instant the window that opens at `from` closes."
+  @spec window_end(DateTime.t(), pos_integer()) :: DateTime.t()
+  def window_end(%DateTime{} = from, horizon_days), do: DateTime.add(from, horizon_days, :day)
+
   @doc """
-  What a case contributes to the history at `cutoff`: how it stood when its own
-  window (start plus horizon) closed, or `:pending` while that is not settled.
+  How a case open at `from` stood when the horizon after it had passed, as known
+  at `known_at`.
 
-  Before the window closes only `:completed`, `:errored` and `:cancelled` settle
-  a case. `:unknown` is returned as such: it is no outcome, and no failure.
+  `:pending` while that window is open, whatever has happened inside it so far, and
+  `:not_open` when the case had already ended at `from`, so the question was not
+  about it. `:unknown` is returned as such: it is no outcome, and no failure.
   """
-  @spec outcome(t(), pos_integer(), DateTime.t()) :: standing() | :pending
-  def outcome(case_item, horizon_days, %DateTime{} = cutoff) do
-    window_end = DateTime.add(case_item.started_at, horizon_days * @seconds_per_day, :second)
-    closed? = not after?(window_end, cutoff)
-    standing = standing(case_item, if(closed?, do: window_end, else: cutoff))
+  @spec outcome(t(), DateTime.t(), pos_integer(), DateTime.t()) ::
+          standing() | :pending | :not_open
+  def outcome(case_item, %DateTime{} = from, horizon_days, %DateTime{} = known_at) do
+    window_end = window_end(from, horizon_days)
 
-    if closed? or standing in [:completed, :errored, :cancelled, :unknown],
-      do: standing,
-      else: :pending
+    cond do
+      after?(window_end, known_at) -> :pending
+      standing(case_item, from) != :still_open -> :not_open
+      true -> standing(case_item, window_end)
+    end
+  end
+
+  @doc "How long a case had been going at `instant`, in microseconds."
+  @spec age(t(), DateTime.t()) :: integer()
+  def age(%{started_at: started_at}, %DateTime{} = instant),
+    do: DateTime.diff(instant, started_at, :microsecond)
+
+  @doc """
+  The cases that were still open at `age`, each with how it stood one horizon
+  later, from what was known at `cutoff`.
+
+  An age of `0` asks about a case that has just started. A case open at the cutoff
+  is never in its own history: its window is still to come.
+  """
+  @spec comparable([t()], non_neg_integer(), pos_integer(), DateTime.t()) :: [{t(), standing()}]
+  def comparable(cases, age, horizon_days, %DateTime{} = cutoff) do
+    for case_item <- cases,
+        from = DateTime.add(case_item.started_at, age, :microsecond),
+        outcome = outcome(case_item, from, horizon_days, cutoff),
+        outcome not in [:pending, :not_open],
+        do: {case_item, outcome}
   end
 
   # --- building cases -------------------------------------------------------

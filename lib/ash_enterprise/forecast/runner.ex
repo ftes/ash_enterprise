@@ -11,11 +11,14 @@ defmodule AshEnterprise.Forecast.Runner do
   The one model here is the recent-history baseline, and it is deliberately
   the first thing built: the plan says every report carries it beside any
   complex model, win or lose. For a subject type it answers *will a case
-  that is open at the cutoff reach terminal success within the horizon?*
-  with the observed rate over cases whose outcome was already knowable by
-  the cutoff, the number of cases behind that rate, and a per-subject
-  probability. When the history is below the spec's minimum, or there are no
-  open subjects, the run stores a typed abstention instead — never a zero.
+  that is open at the cutoff reach terminal success within the horizon after
+  it?* Each open case gets its own answer: among past cases that were still open
+  at the same age, the rate that completed within the horizon from there, with
+  the number of cases behind it.
+
+  An open case with fewer comparable cases than the spec's minimum gets a typed
+  abstention of its own, and is listed with it. When no open case has enough, or
+  there are none, the whole run abstains — never a zero.
 
   A run carries no interval. A range is stated only once its coverage has been
   earned (`AshEnterprise.Forecast.Claim`), and no issued run has earned one yet;
@@ -28,11 +31,11 @@ defmodule AshEnterprise.Forecast.Runner do
   alias AshEnterprise.Forecast.{Cases, ForecastReview, ForecastRun, ForecastSpec}
   alias AshEnterprise.Platform.SystemActor
 
-  @runner_version "ash_enterprise-forecast/2"
+  @runner_version "ash_enterprise-forecast/3"
   @model "recent_history_baseline"
-  @model_version "1"
+  @model_version "2"
 
-  @seconds_per_day 86_400
+  @microseconds_per_day 86_400_000_000
 
   @history [:completed, :errored, :failed, :cancelled, :still_open]
   @partitions @history ++ [:not_observed]
@@ -56,11 +59,8 @@ defmodule AshEnterprise.Forecast.Runner do
     answer = predict(snapshot, spec.minimum_cases)
 
     population = %{
-      "open" => length(snapshot.open),
-      "cases" => snapshot.cases,
-      "successes" => snapshot.successes,
-      "outcomes" => Map.new(snapshot.outcomes, fn {part, n} -> {to_string(part), n} end),
-      "unknown" => snapshot.unknown,
+      "open" => length(snapshot),
+      "answered" => answer |> answered() |> length(),
       "horizon_days" => spec.horizon_days
     }
 
@@ -75,7 +75,7 @@ defmodule AshEnterprise.Forecast.Runner do
       judgments: %{},
       split_manifest: Keyword.get(opts, :split_manifest),
       population: population,
-      subject_scope_digest: subject_scope_digest(spec.subject_type, snapshot.open)
+      subject_scope_digest: subject_scope_digest(spec.subject_type, Enum.map(snapshot, & &1.id))
     }
 
     input =
@@ -132,80 +132,117 @@ defmodule AshEnterprise.Forecast.Runner do
   @doc "The instant a run's observation window closes."
   @spec window_end(ForecastRun.t()) :: DateTime.t()
   def window_end(%ForecastRun{} = run) do
-    DateTime.add(run.as_known_at, run.horizon_days * @seconds_per_day, :second)
+    Cases.window_end(run.as_known_at, run.horizon_days)
   end
 
   # --- the snapshot ---------------------------------------------------------
 
-  @doc """
-  The as-known-at snapshot: which cases were open at the cutoff, and how the
-  cases whose outcome was knowable by then turned out (`Cases.outcome/3`).
-
-  `successes` counts the cases that completed inside their own window, out of
-  `cases`. `outcomes` is the same history by how each case stood, so that a "no"
-  the process was designed to give is never read as the engine giving up.
-  `unknown` cases are in neither count.
+  @typedoc """
+  One case open at the cutoff and the history that speaks to it: `outcomes` counts
+  the comparable cases by how each stood one horizon after reaching this `age`, so
+  that a "no" the process was designed to give is never read as the engine giving
+  up. `cases` is their total; `unknown` ones are in neither.
   """
-  @spec snapshot([Cases.t()], DateTime.t(), pos_integer()) :: %{
-          open: [Ecto.UUID.t()],
-          cases: non_neg_integer(),
-          successes: non_neg_integer(),
+  @type subject :: %{
+          id: Ecto.UUID.t(),
+          age: non_neg_integer(),
           outcomes: %{atom() => non_neg_integer()},
+          cases: non_neg_integer(),
           unknown: non_neg_integer()
         }
-  def snapshot(cases, %DateTime{} = cutoff, horizon_days) when is_list(cases) do
-    counts = Enum.frequencies_by(cases, &Cases.outcome(&1, horizon_days, cutoff))
-    outcomes = Map.new(@history, &{&1, Map.get(counts, &1, 0)})
 
-    %{
-      open: for(c <- cases, Cases.standing(c, cutoff) == :still_open, do: c.id),
-      cases: outcomes |> Map.values() |> Enum.sum(),
-      successes: outcomes.completed,
-      outcomes: outcomes,
-      unknown: Map.get(counts, :unknown, 0)
-    }
+  @doc """
+  The as-known-at snapshot: every case open at the cutoff, with the history of
+  cases that were still open at the same age (`Cases.comparable/4`).
+  """
+  @spec snapshot([Cases.t()], DateTime.t(), pos_integer()) :: [subject()]
+  def snapshot(cases, %DateTime{} = cutoff, horizon_days) when is_list(cases) do
+    for open <- cases, Cases.standing(open, cutoff) == :still_open do
+      age = Cases.age(open, cutoff)
+
+      counts =
+        cases
+        |> Cases.comparable(age, horizon_days, cutoff)
+        |> Enum.frequencies_by(&elem(&1, 1))
+
+      outcomes = Map.new(@history, &{&1, Map.get(counts, &1, 0)})
+
+      %{
+        id: open.id,
+        age: age,
+        outcomes: outcomes,
+        cases: outcomes |> Map.values() |> Enum.sum(),
+        unknown: Map.get(counts, :unknown, 0)
+      }
+    end
   end
 
   # --- the baseline ---------------------------------------------------------
 
   @doc """
-  The recent-history baseline for a snapshot: a result with a probability, the
-  number of cases it rests on and a per-subject list, or a typed abstention.
+  The recent-history baseline for a snapshot: a result, or a typed abstention.
 
-  A case counts as a success when it completed inside its own window; every
-  other knowable case counts as a failure.
+  `per_subject` lists every open case, each with its own probability or its own
+  abstention. `probability` is the mean over the cases that got one: the share of
+  them expected to complete. `sample_size` is the fewest comparable cases behind
+  any of those probabilities.
   """
-  @spec predict(
-          %{open: list(), cases: non_neg_integer(), successes: non_neg_integer()},
-          pos_integer()
-        ) ::
+  @spec predict([subject()], pos_integer()) ::
           %{result: map()} | %{abstention: atom(), abstention_reason: String.t()}
-  def predict(%{open: []}, _minimum_cases) do
+  def predict([], _minimum_cases) do
     %{
       abstention: :feature_unavailable,
       abstention_reason: "no open subjects at the cutoff"
     }
   end
 
-  def predict(%{cases: cases}, minimum_cases) when cases < minimum_cases do
-    %{
-      abstention: :insufficient_history,
-      abstention_reason:
-        "#{cases} closed-window case(s) in history; the spec requires #{minimum_cases}"
-    }
+  def predict(subjects, minimum_cases) do
+    per_subject = Enum.map(subjects, &answer(&1, minimum_cases))
+
+    case Enum.filter(per_subject, & &1["probability"]) do
+      [] ->
+        most = subjects |> Enum.map(& &1.cases) |> Enum.max()
+
+        %{
+          abstention: :insufficient_history,
+          abstention_reason:
+            "no open case has more than #{most} settled case(s) that reached its age; " <>
+              "the spec requires #{minimum_cases}"
+        }
+
+      answered ->
+        probabilities = Enum.map(answered, & &1["probability"])
+
+        %{
+          result: %{
+            "probability" => Enum.sum(probabilities) / length(probabilities),
+            "sample_size" => answered |> Enum.map(& &1["sample_size"]) |> Enum.min(),
+            "per_subject" => per_subject,
+            "baseline" => "recent_history"
+          }
+        }
+    end
   end
 
-  def predict(%{open: open, cases: cases, successes: successes}, _minimum_cases) do
-    probability = successes / cases
+  @doc "The subjects of a prediction or a run that got a probability."
+  @spec answered(map()) :: [map()]
+  def answered(%{result: %{"per_subject" => per_subject}}),
+    do: Enum.filter(per_subject, & &1["probability"])
 
-    %{
-      result: %{
-        "probability" => probability,
-        "sample_size" => cases,
-        "per_subject" => Enum.map(open, &%{"instance_id" => &1, "probability" => probability}),
-        "baseline" => "recent_history"
-      }
+  def answered(_abstained), do: []
+
+  defp answer(subject, minimum_cases) do
+    entry = %{
+      "instance_id" => subject.id,
+      "age_days" => Float.round(subject.age / @microseconds_per_day, 2),
+      "sample_size" => subject.cases,
+      "outcomes" => Map.new(subject.outcomes, fn {part, n} -> {to_string(part), n} end),
+      "unknown" => subject.unknown
     }
+
+    if subject.cases < minimum_cases,
+      do: Map.put(entry, "abstention", "insufficient_history"),
+      else: Map.put(entry, "probability", subject.outcomes.completed / subject.cases)
   end
 
   @doc """

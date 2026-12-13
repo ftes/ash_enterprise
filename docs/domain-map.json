@@ -1606,6 +1606,10 @@
           "definition": "What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start."
         },
         {
+          "term": "comparable case",
+          "definition": "A past case that was still open at the age an open case has now, and whose following horizon has closed: the only history that speaks to that case's odds."
+        },
+        {
           "term": "issued forecast",
           "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased."
         },

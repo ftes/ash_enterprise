@@ -77,8 +77,8 @@ defmodule AshEnterprise.Forecast.CasesTest do
     assert Cases.standing(case_item, at(~D[2025-12-11])) == :completed
 
     # Nine days from the first start, four from the second: not within seven.
-    assert Cases.outcome(case_item, 7, @cutoff) == :still_open
-    assert Cases.outcome(case_item, 10, @cutoff) == :completed
+    assert Cases.outcome(case_item, case_item.started_at, 7, @cutoff) == :still_open
+    assert Cases.outcome(case_item, case_item.started_at, 10, @cutoff) == :completed
   end
 
   test "the engine's own restart is read as one case", context do
@@ -122,33 +122,78 @@ defmodule AshEnterprise.Forecast.CasesTest do
     forget!(new)
 
     assert [case_item] = known(context)
-    assert Cases.outcome(case_item, 7, @cutoff) == :unknown
-
-    snapshot = Runner.snapshot([case_item], @cutoff, 7)
-    assert %{open: [], cases: 0, successes: 0, unknown: 1} = snapshot
+    assert Cases.outcome(case_item, case_item.started_at, 7, @cutoff) == :unknown
+    assert Runner.snapshot([case_item], @cutoff, 7) == []
     assert Induce.corpus(context.tenant, @subject_type, @cutoff) == []
+
+    # It was still readable at one day old, so it is in an open case's history as
+    # an unknown, and in no count.
+    open = started!(context, ~D[2026-01-09])
+    assert [subject] = Runner.snapshot(known(context), @cutoff, 7)
+    assert %{cases: 0, unknown: 1} = subject
+    assert subject.id == open.id
   end
 
-  test "a designed no settles at once; the engine giving up waits for the window", context do
-    errored = started!(context, ~D[2026-01-08])
-    event!(context, errored, :instance_errored, ~D[2026-01-09])
-    failed = started!(context, ~D[2026-01-08])
-    event!(context, failed, :instance_failed, ~D[2026-01-09])
-    event!(context, failed, :instance_completed, ~D[2026-01-12])
+  test "nothing settles before its window closes, however early it ended", context do
+    quick = started!(context, ~D[2026-01-04])
+    event!(context, quick, :instance_completed, ~D[2026-01-05])
+    failed = started!(context, ~D[2026-01-04])
+    event!(context, failed, :instance_failed, ~D[2026-01-05])
+    event!(context, failed, :instance_completed, ~D[2026-01-08])
 
-    by_id = Map.new(known(context), &{&1.id, &1})
-    assert Cases.outcome(by_id[errored.id], 7, @cutoff) == :errored
-    assert Cases.outcome(by_id[failed.id], 7, @cutoff) == :pending
+    outcomes = fn known_at ->
+      for c <- Cases.known_at(@subject_type, context.tenant, known_at),
+          into: %{},
+          do: {c.id, Cases.outcome(c, c.started_at, 7, known_at)}
+    end
 
-    # Retried and finished inside its window, it is a success once that is known.
-    later = at(~D[2026-01-16])
-    retried = @subject_type |> Cases.known_at(context.tenant, later) |> find(failed.id)
-    assert Cases.outcome(retried, 7, later) == :completed
+    # Counted at once, the quick ending would reach the history a week before any
+    # slow case that started the same day.
+    assert outcomes.(@cutoff) == %{quick.id => :pending, failed.id => :pending}
+
+    # Retried and finished inside its window, the failed one is a success.
+    assert outcomes.(at(~D[2026-01-11])) == %{quick.id => :completed, failed.id => :completed}
+  end
+
+  test "a case is compared only with cases that were still open at its age", context do
+    quick = started!(context, ~D[2025-12-01])
+    event!(context, quick, :instance_completed, ~D[2025-12-03])
+    slow = started!(context, ~D[2025-12-01])
+    event!(context, slow, :instance_completed, ~D[2025-12-15])
+    refused = started!(context, ~D[2025-12-01])
+    event!(context, refused, :instance_errored, ~D[2025-12-20])
+    stuck = started!(context, ~D[2025-12-20])
+
+    at_age = fn days ->
+      known(context)
+      |> Cases.comparable(days * 86_400_000_000, 7, @cutoff)
+      |> Map.new(fn {c, standing} -> {c.id, standing} end)
+    end
+
+    assert at_age.(0) == %{
+             quick.id => :completed,
+             slow.id => :still_open,
+             refused.id => :still_open,
+             stuck.id => :still_open
+           }
+
+    # Two days old is when the quick one ended, so it says nothing from there on.
+    assert at_age.(2) == Map.delete(at_age.(0), quick.id)
+
+    assert at_age.(10) == %{
+             slow.id => :completed,
+             refused.id => :still_open,
+             stuck.id => :still_open
+           }
+
+    # The stuck case is 21 days old: its own window is still to come.
+    assert at_age.(15) == %{refused.id => :errored}
+    assert at_age.(21) == %{}
   end
 
   test "a review follows a subject into the instance that replaced it", context do
     settled = started!(context, ~D[2025-12-01])
-    event!(context, settled, :instance_completed, ~D[2025-12-02])
+    event!(context, settled, :instance_completed, ~D[2025-12-05])
     [moved, lost] = for _ <- 1..2, do: started!(context, ~D[2026-01-08])
 
     run = Runner.issue(spec!(context), @cutoff, tenant: context.tenant)
@@ -172,7 +217,6 @@ defmodule AshEnterprise.Forecast.CasesTest do
   # --- fixtures -------------------------------------------------------------
 
   defp known(context), do: Cases.known_at(@subject_type, context.tenant, @cutoff)
-  defp find(cases, id), do: Enum.find(cases, &(&1.id == id))
   defp at(date), do: DateTime.new!(date, ~T[00:00:00.000000], "Etc/UTC")
 
   defp started!(context, date, execution_context \\ :live) do

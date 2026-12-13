@@ -1091,6 +1091,7 @@ Issued projections over recorded workflow history: a question declared once, a r
 |---|---|
 | **spec** | The declared question: subject type, horizon and the minimum evidence below which the runner abstains. |
 | **case** | What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start. |
+| **comparable case** | A past case that was still open at the age an open case has now, and whose following horizon has closed: the only history that speaks to that case's odds. |
 | **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. |
 | **abstention** | A typed reason a run has no result — never zero, never a missing row. |
 | **review** | What was later observed, attached to a run once its window closed; it never rewrites the run. |
