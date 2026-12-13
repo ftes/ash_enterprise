@@ -1344,6 +1344,32 @@
       "edges": []
     },
     {
+      "id": "attention",
+      "name": "Attention",
+      "domain": "AshEnterprise.Attention",
+      "plane": "experience",
+      "mission": "What needs someone, read as them from the records that have the state; what cannot be read is said to be unknown.",
+      "packages": [],
+      "adrs": [
+        92
+      ],
+      "terms": [
+        {
+          "term": "attention item",
+          "definition": "One thing that needs someone, with a severity and a state, computed from its record and never stored."
+        },
+        {
+          "term": "severity",
+          "definition": "How soon someone should look: critical, warning or caution. Not a statement about evidence."
+        },
+        {
+          "term": "blocked",
+          "definition": "The state of an item whose answer is not known, so that it never reads as a pass."
+        }
+      ],
+      "edges": []
+    },
+    {
       "id": "surfaces",
       "name": "Surfaces",
       "domain": null,

@@ -95,6 +95,7 @@ flowchart LR
     ctx_acp["Agent protocol"]
   end
   subgraph experience["Surfaces"]
+    ctx_attention["Attention<br/>1 resources"]
     ctx_surfaces["Surfaces"]
     ctx_canvas["Canvas"]
     ctx_showcase["Showcase"]
@@ -195,6 +196,7 @@ flowchart LR
 | [Legacy agent](#legacy-agent) | Agents & models | `AshEnterprise.LegacyAgent` | The agent console over the legacy estate. |
 | [Quality](#quality) | Agents & models | `AshEnterprise.Quality` | Agent-quality suites and gated, attested releases. |
 | [Agent protocol](#acp) | Agents & models | — | The agent-client wire adapter: sessions and permission requests over host behaviours. |
+| [Attention](#attention) | Surfaces | `AshEnterprise.Attention` | What needs someone, read as them from the records that have the state; what cannot be read is said to be unknown. |
 | [Surfaces](#surfaces) | Surfaces | — | The agent-renderable experience layer bound to host resources. |
 | [Canvas](#canvas) | Surfaces | — | The dev-only object graph inspector. |
 | [Showcase](#showcase) | Surfaces | — | The guided demonstration estate. |
@@ -1386,6 +1388,31 @@ The agent-client wire adapter: sessions and permission requests over host behavi
 
 
 <!-- domain-map:context:acp:end -->
+
+### Attention
+
+<!-- domain-map:context:attention:start -->
+
+Plane: **Surfaces** · Domain: `AshEnterprise.Attention` · ADRs: [ADR 92](adr/0092-attention-is-state-and-advice-is-not-command.md) (accepted)
+
+What needs someone, read as them from the records that have the state; what cannot be read is said to be unknown.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **attention item** | One thing that needs someone, with a severity and a state, computed from its record and never stored. |
+| **severity** | How soon someone should look: critical, warning or caution. Not a statement about evidence. |
+| **blocked** | The state of an item whose answer is not known, so that it never reads as a pass. |
+
+**Resources** — 1 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Attention.Item` | — | 0 | 0 |
+
+
+<!-- domain-map:context:attention:end -->
 
 ### Surfaces
 

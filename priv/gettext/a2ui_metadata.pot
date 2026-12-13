@@ -59,6 +59,11 @@ msgstr ""
 msgid "Acknowledge"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Acknowledged"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "Acknowledged on"
 msgstr ""
@@ -201,6 +206,10 @@ msgstr ""
 msgid "Ai"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "All"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 msgid "Ancestry"
 msgstr ""
@@ -237,6 +246,11 @@ msgid "Apply"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
+msgid "Approval"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
 msgid "Approval"
 msgstr ""
 
@@ -404,6 +418,10 @@ msgstr ""
 msgid "Attendees"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Attention"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Audit"
 msgstr ""
@@ -487,6 +505,15 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 msgid "Block"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Blocked"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Blocked"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
@@ -635,6 +662,15 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 msgid "Catalog detail"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Caution"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:severity"
+msgid "Caution"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
@@ -951,6 +987,11 @@ msgstr ""
 msgid "Criterion"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Critical"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:severity"
 msgid "Critical"
@@ -1404,6 +1445,10 @@ msgstr ""
 msgid "Every running brief, on the step it is on now."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Everything you may read was read."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Evidence"
@@ -1486,6 +1531,11 @@ msgid "Field rules"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
+msgid "Finding"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
 msgid "Finding"
 msgstr ""
 
@@ -1578,6 +1628,7 @@ msgid "Freshness"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:469
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:572
@@ -1752,6 +1803,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:solve_status"
 msgid "Infeasible"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Info request"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
@@ -2306,6 +2362,18 @@ msgstr ""
 msgid "Nothing awaits a verdict"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Nothing can be set aside yet."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Nothing is set aside"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Nothing waits here"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
@@ -2365,8 +2433,14 @@ msgid "Only one applicable"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
+msgid "Open"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
 msgid "Open"
 msgstr ""
 
@@ -2760,6 +2834,11 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Question"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Question id"
 msgstr ""
@@ -2874,6 +2953,10 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Recover"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Rectified"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
@@ -3036,12 +3119,22 @@ msgstr ""
 msgid "Residency"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Resolution"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Resolve"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
+msgid "Resolved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
 msgid "Resolved"
 msgstr ""
 
@@ -3188,6 +3281,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Run"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
 msgid "Run"
 msgstr ""
 
@@ -3442,6 +3540,7 @@ msgstr ""
 msgid "Settle"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Severity"
 msgstr ""
@@ -3453,6 +3552,15 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Share"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Shelved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Shelved"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:151
@@ -3510,6 +3618,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
 msgid "Signed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Since"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:572
@@ -3598,6 +3710,7 @@ msgstr ""
 msgid "Started"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
@@ -3759,6 +3872,11 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Task"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Task candidate"
 msgstr ""
@@ -3907,6 +4025,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "URL"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Unacked"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -4066,6 +4188,15 @@ msgctxt "one_of:outcome"
 msgid "Waived"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Warning"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:severity"
+msgid "Warning"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "Webhook deliveries"
 msgstr ""
@@ -4078,6 +4209,7 @@ msgstr ""
 msgid "Week"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "What"
@@ -4288,6 +4420,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "import batch"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "item"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1

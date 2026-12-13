@@ -43,13 +43,13 @@ defmodule AshEnterpriseWeb.Layouts do
   attr :page, :map,
     default: nil,
     doc: """
-    The chrome `AshEnterpriseWeb.SurfaceDoor` assigns: `%{surface:, nav:, as_of:, actor:, context:}`.
+    The chrome `AshEnterpriseWeb.SurfaceDoor` assigns: `%{surface:, nav:, as_of:, actor:, context:, attention:}`.
     `nav` draws the grouped menus (only the surfaces whose door is open for the
     viewer); `surface` marks the current item and, when present, draws the page
     header -- the registry's label and blurb, and when the page loaded. With an
     `actor`, the page gets the command palette and launcher (`AshEnterpriseWeb.Shell`).
     `context` draws the context band under the menus: tenant, identity and
-    impersonation (`context_band/1`).
+    impersonation (`context_band/1`), with what needs the person beside them (`attention`).
     """
 
   attr :as_of, :any,
@@ -79,6 +79,7 @@ defmodule AshEnterpriseWeb.Layouts do
       |> assign(:loaded_at, page[:as_of])
       |> assign(:shell_actor, page[:actor])
       |> assign(:context, page[:context])
+      |> assign(:attention, page[:attention])
       |> assign(:menus, menus(page[:nav] || [], page[:surface]))
 
     ~H"""
@@ -182,7 +183,7 @@ defmodule AshEnterpriseWeb.Layouts do
           </ul>
         </nav>
       </div>
-      <.context_band :if={@context} context={@context} as_of={@as_of} />
+      <.context_band :if={@context} context={@context} as_of={@as_of} attention={@attention} />
     </header>
 
     <%!-- The command palette (ctrl+p) and surface launcher (ctrl+k), on every
@@ -251,6 +252,10 @@ defmodule AshEnterpriseWeb.Layouts do
   attr :context, :map, required: true
   attr :as_of, :any, default: nil, doc: "the instant the page reads at, or nil for now"
 
+  attr :attention, :any,
+    default: nil,
+    doc: "what needs the person (`AshEnterpriseWeb.AttentionBadge`), or nil to draw no badge"
+
   def context_band(assigns) do
     ~H"""
     <dl
@@ -291,6 +296,7 @@ defmodule AshEnterpriseWeb.Layouts do
           </time>
         </dd>
       </div>
+      <AshEnterpriseWeb.AttentionBadge.badge :if={@attention} attention={@attention} />
     </dl>
     """
   end

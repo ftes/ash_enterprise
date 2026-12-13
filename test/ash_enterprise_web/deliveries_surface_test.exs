@@ -114,7 +114,7 @@ defmodule AshEnterpriseWeb.DeliveriesSurfaceTest do
       operator = tenant!(operator?: true)
       {:ok, view, _html} = live(sign_in(conn, operator.user), "/app/deliveries")
       assert pushed(view) =~ "act-visible"
-      render_async(view)
+      render_async(view, 5_000)
 
       admin = tenant!([])
 

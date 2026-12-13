@@ -128,7 +128,7 @@ change its status in the same commit.
 | [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
 | [0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md) | UI elements for generated surfaces come from one permissive Lit foundation (default Vaadin core), chosen by probe; concepts are borrowed from OpenBridge and the enterprise systems | accepted, not built (2026-12-06) |
 | [0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md) | A work surface is a `layout` of two or three columns of existing components; five archetypes are compositions | accepted (2026-12-06) |
-| [0092](0092-attention-is-state-and-advice-is-not-command.md) | Attention is stateful records with a lifecycle, never toasts; advice is a recommendation beside a value, never a button | accepted, not built (2026-12-06) |
+| [0092](0092-attention-is-state-and-advice-is-not-command.md) | Attention is stateful records with a lifecycle, never toasts; advice is a recommendation beside a value, never a button | accepted (2026-12-06), built in part (2026-12-12): the read model, its list and the badge |
 | [0093](0093-charts-and-graphs-are-catalog-components.md) | Charts and graphs are catalog components: `:chart` (Observable Plot) now; the `graph` increment and process overlays later | accepted (2026-12-06), built in part: the chart component |
 | [0094](0094-generative-ui-stays-catalog-bound.md) | Generative UI stays catalog-bound: `AshA2ui.Dynamic` is the single path, the renderer owns adaptation | accepted, not built (2026-12-06) |
 | [0095](0095-every-table-shares-one-interaction-contract.md) | Every table shares one interaction contract in the admin catalog's `dataGrid`; hosts write none of it | accepted (2026-12-06), built in part: row 10's sort half next minor |
@@ -295,5 +295,5 @@ surface a column layout declared on the surface, 0092 separates attention state
 from advice, 0093 makes charts catalog components (`:chart` is built; graph and
 process overlays are later), 0094 keeps generative UI catalog-bound, and 0095
 gives every table one interaction contract. 0091, 0093 and 0095 are built in
-`ash_a2ui` and adopted in the host; 0090, 0092 and 0094 are accepted, not
-built. Host adoption: #302; the probe and its verdict: #316.
+`ash_a2ui` and adopted in the host, and 0092's read model, list and badge are
+built in the host; 0090 and 0094 are accepted, not built. Host adoption: #302; the probe and its verdict: #316.

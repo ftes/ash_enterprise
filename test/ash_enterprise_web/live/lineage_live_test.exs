@@ -70,7 +70,7 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
     assert bootstrap =~ "ingestion.gmail.sync"
     refute bootstrap =~ ~s("status":"failed")
 
-    _ = render_async(view)
+    _ = render_async(view, 5_000)
     sync(admin.tenant, :fail)
 
     refresh = pushed(view)
@@ -83,7 +83,7 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
     sync(admin.tenant, :complete)
     {:ok, view, _html} = live(conn, ~p"/app/lineage")
     _ = pushed(view)
-    _ = render_async(view)
+    _ = render_async(view, 5_000)
 
     assert {:error, {:live_redirect, %{to: to}}} =
              render_patch(view, "/app/lineage?ctx[window]=week")

@@ -119,6 +119,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Attention",
+      "path": "/app/attention",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.AuditLive",
       "path": "/app/audit",
       "verb": "GET"

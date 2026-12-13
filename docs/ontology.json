@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:5588e2341cad361740948a3793a10d31bc1a5c592cfc451f7935d147ce6ec3b1",
-  "digest": "sha256:b370903c19fd99f103553b5396a7794b56c1a0ec50e55ebaa434a581b0c1f35f",
+  "manifest_digest": "sha256:b129bebac00cab46b36ade0ff82589eceb05c34a3ba9a798d7fef6db3b0b1a9a",
+  "digest": "sha256:915f4535f44f1e90972e835f113388cfe6786ebe38e2d51255fcecf3acf69a97",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -2536,6 +2536,57 @@
           "destination": "AshEnterprise.Assistant.Thread"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Attention.Item",
+      "domain": "AshEnterprise.Attention",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "all",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "blocked",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "rectified",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "shelved",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "summary",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "unacked",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "worst_open_severity",
+          "action_type": "action",
+          "primary": false
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Audit.ArchiveRun",

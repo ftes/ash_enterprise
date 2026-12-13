@@ -222,6 +222,29 @@ defmodule AshEnterprise.Surfaces do
         ]
       }
     },
+    # What needs the reader, from every source they may read (ADR 0092): the list behind the
+    # badge in the context band (`AshEnterpriseWeb.Attention`).
+    %Surface{
+      key: :attention,
+      audience: [:member, :reviewer, :operator],
+      label: dgettext_noop("default", "Attention"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "What needs someone, worst first: at most the 100 worst from each source, and what could not be read."
+        ),
+      description:
+        "What needs the reader, worst first: approvals, questions and tasks that wait on " <>
+          "them, outcomes nobody could tell, agent runs that stand still, and the compliance " <>
+          "findings they may see. Ask for this for what needs attention now.",
+      group: :day,
+      order: 3,
+      icon: "hero-bell-alert",
+      path: "/app/attention",
+      ui: A2ui.AttentionUI,
+      resource: AshEnterprise.Attention.Item,
+      acp: %{command: "attention"}
+    },
     %Surface{
       key: :agent,
       audience: [:member],

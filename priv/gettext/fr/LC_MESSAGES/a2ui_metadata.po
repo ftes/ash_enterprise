@@ -59,6 +59,12 @@ msgstr "Comptes et synchronisations"
 msgid "Acknowledge"
 msgstr "Prendre acte"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Acknowledged"
+msgstr "Pris en charge"
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "Acknowledged on"
 msgstr "Pris acte le"
@@ -201,6 +207,11 @@ msgstr "Accepté le"
 msgid "Ai"
 msgstr "IA"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "All"
+msgstr "Tout"
+
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 msgid "Ancestry"
 msgstr "Ascendance"
@@ -237,6 +248,12 @@ msgid "Apply"
 msgstr "Appliquer"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
+msgid "Approval"
+msgstr "Approbation"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
 msgid "Approval"
 msgstr "Approbation"
 
@@ -407,6 +424,11 @@ msgstr "Participant"
 msgid "Attendees"
 msgstr "Participants"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Attention"
+msgstr "Attention"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Audit"
 msgstr "Audit"
@@ -492,6 +514,17 @@ msgstr "Liaison"
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 msgid "Block"
 msgstr "Bloc"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Blocked"
+msgstr "Bloqué"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Blocked"
+msgstr "Bloqué"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -642,6 +675,17 @@ msgstr "Catalogue"
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 msgid "Catalog detail"
 msgstr "Détail du catalogue"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Caution"
+msgstr "Prudence"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:severity"
+msgid "Caution"
+msgstr "Prudence"
 
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 msgctxt "one_of:kind"
@@ -957,6 +1001,12 @@ msgstr "Justificatifs"
 msgid "Criterion"
 msgstr "Critère"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Critical"
+msgstr "Critique"
+
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:severity"
 msgid "Critical"
@@ -1411,6 +1461,11 @@ msgstr "Chaque revue en cours, à l’étape où elle se trouve actuellement."
 msgid "Every running brief, on the step it is on now."
 msgstr "Chaque synthèse en cours, à l’étape où elle se trouve actuellement."
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Everything you may read was read."
+msgstr "Tout ce que vous pouvez lire a été lu."
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Evidence"
@@ -1496,6 +1551,12 @@ msgstr "Règles de champ"
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Finding"
 msgstr "Constatation"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Finding"
+msgstr "Constat"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Findings"
@@ -1586,6 +1647,7 @@ msgid "Freshness"
 msgstr "Fraîcheur"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:469
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:572
@@ -1763,6 +1825,12 @@ msgstr "Incorrect"
 msgctxt "one_of:solve_status"
 msgid "Infeasible"
 msgstr "Infaisable"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Info request"
+msgstr "Demande d’information"
 
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgctxt "one_of:direction"
@@ -2318,6 +2386,21 @@ msgstr "Note"
 msgid "Nothing awaits a verdict"
 msgstr "Aucun verdict en attente"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Nothing can be set aside yet."
+msgstr "Rien ne peut encore être mis de côté."
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Nothing is set aside"
+msgstr "Rien n’est mis de côté"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Nothing waits here"
+msgstr "Rien n’attend ici"
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
@@ -2377,10 +2460,17 @@ msgid "Only one applicable"
 msgstr "Une seule applicable"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
 msgstr "Ouvrir"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Open"
+msgstr "Ouvert"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
@@ -2774,6 +2864,12 @@ msgstr "Graphique d'impulsion"
 msgid "Question"
 msgstr "Question"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Question"
+msgstr "Question"
+
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Question id"
 msgstr "Identifiant de la question"
@@ -2891,6 +2987,11 @@ msgstr "Enregistré ?"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Recover"
 msgstr "Récupérer"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Rectified"
+msgstr "Rectifié"
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Redeliver"
@@ -3053,12 +3154,24 @@ msgstr "Réinitialiser le mot de passe avec un jeton"
 msgid "Residency"
 msgstr "Résidence"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Resolution"
+msgstr "Résultat à trancher"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Resolve"
 msgstr "Résoudre"
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
+msgid "Resolved"
+msgstr "Résolu"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
 msgid "Resolved"
 msgstr "Résolu"
 
@@ -3208,6 +3321,12 @@ msgstr "Règles pour"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Run"
 msgstr "Exécuter"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Run"
+msgstr "Exécution d’agent"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -3462,6 +3581,7 @@ msgstr "Définir la fin de validité"
 msgid "Settle"
 msgstr "Régler"
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Severity"
 msgstr "Gravité"
@@ -3474,6 +3594,17 @@ msgstr "Ombre"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Share"
 msgstr "Partager"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Shelved"
+msgstr "Mis de côté"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:state"
+msgid "Shelved"
+msgstr "Mis de côté"
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:151
 msgid "Shred"
@@ -3531,6 +3662,11 @@ msgstr "Signature"
 msgctxt "one_of:status"
 msgid "Signed"
 msgstr "Signé"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Since"
+msgstr "Depuis"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:572
 msgid "Slack"
@@ -3620,6 +3756,7 @@ msgstr "Démarrer"
 msgid "Started"
 msgstr "Démarré"
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
@@ -3784,6 +3921,12 @@ msgstr "Ressource cible"
 msgid "Task"
 msgstr "Tâche"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Task"
+msgstr "Tâche"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Task candidate"
 msgstr "Candidat à la tâche"
@@ -3933,6 +4076,11 @@ msgstr "Jumeaux"
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "URL"
 msgstr "URL"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Unacked"
+msgstr "Non pris en charge"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Unbind"
@@ -4094,6 +4242,17 @@ msgctxt "one_of:outcome"
 msgid "Waived"
 msgstr "Dispensé"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "Warning"
+msgstr "Avertissement"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:severity"
+msgid "Warning"
+msgstr "Avertissement"
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "Webhook deliveries"
 msgstr "Livraisons de webhooks"
@@ -4106,6 +4265,7 @@ msgstr "Points de terminaison webhook"
 msgid "Week"
 msgstr "Semaine"
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "What"
@@ -4321,6 +4481,11 @@ msgstr "portée d’effacement"
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "import batch"
 msgstr "lot d’importation"
+
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "item"
+msgstr "élément"
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "judgment"

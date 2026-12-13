@@ -1,6 +1,6 @@
 # ADR 0092 — Attention is state, advice is not command
 
-- **Status:** accepted, not built (2026-12-06)
+- **Status:** accepted (2026-12-06), built in part (2026-12-12): the read model, its list and the badge; see [What is built](#what-is-built)
 - **Date:** 2026-12-06
 - **Related:** [ADR 0038](0038-models-observe-declarations-decide.md) (models observe, declarations decide),
   [ADR 0039](0039-judgments-are-declared-questions.md) (judgments are declared questions),
@@ -41,6 +41,33 @@ adopted before 2027-05-11 (ADR 0090).
 ## Does it consume ActorContext?
 
 No. Attention counts are actor-scoped reads and stay so.
+
+## What is built
+
+*Added 2026-12-12.* `AshEnterprise.Attention` is a read model. An item is computed, when it is asked for, from the
+record that has the state, and nothing is stored: an approval, a question, a process task, an outcome nobody could
+tell, an agent run that stands still, a compliance finding. `/app/attention` lists them in the modes above, and the
+context band on every page carries the badge.
+
+- **The state comes from the record.** A claimed task is acknowledged. A finding resolved in the last seven days is
+  resolved but unacknowledged (`rectified`). There is no acknowledgement or shelving of its own yet, so `shelved` is
+  empty and the list says so.
+- **Unknown is said, per source.** A source that cannot be read becomes an item, blocked and critical, in each mode
+  it has a part in. The badge then says that not everything could be read, or that the answer is not known. A
+  severity or a state a source has that this does not know reads as critical and as blocked. A refused read is an
+  error and not an empty list.
+- **A source behind a door is silent to whom the door refuses.** The compliance findings carry no policies of their
+  own ([ADR 0035](0035-compliance-is-projected-from-events.md)), so the door is asked first, and the read names the
+  tenant.
+- **A bound, and it is stated.** Each source gives its 100 worst, sorted in the database; one that had more adds an
+  item that says so, and the badge says "more than". The order is total: after newest comes the item's id.
+- **A run that waits on its own tool calls is not an item.** It goes on by itself, and the approval or the question
+  such a call waits on is an item already. One cause, one item.
+- **The badge is as old as its page.** It is read once, beside the page, and says when.
+
+Not built: the urgency-animation table (nothing flashes), the palettes, acknowledging or shelving an item, and moving
+`/ui/feedback` call sites to records. `not_replayed`, `unreachable` and an unreviewed judgment have no source here yet;
+the rule that maps them is in place and tested.
 
 ## Consequences
 

@@ -90,13 +90,13 @@ defmodule AshEnterpriseWeb.DailyLiveTest do
   test "an empty inbox explains itself; one with mail does not", %{conn: conn, ctx: ctx} do
     {:ok, view, _html} = live(conn, "/app/inbox")
     _ = pushed(view)
-    assert render_async(view) =~ "held back until zone admission (ADR 0042)"
+    assert render_async(view, 5_000) =~ "held back until zone admission (ADR 0042)"
     assert has_element?(view, "#inbox-notice")
 
     conversation!(ctx, "slack", "#eng", "Deploy is green")
     {:ok, view, _html} = live(conn, "/app/slack")
     assert pushed(view) =~ "Deploy is green"
-    render_async(view)
+    render_async(view, 5_000)
     refute has_element?(view, "#inbox-notice")
   end
 

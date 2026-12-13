@@ -8,6 +8,7 @@ One row per item. A workaround for a dependency bug does not go here: it goes in
 
 | Path | Step skipped | Reason | Upstream issue or PR | Owner | Exit condition | Remove by | Added |
 |---|---|---|---|---|---|---|---|
+| `AshEnterpriseWeb.AttentionBadge` | U1 (a surface), U2 (a catalog component) | One element in the context band, which is this app's own chrome, on pages that carry no A2UI client as well. `AshA2ui.Shell` has no place for a standing indicator, and one host uses it. What it shows is a domain read (ADR 0092). The list behind it is a generated surface. | none: host chrome | Luke Galea | A second host draws one; then it moves to the package | | 2026-12-12 |
 
 Columns:
 

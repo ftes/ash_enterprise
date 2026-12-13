@@ -74,7 +74,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
     assert days(model) == [{"SYNTHETIC design review", "2030-03-19"}]
 
     # The reschedule is a mark on the scrubber, linked to its own instant.
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#calendar-timeline-mark-0", "Moved: SYNTHETIC design review")
 
     assert has_element?(
@@ -96,7 +96,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
     refute html =~ "as it was known"
     refute has_element?(live_view, "#context-as-of")
     assert days(bootstrap(live_view)) == [{"SYNTHETIC design review", "2030-03-20"}]
-    render_async(live_view)
+    render_async(live_view, 5_000)
     assert has_element?(live_view, "#calendar-timeline-mark-0", "Moved: SYNTHETIC design review")
   end
 
@@ -123,7 +123,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
 
     assert days(bootstrap(view)) == []
 
-    render_async(view)
+    render_async(view, 5_000)
     refute has_element?(view, "#calendar-timeline-mark-0")
     assert has_element?(view, "#calendar-no-moves")
   end

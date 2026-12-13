@@ -249,6 +249,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Assistant.Lookup.StalledReview,
        AshEnterprise.Assistant.Lookup.Task,
        AshEnterprise.Assistant.Lookup.WorkEntry,
+       AshEnterprise.Attention.Item,
        AshEnterprise.Audit.Package,
        AshEnterprise.Compliance.GithubApi,
        AshEnterprise.Credentialing.RegistryApi,
