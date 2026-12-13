@@ -7,6 +7,10 @@ defmodule AshEnterprise.Attention.Sources.Runs do
   met its criteria. That is not known, so it is blocked. One waiting on its budget, a limit or
   a person is open. A wait this does not know is blocked, and critical.
 
+  A run a person paused is set aside (`:shelved`): it stands still because they said so, and
+  asks for nothing until it is resumed. One whose wait is not known stays blocked: pausing it
+  settled nothing.
+
   A run waiting on its own tool calls is left out: it goes on by itself, and the approval or
   the question a call waits on is an item of `AshEnterprise.Attention.Sources.Tasks`. Runs made
   to measure an agent (`mode` other than `:live`) are left out too: nobody is waiting on them.
@@ -31,7 +35,7 @@ defmodule AshEnterprise.Attention.Sources.Runs do
   def name, do: :run
 
   @impl true
-  def modes, do: [:unacked, :all, :blocked]
+  def modes, do: [:unacked, :all, :blocked, :shelved]
 
   @impl true
   def admits?(_actor), do: true
@@ -44,7 +48,9 @@ defmodule AshEnterprise.Attention.Sources.Runs do
     Run
     |> Ash.Query.for_read(:read, %{}, opts)
     |> Ash.Query.filter(
-      mode == :live and status == :waiting and (is_nil(blocked_on) or blocked_on != :tools)
+      mode == :live and
+        ((status == :waiting and (is_nil(blocked_on) or blocked_on != :tools)) or
+           (status in [:queued, :running, :waiting] and not is_nil(paused_at)))
     )
     |> in_mode(mode)
     |> Ash.Query.calculate(:attention_rank, :integer, rank())
@@ -55,14 +61,27 @@ defmodule AshEnterprise.Attention.Sources.Runs do
     ])
   end
 
-  defp in_mode(query, :blocked),
-    do: Ash.Query.filter(query, is_nil(blocked_on) or blocked_on not in ^@known)
+  defp in_mode(query, :blocked), do: Ash.Query.filter(query, ^not_known())
 
-  defp in_mode(query, _unacked_or_all), do: query
+  defp in_mode(query, :shelved),
+    do: Ash.Query.filter(query, not is_nil(paused_at) and not (^not_known()))
 
+  defp in_mode(query, :unacked),
+    do: Ash.Query.filter(query, is_nil(paused_at) or ^not_known())
+
+  defp in_mode(query, :all), do: query
+
+  # A wait nobody can read. Only a waiting run has one: a paused run that is queued or
+  # running waits on nothing but the pause.
+  defp not_known do
+    expr(status == :waiting and (is_nil(blocked_on) or blocked_on not in ^[:tools | @known]))
+  end
+
+  # A run set aside comes after every one that still asks for something.
   defp rank do
     expr(
       cond do
+        not is_nil(paused_at) and not (^not_known()) -> 3
         blocked_on in [:budget, :limit, :review] -> 1
         blocked_on == :human -> 2
         true -> 0
@@ -72,16 +91,29 @@ defmodule AshEnterprise.Attention.Sources.Runs do
 
   @impl true
   def item(run, actor, labelled?) do
+    state = state(run)
+
     %Item{
       id: "run:#{run.id}",
       source: :run,
       severity: Scale.severity(run.calculations[:attention_rank]),
-      state: if(Scale.blocked?(run.blocked_on, @known), do: :blocked, else: :open),
-      title: if(labelled?, do: title(run.blocked_on)),
+      state: state,
+      title: if(labelled?, do: title(state, run.blocked_on)),
       href: if(labelled?, do: record_href(run, actor)),
-      at: run.modified_on
+      at: if(state == :shelved, do: run.paused_at, else: run.modified_on)
     }
   end
+
+  defp state(run) do
+    cond do
+      run.status == :waiting and Scale.blocked?(run.blocked_on, [:tools | @known]) -> :blocked
+      not is_nil(run.paused_at) -> :shelved
+      true -> :open
+    end
+  end
+
+  defp title(:shelved, _on), do: gettext("An agent run is paused")
+  defp title(_state, on), do: title(on)
 
   defp title(:budget), do: gettext("An agent run has spent its token budget and waits")
   defp title(:limit), do: gettext("An agent run has reached a limit and waits")

@@ -1940,32 +1940,32 @@ msgstr ""
 msgid "%{severity}, more than %{count}"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:107
+#: lib/ash_enterprise/attention/sources/runs.ex:139
 #, elixir-autogen, elixir-format
 msgid "Agent runs could not be read. Whether one waits is not known."
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:87
+#: lib/ash_enterprise/attention/sources/runs.ex:119
 #, elixir-autogen, elixir-format
 msgid "An agent run has reached a limit and waits"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:86
+#: lib/ash_enterprise/attention/sources/runs.ex:118
 #, elixir-autogen, elixir-format
 msgid "An agent run has spent its token budget and waits"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:88
+#: lib/ash_enterprise/attention/sources/runs.ex:120
 #, elixir-autogen, elixir-format
 msgid "An agent run waits for a person"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:91
+#: lib/ash_enterprise/attention/sources/runs.ex:123
 #, elixir-autogen, elixir-format
 msgid "An agent run waits for a review: whether it met its criteria is not known"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:93
+#: lib/ash_enterprise/attention/sources/runs.ex:125
 #, elixir-autogen, elixir-format
 msgid "An agent run waits, and why is not known"
 msgstr ""
@@ -2001,7 +2001,7 @@ msgstr ""
 msgid "Critical"
 msgstr ""
 
-#: lib/ash_enterprise/attention/sources/runs.ex:111
+#: lib/ash_enterprise/attention/sources/runs.ex:143
 #, elixir-autogen, elixir-format
 msgid "More agent runs wait than the %{count} listed."
 msgstr ""
@@ -2065,4 +2065,9 @@ msgstr ""
 #: lib/ash_enterprise_web/components/attention_badge.ex:116
 #, elixir-autogen, elixir-format
 msgid "%{severity}, at least %{count}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/sources/runs.ex:115
+#, elixir-autogen, elixir-format
+msgid "An agent run is paused"
 msgstr ""

@@ -195,6 +195,36 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
       assert {:error, {:redirect, _to}} = live(sign_in(conn, admin), href)
     end
 
+    test "each view can be chosen on the page, and the page of it turned", %{
+      conn: conn,
+      admin: admin
+    } do
+      approval = "approval:#{task!(admin, Approval.key()).id}"
+      outcome = "resolution:#{task!(admin, Resolution.key()).id}"
+      paused = "run:#{waiting_run!(admin, :budget, paused_at: DateTime.utc_now()).id}"
+
+      {:ok, view, _html} = live(sign_in(conn, admin), "/app/attention")
+      render_async(view, 5_000)
+      assert_push_event(view, "a2ui:messages", %{messages: messages})
+
+      state =
+        Enum.find_value(messages, &get_in(&1, ["createSurface", "dataModel", "query"]))
+
+      for {preset, expected} <- [
+            {"shelved", [paused]},
+            {"all", [outcome, approval, paused]},
+            {"blocked", [outcome]},
+            {"rectified", []},
+            {"unacked", [outcome, approval]}
+          ] do
+        # What the page sends: the state it was given, sort and all, with one thing changed.
+        assert {%{"preset" => ^preset}, rows} = query!(view, %{state | "preset" => preset})
+        assert {preset, Enum.map(rows, & &1["id"])} == {preset, expected}
+      end
+
+      assert {%{"page" => 2}, []} = query!(view, %{state | "page" => 2})
+    end
+
     test "every task links to a page that opens", %{conn: conn, admin: admin} do
       for key <- [
             Approval.key(),
@@ -223,6 +253,29 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
         end
       end)
     end
+  end
+
+  defp query!(view, state) do
+    render_hook(
+      view,
+      "a2ui:message",
+      AshEnterprise.A2uiMessage.ash_action(
+        "attention",
+        "query",
+        %{"component" => "table", "query" => state},
+        source: "data_grid"
+      )
+    )
+
+    assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
+    {updated(messages, "/query"), updated(messages, "/records")}
+  end
+
+  defp updated(messages, path) do
+    Enum.find_value(messages, fn
+      %{"updateDataModel" => %{"path" => ^path, "value" => value}} -> value
+      _other -> nil
+    end)
   end
 
   defp rows(conn, who, path) do

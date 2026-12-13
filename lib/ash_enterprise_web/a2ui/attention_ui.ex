@@ -25,7 +25,9 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
       page_size 25
       max_page_size 100
       default_preset :unacked
-      # The read's own order, which is total (`AshEnterprise.Attention.Scale.sort/1`).
+      # The read's own order, which is total (`AshEnterprise.Attention.Scale.sort/1`). It has
+      # to be sortable too: the page sends the sort back with every change of view.
+      sortable [:position]
       default_sort position: :asc
       apply_on_change true
 
@@ -52,7 +54,7 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
         read_action :shelved
 
         empty_state title: "Nothing is set aside",
-                    message: "Nothing can be set aside yet."
+                    message: "A paused agent run would be listed here."
       end
     end
 

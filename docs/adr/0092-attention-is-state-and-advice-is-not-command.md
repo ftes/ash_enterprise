@@ -50,8 +50,9 @@ tell, an agent run that stands still, a compliance finding. `/app/attention` lis
 context band on every page carries the badge.
 
 - **The state comes from the record.** A claimed task is acknowledged. A finding resolved in the last seven days is
-  resolved but unacknowledged (`rectified`). There is no acknowledgement or shelving of its own yet, so `shelved` is
-  empty and the list says so.
+  resolved but unacknowledged (`rectified`). An agent run a person paused is `shelved`
+  ([ADR 0056](0056-the-ash-agent-package.md#amendment-2026-12-12--a-person-may-hold-a-run-and-comment-on-it)). An
+  item has no acknowledgement or shelving of its own yet.
 - **Unknown is said, per source.** A source that cannot be read becomes an item, blocked and critical, in each mode
   it has a part in. The badge then says that not everything could be read, or that the answer is not known. A
   severity or a state a source has that this does not know reads as critical and as blocked. A refused read is an

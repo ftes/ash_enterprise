@@ -67,6 +67,12 @@ defmodule AshEnterprise.Execution.Run do
       `AshEnterprise.Execution.Missions.DoneCondition` finds the mission's criteria met,
       and its `verdict` records what it found. A run waiting on `:review` is decided by a
       person with `decide`.
+    * **Holding a run.** `pause` and `resume` are a person's acts (`human_only`, ADR 0059),
+      by a grant to write runs: having started the run is not enough. The package refuses an
+      automation principal and a call from inside an agent's work. A paused run claims no
+      step; what it already asked for goes on, and so does its deadline (ADR 0056).
+    * **Comments.** What people say about its steps is `AshEnterprise.Execution.Comment`,
+      which nothing that runs reads.
     * **The `:recover` trigger.** A running run whose lease expired (its worker died, or
       its model call failed) is queued again. Only the sweep finds them.
   """
@@ -77,6 +83,7 @@ defmodule AshEnterprise.Execution.Run do
     lifecycle?: false,
     archival?: false,
     self_service: [:start, :read],
+    human_only: [:pause, :resume],
     machinery_only: [:claim_step, :record_step, :reserve, :settle, :recover, :step],
     notifiers: [Ash.Notifier.PubSub],
     extra_extensions: [AshCloak, AshOban],

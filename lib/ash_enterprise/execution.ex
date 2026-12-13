@@ -25,6 +25,10 @@ defmodule AshEnterprise.Execution do
   (`AshEnterprise.Execution.Run`): one model call per job, every tool call that is not an
   in-loop read an invocation, the journal its `AshEnterprise.Execution.Step` rows.
 
+  A person holds a run with `pause_agent_run/2` and lets it go on with
+  `resume_agent_run/2`, and says something about a step or a declaration with
+  `record_comment/2` (`AshEnterprise.Execution.Comment`), which nothing that runs reads.
+
   A release (`AshEnterprise.Execution.ReleaseManifest`) is an immutable set of agents,
   tools, decisions and the rest that were tested together: resolved from what is published,
   gated on suite runs of exactly that set, approved under four eyes and promoted, with
@@ -119,6 +123,9 @@ defmodule AshEnterprise.Execution do
       define :get_agent_run_by_key, action: :read, get_by: [:run_key]
       define :list_agent_runs, action: :read
       define :request_agent_run_cancel, action: :request_cancel
+      # By id: the run is read as it is now, so the write meets fewer stale versions of it.
+      define :pause_agent_run, action: :pause, get_by: [:id]
+      define :resume_agent_run, action: :resume, get_by: [:id]
       define :step_agent_run, action: :step, args: [:primary_key]
       define :recover_agent_run, action: :recover
       define :reserve_agent_run_budget, action: :reserve
@@ -128,6 +135,11 @@ defmodule AshEnterprise.Execution do
 
     resource AshEnterprise.Execution.Step do
       define :list_agent_steps, action: :read
+    end
+
+    resource AshEnterprise.Execution.Comment do
+      define :record_comment, action: :record
+      define :list_comments, action: :read
     end
 
     resource AshEnterprise.Execution.RunFinished do

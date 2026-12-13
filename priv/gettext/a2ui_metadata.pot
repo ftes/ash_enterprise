@@ -11,6 +11,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Domain: a2ui_metadata\n"
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "A paused agent run would be listed here."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2360,10 +2364,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Nothing awaits a verdict"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
-msgid "Nothing can be set aside yet."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1

@@ -11,6 +11,11 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
+# review: machine claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgid "A paused agent run would be listed here."
+msgstr "Une exécution d’agent en pause apparaîtrait ici."
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2385,11 +2390,6 @@ msgstr "Note"
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Nothing awaits a verdict"
 msgstr "Aucun verdict en attente"
-
-# review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
-msgid "Nothing can be set aside yet."
-msgstr "Rien ne peut encore être mis de côté."
 
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1

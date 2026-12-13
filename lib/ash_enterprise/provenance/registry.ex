@@ -223,6 +223,10 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Security.BreakGlassSession,
        AshEnterprise.SystemOne.StandingHead
      ]},
+    {"For people only: an address can be asked about by an agent's lookup, and no model is given a comment.",
+     [
+       AshEnterprise.Execution.Comment
+     ]},
     {"A credential, in no tenant: nothing about it is explained to anyone.",
      [
        AshEnterprise.Accounts.ApiKey,

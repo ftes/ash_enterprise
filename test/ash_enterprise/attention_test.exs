@@ -363,6 +363,30 @@ defmodule AshEnterprise.AttentionTest do
       assert items(admin) == []
     end
 
+    test "a run a person paused is set aside, unless what it waits on is not known", %{
+      admin: admin
+    } do
+      paused = %{paused_at: DateTime.utc_now()}
+      budget = waiting_run!(admin, :budget, paused)
+      queued = waiting_run!(admin, nil, Map.put(paused, :status, :queued))
+      tools = waiting_run!(admin, :tools, paused)
+      review = waiting_run!(admin, :review, paused)
+      waiting_run!(admin, nil, Map.put(paused, :status, :cancelled))
+
+      aside = Enum.sort(for run <- [budget, queued, tools], do: "run:#{run.id}")
+      assert admin |> items(:shelved) |> ids() |> Enum.sort() == aside
+      assert Enum.all?(items(admin, :shelved), &(&1.state == :shelved))
+
+      # Pausing it did not say whether it met its criteria.
+      assert ids(items(admin, :unacked)) == ["run:#{review.id}"]
+      assert ids(items(admin, :blocked)) == ["run:#{review.id}"]
+      assert %{count: 1, worst: :warning} = summary(admin)
+
+      assert [first | rest] = ids(items(admin, :all))
+      assert first == "run:#{review.id}"
+      assert Enum.sort(rest) == aside
+    end
+
     test "a finding resolved this week is rectified, and no longer counts", %{admin: admin} do
       now = DateTime.utc_now()
 

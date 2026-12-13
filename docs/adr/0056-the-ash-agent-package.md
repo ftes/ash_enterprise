@@ -9,7 +9,8 @@
   where a version is published; see [Built](#built-2026-10-31-agent-versions). 2026-12-03 — agent-to-agent delegation
   (decision D6) is allowed, bounded; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6). 2026-12-04 — a run
   can carry a mission ([ADR 0089](0089-missions-goal-bound-agent-work.md)); see
-  [Amendment](#amendment-2026-12-04--missions-adr-0089)
+  [Amendment](#amendment-2026-12-04--missions-adr-0089). 2026-12-12 — a person may hold a run, and comment on it; see
+  [Amendment](#amendment-2026-12-12--a-person-may-hold-a-run-and-comment-on-it)
 - **Related:** [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) (first-party platform extensions),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (effects),
@@ -441,3 +442,34 @@ and a run without a mission is unchanged.
 
 The helper that reads an invocation key (`run:<run id>:<step seq>:<tool call id>`) for ledger lineage moves into the
 package, which defines the key. Not built.
+
+## Amendment, 2026-12-12 — a person may hold a run, and comment on it
+
+A run could be cancelled, and not held. The package gains `pause` and `resume` on the run fragment
+([ash_agent #67](https://github.com/lukegalea/ash_agent/pull/67)), and this application a `Comment` resource. Nothing
+else that acts on a run changes: narrowing what a run may do stays a revision of its mission and a new approval
+([ADR 0089](0089-missions-goal-bound-agent-work.md)), and a pending write is still approved, refused or asked about on
+its task.
+
+- **A paused run claims no step.** `paused_at` is in `needs_step`, so no trigger, sweep or wake-up finds the run, and
+  in the filter of `claim_step`'s own update, so a claim that races the pause happens before it or not at all. The
+  pause is in the row, so a restart does not lift it.
+- **What it does not stop.** A step already claimed finishes and is recorded, and the next one waits. A tool call the
+  run already asked for is not held: it is decided and run on its own row, and its result waits for the run. To stop
+  those, cancel.
+- **The clock goes on.** A paused run keeps its deadline. One resumed after it fails as `timeout` at its next step.
+- **Who may.** A person whose grants let them write runs. Having started the run is not enough. Both are `human_only`
+  ([ADR 0059](0059-version-number-is-an-optimistic-lock.md)), so no system actor and no engine reaches them, and the
+  package refuses an automation principal and any call made from inside an agent's work, which the person's own grants
+  would otherwise carry. Neither is a tool, an API route or an agent protocol command.
+- **Twice, or too late.** Pausing a paused run, resuming one that is not paused, and either on a finished run are
+  refused with the reason. A pause that meets a worker's write on the same version of the row is refused as stale, and
+  is asked again.
+- **It is seen.** A paused run is a `shelved` item of [ADR 0092](0092-attention-is-state-and-advice-is-not-command.md)'s
+  list. One that waits for a review stays blocked: pausing it says nothing about whether it met its criteria.
+- **A comment is for people.** `Execution.Comment` holds what a person says about a step of a run, or about a
+  declaration by its symbol id. It is append-only and sealed under the run's erasure scope. No model is given one: it is
+  not in the journal a model reads, in no tool and in no trace, and it has no provenance address to ask about.
+  Recording one moves nothing, whatever it says.
+
+No page offers the three acts yet. They are called through `AshEnterprise.Execution`.

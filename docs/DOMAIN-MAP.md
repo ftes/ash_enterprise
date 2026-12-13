@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>11 resources"]
+    ctx_execution["Execution<br/>12 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>3 resources"]
   end
@@ -136,7 +136,7 @@ flowchart LR
   ctx_erasure -->|"3 rels"| ctx_canonical
   ctx_erasure -->|"1 rel"| ctx_integration
   ctx_execution -->|"5 rels"| ctx_bpmn
-  ctx_execution -->|"3 rels"| ctx_erasure
+  ctx_execution -->|"4 rels"| ctx_erasure
   ctx_ingestion -->|"1 rel"| ctx_erasure
   ctx_integration -->|"1 rel"| ctx_canonical
   ctx_integration -->|"2 rels"| ctx_erasure
@@ -1149,12 +1149,15 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **agent version** | One version of an agent. |
 | **release manifest** | A release: an immutable set of the things that were tested together, named by digest, and the one pointer that says which set is live. |
 | **intervention** | A person's act on one invocation from the recovery surface, with who did it and why; an act that is refused leaves no row. |
+| **paused run** | An agent run a person is holding: it claims no step until a person resumes it, and its deadline goes on. |
+| **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
 
-**Resources** — 11 introspected
+**Resources** — 12 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Execution.AgentVersion` | — | 0 | 0 |
+| `AshEnterprise.Execution.Comment` | — | 0 | 2 |
 | `AshEnterprise.Execution.Entry` | — | 0 | 0 |
 | `AshEnterprise.Execution.HumanInput` | — | 0 | 0 |
 | `AshEnterprise.Execution.Intervention` | — | 0 | 0 |
@@ -1595,7 +1598,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 3b0f372a | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ eea63d78 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ 4498f028 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 74822701 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |

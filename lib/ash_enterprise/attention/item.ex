@@ -13,7 +13,7 @@ defmodule AshEnterprise.Attention.Item do
   | `:question` | an agent's question to the reader | not answered | claimed: acknowledged |
   | `:resolution` | an outside call whose outcome is not known | never | always blocked, claimed or not |
   | `:task` | any other process task waiting on the reader | nobody has claimed it | claimed: acknowledged |
-  | `:run` | an agent run that waits for a person, its budget or a limit | it waits | waiting for a review: blocked |
+  | `:run` | an agent run that waits for a person, its budget or a limit | it waits | waiting for a review: blocked; paused by a person: shelved |
   | `:finding` | a compliance finding | noncompliant | not known: blocked; resolved in the last week: resolved |
 
   A run that waits on its own tool calls is not listed: nobody has to do anything for it, and
@@ -26,7 +26,8 @@ defmodule AshEnterprise.Attention.Item do
     * `:all` — everything, what was resolved lately included.
     * `:blocked` — only what cannot be told, and so cannot pass.
     * `:rectified` — resolved, and nobody has said they saw it.
-    * `:shelved` — set aside by a person. Nothing can be set aside yet, so it is empty.
+    * `:shelved` — set aside by a person: the runs somebody paused. Nothing else can be set
+      aside yet.
 
   In every mode a source that should have a part in it and could not be read is an item too.
 

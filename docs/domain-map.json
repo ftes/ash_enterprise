@@ -1106,6 +1106,14 @@
         {
           "term": "intervention",
           "definition": "A person's act on one invocation from the recovery surface, with who did it and why; an act that is refused leaves no row."
+        },
+        {
+          "term": "paused run",
+          "definition": "An agent run a person is holding: it claims no step until a person resumes it, and its deadline goes on."
+        },
+        {
+          "term": "comment",
+          "definition": "What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs."
         }
       ],
       "edges": []

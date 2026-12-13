@@ -288,6 +288,7 @@ defmodule AshEnterprise.Assistant.Lookups.Work do
   defp waiting_on(:requester), do: "for the requester to answer a question"
   defp waiting_on(:queue), do: "queued to run"
   defp waiting_on(:external), do: "for an outside system to answer"
+  defp waiting_on(:pause), do: "paused by a person, until a person resumes it"
   defp waiting_on(:human), do: "for a person to act on it"
   defp waiting_on(nil), do: "not started yet"
   defp waiting_on(other), do: "on #{other}"

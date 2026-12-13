@@ -55,7 +55,7 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
   | Declared by | Declaration | Blocks a Hex-only build? |
   |---|---|---|
   | this app | fork branch, `override: true` | yes |
-  | this app | `ash_agent` pinned at `eea63d78` with `override: true` (#349's facets hook; `ash_ontology` requires it unpinned, so a full re-resolve refuses the ref/no-ref disagreement) | yes |
+  | this app | `ash_agent` pinned at `4498f028` with `override: true` (#349's facets hook, and the run's `pause` and `resume` from [ash_agent#67](https://github.com/lukegalea/ash_agent/pull/67), open: move the pin to its merge commit; `ash_ontology` requires it unpinned, so a full re-resolve refuses the ref/no-ref disagreement) | yes |
   | `ash_judgments` | fork branch, `optional: true, override: true` | yes |
   | `ash_discrete_business_events` | fork branch | yes |
   | `ash_compliance` | `~> 0.8` | no |

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:b129bebac00cab46b36ade0ff82589eceb05c34a3ba9a798d7fef6db3b0b1a9a",
-  "digest": "sha256:915f4535f44f1e90972e835f113388cfe6786ebe38e2d51255fcecf3acf69a97",
+  "manifest_digest": "sha256:1d3f421eb0af4fb1c745b856878c34486dea53db3d0582fc479b1ec06ad6e43c",
+  "digest": "sha256:8fd5f8d75d4700ba4a42d2cc692ffadd62c8710d04efecf32ef023fd0e9af405",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -5927,6 +5927,49 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Execution.Comment",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_comments"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "step",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Step"
+        }
+      ]
+    },
+    {
       "module": "AshEnterprise.Execution.Entry",
       "domain": "AshEnterprise.Execution",
       "kind": "owned",
@@ -6421,6 +6464,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "pause",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "read",
           "action_type": "read",
           "primary": true,
@@ -6460,6 +6509,12 @@
         },
         {
           "name": "reserve",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "resume",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
