@@ -39,14 +39,16 @@ defmodule AshEnterprise.Worlds do
   ## Acting
 
   `actions/0` is the closed list of what may be done in a world. Each was read, with what it
-  calls: it writes only rows of the world, enqueues nothing and reaches nothing outside.
-  Everything else is refused, and so is an action whose world cannot be read.
+  calls: it writes only rows of the world and reaches nothing outside. One enqueues a job:
+  `fork_world` has the run it asked for solved (`AshEnterprise.Planning.RunWorker`), and that
+  job takes its world from the run. Everything else is refused, and so is an action whose world cannot be read.
 
   What runs carries `execution_context: :scenario` and the ref, under `shared:`. That
   reaches an action called with the caller's context, and nothing else: not one called
   with only `actor:` and `tenant:`, not an Oban job, whose arguments hold ids, and not a
   process start, which states its own context. So an action that does any of these is not on
-  the list. `AshEnterprise.Worlds.Changes.KeepToWorld` refuses, on every audited platform
+  the list, unless the row it names says which world it is of and everything the job writes
+  is stamped from that row, as a planning run's is. `AshEnterprise.Worlds.Changes.KeepToWorld` refuses, on every audited platform
   resource, a write that does carry the world and is not of it.
 
   Nothing makes a world's records live. To act on what a scenario showed, a person asks for

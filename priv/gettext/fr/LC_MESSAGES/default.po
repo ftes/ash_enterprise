@@ -2119,7 +2119,7 @@ msgstr "%{severity}, au moins %{count}"
 msgid "An agent run is paused"
 msgstr "Une exécution d’agent est en pause"
 
-#: lib/ash_enterprise/worlds.ex:112
+#: lib/ash_enterprise/worlds.ex:114
 #, elixir-autogen, elixir-format
 msgid "A workspace is not something a page can be read in."
 msgstr "Une page ne peut pas être lue dans un espace de travail."
@@ -2139,13 +2139,13 @@ msgstr "Revue de planification"
 msgid "Show the live records"
 msgstr "Afficher les enregistrements réels"
 
-#: lib/ash_enterprise/worlds.ex:109
+#: lib/ash_enterprise/worlds.ex:111
 #, elixir-autogen, elixir-format
 msgid "Simulation runs are not available here."
 msgstr "Les exécutions de simulation ne sont pas disponibles ici."
 
-#: lib/ash_enterprise/worlds.ex:105
-#: lib/ash_enterprise/worlds.ex:114
+#: lib/ash_enterprise/worlds.ex:107
+#: lib/ash_enterprise/worlds.ex:116
 #, elixir-autogen, elixir-format
 msgid "The address does not name a scenario."
 msgstr "L'adresse ne désigne pas de scénario."
@@ -2160,7 +2160,7 @@ msgstr "Les plans proposés pour votre semaine, ce que l'application de l'un d'e
 msgid "This page only shows the live records, and its address asks for those of a scenario."
 msgstr "Cette page n'affiche que les enregistrements réels, et son adresse demande ceux d'un scénario."
 
-#: lib/ash_enterprise/worlds.ex:128
+#: lib/ash_enterprise/worlds.ex:130
 #, elixir-autogen, elixir-format
 msgid "the scenario %{name}"
 msgstr "le scénario %{name}"

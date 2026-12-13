@@ -1011,7 +1011,7 @@ Constraint models propose; declarations and people commit.
 | `AshEnterprise.Planning.Candidate` | — | 0 | 4 |
 | `AshEnterprise.Planning.CheckResult` | — | 0 | 1 |
 | `AshEnterprise.Planning.ModelVersion` | — | 0 | 0 |
-| `AshEnterprise.Planning.Run` | — | 0 | 2 |
+| `AshEnterprise.Planning.Run` | — | 0 | 3 |
 
 
 <!-- domain-map:context:planning:end -->

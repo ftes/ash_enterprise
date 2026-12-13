@@ -19,8 +19,8 @@ defmodule AshEnterprise.Planning.Candidate do
       one. A person's decision is never made by machinery, and an agent reaches `apply` only
       through a governed invocation a person approves.
     * `read` is a self-service read bounded to the actor's own candidates, and `fork_world` a
-      self-service act over their own runs: it asks for a plan under a new scenario and answers
-      with its ref (`AshEnterprise.Planning.Actions.ForkScenario`, ADR 0080).
+      self-service act over their own runs: it asks for a plan under a new scenario, has it
+      solved, and answers with its ref (`AshEnterprise.Planning.Actions.ForkScenario`, ADR 0080).
 
   ## Apply and preview
 
@@ -101,6 +101,8 @@ defmodule AshEnterprise.Planning.Candidate do
         description "The ref of the scenario to start from. Nil for the actor's newest operational run."
       end
 
+      # The run and the job that solves it are written together or not at all.
+      transaction? true
       run AshEnterprise.Planning.Actions.ForkScenario
     end
   end

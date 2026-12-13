@@ -16,6 +16,11 @@ msgstr ""
 msgid "A paused agent run would be listed here."
 msgstr "Une exécution d’agent en pause apparaîtrait ici."
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
+msgstr "Un plan apparaît ici une fois son exécution résolue et vérifiée. Les exécutions ci-dessous indiquent où chacune en est ; rechargez la page pour en suivre une."
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -216,6 +221,11 @@ msgstr "IA"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "All"
 msgstr "Tout"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "An input is missing"
+msgstr "Une donnée manque"
 
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 msgid "Ancestry"
@@ -508,6 +518,11 @@ msgstr "Lots"
 msgid "Before"
 msgstr "Avant"
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Being solved"
+msgstr "En cours de résolution"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Bind"
 msgstr "Lier"
@@ -631,11 +646,18 @@ msgid "Cancel — say why, for the record"
 msgstr "Annuler : indiquez pourquoi, pour le dossier"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:152
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Cancelled"
 msgstr "Annulé"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:solve_status"
+msgid "Cancelled"
+msgstr "Annulé"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
 msgid "Cancelled"
 msgstr "Annulé"
 
@@ -941,6 +963,16 @@ msgstr "Conversations"
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:284
 msgid "Conversations sealed"
 msgstr "Conversations scellées"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Copied from scenario"
+msgstr "Copié du scénario"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Copy of run"
+msgstr "Copie de l'exécution"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:check_status"
@@ -2330,6 +2362,12 @@ msgctxt "one_of:preparation_status"
 msgid "Needs input"
 msgstr "Nécessite une saisie"
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Needs input"
+msgstr "Donnée manquante"
+
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Next attempt"
 msgstr "Prochaine tentative"
@@ -2347,9 +2385,35 @@ msgctxt "one_of:answer"
 msgid "No"
 msgstr "Non"
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No candidate plans"
+msgstr "Aucun plan candidat"
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "No deliveries"
 msgstr "Aucune livraison"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No model file on this server"
+msgstr "Aucun modèle sur ce serveur"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "No plan"
+msgstr "Aucun plan"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No plan fits"
+msgstr "Aucun plan possible"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No prlimit on this server"
+msgstr "Pas de prlimit sur ce serveur"
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
@@ -2393,6 +2457,17 @@ msgstr "Non classées en bande"
 msgctxt "one_of:outcome"
 msgid "Not completed"
 msgstr "Non terminé"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Not solved"
+msgstr "Non résolu"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Not solved"
+msgstr "Non résolu"
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
@@ -2579,6 +2654,16 @@ msgstr "Orphelin balayé"
 msgid "Oscal uuid"
 msgstr "UUID OSCAL"
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Out of memory"
+msgstr "Mémoire insuffisante"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Out of time"
+msgstr "Temps écoulé"
+
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Outbound webhook deliveries"
 msgstr "Livraisons de webhooks sortants"
@@ -2587,7 +2672,6 @@ msgstr "Livraisons de webhooks sortants"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Outcome"
 msgstr "Résultat"
@@ -3721,6 +3805,28 @@ msgstr "Délai de solution expiré"
 msgid "Solve"
 msgstr "Résoudre"
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Solved"
+msgstr "Résolu"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Solved"
+msgstr "Résolu"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Solver failed or is missing"
+msgstr "Solveur en échec ou absent"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Solving"
+msgstr "En cours de résolution"
+
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgid "Source"
@@ -3775,6 +3881,11 @@ msgstr "Bloqué"
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 msgid "Stalled reviews"
 msgstr "Revues bloquées"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Standing"
+msgstr "Avancement"
 
 # review: machine claude-opus-5-5 2026-12-04
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -4036,6 +4147,16 @@ msgstr "Les questions en entier"
 msgid "The run's process, with a marker on each step it is on now."
 msgstr "Le processus de l’exécution, avec un marqueur sur chaque étape où elle se trouve actuellement."
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The server stopped"
+msgstr "Le serveur s’est arrêté"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The solver was busy"
+msgstr "Le solveur était occupé"
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "This step's outcomes"
 msgstr "Résultats de cette étape"
@@ -4256,6 +4377,17 @@ msgstr "Ouvert"
 msgid "Waiting"
 msgstr "En attente"
 
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Waiting"
+msgstr "En attente"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Waiting for the solver"
+msgstr "En attente du solveur"
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 msgid "Waiting for your approval"
 msgstr "En attente de votre approbation"
@@ -4388,6 +4520,11 @@ msgstr "Pourquoi"
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Why it did not land"
 msgstr "Pourquoi elle n’a pas été importée"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Why it ended"
+msgstr "Motif de la fin"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Why it failed"

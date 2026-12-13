@@ -1,6 +1,6 @@
 # ADR 0080 — What-if is a scenario on the simulation twin, and every act carries its execution context
 
-- **Status:** accepted (2026-12-06), built in part; see the 2026-12-06 and 2026-12-13 amendments
+- **Status:** accepted (2026-12-06), built in part; see the 2026-12-06 and the two 2026-12-13 amendments
 - **Date:** 2026-11-19
 - **Related:** [ADR 0058](0058-agent-quality-and-releases.md) (effect-free evaluation runs, and why they do not use a
   rolled-back transaction), [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (a consequential act is a
@@ -268,14 +268,14 @@ The last two are refused with the same words whatever id follows. `sim:` becomes
 - **How far the context reaches.** It is under `shared:`, so it reaches an action called with the caller's context
   (`Ash.Context.to_opts/1`, `scope:`). It does not reach an action called with only `actor:` and `tenant:`, an Oban job (its
   arguments hold ids), or a process start (`StartProcess` and the others state `:live`). An action that does any of these is
-  not on the list. Putting one there needs the context carried by that path first.
+  not on the list. Putting one there needs the context carried by that path first. The amendment below does that for one job.
 - A subscription that starts a process from a scenario's act starts it in `:scenario`, from the stamp. Its service tasks are
   then refused or answered by a stub (decision 5), but its human tasks are tasks in a person's list. No such subscription
   is shipped.
 
 **Making one.** `fork_world` is a generic action of `Candidate`. It asks for a run with the model version and binding of one of
-the person's own runs, under a `scenario_ref` the server makes, and answers with the ref. Nothing here solves the run: it
-opens as a scenario with a run and no candidates. No action changes the world of a run or a candidate, and none promotes
+the person's own runs, under a `scenario_ref` the server makes, and answers with the ref. The amendment below has the run
+solved. No action changes the world of a run or a candidate, and none promotes
 one (decision 6).
 
 **What still reads live on a page in a world:** the shell around it (the menus, the attention badge, the command palette and
@@ -284,3 +284,29 @@ the live records and a fork; it does not list the worlds there are.
 
 **Not built:** worlds on any other page. `lineage/diagram.ex`, `process/flight_diagram.ex` and `AshEnterprise.Agents.BriefDecision`
 do not say that they know worlds, so the library does not call them in one.
+
+## Amendment, 2026-12-13 — a copied plan is solved
+
+`fork_world` asked for a run and nothing solved it, so a copied plan stayed empty. It now enqueues
+`AshEnterprise.Planning.RunWorker` for the run it asked for, in the transaction that writes the run. There is one solver: the
+worker, the one-at-a-time session and the check pipeline of [ADR 0062](0062-planning-proposes-declarations-and-people-commit.md)
+are used as they are.
+
+**How the job stays in its scenario.** Its arguments are the run's id. The run's `world` and `scenario_ref` are set when it is
+asked for and no action changes them. Every later write takes its context from a row: preparing, starting and ending the run
+from the run, a candidate from its run, a check result from its candidate. The lineage event states the run's world.
+
+**What the job reads and writes.** It prepares the run from the asker's own tasks and calendar, as of a cutoff of its own, and
+solves the week that cutoff is in. So a copy has the same model, binding and person as its source, and the same inputs only as
+far as nothing changed since. It writes the run, its candidates and their check results, sealed under the run's existing erasure
+scope; it opens none. Evaluating the weekly requirements writes no `Decisions.Evaluation` row for a scenario, because that row is
+evidence of a live decision and has no world. The definition is pinned in the run's snapshot either way. Nothing is approved or
+applied, and `apply` still refuses a scenario.
+
+**What the page says.** The run names the run it is a copy of (`forked_from_run_id`) and that run's scenario, both written by the
+server. `standing` says how far it has got, and the detail says it in a sentence, with the reason when it was not solved: no
+model file, no `prlimit`, out of time or memory. The page does not follow a solve; it says to reload.
+
+**What a deployment needs** is in [the deploy runbook](../runbooks/deploy-and-rollback.md#what-the-planning-solver-needs).
+
+**Not changed.** A run asked for with `Run.request` still has to be enqueued by whoever asks: no page or API does it today.

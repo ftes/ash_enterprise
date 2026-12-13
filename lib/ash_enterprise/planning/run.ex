@@ -93,6 +93,55 @@ defmodule AshEnterprise.Planning.Run do
     end
   end
 
+  attributes do
+    attribute :forked_from_run_id, :uuid do
+      public? true
+      writable? false
+
+      description "The run this one is a copy of, when it was made by `Candidate.fork_world`."
+    end
+
+    attribute :forked_from_scenario_ref, :string do
+      public? true
+      writable? false
+      constraints max_length: 255
+
+      description "The scenario the copied run was in. Nil when it was an operational run, or this run is no copy."
+    end
+  end
+
+  calculations do
+    calculate :standing,
+              :atom,
+              expr(
+                cond do
+                  solve_status in [:optimal, :feasible] -> :solved
+                  solve_status == :infeasible -> :no_plan
+                  solve_status == :cancelled -> :cancelled
+                  not is_nil(solve_status) -> :not_solved
+                  preparation_status == :needs_input -> :needs_input
+                  preparation_status == :preparation_failed -> :not_solved
+                  not is_nil(cancellation_reason) -> :cancelled
+                  lease_epoch > 0 -> :solving
+                  true -> :waiting
+                end
+              ) do
+      public? true
+
+      constraints one_of: [
+                    :waiting,
+                    :needs_input,
+                    :solving,
+                    :solved,
+                    :no_plan,
+                    :not_solved,
+                    :cancelled
+                  ]
+
+      description "How far the run has got, in one word. `outcome_reason` says why one was not solved."
+    end
+  end
+
   relationships do
     belongs_to :model_version, AshEnterprise.Planning.ModelVersion do
       public? true

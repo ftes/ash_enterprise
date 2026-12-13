@@ -15,6 +15,11 @@ msgstr ""
 msgid "A paused agent run would be listed here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -214,6 +219,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "All"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "An input is missing"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
@@ -503,6 +512,11 @@ msgstr ""
 msgid "Before"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "Being solved"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Bind"
 msgstr ""
@@ -622,11 +636,18 @@ msgid "Cancel — say why, for the record"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:152
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Cancelled"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:solve_status"
+msgid "Cancelled"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgctxt "one_of:standing"
 msgid "Cancelled"
 msgstr ""
 
@@ -930,6 +951,14 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:152
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:284
 msgid "Conversations sealed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Copied from scenario"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Copy of run"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2316,6 +2345,12 @@ msgctxt "one_of:preparation_status"
 msgid "Needs input"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgctxt "one_of:standing"
+msgid "Needs input"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Next attempt"
 msgstr ""
@@ -2333,8 +2368,30 @@ msgctxt "one_of:answer"
 msgid "No"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No candidate plans"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "No deliveries"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No model file on this server"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "No plan"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "No plan fits"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No prlimit on this server"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
@@ -2377,6 +2434,17 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not completed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "Not solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgctxt "one_of:standing"
+msgid "Not solved"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
@@ -2564,6 +2632,15 @@ msgstr ""
 msgid "Oscal uuid"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Out of memory"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "Out of time"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Outbound webhook deliveries"
 msgstr ""
@@ -2572,7 +2649,6 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Outcome"
 msgstr ""
@@ -3700,6 +3776,26 @@ msgstr ""
 msgid "Solve"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "Solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgctxt "one_of:standing"
+msgid "Solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Solver failed or is missing"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Solving"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgid "Source"
@@ -3753,6 +3849,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 msgid "Stalled reviews"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "Standing"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -4011,6 +4112,15 @@ msgstr ""
 msgid "The run's process, with a marker on each step it is on now."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The server stopped"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "The solver was busy"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "This step's outcomes"
 msgstr ""
@@ -4230,6 +4340,16 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgctxt "one_of:standing"
+msgid "Waiting"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Waiting for the solver"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 msgid "Waiting for your approval"
 msgstr ""
@@ -4356,6 +4476,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Why it did not land"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+#, fuzzy
+msgid "Why it ended"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1

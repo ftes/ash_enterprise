@@ -31,7 +31,9 @@ defmodule AshEnterprise.Planning.PersonalWeek do
     * **requirements**: the tenant's `canonical_planning.requirements` decision, evaluated once
       per weekday. It is a definition, pinned into the snapshot by key, version and content
       hash (`build/4`'s `:definitions`); a binding that pins another version or hash fails
-      preparation with `definition_drift`.
+      preparation with `definition_drift`. An operational run records each evaluation
+      (`AshEnterprise.Decisions.Evaluation`); a scenario run records none, since nothing live
+      was decided.
 
   The horizon is the UTC ISO week containing the knowledge cutoff. Each input records
   `(resource, id, version_number)` and a content hash, never a value. `current_inputs/2` reads
@@ -115,7 +117,7 @@ defmodule AshEnterprise.Planning.PersonalWeek do
     week_start = Lowering.week_start(cutoff)
 
     with :ok <- purpose(%{run | knowledge_cutoff: cutoff}),
-         {:ok, requirements, decision} <- requirements(run.organization_id, definitions),
+         {:ok, requirements, decision} <- requirements(run, definitions),
          {:ok, reads} <- read(run.organization_id, run.requested_actor_id, week_start, cutoff) do
       classified = classify(reads, week_start, requirements)
 
@@ -170,11 +172,11 @@ defmodule AshEnterprise.Planning.PersonalWeek do
 
   # Resolves the tenant's decision, refuses drift from what the binding pinned, and evaluates
   # the resolved definition once per weekday.
-  defp requirements(tenant, definitions) do
+  defp requirements(%{organization_id: tenant} = run, definitions) do
     with {:ok, definition} <- resolve_decision(tenant),
          :ok <- check_pin(definitions, definition) do
       Enum.reduce_while(Lowering.weekdays(), {:ok, %{}, definition}, fn weekday, acc ->
-        evaluate_weekday(weekday, acc, definition, tenant)
+        evaluate_weekday(weekday, acc, definition, run)
       end)
     end
   end
@@ -186,10 +188,13 @@ defmodule AshEnterprise.Planning.PersonalWeek do
     end
   end
 
-  defp evaluate_weekday(weekday, {:ok, acc, resolved}, definition, tenant) do
+  # An evaluation is recorded as a decision the organization made, and its row has no world to
+  # say otherwise. So a scenario's are not recorded: its snapshot pins the definition.
+  defp evaluate_weekday(weekday, {:ok, acc, resolved}, definition, run) do
     case Decisions.evaluate(@decision_key, %{"weekday" => weekday},
-           tenant: tenant,
-           pinned: definition.id
+           tenant: run.organization_id,
+           pinned: definition.id,
+           record: run.world == :operational
          ) do
       {:ok, %{outputs: outputs}} ->
         {:cont, {:ok, Map.put(acc, weekday, requirement(outputs)), resolved}}

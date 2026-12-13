@@ -92,6 +92,7 @@ defmodule AshEnterprise.WorldsTest do
   """
 
   use AshEnterprise.DataCase, async: false
+  use Oban.Testing, repo: AshEnterprise.Repo
 
   import AshEnterprise.Planning.TestKit
   import AshEnterprise.Test.DailyFixtures, only: [member!: 3]
@@ -104,7 +105,7 @@ defmodule AshEnterprise.WorldsTest do
   alias AshEnterprise.Bpmn.Instance
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Planning
-  alias AshEnterprise.Planning.{Candidate, CheckPipeline, CheckResult, Run}
+  alias AshEnterprise.Planning.{Candidate, CheckPipeline, CheckResult, Run, RunWorker}
   alias AshEnterprise.Test.Worlds.{ApplyUI, CountedRunsUI, MixedUI, ReachingRunsUI}
   alias AshEnterprise.Worlds
   alias AshEnterpriseWeb.A2ui.{Host, PlanningUI}
@@ -244,10 +245,12 @@ defmodule AshEnterprise.WorldsTest do
     test "no calculation of a resource with rows of a world reads a live record", ctx do
       sealed = [:problem_payload, :result_payload, :assignments, :violation_details]
       preview = [:preview_status, :preview_schedules, :preview_unschedules]
+      # Of the run's own columns and nothing else (`Run.standing`).
+      own = [:standing]
 
       for {resource, _path} <- Worlds.resources() do
         declared = resource |> Ash.Resource.Info.calculations() |> Enum.map(& &1.name)
-        assert declared -- (sealed ++ preview) == [], inspect(resource)
+        assert declared -- (sealed ++ preview ++ own) == [], inspect(resource)
         assert Ash.Resource.Info.aggregates(resource) == []
 
         relationships = Ash.Resource.Info.relationships(resource)
@@ -381,7 +384,8 @@ defmodule AshEnterprise.WorldsTest do
       assert events |> Enum.map(& &1.resource) |> Enum.uniq() |> Enum.sort() == [Candidate, Run]
 
       assert tasks(ctx) == tasks
-      assert Repo.aggregate(Oban.Job, :count) == jobs
+      # One job, the copy's solve.
+      assert Repo.aggregate(Oban.Job, :count) == jobs + 1
       assert Ash.count!(Instance, authorize?: false, tenant: ctx.w.admin.tenant) == instances
     end
 
@@ -476,13 +480,18 @@ defmodule AshEnterprise.WorldsTest do
 
         data = read(PlanningUI, ctx.w.aopts, new)
         assert ids(data, "candidates") == []
-        assert [%{"id" => id}] = data["records"]["runs"]
+        # With no candidate to show, the page says where the copy stands and what it copies.
+        assert [%{"id" => id, "forked_from_run_id" => source} = row] = data["records"]["runs"]
+        assert source == from.run_id
+        assert inspect(row) =~ "waiting"
 
         run = Planning.get_planning_run!(id, ctx.w.aopts)
         from = Planning.get_planning_run!(from.run_id, ctx.w.aopts)
         assert %{world: :scenario, scenario_ref: ^name, solve_status: nil} = run
         assert run.binding_id == from.binding_id
         assert run.model_version_id == from.model_version_id
+        assert run.forked_from_run_id == from.id
+        assert run.forked_from_scenario_ref == from.scenario_ref
       end
     end
 
@@ -497,6 +506,7 @@ defmodule AshEnterprise.WorldsTest do
       assert {:error, _} = fork(opts, "plan:winter")
       assert {:error, _} = fork(opts, nil)
       assert events_since(since) == []
+      assert all_enqueued(worker: RunWorker) == []
     end
 
     # A run says which world it is of when it is asked for, and nothing changes it after.
@@ -505,7 +515,12 @@ defmodule AshEnterprise.WorldsTest do
           %{type: type} = action when type in [:update, :destroy] <-
             Ash.Resource.Info.actions(resource) do
         named = action.accept ++ Enum.map(action.arguments, & &1.name)
-        refute Enum.any?([:world, :scenario_ref, :run_id, :candidate_id], &(&1 in named))
+
+        refute Enum.any?(
+                 [:world, :scenario_ref, :run_id, :candidate_id] ++
+                   [:forked_from_run_id, :forked_from_scenario_ref],
+                 &(&1 in named)
+               )
       end
 
       assert %{type: :action, arguments: [%{name: :from}]} =

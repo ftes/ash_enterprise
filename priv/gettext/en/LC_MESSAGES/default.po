@@ -2072,7 +2072,7 @@ msgstr ""
 msgid "An agent run is paused"
 msgstr ""
 
-#: lib/ash_enterprise/worlds.ex:112
+#: lib/ash_enterprise/worlds.ex:114
 #, elixir-autogen, elixir-format
 msgid "A workspace is not something a page can be read in."
 msgstr ""
@@ -2092,13 +2092,13 @@ msgstr ""
 msgid "Show the live records"
 msgstr ""
 
-#: lib/ash_enterprise/worlds.ex:109
+#: lib/ash_enterprise/worlds.ex:111
 #, elixir-autogen, elixir-format
 msgid "Simulation runs are not available here."
 msgstr ""
 
-#: lib/ash_enterprise/worlds.ex:105
-#: lib/ash_enterprise/worlds.ex:114
+#: lib/ash_enterprise/worlds.ex:107
+#: lib/ash_enterprise/worlds.ex:116
 #, elixir-autogen, elixir-format
 msgid "The address does not name a scenario."
 msgstr ""
@@ -2113,7 +2113,7 @@ msgstr ""
 msgid "This page only shows the live records, and its address asks for those of a scenario."
 msgstr ""
 
-#: lib/ash_enterprise/worlds.ex:128
+#: lib/ash_enterprise/worlds.ex:130
 #, elixir-autogen, elixir-format
 msgid "the scenario %{name}"
 msgstr ""
