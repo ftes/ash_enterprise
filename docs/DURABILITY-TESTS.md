@@ -36,7 +36,8 @@ sandbox would test nothing they were written for.
 - runs a real Oban: `testing: :disabled`, every configured queue plus `durability`, this node
   as the leader (only the leader stages retries and scheduled jobs), and the application's
   crontab emptied, so no sweep acts on the tests' rows on its own schedule. A test that needs a
-  sweep runs it.
+  sweep runs it. The `planning` queue starts paused, because asking for a planning run enqueues
+  its solve and these tests drive a run by hand. A test that wants it resumes it.
 
 The alias drops that database (a killed earlier run leaves one behind), the `test` alias creates
 and migrates it, and the suite drops it when it ends. `test/test_helper.exs` runs only

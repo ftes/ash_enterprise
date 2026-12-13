@@ -346,11 +346,15 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
   # schedule; a test that needs a sweep runs it. AshOban still adds the entries for resource
   # triggers that declare a scheduler. The inherited Lifeline and Pruner stay: they act after
   # minutes and days, and AshOban treats an Oban with no plugins as one that never leads.
+  #
+  # The `planning` queue starts paused. Asking for a run enqueues its solve, and the tests here
+  # drive a run by hand, so a worker would be a second one at the same run. A test that wants
+  # the queue resumes it.
   config :ash_enterprise, Oban,
     testing: :disabled,
     plugins: [{Oban.Plugins.Cron, crontab: []}],
     peer: {Oban.Peers.Isolated, [leader?: true]},
-    queues: [durability: 5, induction: 2]
+    queues: [durability: 5, induction: 2, planning: [limit: 3, paused: true]]
 end
 
 # FEEL expression compile budget: the 250ms default flakes on loaded machines
