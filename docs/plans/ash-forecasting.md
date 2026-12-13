@@ -322,6 +322,30 @@ information and are not independent, so the count would lie about its own eviden
 backward in time and unverified - if it proves retrievable it is a *separate* registration with its own
 train-later, test-earlier caveat, not a way to shorten this one.
 
+**Amendment 1 to the pre-registration (2026-12-13, before the model was fitted).** Checking how the freeze
+would be run found a flaw in the registration above, in my own wording: it fits on every window that closed
+before 2026-12-14 00:00 UTC *and* records the fit before the first prospective window opens. The last window
+that can be in the fit (12:00 to 24:00) closes exactly at that cutoff, so a fit that includes it cannot be
+recorded before the next window opens. The two clauses cannot both be followed. This section replaces the
+second one; nothing else in the registration changes, and no model has been fitted, so no outcome has
+informed this choice.
+
+*The rule.* The fit uses windows that **closed before the cutoff** (2026-12-14 00:00 UTC). The freeze is
+recorded after the sync is current to the cutoff, and the record carries `scoring_from`: the first
+12-hour boundary at or after the moment it was recorded. **Only windows opening at or after `scoring_from`
+are scored.** Windows that open between the cutoff and `scoring_from` are neither fitted nor scored; they
+are reported as excluded, and their outcomes are still used as persistence's "previous window" for the
+window after them, because that outcome is known when that window opens. The freeze record is committed
+with its digest before `scoring_from`, so it precedes the opening of every scored window.
+
+*What it costs.* One or two windows. *What it protects:* the frozen model is fixed before any window it is
+scored on has opened, not merely before that window's outcome.
+
+*Also fixed here.* The sync that feeds this is not running continuously on the host: the scheduler that
+would drive it is part of the application, which is not left running. Catch-up is by a person running the
+ingest task; the source retains the series, so a late sync loses nothing, and a window is scored when its
+data is complete, never imputed. A sync outage therefore delays scoring and never shortens a window.
+
 ## §6 Placement
 
 All three records, the runner and the harness start in the host (`AshEnterprise.Forecast`), because the
