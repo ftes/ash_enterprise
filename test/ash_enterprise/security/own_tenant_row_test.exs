@@ -10,7 +10,7 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
   @moduletag evidence: true
 
   alias AshEnterprise.Accounts.{Organization, User}
-  alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Security.Checks.OwnTenantRow
   alias AshEnterprise.Surfaces.Records
@@ -34,7 +34,7 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
     n = System.unique_integer([:positive])
 
     seeded =
-      AshEnterprise.Platform.Seeder.seed_tenant(
+      Seeder.seed_tenant(
         unique_name: "own-row-#{n}",
         email: "own-row-#{n}@example.test"
       )
@@ -112,27 +112,139 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
       assert %{lifecycle_status: :active} = Ash.get!(User, theirs.user.id, authorize?: false)
     end
 
-    test "a person in no unit yet is in reach, and is placed", %{ours: ours} do
-      person = unplaced()
-      assert person.id in listed(UserUI, ours)
-
-      assert %{owning_business_unit_id: unit} =
-               person
-               |> Ash.Changeset.for_update(
-                 :assign_to_business_unit,
-                 %{owning_business_unit_id: ours.unit.id},
-                 actor: ours.admin
-               )
-               |> Ash.update!()
-
-      assert unit == ours.unit.id
-    end
-
     test "machinery reads every tenant's", %{ours: ours, theirs: theirs} do
       for person <- [ours.user, theirs.user] do
         assert Ash.get!(User, person.id, actor: SystemActor.process())
       end
     end
+  end
+
+  describe "a person in no unit" do
+    # The operator has an organization of their own, and is nobody's administrator here.
+    setup do
+      home = tenant()
+      %{person: unplaced(), home: home, operator: operator(home)}
+    end
+
+    test "is nobody's administrator's to find", %{ours: ours, person: person} do
+      refute person.id in listed(UserUI, ours)
+      assert {:error, :not_found} = Records.open(:users, person.id, ours.admin)
+      refute mcp(ours.user, "list_users", %{"input" => %{}, "limit" => 250}) =~ person.id
+
+      assert nil == Ash.get!(User, person.id, actor: ours.admin, not_found_error?: false)
+
+      assert [] =
+               User
+               |> Ash.Query.filter_input(%{email: to_string(person.email)})
+               |> Ash.read!(actor: ours.admin)
+
+      csv = export(UserUI, ours.admin, ours.tenant)
+      assert csv =~ to_string(ours.user.email)
+      refute csv =~ to_string(person.email)
+    end
+
+    test "nor to change or place", %{ours: ours, person: person} do
+      for {action, params} <- [
+            {:deactivate, %{}},
+            {:assign_manager, %{manager_id: ours.user.id}},
+            {:assign_to_business_unit, %{owning_business_unit_id: ours.unit.id}}
+          ] do
+        assert {:error, %Ash.Error.Forbidden{}} =
+                 person
+                 |> Ash.Changeset.for_update(action, params, actor: ours.admin)
+                 |> Ash.update()
+      end
+
+      assert %{owning_business_unit_id: nil, lifecycle_status: :active} =
+               Ash.get!(User, person.id, authorize?: false)
+    end
+
+    test "is the platform operator's to find, and to place in any organization", ctx do
+      %{person: person, operator: operator, ours: ours, theirs: theirs} = ctx
+
+      assert person.id in listed(UserUI, %{ctx.home | admin: operator})
+      assert {:ok, _} = Records.open(:users, person.id, operator)
+
+      place = fn person, unit ->
+        person
+        |> Ash.Changeset.for_update(
+          :assign_to_business_unit,
+          %{owning_business_unit_id: unit},
+          actor: operator
+        )
+        |> Ash.update()
+      end
+
+      assert {:error, %Ash.Error.Invalid{}} = place.(person, Ash.UUID.generate())
+      assert {:ok, placed} = place.(person, theirs.unit.id)
+      assert ActorContext.build(placed).organization_id == theirs.tenant
+
+      # Placed, they are that organization's, and the operator reaches them no more.
+      assert nil == Ash.get!(User, person.id, actor: operator, not_found_error?: false)
+      assert {:error, %Ash.Error.Forbidden{}} = place.(placed, ours.unit.id)
+      assert person.id in listed(UserUI, theirs)
+    end
+
+    # The operator's grants may name no right on users at all.
+    test "is reached by the operator's own standing, not by a grant on users", ctx do
+      context = ctx.operator.__ash_platform_context__
+      grants = Map.reject(context.grants, fn {{resource, _}, _} -> resource == inspect(User) end)
+      operator = ActorContext.attach(ctx.operator, %{context | grants: grants})
+
+      assert [%{id: id}] =
+               User
+               |> Ash.Query.filter_input(%{id: %{in: [ctx.person.id, ctx.theirs.user.id]}})
+               |> Ash.read!(actor: operator)
+
+      assert id == ctx.person.id
+
+      assert {:ok, _placed} =
+               ctx.person
+               |> Ash.Changeset.for_update(
+                 :assign_to_business_unit,
+                 %{owning_business_unit_id: ctx.ours.unit.id},
+                 actor: operator
+               )
+               |> Ash.update()
+    end
+
+    test "finds nobody themselves, and cannot place themselves", ctx do
+      themselves = ActorContext.attach(ctx.person, ActorContext.build(ctx.person))
+      assert Ash.read!(User, actor: themselves) == []
+
+      assert {:error, %Ash.Error.Forbidden{}} =
+               ctx.person
+               |> Ash.Changeset.for_update(
+                 :assign_to_business_unit,
+                 %{owning_business_unit_id: ctx.ours.unit.id},
+                 actor: themselves
+               )
+               |> Ash.update()
+    end
+
+    test "becomes one when their administrator takes them out of their unit", ctx do
+      person = ctx.person |> place!(ctx.ours.unit.id, ctx.operator) |> place!(nil, ctx.ours.admin)
+
+      assert nil == Ash.get!(User, person.id, actor: ctx.ours.admin, not_found_error?: false)
+      assert %{owning_business_unit_id: unit} = place!(person, ctx.theirs.unit.id, ctx.operator)
+      assert unit == ctx.theirs.unit.id
+    end
+  end
+
+  defp place!(person, unit_id, actor) do
+    person
+    |> Ash.Changeset.for_update(
+      :assign_to_business_unit,
+      %{owning_business_unit_id: unit_id},
+      actor: actor
+    )
+    |> Ash.update!()
+  end
+
+  # The administrator of `tenant`, made the platform's operator.
+  defp operator(%{user: user, tenant: tenant}) do
+    Seeder.grant_platform_operator(user)
+    ActorContext.attach(user, ActorContext.build(user, tenant: tenant))
   end
 
   describe "the organization" do
@@ -233,6 +345,23 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
 
     tables = if is_map(records), do: Map.values(records), else: [records]
     for %{"id" => id} <- List.flatten(tables), do: id
+  end
+
+  # The CSV the page hands the browser, decoded.
+  defp export(ui, actor, tenant) do
+    {:ok, messages} =
+      AshA2ui.ActionHandler.handle(
+        ui,
+        AshEnterprise.A2uiMessage.ash_action(ui, "export", %{}),
+        actor: actor,
+        tenant: tenant
+      )
+
+    for %{"callRendererFunction" => %{"callFunction" => %{"@call" => "downloadFile"} = call}} <-
+          messages,
+        "data:text/csv;base64," <> encoded = call["args"]["dataUrl"],
+        into: "",
+        do: Base.decode64!(encoded)
   end
 
   defp graphql(user, id) do

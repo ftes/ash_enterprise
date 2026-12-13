@@ -11,17 +11,14 @@ defmodule AshEnterprise.Security.Checks.OwnTenantRow do
     * a tenant-scoped resource any signed-in person reads, with no grant. There a call that
       names no tenant, as a person of no organization makes, has no grant to bound it.
 
-  Each says whose a row is in its own way:
+  Whose a row is, resource by resource, is `AshEnterprise.Security.TenantRows`. To it this
+  adds, on `Accounts.User`, the actor themselves and, for the platform operator alone, the
+  people in no business unit.
 
-  | Resource | The row is the tenant's when |
-  |---|---|
-  | `Accounts.Organization` | it is the tenant |
-  | `Accounts.User` | it is the actor, or the person's business unit is in the tenant; a person placed in no unit yet is in no tenant |
-  | `SystemOne.Fact` | its scope names the tenant, or what admitted it (a banding, a person's verdict, an answer on a paper) is in the tenant |
-  | any other, such as `Compliance.EventLog` | its `organization_id` is the tenant |
-
-  A person in no business unit yet stays in reach of whoever the grants let read users:
-  they belong to no tenant, and placing them is how they come to belong to one.
+  A person in no business unit belongs to no tenant, so no tenant's administrator reaches
+  them, whatever their grants. The platform operator
+  (`c:AshAgent.Approval.Authority.operator?/1`) does, and places them
+  (`AshEnterprise.Security.Checks.UnplacedPeople`).
 
   ## Beside the union, not in it
 
@@ -42,10 +39,9 @@ defmodule AshEnterprise.Security.Checks.OwnTenantRow do
 
   use Ash.Policy.FilterCheck
 
-  alias AshEnterprise.Accounts.{BusinessUnit, Organization, User}
-  alias AshEnterprise.Documents.PaperAnswer
-  alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.SystemOne.{Banding, Fact, HumanVerdict}
+  alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Execution.Authority
+  alias AshEnterprise.Security.{ActorContext, TenantRows}
 
   require Ash.Expr
   import Ash.Expr, only: [expr: 1]
@@ -57,35 +53,19 @@ defmodule AshEnterprise.Security.Checks.OwnTenantRow do
   def filter(actor, %{resource: resource}, _opts) do
     case ActorContext.for_actor(actor) do
       %{organization_id: nil} -> false
-      context -> rows(resource, context)
+      context -> rows(resource, context, actor)
     end
   end
 
-  defp rows(Organization, %{organization_id: tenant}), do: expr(id == ^tenant)
+  defp rows(User, %{organization_id: tenant, user_id: user_id}, actor) do
+    theirs = expr(id == ^user_id or ^TenantRows.filter(User, tenant))
 
-  defp rows(User, %{organization_id: tenant, user_id: user_id}) do
-    expr(
-      id == ^user_id or is_nil(owning_business_unit_id) or
-        exists(
-          BusinessUnit,
-          id == parent(owning_business_unit_id) and organization_id == ^tenant
-        )
-    )
+    if Authority.operator?(actor),
+      do: expr(^theirs or is_nil(owning_business_unit_id)),
+      else: theirs
   end
 
-  defp rows(Fact, %{organization_id: tenant}) do
-    expr(
-      get_path(scope, ["organization"]) == ^to_string(tenant) or
-        exists(Banding, id == parent(admission_id) and organization_id == ^tenant) or
-        exists(HumanVerdict, id == parent(admission_id) and organization_id == ^tenant) or
-        exists(PaperAnswer, id == parent(admission_id) and organization_id == ^tenant)
-    )
-  end
-
-  # A resource with neither a case above nor the column has no row to call the tenant's.
-  defp rows(resource, %{organization_id: tenant}) do
-    if Ash.Resource.Info.attribute(resource, :organization_id),
-      do: expr(organization_id == ^tenant),
-      else: false
-  end
+  # A resource nothing ties to a tenant has no row to call the tenant's.
+  defp rows(resource, %{organization_id: tenant}, _actor),
+    do: TenantRows.filter(resource, tenant) || false
 end

@@ -10,6 +10,8 @@ defmodule AshEnterprise.Process.RetryInstanceTest do
 
   use AshEnterprise.DataCase, async: false
 
+  @moduletag evidence: true
+
   import AshEnterprise.Test.Process.EvidenceChecks
 
   alias AshBpmn.Runtime.AdvanceWorker

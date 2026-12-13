@@ -26,9 +26,11 @@ defmodule AshEnterprise.Accounts.User do
     # Each moves what a user's grants, or a manager's, reach.
     changes_authority: [:assign_manager, :assign_position, :assign_to_business_unit],
     # The holder of a task reads whom it may be handed to (the task board's
-    # Delegate picker), with no grant on users: see `delegate_candidates`.
+    # Delegate picker), with no grant on users: see `delegate_candidates`. The
+    # platform operator reaches the people in no business unit, and nobody else does.
     extra_grants: [
-      {AshEnterprise.Security.Checks.TaskDelegates, reads: [:delegate_candidates]}
+      {AshEnterprise.Security.Checks.TaskDelegates, reads: [:delegate_candidates]},
+      AshEnterprise.Security.Checks.UnplacedPeople
     ],
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
@@ -157,6 +159,13 @@ defmodule AshEnterprise.Accounts.User do
       the audit log as `assign_to_business_unit` rather than as an anonymous
       update, which is the difference between an auditable reorganization and a
       row that changed for unknown reasons.
+
+      A person moves only within their organization: the unit must be in the
+      actor's (`AshEnterprise.Platform.Changes.OwnTenantReferences`). A person in
+      no unit is in no organization, and only the platform operator places them,
+      in any organization's unit. So a person changes organization in two acts:
+      their administrator takes them out of their unit, and the operator places
+      them in the other's.
       """
 
       accept [:owning_business_unit_id]
@@ -513,7 +522,8 @@ defmodule AshEnterprise.Accounts.User do
 
   policies do
     # A user carries no `organization_id`, so a `:global` grant on users alone would reach
-    # every tenant's people. Beside the grant union: the person is in the actor's tenant.
+    # every tenant's people. Beside the grant union: the person is in the actor's tenant,
+    # or in none and the actor is the platform operator.
     # Sign-in and system actors never reach it; their bypasses are declared first. Where
     # the union does not apply (`GrantReach`: an automation principal moving a person)
     # neither does this, or it would be the only policy left and would authorize it.

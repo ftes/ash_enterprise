@@ -11,6 +11,8 @@ defmodule AshEnterprise.Process.EvidenceCheckBoundaryTest do
 
   use AshEnterprise.DataCase, async: false
 
+  @moduletag evidence: true
+
   require Ash.Query
 
   import AshEnterprise.Test.Process.EvidenceChecks

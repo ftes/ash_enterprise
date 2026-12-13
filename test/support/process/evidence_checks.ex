@@ -50,18 +50,27 @@ defmodule AshEnterprise.Test.Process.EvidenceChecks do
     %{admin: admin, tenant: admin.tenant, credential: credential}
   end
 
-  @doc "Files a document of `kind` for the clinic's credential."
+  @doc """
+  Files a document of `kind`, kept in the evidence store, for the clinic's credential. The
+  test is tagged `evidence: true`.
+  """
   def file_document!(clinic, kind) do
     Credentialing.file_licence_document!(
       %{
         kind: kind,
         title: "Synthetic #{kind}",
-        document_version_id: Ecto.UUID.generate(),
+        document_version_id: document!("Synthetic #{kind} #{unique()}", clinic.tenant),
         credential_id: clinic.credential.id
       },
       actor: clinic.admin.actor,
       tenant: clinic.tenant
     )
+  end
+
+  @doc "The id of a version of `text` kept in `tenant`'s evidence store."
+  def document!(text, tenant) do
+    sha256 = "sha256:" <> Base.encode16(:crypto.hash(:sha256, text), case: :lower)
+    AshEvidence.Domain.ingest_document!("text", text, sha256, tenant: tenant).id
   end
 
   @doc "Publishes `xml` in the clinic's tenant, under a key of its own."

@@ -12,6 +12,8 @@ defmodule AshEnterprise.Security.Changes.DefaultScopingBusinessUnit do
 
   use Ash.Resource.Change
 
+  alias AshEnterprise.Security.TenantRows
+
   require Ash.Query
 
   @impl true
@@ -46,8 +48,16 @@ defmodule AshEnterprise.Security.Changes.DefaultScopingBusinessUnit do
     AshEnterprise.Accounts.User
     |> Ash.Query.filter(id == ^user_id)
     |> Ash.Query.select([:id, :owning_business_unit_id])
+    |> in_tenant(changeset.tenant)
     # Structural read to compute a default. The action's own policies govern
     # whether the caller may assign roles at all.
     |> Ash.read_one(authorize?: false, tenant: changeset.tenant)
   end
+
+  # A person of another organization has a unit there, which is no default here: they are
+  # answered as a person with no unit is.
+  defp in_tenant(query, nil), do: query
+
+  defp in_tenant(query, tenant),
+    do: Ash.Query.filter(query, ^TenantRows.filter(query.resource, tenant))
 end

@@ -9,6 +9,7 @@ One row per item. A workaround for a dependency bug does not go here: it goes in
 | Path | Step skipped | Reason | Upstream issue or PR | Owner | Exit condition | Remove by | Added |
 |---|---|---|---|---|---|---|---|
 | `AshEnterpriseWeb.AttentionBadge` | U1 (a surface), U2 (a catalog component) | One element in the context band, which is this app's own chrome, on pages that carry no A2UI client as well. `AshA2ui.Shell` has no place for a standing indicator, and one host uses it. What it shows is a domain read (ADR 0092). The list behind it is a generated surface. | none: host chrome | Luke Galea | A second host draws one; then it moves to the package | | 2026-12-12 |
+| `AshEnterprise.Platform.TenantReferences` and `AshEnterprise.Platform.Changes.OwnTenantReferences` | 2 (the package) | The base resource builder is `ash_platform`'s, and what keeps a person's references in their tenant belongs beside it. The fault was open, so the check ships here while the package change is reviewed. What stays after the move is this app's: whose a person or a fact is (`AshEnterprise.Security.TenantRows`), the platform's baseline definitions and who places a person in no unit. | [ash_platform#19](https://github.com/lukegalea/ash_platform/pull/19) | Luke Galea | The pin carries `AshPlatform.Security.TenantReferences`: the base names it and these modules shrink to its callbacks | 2027-01-31 | 2026-12-13 |
 
 Columns:
 

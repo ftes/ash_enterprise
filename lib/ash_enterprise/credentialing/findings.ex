@@ -59,7 +59,7 @@ defmodule AshEnterprise.Credentialing.Findings do
       |> Ash.Query.sort(recorded_at: :desc)
       |> Ash.read!(opts)
 
-    lines = lines(judgments)
+    lines = lines(judgments, opts[:tenant])
     visible = visible_columns(judgments, by_id, opts)
 
     Enum.map(judgments, fn judgment ->
@@ -158,13 +158,13 @@ defmodule AshEnterprise.Credentialing.Findings do
   defp narrow(query, nil), do: query
   defp narrow(query, run_ids), do: Ash.Query.filter(query, run_id in ^run_ids)
 
-  defp lines([]), do: %{}
+  defp lines([], _tenant), do: %{}
 
-  defp lines(judgments) do
+  defp lines(judgments, tenant) do
     judgments
     |> Enum.flat_map(&(&1.atom_ids || []))
     |> Enum.uniq()
-    |> AshEvidence.Domain.atoms_by_ids!()
+    |> AshEvidence.Domain.atoms_by_ids!(tenant: tenant)
     |> Map.new(&{to_string(&1.id), %{line: &1.seq, text: &1.text}})
   end
 

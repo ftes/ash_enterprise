@@ -86,6 +86,10 @@ Two opt-outs are structural rather than preference:
    privileges, which makes access to it **ungrantable**: a silent failure that
    presents as a permissions bug.
 4. Register it in the domain's `resources do` block.
+5. **An id it accepts that is not a `belongs_to`** — add the column to
+   `AshEnterprise.Platform.TenantReferences`, so nobody can name another tenant's row in it.
+   `test/ash_enterprise/security/tenant_references_test.exs` fails until it is there or has a
+   reason not to be.
 
 ## Prefer adopting over inventing
 
