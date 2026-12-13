@@ -1,6 +1,6 @@
 # ADR 0098 — A forecast is an issued projection, never a fact and never an action
 
-- **Status:** accepted (2026-12-12)
+- **Status:** accepted (2026-12-12; amended 2026-12-13: what a person reads, and the weekly schedule)
 - **Date:** 2026-12-12
 - **Related:** [ADR 0038](0038-models-observe-declarations-decide.md) (models observe; induction proposes;
   declarations decide), [ADR 0041](0041-thresholds-are-dmn-earned-by-calibration.md) (a claim is earned on a
@@ -167,3 +167,30 @@ That is the price of 3, and `withheld` says it happened.
 
 **What reopens this:** a reader who must see a whole run whatever its cases are (an auditor), which would be a
 declared capability and not a wider default; or organizations whose track records are mostly withheld.
+
+## Amendment, 2026-12-13 — forecasts are issued and reviewed on a schedule
+
+Until now a run existed when a person or a test made one. `AshEnterprise.Forecast.Schedule` and its worker now issue
+and review them, so every question an organization has gets a weekly answer and, later, what happened.
+
+1. **Once a week, the recent-history baseline, for each active spec of each organization.** A learned model is issued
+   only by somebody who means to. An organization with no spec gets nothing.
+2. **The runner is the only implementation.** The schedule says what is due; `Forecast.Runner` issues and reviews, as
+   the process engine's system actor.
+3. **The cutoff is the week's Monday, 00:00 UTC**, and not the moment the job ran. The tick is daily, so a missed day
+   is made up with the same cutoff and the run knows what it would have known. A week with no run at all stays without
+   one: a forecast made after its week is a replay, and the schedule makes none.
+4. **One run per organization, spec and cutoff.** A run the schedule made says so (`ForecastRun.scheduled`), and a
+   partial unique index holds it to one, so a retry, a second delivery or two nodes at once make nothing twice. A
+   person may still issue the question again for the same cutoff; Decision 6 of the amendment above says which counts.
+5. **One job per spec and per run.** A failure is retried alone and stops nobody else's.
+6. **A run is reviewed on the first tick after its window closes.** One that cannot be reviewed gets no review, and is
+   not given a made-up one: the track record counts it as `unreviewed` or `unreadable`, and it is tried again each
+   day. A run that abstained forecast nothing for anybody, so no review is due.
+
+**The demo tenant** has a question (does a registration check finish within a week?), a synthetic history of it, and
+seven weekly runs with their reviews, all made by the runner. Six of the runs are for weeks that had passed when the
+demo was filled, so the track record counts them as issued late.
+
+**Cost.** Reading a question's history is one pass over its cases, per spec and week. An organization with many specs
+over the same cases reads them once for each.

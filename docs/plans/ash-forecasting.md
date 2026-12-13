@@ -1,7 +1,8 @@
 # The forecasting programme
 
 - **Status:** partly built (2026-12-12): F1–F3 and the real-corpus backtest harness landed, F1–F3 met on
-  fixtures; F1's bar on recorded history is **not met** (the demo tenant has seconds of history); F4 gated.
+  fixtures; F1's bar on recorded history is **not met** (no tenant here has weeks of it); F4 gated. Runs are issued and
+  reviewed weekly since 2026-12-13.
   Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
   Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
   uses.
@@ -216,6 +217,13 @@ twenty settled cases); the task now prints that verdict itself.
 The consequence for sequencing is unchanged and now measured: a Brier or coverage number needs a corpus
 with weeks behind the cutoff. F4 stays gated; the next useful corpus is wherever this application runs long
 enough to accumulate one.
+
+**The weekly schedule (2026-12-13).** `Schedule` and `ScheduleWorker` issue the baseline for every active question of
+every organization at Monday's cutoff, and review each run when its window has closed (ADR 0098, the second
+amendment of that date). An organization that keeps its questions therefore collects the reviewed runs a coverage
+claim needs. `mix ash_enterprise.demo` now seeds one question with eighty days of **synthetic** history
+(`Forecast.DemoData`). A backtest over it measures how that history was written, so it does not meet the
+recorded-history bar.
 
 ## §6 Placement
 

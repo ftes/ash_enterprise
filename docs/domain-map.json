@@ -1633,7 +1633,7 @@
         },
         {
           "term": "issued forecast",
-          "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased."
+          "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. The weekly schedule issues one per organization, question and Monday."
         },
         {
           "term": "abstention",

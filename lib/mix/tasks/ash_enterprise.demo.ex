@@ -47,6 +47,9 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
   through governed invocations, with requests already waiting and decided, and whose
   licence documents an agent reads into findings
   (`AshEnterprise.Credentialing.DemoData`, toured at `/app/showcase/credentialing`).
+  `AshEnterprise.Forecast.DemoData` adds one forecast question, a synthetic history of
+  registration checks that answers it, and the weekly runs and reviews the forecast runner
+  makes of that history.
   It also seeds the values the "where did this come from" demo asks about
   (`AshEnterprise.Provenance.DemoData`): a task a person captured and planned, two
   judged facts (one whose cited document has been erased) and a task a recipe's steps
@@ -90,7 +93,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
     # honest boot (a standalone Repo would collide with app.start later).
     Mix.Task.run("app.start")
 
-    %{organization: organization, counts: counts, clinic: clinic, mdm: mdm} =
+    %{organization: organization, counts: counts, clinic: clinic, forecast: forecast, mdm: mdm} =
       DemoTenant.run!(password_opts)
 
     Mix.shell().info("""
@@ -112,6 +115,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
       workspace       /app/credentialing
       guided tour     /app/showcase/credentialing
       compared        /app/quality/compare  (the reader's two versions on one suite)
+      forecast        #{forecast.spec.key}, #{length(forecast.runs)} weekly runs
     """)
 
     if mdm do

@@ -37,6 +37,12 @@ defmodule AshEnterprise.Forecast.ForecastRun do
     custom_indexes do
       index [:organization_id, :spec_key, :as_known_at],
         name: "forecast_runs_tenant_spec_cutoff_idx"
+
+      # The schedule makes one run per organization, spec and cutoff, however often it is asked.
+      index [:organization_id, :spec_id, :as_known_at],
+        name: "forecast_runs_scheduled_once_idx",
+        unique: true,
+        where: "scheduled"
     end
   end
 
@@ -168,6 +174,14 @@ defmodule AshEnterprise.Forecast.ForecastRun do
       description "SHA-256 over the run's pinned inputs and answer; reproduces for the same data."
     end
 
+    attribute :scheduled, :boolean do
+      allow_nil? false
+      public? true
+      default false
+
+      description "Whether the weekly schedule made the run, and not a person or a replay."
+    end
+
     create_timestamp :inserted_at
   end
 
@@ -235,7 +249,8 @@ defmodule AshEnterprise.Forecast.ForecastRun do
         :abstention,
         :abstention_reason,
         :subject_scope_digest,
-        :run_digest
+        :run_digest,
+        :scheduled
       ]
 
       change AshEnterprise.Forecast.ForecastRun.Changes.RequireResultOrAbstention

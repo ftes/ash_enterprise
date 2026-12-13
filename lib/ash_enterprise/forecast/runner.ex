@@ -49,6 +49,9 @@ defmodule AshEnterprise.Forecast.Runner do
 
   Reads the live cases of the spec's subject type from events recorded at or
   before the cutoff, and creates the `ForecastRun` row. Returns the run.
+
+  `scheduled: true` is `AshEnterprise.Forecast.Schedule`'s: the database holds one such run
+  per organization, spec and cutoff, and refuses another.
   """
   @spec issue(ForecastSpec.t(), DateTime.t(), keyword()) :: ForecastRun.t()
   def issue(%ForecastSpec{} = spec, %DateTime{} = as_known_at, opts \\ []) do
@@ -86,6 +89,7 @@ defmodule AshEnterprise.Forecast.Runner do
       base
       |> Map.merge(answer)
       |> Map.put(:run_digest, run_digest(base, answer))
+      |> Map.put(:scheduled, Keyword.get(opts, :scheduled, false))
 
     ForecastRun
     |> Ash.Changeset.for_create(:issue, input)

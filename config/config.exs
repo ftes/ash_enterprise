@@ -174,6 +174,10 @@ config :ash_enterprise, Oban,
          # occurrence per organization with a published recipe, template and period, and the
          # soc2 pack's recipes open the review (AshEnterprise.Compliance.ScheduledReviewWorker).
          {"25 5 * * *", AshEnterprise.Compliance.ScheduledReviewWorker},
+         # ADR 0098: each organization's active forecast specs get one run a week, at Monday's
+         # cutoff, and each run its review when its window has closed. Daily, so a missed day
+         # is made up with the same cutoff (AshEnterprise.Forecast.Schedule).
+         {"50 4 * * *", AshEnterprise.Forecast.ScheduleWorker},
          # Signers a request is waiting on hear again once the host's interval passes with no
          # word (AshEnterprise.Signatures.ReminderWorker: seven days unless `interval_days` is set).
          {"45 5 * * *", AshEnterprise.Signatures.ReminderWorker},

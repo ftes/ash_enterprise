@@ -3,10 +3,11 @@ defmodule AshEnterprise.Platform.DemoTenant do
   The one tenant `mix ash_enterprise.demo` is allowed to write to.
 
   The demo fills a tenant with a business-unit tree, people, a synthetic clinic, the licence
-  reader's versions compared on the same cases (`AshEnterprise.Credentialing.ComparisonDemoData`)
-  and an MDM walk-through. Run against a database that already holds real tenants, that must change
-  nothing of theirs. So the demo never picks a tenant: it owns a dedicated one, named by
-  a fixed slug (`slug/0`, the organization's `unique_name`).
+  reader's versions compared on the same cases (`AshEnterprise.Credentialing.ComparisonDemoData`),
+  a forecast question with its weekly runs and an MDM walk-through. Run against a database
+  that already holds real tenants, that must change nothing of theirs. So the demo never picks
+  a tenant: it owns a dedicated one, named by a fixed slug (`slug/0`, the organization's
+  `unique_name`).
 
     * `provision!/0` finds that organization or creates it (with an administrator,
       `admin_email/0`), and returns it. It never looks at another organization.
@@ -16,7 +17,9 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
   Running it twice is a no-op the second time: every step it calls finds its own rows
   first (`AshEnterprise.Platform.DemoData`, `AshEnterprise.Credentialing.DemoData`,
-  `AshEnterprise.Credentialing.ComparisonDemoData`, `AshEnterprise.Mdm.DemoData`).
+  `AshEnterprise.Credentialing.ComparisonDemoData`, `AshEnterprise.Mdm.DemoData`). The one
+  thing time adds is this week's forecast and the reviews that have fallen due
+  (`AshEnterprise.Forecast.DemoData`).
 
   Two things are shared with the rest of the database and are handled so they stay safe:
 
@@ -34,6 +37,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
   alias AshEnterprise.Accounts.{BusinessUnit, Organization, User}
   alias AshEnterprise.Credentialing.ComparisonDemoData
   alias AshEnterprise.Credentialing.DemoData, as: ClinicData
+  alias AshEnterprise.Forecast.DemoData, as: ForecastData
   alias AshEnterprise.Mdm.DemoData, as: MdmData
   alias AshEnterprise.Mdm.WhyDemoData, as: MdmWhyData
   alias AshEnterprise.Planning.DemoData, as: PlanningData
@@ -107,7 +111,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
   @doc """
   Fills the demo tenant `organization`; raises `ArgumentError` for any other. `opts` as for `run!/1`.
-  Returns `%{counts:, clinic:, comparison:, search:, mdm:, provenance:, mdm_why:, planning:}`, `mdm`, `provenance`, `mdm_why` and `planning` being `nil`
+  Returns `%{counts:, clinic:, comparison:, forecast:, search:, mdm:, provenance:, mdm_why:, planning:}`, `mdm`, `provenance`, `mdm_why` and `planning` being `nil`
   when the demo administrator is missing (`planning` also when no `planning_model_dir` is configured).
   """
   @spec populate!(Organization.t(), keyword()) :: map()
@@ -127,6 +131,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
       counts: counts,
       clinic: clinic,
       comparison: ComparisonDemoData.populate(tenant, clinic.director),
+      forecast: ForecastData.populate(tenant),
       search: Search.seed!(organization, clinic.coordinator),
       mdm: admin && MdmData.populate(tenant, admin),
       provenance: admin && ProvenanceData.populate(tenant, admin, opts),
@@ -191,6 +196,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
           counts: map(),
           clinic: map(),
           comparison: map(),
+          forecast: map(),
           search: map(),
           mdm: map() | nil,
           provenance: map() | nil,
