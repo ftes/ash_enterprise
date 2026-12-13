@@ -162,15 +162,26 @@ defmodule AshEnterprise.Forecast.Runner do
   @doc """
   The as-known-at snapshot: every case open at the cutoff, with the history of
   cases that were still open at the same age (`Cases.comparable/4`).
+
+  `alike?` narrows that history further, for a contender in a backtest: it is given
+  the open case, a comparable one and the age. An issued run never passes it.
   """
-  @spec snapshot([Cases.t()], DateTime.t(), pos_integer()) :: [subject()]
-  def snapshot(cases, %DateTime{} = cutoff, horizon_days) when is_list(cases) do
+  @spec snapshot([Cases.t()], DateTime.t(), pos_integer(), alike) :: [subject()]
+        when alike: (Cases.t(), Cases.t(), non_neg_integer() -> boolean())
+  def snapshot(
+        cases,
+        %DateTime{} = cutoff,
+        horizon_days,
+        alike? \\ fn _open, _past, _age -> true end
+      )
+      when is_list(cases) do
     for open <- cases, Cases.standing(open, cutoff) == :still_open do
       age = Cases.age(open, cutoff)
 
       counts =
         cases
         |> Cases.comparable(age, horizon_days, cutoff)
+        |> Enum.filter(fn {past, _standing} -> alike?.(open, past, age) end)
         |> Enum.frequencies_by(&elem(&1, 1))
 
       outcomes = Map.new(@history, &{&1, Map.get(counts, &1, 0)})

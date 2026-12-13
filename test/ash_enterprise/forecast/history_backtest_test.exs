@@ -141,12 +141,97 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
       assert walked.induced.guard == []
       assert walked.induced.brier == walked.induced.baseline_brier
       refute walked.induced.improves?
+
+      # No step was recorded, so every case is at the same one.
+      assert walked.same_step == %{
+               brier: walked.baseline.brier,
+               baseline_brier: walked.baseline.brier,
+               improves?: false,
+               cases: walked.cases,
+               unanswered: walked.unanswered
+             }
     end
 
     # The oldest cases have too few to compare with, and both reports say so.
     assert walk.summary.unanswered > 0
     assert walk.summary.unanswered == replay.summary.unanswered
     assert walk.summary.evidence == replay.summary.evidence
+    assert walk.summary.same_step.evidence == replay.summary.evidence
+  end
+
+  test "the same-step contender answers from cases that had finished the same step last", %{
+    tenant: tenant,
+    slug: slug
+  } do
+    # Every case lasts nine days, so its age says nothing about how it ends. A day in,
+    # half finish a check and then complete; the other half finish a step of the same
+    # name in another process, and are refused. All finish one more step on the eighth
+    # day, which must not count when a younger case is compared with them.
+    steps = [{1, "Step"}, {8, "Last"}]
+    [checks, refusals] = for _ <- 1..2, do: definition!(tenant)
+
+    log!(tenant, checks, 10..69//2, fn _n -> {:instance_completed, 9, 0} end, steps)
+    log!(tenant, refusals, 11..69//2, fn _n -> {:instance_errored, 9, 0} end, steps)
+
+    # One open case has finished a step no other case ever did.
+    rare = seed!(tenant, checks, "2025-12-25", :instance_completed, "2025-12-30")
+    event!(tenant, rare, :node_completed, ~U[2025-12-26 00:00:00.000000Z], "Rare")
+
+    # And one finishes the check only after the cutoff, which nobody knew at it.
+    late = seed!(tenant, checks, "2025-12-25", :instance_errored, "2026-01-10")
+    event!(tenant, late, :node_completed, ~U[2025-12-29 00:00:00.000000Z], "Step")
+
+    {:ok, %{rows: [row], summary: summary}} =
+      HistoryBacktest.rolling(tenant, @subject_type,
+        cutoffs: [~U[2025-12-28 00:00:00.000000Z]],
+        minimum_cases: 5,
+        observed_at: ~U[2026-03-01 00:00:00.000000Z]
+      )
+
+    # The baseline answers all of them; the two with no like case get no same-step answer.
+    assert row.unanswered == 0
+    assert row.same_step.unanswered == 2
+
+    # Process, step and age settle every case it does answer.
+    assert row.same_step.brier == 0.0
+    assert row.same_step.improves?
+
+    # The comparison is over those cases, not over every case the baseline answered.
+    assert row.same_step.baseline_brier > 0.0
+    refute row.same_step.baseline_brier == row.baseline.brier
+
+    assert %{cutoffs: 1, improves: 1, unanswered: 2, brier: +0.0} = summary.same_step
+    assert summary.same_step.baseline_brier == row.same_step.baseline_brier
+
+    # It rests on about half the history, and its evidence is judged on that.
+    assert row.same_step.cases < row.cases
+    assert summary.evidence.cutoffs == 1
+    assert summary.same_step.evidence.cutoffs == 0
+
+    args = ~w(--tenant #{slug} --from 2025-12-28 --to 2025-12-28 --minimum-cases 5)
+    output = capture_io(fn -> ForecastBacktest.run(args) end)
+
+    assert output =~
+             ~r/^  same step +brier 0\.0 against the baseline's 0\.\d+ on the same cases, over 1 cutoff/m
+  end
+
+  test "a new version of a process keeps the history of its steps", %{tenant: tenant} do
+    first = tenant |> definition!() |> Definition.publish!(tenant: tenant, authorize?: false)
+    second = definition!(tenant, first.key)
+    assert second.id != first.id
+
+    log!(tenant, first, 0..49, fn _n -> {:instance_completed, 9, 0} end, [{1, "Step"}])
+    log!(tenant, second, 50..57, fn _n -> {:instance_completed, 9, 0} end, [{1, "Step"}])
+
+    {:ok, %{rows: [row]}} =
+      HistoryBacktest.rolling(tenant, @subject_type,
+        cutoffs: [~U[2025-12-28 00:00:00.000000Z]],
+        minimum_cases: 5,
+        observed_at: ~U[2026-03-01 00:00:00.000000Z]
+      )
+
+    assert row.same_step.unanswered == 0
+    assert row.same_step.cases == row.cases
   end
 
   test "a guard that separates the open cases beats the baseline at their own ages", %{
@@ -328,13 +413,19 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
 
   # --- fixtures --------------------------------------------------------------
 
-  # Cases that start a day apart, each ending `days` after its start.
-  defp log!(tenant, definition, range, shape) do
+  # Cases that start a day apart, each ending `days` after its start, and each
+  # finishing each of `steps` that many days in.
+  defp log!(tenant, definition, range, shape, steps \\ []) do
     for n <- range do
       {kind, days, depth} = shape.(n)
       start = Date.add(~D[2025-11-01], n)
       ended = Date.to_iso8601(Date.add(start, days))
-      seed!(tenant, definition, Date.to_iso8601(start), kind, ended, depth)
+      instance = seed!(tenant, definition, Date.to_iso8601(start), kind, ended, depth)
+
+      for {day, step} <- steps do
+        at = DateTime.new!(Date.add(start, day), ~T[00:00:00.000000], "Etc/UTC")
+        event!(tenant, instance, :node_completed, at, step)
+      end
     end
   end
 
@@ -358,19 +449,25 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
       at = DateTime.new!(Date.from_iso8601!(terminal_date), ~T[00:00:00.000000], "Etc/UTC")
       event!(tenant, instance, terminal_kind, at)
     end
+
+    instance
   end
 
-  defp event!(tenant, instance, kind, at) do
+  defp event!(tenant, instance, kind, at, node_id \\ nil) do
     ProcessEvent
-    |> Ash.Changeset.for_create(:create, %{instance_id: instance.id, kind: kind})
+    |> Ash.Changeset.for_create(:create, %{
+      instance_id: instance.id,
+      kind: kind,
+      node_id: node_id
+    })
     |> Ash.Changeset.force_change_attribute(:recorded_at, at)
     |> Ash.create!(tenant: tenant, authorize?: false)
   end
 
-  defp definition!(tenant) do
+  defp definition!(tenant, key \\ nil) do
     Definition
     |> Ash.Changeset.for_create(:create, %{
-      key: "forecast_history_#{System.unique_integer([:positive])}",
+      key: key || "forecast_history_#{System.unique_integer([:positive])}",
       name: "Forecast history test",
       xml:
         ~S(<?xml version="1.0" encoding="UTF-8"?>) <>

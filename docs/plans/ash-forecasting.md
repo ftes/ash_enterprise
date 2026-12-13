@@ -103,10 +103,15 @@ fallback     := recent-history baseline
 - **One question, one score.** `Backtest` (issued runs) and `HistoryBacktest` (the log, nothing written) predict
   with `Runner.predict/2` and score with `Backtest.score/2`: how each case stood one horizon after the cutoff. A
   test runs both over one log and requires the same numbers.
-- **Four contenders per date:** (1) recent-history baseline — always shown; (2) the induced rule model;
+- **The contenders.** (1) recent-history baseline — always shown; (2) the induced rule model;
   (3) the small statistical challenger (smoothed stratified rate / step-wise survival), whose job is to test
   whether symbolic complexity buys anything; (4) **persistence** — the previous observation of the same
-  definition, which was the missing comparator.
+  definition, which was the missing comparator; (5) the **same step** — the baseline over only the past cases that
+  had also finished the same step last. `HistoryBacktest` scores 1, 2 and 5 and `Compare` 1 to 4: it asks about cases
+  that have just started, which have finished no step.
+- **A contender that answers fewer cases is compared on the cases it answered.** The same-step rate rests on less
+  history, so it leaves more open cases without an answer. It is reported beside the baseline's score over exactly
+  those cases, with the number it left out and its own evidence verdict.
 - **Persistence is a contender, not a footnote.** A pilot on a real time-series corpus set the lesson:
   forty-five guards beat a seven-window rate, and every one of them lost to the previous observation and to
   a constant discovery rate. A baseline chosen for convenience will manufacture wins for a search, so the
@@ -213,6 +218,12 @@ knowable was counted, not dropped.
 
 That walk scored no cutoff, so it does not meet F1's recorded-history bar (four separate cutoffs, each over
 twenty settled cases); the task now prints that verdict itself.
+
+**The same-step contender (2026-12-13).** How long a case has been open does not say how far it has got, so
+`HistoryBacktest` now also scores the baseline over the past cases that had finished the same step last, as known at
+the cutoff (`Cases.last_step/2`). It is a contender in the backtest only: issued runs and their model are unchanged.
+Nothing is known yet about whether it helps on recorded work, because no corpus here meets F1's bar. Over a log that
+records no steps, such as the demo's registration checks, it is the baseline itself.
 
 The consequence for sequencing is unchanged and now measured: a Brier or coverage number needs a corpus
 with weeks behind the cutoff. F4 stays gated; the next useful corpus is wherever this application runs long

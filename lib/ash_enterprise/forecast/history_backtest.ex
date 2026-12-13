@@ -34,6 +34,20 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   open then; each subject's rate is then fitted inside that guard over the cases
   comparable at its own age. An empty guard is therefore the baseline itself,
   smoothed. The subjects the baseline abstained on are scored for neither.
+
+  ## The same-step contender
+
+  The baseline compares an open case with every case that reached its age. This one
+  also asks that they had finished the same step last (`Cases.last_step/2`) at that
+  age, and is otherwise the baseline: the same rate, the same minimum, the same
+  score. A step is told apart by its process key and node, so a new version of a
+  definition keeps its history. Cases with no step recorded are compared with each
+  other, so over a log without steps it is the baseline itself.
+
+  Fewer past cases are alike, so it leaves more open cases unanswered. Its
+  `baseline_brier` is the baseline's over exactly the cases it did answer, and
+  `improves?` compares those two; the row's own baseline covers more cases. Its
+  `evidence` is judged on its own, thinner history.
   """
 
   alias AshEnterprise.Forecast.{Backtest, Cases, Induce, RuleScorer, RuleSpace, Runner}
@@ -76,6 +90,14 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
       rows = Enum.map(cutoffs, &row(&1, walk))
       evidence = rows |> Enum.filter(& &1.baseline.brier) |> Backtest.evidence(horizon)
 
+      step_evidence =
+        for(
+          %{cutoff: cutoff, same_step: %{brier: brier, cases: n}} <- rows,
+          brier,
+          do: %{cutoff: cutoff, cases: n}
+        )
+        |> Backtest.evidence(horizon)
+
       {:ok,
        %{
          subject_type: subject_type,
@@ -83,7 +105,11 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
          horizon_days: horizon,
          minimum_cases: minimum,
          rows: rows,
-         summary: rows |> summary() |> Map.put(:evidence, evidence)
+         summary:
+           rows
+           |> summary()
+           |> Map.put(:evidence, evidence)
+           |> put_in([:same_step, :evidence], step_evidence)
        }}
     end
   end
@@ -163,8 +189,8 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
           into: %{},
           do: {id, outcome}
 
-    score =
-      Backtest.score(answered, Map.new(labels, fn {id, part} -> {id, to_string(part)} end))
+    outcomes = Map.new(labels, fn {id, part} -> {id, to_string(part)} end)
+    score = Backtest.score(answered, outcomes)
 
     %{
       cutoff: cutoff,
@@ -176,6 +202,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
       abstained?: Map.has_key?(prediction, :abstention),
       abstention: Map.get(prediction, :abstention),
       baseline: Map.take(score, [:probability, :interval, :brier, :observed_rate, :covered?]),
+      same_step: same_step(cases, answered, outcomes, cutoff, walk),
       induced:
         induced(snapshot, Enum.map(answered, & &1["instance_id"]), labels, cases, cutoff, walk)
     }
@@ -186,6 +213,37 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
 
   defp observed_outcome(later, cutoff, walk),
     do: Cases.outcome(later, cutoff, walk.horizon, walk.observed_at)
+
+  defp same_step(cases, baseline_answered, outcomes, cutoff, walk) do
+    snapshot =
+      Runner.snapshot(cases, cutoff, walk.horizon, fn open, past, age ->
+        step(open, cutoff, walk) ==
+          step(past, DateTime.add(past.started_at, age, :microsecond), walk)
+      end)
+
+    answered = snapshot |> Runner.predict(walk.minimum) |> Runner.answered()
+    ids = MapSet.new(answered, & &1["instance_id"])
+    score = Backtest.score(answered, outcomes)
+
+    # The baseline answered every one of these: its history holds at least as many cases.
+    baseline =
+      baseline_answered
+      |> Enum.filter(&MapSet.member?(ids, &1["instance_id"]))
+      |> Backtest.score(outcomes)
+
+    %{
+      brier: score.brier,
+      baseline_brier: baseline.brier,
+      improves?: score.brier != nil and score.brier < baseline.brier,
+      cases: score.cases,
+      unanswered: length(snapshot) - length(answered)
+    }
+  end
+
+  defp step(case_item, at, walk) do
+    with {definition_id, node_id} <- Cases.last_step(case_item, at),
+         do: {Map.get(walk.definitions, definition_id, definition_id), node_id}
+  end
 
   defp induced([], _answered, _labels, _cases, _cutoff, _walk), do: refused(:no_open_subjects)
 
@@ -251,6 +309,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
   defp summary(rows) do
     answered = Enum.reject(rows, & &1.abstained?)
     induced_rows = Enum.filter(rows, &is_number(&1.induced.brier))
+    step_rows = rows |> Enum.map(& &1.same_step) |> Enum.filter(&is_number(&1.brier))
     covered = answered |> Enum.map(& &1.baseline.covered?) |> Enum.reject(&is_nil/1)
 
     %{
@@ -263,6 +322,13 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
         brier: mean(Enum.map(answered, & &1.baseline.brier)),
         coverage: mean(Enum.map(covered, &if(&1, do: 1.0, else: 0.0))),
         coverage_measured: length(covered)
+      },
+      same_step: %{
+        cutoffs: length(step_rows),
+        brier: mean(Enum.map(step_rows, & &1.brier)),
+        baseline_brier: mean(Enum.map(step_rows, & &1.baseline_brier)),
+        improves: Enum.count(step_rows, & &1.improves?),
+        unanswered: rows |> Enum.map(& &1.same_step.unanswered) |> Enum.sum()
       },
       induced: %{
         cutoffs: length(induced_rows),

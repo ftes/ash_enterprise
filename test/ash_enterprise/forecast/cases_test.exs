@@ -8,7 +8,9 @@ defmodule AshEnterprise.Forecast.CasesTest do
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
-  alias AshEnterprise.Bpmn.{Definition, Instance, ProcessEvent}
+  require Ash.Query
+
+  alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance, ProcessEvent}
   alias AshEnterprise.Forecast.{Cases, ForecastSpec, Induce, Runner}
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Repo
@@ -46,7 +48,7 @@ defmodule AshEnterprise.Forecast.CasesTest do
     on_exit(&AshEnterprise.Process.Resolver.forget_platform_tenant/0)
 
     admin = tenant!()
-    %{tenant: admin.tenant, definition: definition!(admin.tenant)}
+    %{tenant: admin.tenant, user: admin.user, definition: definition!(admin.tenant)}
   end
 
   test "only live instances count, and a missing context is not live", context do
@@ -103,6 +105,57 @@ defmodule AshEnterprise.Forecast.CasesTest do
     assert case_item.id == new.id
     assert case_item.first.id == old.id
     assert Cases.standing(case_item, now) == :still_open
+  end
+
+  test "a task a person decides is a finished step, as the engine records it", context do
+    engine = [actor: SystemActor.process(), tenant: context.tenant]
+    Definition.publish!(context.definition, engine)
+
+    instance =
+      AshBpmn.start_instance!(
+        AshEnterprise.Bpmn,
+        [
+          definition_id: context.definition.id,
+          subject_type: @subject_type,
+          subject_id: Ash.UUID.generate(),
+          execution_context: :live
+        ] ++ engine
+      )
+
+    # Waiting at the task is not having finished it.
+    now = DateTime.utc_now()
+    assert [waiting] = Cases.known_at(@subject_type, context.tenant, now)
+    assert Cases.last_step(waiting, now) == nil
+
+    [task] =
+      HumanTask
+      |> Ash.Query.filter(instance_id == ^instance.id)
+      |> Ash.read!(tenant: context.tenant, authorize?: false)
+
+    AshBpmn.complete_task!(task, outcome: "confirmed", actor: context.user)
+
+    assert [decided] = Cases.known_at(@subject_type, context.tenant, DateTime.utc_now())
+    assert {_at, {definition_id, "Review"}} = hd(decided.steps)
+    assert definition_id == context.definition.id
+    assert Cases.last_step(decided, now) == nil
+  end
+
+  test "a case keeps its steps through a restart, and knows none from after the cutoff",
+       context do
+    old = started!(context, ~D[2025-12-01])
+    event!(context, old, :node_completed, ~D[2025-12-02], "Check")
+    event!(context, old, :timer_fired, ~D[2025-12-03], "Remind")
+    new = started!(context, ~D[2025-12-06])
+    supersede!(context, old, new, ~D[2025-12-06])
+    event!(context, new, :child_completed, ~D[2025-12-08], "Verify")
+    event!(context, new, :task_completed, ~D[2026-01-11], "Sign")
+
+    assert [case_item] = known(context)
+    step = fn date -> Cases.last_step(case_item, at(date)) end
+
+    assert step.(~D[2025-12-01]) == nil
+    assert step.(~D[2025-12-07]) == {context.definition.id, "Check"}
+    assert step.(~D[2026-01-20]) == {context.definition.id, "Verify"}
   end
 
   test "a supersede recorded after the cutoff is not known at it", context do
@@ -245,9 +298,13 @@ defmodule AshEnterprise.Forecast.CasesTest do
     Repo.query!("DELETE FROM bpmn_instances WHERE id = $1", [Ecto.UUID.dump!(id)])
   end
 
-  defp event!(context, instance, kind, date) do
+  defp event!(context, instance, kind, date, node_id \\ nil) do
     ProcessEvent
-    |> Ash.Changeset.for_create(:create, %{instance_id: instance.id, kind: kind})
+    |> Ash.Changeset.for_create(:create, %{
+      instance_id: instance.id,
+      kind: kind,
+      node_id: node_id
+    })
     |> Ash.Changeset.force_change_attribute(:recorded_at, at(date))
     |> Ash.create!(tenant: context.tenant, authorize?: false)
   end

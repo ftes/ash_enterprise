@@ -18,7 +18,9 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
 
   Per cutoff it prints the open cases whose outcome is known, how many were
   excluded because the window after the cutoff has not closed yet, whether the
-  baseline abstained, its mean probability and Brier, the induced Brier, and the
+  baseline abstained, its mean probability and Brier, the Brier of the same-step
+  contender (the baseline over cases that had also finished the same step last, for
+  the open cases that has enough of them), the induced Brier, and the
   guard the induction seam recovered (`(baseline only)` when the baseline already
   was the best model, `(refused: reason)` when the history was too thin). The
   summary keeps the abstention rate, the open cases that got no probability
@@ -137,6 +139,7 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
           pad(row.abstained?),
           pad(row.baseline.probability),
           pad(row.baseline.brier),
+          pad(row.same_step.brier),
           pad(row.induced.brier),
           describe(row.induced)
         ]
@@ -150,10 +153,19 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
     Summary
       cutoffs          #{summary.cutoffs} · answered #{summary.answered} · abstention rate #{format_rate(summary.abstention_rate)} · population #{summary.population} · unanswered #{summary.unanswered}
       baseline         brier #{format_number(summary.baseline.brier)} · coverage #{format_rate(summary.baseline.coverage)} over #{summary.baseline.coverage_measured} measured cutoff(s)
+      same step        #{format_same_step(summary.same_step)}
       induced          brier #{format_number(summary.induced.brier)} over #{summary.induced.cutoffs} cutoff(s) · improves on #{summary.induced.improves} · refused at #{summary.induced.refused}
       guards           #{format_guards(summary.guards)}
       evidence         #{format_evidence(summary.evidence)}
+      same-step evidence  #{format_evidence(summary.same_step.evidence)}
     """)
+  end
+
+  defp format_same_step(same_step) do
+    "brier #{format_number(same_step.brier)} against the baseline's " <>
+      "#{format_number(same_step.baseline_brier)} on the same cases, over " <>
+      "#{same_step.cutoffs} cutoff(s) · improves on #{same_step.improves} · " <>
+      "unanswered #{same_step.unanswered}"
   end
 
   defp format_evidence(evidence) do

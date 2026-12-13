@@ -45,6 +45,13 @@ defmodule AshEnterprise.Forecast.Cases do
   A case enters that history only when its whole window has closed, however early
   it ended. Counting the quick endings as soon as they happen, and the slow ones a
   week later, would fill the recent history with quick endings.
+
+  ## How far a case has got
+
+  `last_step/2` is the step the case had most recently finished: a task a person
+  decided, an automatic step, a child process, or a message, signal or condition it
+  was waiting for. A timer is not one, because a reminder leaves the same event as a
+  wait that ran out. With parallel branches it is whichever step finished last.
   """
 
   require Ash.Query
@@ -58,7 +65,19 @@ defmodule AshEnterprise.Forecast.Cases do
     instance_cancelled: :cancelled
   }
 
-  @kinds [:instance_started, :instance_superseded | Map.keys(@endings)]
+  @standings [:instance_superseded | Map.keys(@endings)]
+
+  # `ash_bpmn` names the end of a step by what the step was.
+  @finished_steps [
+    :node_completed,
+    :task_completed,
+    :child_completed,
+    :message_received,
+    :signal_received,
+    :condition_met
+  ]
+
+  @kinds [:instance_started | @standings ++ @finished_steps]
 
   @typedoc "What was recorded about one subject type: its live instances and their events."
   @type log :: %{instances: [Instance.t()], events: [ProcessEvent.t()]}
@@ -67,16 +86,20 @@ defmodule AshEnterprise.Forecast.Cases do
 
   @typedoc """
   One case as it was known at an instant. `id` is the instance carrying it then,
-  `first` the instance it started as, and `changes` each change of standing,
-  oldest first.
+  `first` the instance it started as, `changes` each change of standing and
+  `steps` each step finished, both oldest first.
   """
   @type t :: %{
           id: Ecto.UUID.t(),
           instance_ids: [Ecto.UUID.t()],
           first: Instance.t(),
           started_at: DateTime.t(),
-          changes: [{DateTime.t(), standing()}]
+          changes: [{DateTime.t(), standing()}],
+          steps: [{DateTime.t(), step()}]
         }
+
+  @typedoc "A step of a process: the definition that declares it, and its node there."
+  @type step :: {definition_id :: Ecto.UUID.t(), node_id :: String.t()}
 
   @doc "The live cases of a subject type, from events recorded at or before `until`."
   @spec known_at(String.t(), term(), DateTime.t()) :: [t()]
@@ -125,6 +148,15 @@ defmodule AshEnterprise.Forecast.Cases do
     changes
     |> Enum.take_while(fn {at, _standing} -> not after?(at, instant) end)
     |> List.last({nil, :still_open})
+    |> elem(1)
+  end
+
+  @doc "The step a case had finished last at `instant`, or `nil` when none was recorded."
+  @spec last_step(t(), DateTime.t()) :: step() | nil
+  def last_step(%{steps: steps}, %DateTime{} = instant) do
+    steps
+    |> Enum.take_while(fn {at, _step} -> not after?(at, instant) end)
+    |> List.last({nil, nil})
     |> elem(1)
   end
 
@@ -204,15 +236,23 @@ defmodule AshEnterprise.Forecast.Cases do
     changes =
       for member <- members,
           event <- member.events,
-          event.kind != :instance_started,
+          event.kind in @standings,
           do: change(event, member.instance, started)
+
+    steps =
+      for member <- members,
+          event <- member.events,
+          event.kind in @finished_steps,
+          event.node_id != nil,
+          do: {event.recorded_at, {member.instance.definition_id, event.node_id}}
 
     %{
       id: id,
       instance_ids: members |> Enum.map(& &1.instance.id) |> Enum.sort(),
       first: first.instance,
       started_at: first.started_at,
-      changes: Enum.sort_by(changes, &elem(&1, 0), DateTime)
+      changes: Enum.sort_by(changes, &elem(&1, 0), DateTime),
+      steps: Enum.sort_by(steps, &elem(&1, 0), DateTime)
     }
   end
 
@@ -272,7 +312,7 @@ defmodule AshEnterprise.Forecast.Cases do
       ProcessEvent
       |> Ash.Query.filter(instance_id in ^ids)
       |> recorded_by(until)
-      |> Ash.Query.select([:instance_id, :kind, :recorded_at])
+      |> Ash.Query.select([:instance_id, :kind, :node_id, :recorded_at])
       |> Ash.Query.sort(recorded_at: :asc, id: :asc)
       |> Ash.read!(tenant: tenant, authorize?: false)
 
