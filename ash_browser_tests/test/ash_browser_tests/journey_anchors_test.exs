@@ -120,6 +120,16 @@ defmodule AshBrowserTests.JourneyAnchorsTest do
     assert %{"path" => "/query/page", "before" => "2", "after" => "1"} = back
   end
 
+  # The page left was reading in the test's one sandboxed connection. A read cut off while it
+  # holds that connection takes it, and the world in it, away from the page gone back to.
+  @tag browser_context_opts: Journeys.framing("en")
+  test "back from a page still reading leaves the list its rows", context do
+    manifest = run!(context, :goes_back_from_a_page_still_reading)
+
+    assert manifest.status == :passed
+    assert {"back", "gizmos.history", _restored} = manifest |> anchored() |> Enum.at(1)
+  end
+
   # Each fails at its second step, naming the reason, and the third never runs.
   for {journey, message} <- [
         lacks_a_tab:

@@ -914,9 +914,13 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
   # `forgetful` ignores the address's `q` when it mounts (going back starts
   # over), and
   # `double_surface` binds the surface twice, so its state cannot be read.
+  # `slow_read` breaks nothing: its page, once connected, reads the database for half a
+  # second in a task of its own and is busy until the answer lands, as a page that loads
+  # its data after it mounts.
   use Phoenix.LiveView
 
   alias AshBrowserTests.Fixture.Gizmo
+  alias AshBrowserTests.Fixture.Repo
 
   @page_size 2
 
@@ -931,11 +935,25 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
        anchors: Map.new(manifest.anchors, &{&1.id, &1}),
        fault: params["fault"],
        gizmos: if(connected?(socket), do: read_gizmos(), else: []),
+       reading?: params["fault"] == "slow_read",
        query: query_state(%{}),
        revealed: nil,
        opened: nil
-     )}
+     )
+     |> slow_read()}
   end
+
+  defp slow_read(%{assigns: %{fault: "slow_read"}} = socket) do
+    if connected?(socket),
+      do: start_async(socket, :slow_read, fn -> Repo.query!("SELECT pg_sleep(0.5)") end),
+      else: socket
+  end
+
+  defp slow_read(socket), do: socket
+
+  @impl true
+  def handle_async(:slow_read, {:ok, _read}, socket),
+    do: {:noreply, assign(socket, :reading?, false)}
 
   @impl true
   def handle_params(%{"id" => id}, _uri, socket),
@@ -959,7 +977,7 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
     assigns = assign(assigns, :shown, shown(assigns.gizmos, assigns.query))
 
     ~H"""
-    <main>
+    <main aria-busy={to_string(@reading?)}>
       <a2ui-surface data-surface={@manifest.surface_id} data-model={Jason.encode!(model(@shown))}>
         <h1 id="title">Gizmos</h1>
         <nav id="tabs">

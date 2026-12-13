@@ -344,6 +344,36 @@ defmodule AshBrowserTests.Fixture.AnchorJourneys do
     end
   end
 
+  # The persona presses Back on a page that is still reading: the list it goes back to
+  # reads the same rows as before, so the gizmo can still be opened from it.
+  journey :goes_back_from_a_page_still_reading do
+    version(1)
+    kind(:how_to)
+    title("Goes back from a page still reading")
+    goal("The list is as it was left.")
+    outcome("A gizmo is opened from the list.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    world(
+      bind: [alpha: {:gizmo, "Alpha"}, bravo: {:gizmo, "Bravo"}, charlie: {:gizmo, "Charlie"}]
+    )
+
+    step :start, as: :admin do
+      open(:gizmos)
+      sort("gizmos.sort.name", :desc)
+      say("Sort the gizmos.")
+    end
+
+    step :return, as: :admin do
+      open(:gizmos_slow_read)
+      back(to: :gizmos, anchor: "gizmos.history")
+      primary_action("gizmos.primary_action", on: :charlie)
+      say("Go back to the list and open a gizmo.")
+    end
+  end
+
   journey :reads_two_surfaces do
     version(1)
     kind(:how_to)

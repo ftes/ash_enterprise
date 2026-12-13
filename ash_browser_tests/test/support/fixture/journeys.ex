@@ -11,7 +11,7 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
 
   # The gizmos surface with one fault (`JourneyGizmosLive`'s `?fault=`).
   @faults ~w(no_tab hidden_sort disabled_card inert_sort inert_reveal inert_primary forgetful
-             double_surface)a
+             double_surface slow_read)a
   @faulty Enum.map(@faults, &:"gizmos_#{&1}")
 
   @doc false

@@ -2736,7 +2736,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           raise ExUnit.AssertionError,
             message: "#{what}: the persona left no list of #{inspect(to)} to go back to"
 
-      conn = Anchors.back(conn(acc))
+      # A page left while it still reads takes its read with it. In a sandboxed test that
+      # read holds the one connection every page of the test shares, and the connection goes
+      # too: the page gone back to finds no persona and no rows, and asks for a sign-in.
+      {conn, _state} = AshBrowserTests.Settle.wait!(conn(acc))
+      conn = Anchors.back(conn)
 
       back? = &(&1.href == left.href and restored(&1.value) == left.query)
 

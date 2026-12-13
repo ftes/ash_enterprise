@@ -143,8 +143,10 @@ defmodule AshBrowserTests.Anchors do
       %{"found" => 0, "href" => href} when is_nil(path) ->
         {:ok, %{href: href, value: nil}}
 
-      %{"found" => found} ->
-        {:error, "surface #{inspect(surface_id)} is bound #{found} times on the page, not once"}
+      %{"found" => found, "href" => href} ->
+        {:error,
+         "surface #{inspect(surface_id)} is bound #{found} times on the page, not once " <>
+           "(the page is at #{URI.parse(href).path})"}
 
       :navigating ->
         {:error, "the page is navigating"}
@@ -219,6 +221,10 @@ defmodule AshBrowserTests.Anchors do
   that is a new document or the same one at another address. `history.back()` run in the
   page cannot say that: the navigation it starts may destroy the page before the page has
   answered, and the call then fails although Back worked.
+
+  It leaves the page at once, as the button does. In a test whose pages share its one
+  sandboxed connection, wait for the page to settle first (`AshBrowserTests.Settle.wait!/2`):
+  a read cut off while it holds that connection takes the connection with it.
   """
   @spec back(struct()) :: struct()
   def back(conn) do

@@ -332,9 +332,10 @@ capture per context). Then, step by step, as the step's persona:
   fails the step that needed it, naming it;
 - `submit … as:` binds the record a create form wrote, which the host finds
   (`created/2`, by its audit row, say): a page shows no record's id;
-- every figure and every expectation first waits for the page to settle
-  (`Settle.wait!/2`); a page that does not settle fails the step with the state it saw,
-  and is never captured;
+- every figure, every expectation and every `back` in the browser's history first waits
+  for the page to settle (`Settle.wait!/2`); a page that does not settle fails the step
+  with the state it saw, and is never captured. `back` waits because the pages of a test
+  share one sandboxed connection, and a read cut off while it holds it ends it for them all;
 - a figure is captured under one fixed framing (`Journeys.framing/1`), masked, with its
   file and raster hashes and the highlighted row's box;
 - `expect audit: true` asks the host's `assert_audit/3` for the row each of the step's
