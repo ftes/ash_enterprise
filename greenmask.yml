@@ -37,6 +37,7 @@
 #   - AshEnterprise.SystemOne.CalibrationRun: :split_manifest — split hashes and counts over verdict ids; no record values
 #   - AshEnterprise.SystemOne.CalibrationSample: :split_manifest — split hashes and counts over verdict ids; no record values
 #   - AshEnterprise.SystemOne.InductionRefutation: :lineage — search seed, generation and candidate key digests; no record values
+#   - AshEnterprise.Induction.Verdict: :encrypted_reason — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Ingestion.SourceObject: :encrypted_raw_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Canonical.Person: :encrypted_email — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Canonical.Conversation: :encrypted_participants — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
@@ -219,6 +220,9 @@ dump:
       schema: "public"
       transformers: []
     - name: "system_one_induction_refutations"
+      schema: "public"
+      transformers: []
+    - name: "induction_verdicts"
       schema: "public"
       transformers: []
     - name: "erasure_keys"

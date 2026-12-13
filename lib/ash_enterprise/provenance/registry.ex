@@ -169,6 +169,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"gate_proposal", AshEnterprise.SystemOne.GateProposal},
     {"human_verdict", AshEnterprise.SystemOne.HumanVerdict},
     {"induction_checkpoint", AshEnterprise.SystemOne.InductionCheckpoint},
+    {"induction_rederivation", AshEnterprise.Induction.Rederivation},
     {"induction_refutation", AshEnterprise.SystemOne.InductionRefutation},
     {"judgment", AshEnterprise.SystemOne.Judgment},
     {"law_detector_outcome", AshEnterprise.SystemOne.LawDetectorOutcome},
@@ -230,6 +231,10 @@ defmodule AshEnterprise.Provenance.Registry do
      [
        AshEnterprise.Execution.Comment
      ]},
+    {"For people only: nothing that runs reads a verdict on a searched candidate (ADR 0096).",
+     [
+       AshEnterprise.Induction.Verdict
+     ]},
     {"A credential, in no tenant: nothing about it is explained to anyone.",
      [
        AshEnterprise.Accounts.ApiKey,
@@ -268,6 +273,8 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Exports.Export,
        AshEnterprise.Forecast.CaseForecast,
        AshEnterprise.Forecast.TrackRecord,
+       AshEnterprise.Induction.CandidateOutcome,
+       AshEnterprise.Induction.ReviewCase,
        AshEnterprise.Integration.Calendar.Sync,
        AshEnterprise.Integration.Gmail,
        AshEnterprise.Integration.GoogleCalendar,

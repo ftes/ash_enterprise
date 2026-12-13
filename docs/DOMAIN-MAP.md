@@ -67,7 +67,7 @@ flowchart LR
   end
   subgraph knowledge["Evidence & judgment"]
     ctx_provenance["Provenance<br/>1 resources"]
-    ctx_system-one["System One<br/>21 resources"]
+    ctx_system-one["System One<br/>25 resources"]
     ctx_credentialing["Credentialing<br/>7 resources"]
     ctx_licences["Licences<br/>1 resources"]
     ctx_signatures["Signatures<br/>5 resources"]
@@ -149,6 +149,7 @@ flowchart LR
   ctx_security -->|"9 rels"| ctx_accounts
   ctx_signatures -->|"1 rel"| ctx_accounts
   ctx_signatures -->|"2 rels"| ctx_erasure
+  ctx_system-one -->|"1 rel"| ctx_erasure
 ```
 
 <!-- domain-map:graph:end -->
@@ -772,7 +773,7 @@ Bulk export out: a tenant's data as CSV, under the same policies as every other 
 
 <!-- domain-map:context:system-one:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted, not built), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built), [ADR 40](adr/0040-record-dont-recompute.md) (accepted, not built), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted, not built), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted, not built), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted, not built), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted, not built), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built), [ADR 40](adr/0040-record-dont-recompute.md) (accepted, not built), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted, not built), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted, not built), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted, not built), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted)
 
 Declared questions, the append-only judgment ledger, banding, admitted facts, human verdicts; evidence adjudication as assertions.
 
@@ -786,11 +787,17 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | **calibration run** | One calibration record per (family, question hashes, model digest, runtime version, eval-set hash, region), whose metrics earn a band-table proposal. |
 | **fact** | The materialised-facts table: what the set evaluator, the filters and the standing queries read. |
 | **evidence assertion** | The aggregate evidence verdict one packet's adjudication produced — the admission's provenance. |
+| **candidate verdict** | A person's opinion of a candidate on a case: confirm, reject or unsure, with a reason. Nothing that decides reads it. |
+| **rederivation** | A person's recorded request to search again for one refuted candidate; its refutations stay as they are. |
 
-**Resources** — 21 introspected
+**Resources** — 25 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
+| `AshEnterprise.Induction.CandidateOutcome` | — | 0 | 0 |
+| `AshEnterprise.Induction.Rederivation` | — | 0 | 1 |
+| `AshEnterprise.Induction.ReviewCase` | — | 0 | 0 |
+| `AshEnterprise.Induction.Verdict` | — | 0 | 2 |
 | `AshEnterprise.SystemOne.BandTableCertification` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Banding` | — | 0 | 8 |
 | `AshEnterprise.SystemOne.CalibrationRun` | — | 0 | 3 |

@@ -140,3 +140,61 @@ Delete `ash_induction/` and the host adapters (`AshEnterprise.Induction.RulesSep
 capability without residue: adopted rules, mappings and band tables are ordinary human-authored artifacts whose
 lineage cites a learner — the same shape ADR 0047 already records for `AshMdm.Tuning`. The split discipline is
 independent of the kernel and survives its removal; its upstream extraction proceeds on its own row.
+
+## Amendment, 2026-12-13 — how a person reviews a finished walk
+
+A reviewer sees a filed proposal with the refutations recorded for its space (`AshEnterprise.Induction.Review`).
+This amendment adds what stands behind a proposal: the walk's cases, its candidates on each of them, the case that
+would tell the candidates apart best, what a person thinks of them, and a way to search again for a refuted one.
+There is no page yet.
+
+1. **Reads with no table.** `ReviewCase.queue` is the cases of one finished walk in the order of
+   `Induction.Disagreement`. `CandidateOutcome.matrix` is its candidates by its cases, one row per cell. Both
+   are made when they are read, from the walk's checkpoint and its corpus, for the two spaces that keep both: `laws`
+   and `gate`. Only the optimise side of the corpus is shown. The held-out side is what a measure is earned on
+   (Decision 4), so no read shows it or asks about it.
+2. **A cell holds facts.** The candidate's answer, the recorded one, and how they stand: `agrees` and
+   `contradicts` are said only of a case a person settled; an answer to an open case is `proposed`, whatever a
+   detector recorded; no answer is `unknown`. Apart from that: whether this case is recorded as refuting the
+   candidate, how the candidate's proposal stands, what was evaluated, recorded, settled and confirmed, and the
+   records it comes from. A refuted candidate stays in the matrix.
+3. **An unknown counts for nobody.** A candidate that errors or gives no answer for a case is neither right nor
+   wrong about it, and in `NextEvidence` it keeps its share of the posterior whatever the answer turns out to be. So
+   does the out-of-model share.
+4. **The next case is the open one expected to leave the least entropy** over the candidates and the out-of-model
+   share, each possible answer weighted by the posterior mass that predicts it. Ties go to the smallest case
+   reference. When there is no open case, no candidate, or no case the candidates answer differently, it says which. It
+   is advice on an uncalibrated posterior (Decision 5) and never replaces the audit sample (Decision 7).
+5. **A walk is reviewed whole or not at all.** A candidate is made of pieces of the cases, and its score, its place
+   and the entropy are worked out over every one of them. Leaving out a case the reader may not read would still
+   tell them of it. So the reader must be able to read the walk and each of its cases, through those records' own
+   policies. Otherwise every read is refused, with one sentence: the walk holds a case they may not read. Not which, not how
+   many. A walk they may not read, one of another organization and one that does not exist are all not found.
+   `InductionCheckpoint.state` holds every candidate, so it is read by the system actor only, by field policy; a
+   person still reads which walk it is, how it ended and its result digest. The audit log keeps its copy
+   behind its own grant. This is the rule of
+   [ADR 0098](0098-a-forecast-is-an-issued-projection.md)'s amendment, which can give out the cases one by one
+   because a forecast for one case is not made of the others.
+6. **A verdict is a person's opinion, and advice.** `Verdict` records confirm, reject or unsure, with a reason, on one
+   candidate and one case. It is append-only, and only a person acting as themselves can record one. No evaluation, policy, gate
+   or search reads it, and it changes no order and no status. Rejecting a proposal stays the proposal's own act
+   ([ADR 0079](0079-a-proposal-is-fenced-checked-and-remembered.md)). **A second verdict by the same person** on the
+   same candidate and case is their opinion from then on; the first stays, as what they said at the time. Verdicts of
+   different people are never added up. One is read by its author or through a grant, and only by someone who
+   may also read the walk and the case it names, so that a list or a count tells nobody of a case they cannot read. The reason is sealed
+   under its author's erasure scope.
+7. **Searching again for a refuted candidate is a person's recorded act.** `Rederivation.rederive` names one
+   candidate of a walk. It runs that walk's search again, with its seed, over the corpus as it is now, and files
+   the candidate if the search finds it and it clears the same bar. The candidate's refutations are set aside for
+   that one filing. They are not changed or removed, and the next nightly search applies them. A candidate a
+   person rejected is not filed. Whoever may create an `InductionCheckpoint` may do this, because opening a walk is
+   what it does; a role can also be granted `Rederivation` by itself, like any resource. No new kind of authority is
+   declared.
+
+**Cost.** One case a reader cannot read closes the whole walk to them. Today both corpora are granted as a
+whole, so this happens only to someone who was given single cases.
+
+**Not decided here:** the marks a page draws for these facts; and whether a set of verdicts should ever settle an
+open case, which would make them evidence and needs its own decision.
+
+**What reopens this:** a corpus whose cases are granted one by one to the people who review them.

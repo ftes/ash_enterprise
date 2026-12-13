@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:2d3485f17e3f9c50653e23c320a9fcab58e0fc66cbc369ad5d021c0fed874ec9",
-  "digest": "sha256:9c6ac454deed32e1d2fc1d4e954a057055986e5f73f0b9e768db163eed10fd2a",
+  "manifest_digest": "sha256:d5d17e81db337106ba6c930f2e04e4ff8e99d1c88b6c5178def87468edb1025d",
+  "digest": "sha256:5b41e0cf87ca2f83b390186a7b4fd99275e9ed0e1cd8d902b3acfa515e0cfb49",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6838,6 +6838,105 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.CandidateOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "matrix",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.Rederivation",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "induction_rederivations"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "rederive",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.ReviewCase",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "most_informative",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "queue",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.Verdict",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "induction_verdicts"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Ingestion.SourceObject",

@@ -186,7 +186,8 @@ replay, and the synthesis plan's S1 (refutations recorded, surfaced through the 
 kind and the ADR 0076 question route), S2 (decision tables filed as `DmnTableProposal` with the artifact gate), S3
 (laws, gate questions and the wake/sleep pass) and S4 (checkpointed research runs) built. Library learning's first
 instance mines the tenant's own solution corpus (`Induction.Mining`); resolution spaces (S5) stay deferred behind a
-named caller. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
+named caller. Amended 2026-12-13: a finished walk is reviewed whole or not at all, a person's verdict on a candidate is
+advice, and a refuted candidate is searched for again only by a person's recorded act. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
 0098 is `accepted (2026-12-12)`: its records (`ForecastSpec`/`ForecastRun`/`ForecastReview`), the baseline runner, the three-contender comparison and the earned-coverage claim discipline are built (F1–F3 of the plan; F4, roll-forward, stays gated). A forecast is an issued projection — a `ForecastSpec`/`ForecastRun`/
 `ForecastReview` triple whose run pins the as-known-at cutoff, model, runner and judgments and stores a result
 or a typed abstention; a working scenario (0080's R1 twin) rebases and is not a forecast; predictive is not

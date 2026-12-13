@@ -6,8 +6,9 @@ defmodule AshEnterprise.Induction.Refutations do
 
   Advisory search hygiene only. A refutation is written by machinery, never
   a person's rejection (ADR 0079 keeps rejection keys person-only), and an
-  excluded key suppresses nothing a person sees — a later search that wants
-  to re-derive a refuted candidate may pass the key back in and keep it.
+  excluded key suppresses nothing a person sees. A person who wants a refuted
+  candidate searched for again asks for it
+  (`AshEnterprise.Induction.Rederivation`); the refutation itself stays.
   """
 
   alias AshEnterprise.Platform.SystemActor

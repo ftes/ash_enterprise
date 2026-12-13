@@ -18,6 +18,12 @@ defmodule AshEnterprise.SystemOne.InductionCheckpoint do
   machine-updated: an update that disagreed with the walk would be a harness
   bug, and the pass bar kills the harness on exactly that.
 
+  `state` holds every candidate of the walk, and a candidate is made of pieces of
+  the recorded cases. A grant on walks says nothing about those, so no person reads
+  it and no grant opens it: `AshEnterprise.Induction.ReviewCase` and
+  `AshEnterprise.Induction.CandidateOutcome` give a walk to a reader who may read
+  every one of its cases. A person reads the rest of the row.
+
   Writes are machinery (the Oban job that ran the walk). `:audit` is never a
   status: a run stops, completes, or is still going.
   """
@@ -80,6 +86,8 @@ defmodule AshEnterprise.SystemOne.InductionCheckpoint do
     attribute :state, :map do
       allow_nil? true
       public? true
+      filterable? false
+      sortable? false
 
       description "The kernel's resumable snapshot (AshInduction.Search.resumable_state/1), plain data."
     end
@@ -132,6 +140,16 @@ defmodule AshEnterprise.SystemOne.InductionCheckpoint do
       authorize_if AshPlatform.Security.Checks.RoleGrant
       authorize_if AshPlatform.Security.Checks.SharedWithActor
       authorize_if AshPlatform.Security.Checks.HierarchyGrant
+    end
+  end
+
+  field_policies do
+    field_policy :state do
+      authorize_if AshPlatform.Security.Checks.SystemActor
+    end
+
+    field_policy :* do
+      authorize_if always()
     end
   end
 

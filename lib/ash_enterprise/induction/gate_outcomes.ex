@@ -119,15 +119,10 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   end
 
   defp case_for(row, table) do
-    raw = %{
-      "tool" => row.tool,
-      "command" => row.command_input,
-      "path" => row.path,
-      "repo_kind" => row.repo_kind && Atom.to_string(row.repo_kind)
-    }
+    raw = inputs(row)
 
     expected = %{
-      "decision" => settled_decision(row.settled),
+      "decision" => recorded_decision(row),
       "rule_id" => "mined",
       "reason" => "mined from the recorded corpus"
     }
@@ -192,15 +187,10 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   end
 
   defp measure_row(model, row) do
-    raw = %{
-      "tool" => row.tool,
-      "command" => row.command_input,
-      "path" => row.path,
-      "repo_kind" => row.repo_kind && Atom.to_string(row.repo_kind)
-    }
+    raw = inputs(row)
 
     answered = decision_of(DMN.evaluate(model, @decision, raw))
-    wanted = settled_decision(row.settled)
+    wanted = recorded_decision(row)
 
     %{
       correct: answered == wanted,
@@ -228,11 +218,24 @@ defmodule AshEnterprise.Induction.GateOutcomes do
     Splits.split_digest(Enum.map(rows, & &1.request_digest))
   end
 
-  # The settled outcome is a person's act; the table's vocabulary is the
-  # gate's. Approved means the call should have been allowed; refused
-  # means it should be denied.
-  defp settled_decision(:approved), do: "allow"
-  defp settled_decision(:refused), do: "deny"
+  @doc "The request of a recorded call, under the names a table reads it by."
+  @spec inputs(term()) :: map()
+  def inputs(row) do
+    %{
+      "tool" => row.tool,
+      "command" => row.command_input,
+      "path" => row.path,
+      "repo_kind" => row.repo_kind && Atom.to_string(row.repo_kind)
+    }
+  end
+
+  @doc """
+  What a person settled for a recorded call, in the gate's vocabulary: an approved call
+  should have been allowed, a refused one denied.
+  """
+  @spec recorded_decision(term()) :: String.t()
+  def recorded_decision(%{settled: :approved}), do: "allow"
+  def recorded_decision(%{settled: :refused}), do: "deny"
 
   @doc "The precision bar a filed proposal must clear: the pass bar's floor, not a guarantee."
   def precision_bar, do: @precision_bar

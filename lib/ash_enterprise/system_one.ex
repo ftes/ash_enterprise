@@ -88,6 +88,26 @@ defmodule AshEnterprise.SystemOne do
       define :record_induction_refutation, action: :record
       define :induction_refutations_for_space, action: :for_space, args: [:space]
     end
+
+    # What a person reviews a finished walk on (ADR 0096).
+    resource AshEnterprise.Induction.ReviewCase do
+      define :review_queue, action: :queue
+      define :most_informative_case, action: :most_informative
+    end
+
+    resource AshEnterprise.Induction.CandidateOutcome do
+      define :candidate_outcomes, action: :matrix
+    end
+
+    resource AshEnterprise.Induction.Verdict do
+      define :record_induction_verdict, action: :record
+      define :list_induction_verdicts, action: :read
+    end
+
+    resource AshEnterprise.Induction.Rederivation do
+      define :rederive_candidate, action: :rederive
+      define :get_induction_rederivation, action: :read, get_by: [:id]
+    end
   end
 
   @doc """

@@ -2,14 +2,14 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 225,
+    "resources": 229,
     "global_tables": 46,
     "egress_paths": 24,
-    "tenant_scoped": 134,
+    "tenant_scoped": 136,
     "unclassified_personal_attributes": 0,
-    "with_sealed_attributes": 20,
+    "with_sealed_attributes": 21,
     "with_secured_attributes": 1,
-    "with_sensitive_attributes": 41
+    "with_sensitive_attributes": 42
   },
   "resources": [
     {
@@ -2662,6 +2662,89 @@
       "api_type": null,
       "sensitive_attributes": [],
       "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.CandidateOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.Rederivation",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "induction_rederivations",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.ReviewCase",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.Verdict",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "induction_verdicts",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_reason"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_reason",
+          "sealing": "erasure_scope"
+        }
+      ],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },

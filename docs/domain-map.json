@@ -728,7 +728,8 @@
         46,
         47,
         48,
-        53
+        53,
+        96
       ],
       "terms": [
         {
@@ -754,6 +755,14 @@
         {
           "term": "evidence assertion",
           "definition": "The aggregate evidence verdict one packet's adjudication produced \u2014 the admission's provenance."
+        },
+        {
+          "term": "candidate verdict",
+          "definition": "A person's opinion of a candidate on a case: confirm, reject or unsure, with a reason. Nothing that decides reads it."
+        },
+        {
+          "term": "rederivation",
+          "definition": "A person's recorded request to search again for one refuted candidate; its refutations stay as they are."
         }
       ],
       "edges": [

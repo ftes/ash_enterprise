@@ -27,6 +27,13 @@ defmodule AshEnterprise.Induction.SleepWorker do
     * **The bar** — a winner that does not clear the held-out precision bar
       is not filed; the corpus stays and nothing else happens.
 
+  ## A deliberate new search
+
+  `rederive/3` is the one walk a person starts (`AshEnterprise.Induction.Rederivation`): a
+  finished walk's search again, for one refuted candidate. It files that candidate or
+  nothing. A recorded refutation does not stop it; a person's rejection, an open proposal
+  and the bar do, as on any pass.
+
   A tenant-less run fans out to `config :ash_enterprise,
   :induction_sleep_tenants` — the pass is per tenant because every corpus
   is.
@@ -53,7 +60,8 @@ defmodule AshEnterprise.Induction.SleepWorker do
     GateSpace,
     LawOutcomes,
     Refutations,
-    Research
+    Research,
+    ReviewSpace
   }
 
   alias AshEnterprise.Platform.SystemActor
@@ -120,16 +128,19 @@ defmodule AshEnterprise.Induction.SleepWorker do
     |> Enum.uniq()
   end
 
-  defp mine_law(law_id, date, max_generations, tenant) do
+  defp law_cases(law_id, tenant) do
     rows = LawOutcomes.corpus(law_id, tenant: tenant)
     splits = LawOutcomes.split_files(Enum.map(rows, & &1.file))
 
-    cases =
-      rows
-      |> Enum.filter(&(Map.fetch!(splits, &1.file) == :optimise))
-      |> Enum.map(fn row ->
-        %{line_text: row.line_text, outcome: row.outcome, file: row.file, law_id: row.law_id}
-      end)
+    rows
+    |> Enum.filter(&(Map.fetch!(splits, &1.file) == :optimise))
+    |> Enum.map(fn row ->
+      %{line_text: row.line_text, outcome: row.outcome, file: row.file, law_id: row.law_id}
+    end)
+  end
+
+  defp mine_law(law_id, date, max_generations, tenant) do
+    cases = law_cases(law_id, tenant)
 
     if pass_done?("laws", "sleep-#{date}-laws-#{law_id}", tenant) do
       # The pass for this date already walked this law to completion; a
@@ -141,16 +152,27 @@ defmodule AshEnterprise.Induction.SleepWorker do
     end
   end
 
+  defp walk_law(law_id, run_ref, seed, max_generations, tenant, cases) do
+    Research.run!(Induction.Space, [Induction.Proposers], Induction.Scorer, cases,
+      space: "laws",
+      run_ref: run_ref,
+      seed: seed,
+      max_generations: max_generations,
+      cases_digest: LawOutcomes.corpus_digest(cases),
+      tenant: tenant,
+      context: %{law_id: law_id, tier: :likely, paths: [], proposals_per_generation: 16}
+    )
+  end
+
   defp do_mine_law(law_id, date, max_generations, tenant, cases) do
     with {:ok, result} <-
-           Research.run!(Induction.Space, [Induction.Proposers], Induction.Scorer, cases,
-             space: "laws",
-             run_ref: "sleep-#{date}-laws-#{law_id}",
-             seed: seed(date, "laws", law_id),
-             max_generations: max_generations,
-             cases_digest: LawOutcomes.corpus_digest(cases),
-             tenant: tenant,
-             context: %{law_id: law_id, tier: :likely, paths: [], proposals_per_generation: 16}
+           walk_law(
+             law_id,
+             "sleep-#{date}-laws-#{law_id}",
+             seed(date, "laws", law_id),
+             max_generations,
+             tenant,
+             cases
            ),
          winner when winner != nil <- better_than_root(result) do
       held_out = LawOutcomes.held_out_measure(winner.candidate.pattern, law_id, tenant: tenant)
@@ -178,7 +200,15 @@ defmodule AshEnterprise.Induction.SleepWorker do
           %{filed: 0, suppressed: 0, under_bar: 1}
 
         true ->
-          file_law(detector, held_out, result, LawOutcomes.corpus_digest(cases), date, tenant)
+          file_law(
+            detector,
+            held_out,
+            winner,
+            result,
+            LawOutcomes.corpus_digest(cases),
+            "sleep #{date}",
+            tenant
+          )
       end
     else
       _ -> %{filed: 0, suppressed: 0, under_bar: 0}
@@ -208,14 +238,14 @@ defmodule AshEnterprise.Induction.SleepWorker do
     }
   end
 
-  defp file_law(detector, held_out, result, corpus_digest, date, tenant) do
+  defp file_law(detector, held_out, winner, result, corpus_digest, origin, tenant) do
     LawProposal
     |> Ash.Changeset.for_create(:propose, %{
       law_id: detector["law_id"],
       detector: detector,
       corpus_digest: corpus_digest,
       held_out: atomless(held_out),
-      proposer: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)} (sleep #{date})",
+      proposer: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)} (#{origin})",
       search_seed: result[:seed] || 0,
       search_stats:
         atomless(
@@ -230,9 +260,9 @@ defmodule AshEnterprise.Induction.SleepWorker do
         ),
       scores:
         atomless(%{
-          error: winner_of(result).error_score,
-          complexity: winner_of(result).complexity_score,
-          total: winner_of(result).total_score
+          error: winner.error_score,
+          complexity: winner.complexity_score,
+          total: winner.total_score
         })
     })
     |> Ash.create!(actor: SystemActor.process(), tenant: tenant)
@@ -258,35 +288,46 @@ defmodule AshEnterprise.Induction.SleepWorker do
     end
   end
 
+  defp walk_gate(root, run_ref, seed, max_generations, tenant, cases) do
+    Research.run!(
+      GateSpace,
+      [AshDecisions.Induction.Proposers],
+      AshDecisions.Induction.Scorer,
+      cases,
+      Keyword.merge(
+        [
+          space: "gate",
+          run_ref: run_ref,
+          seed: seed,
+          max_generations: max_generations,
+          cases_digest: GateOutcomes.corpus_digest(cases),
+          tenant: tenant,
+          context: %{
+            decision: "Gate",
+            model: root,
+            baseline_rule_count: AshDecisions.Induction.Space.rule_count(root, "Gate"),
+            allowed_values: GateOutcomes.allowed_values(),
+            proposals_per_generation: 8
+          }
+        ],
+        GateSnapshot.opts()
+      )
+    )
+  end
+
   defp do_mine_gate(date, max_generations, tenant) do
     with {:ok, root} <- GateOutcomes.root_model(),
          rows <- GateOutcomes.corpus(tenant: tenant),
          false <- rows == [],
          cases <- GateOutcomes.cases(rows, root),
          {:ok, result} <-
-           Research.run!(
-             GateSpace,
-             [AshDecisions.Induction.Proposers],
-             AshDecisions.Induction.Scorer,
-             cases,
-             Keyword.merge(
-               [
-                 space: "gate",
-                 run_ref: "sleep-#{date}-gate",
-                 seed: seed(date, "gate", "gate"),
-                 max_generations: max_generations,
-                 cases_digest: GateOutcomes.corpus_digest(cases),
-                 tenant: tenant,
-                 context: %{
-                   decision: "Gate",
-                   model: root,
-                   baseline_rule_count: AshDecisions.Induction.Space.rule_count(root, "Gate"),
-                   allowed_values: GateOutcomes.allowed_values(),
-                   proposals_per_generation: 8
-                 }
-               ],
-               GateSnapshot.opts()
-             )
+           walk_gate(
+             root,
+             "sleep-#{date}-gate",
+             seed(date, "gate", "gate"),
+             max_generations,
+             tenant,
+             cases
            ),
          winner when winner != nil <- better_than_root(result) do
       held_out = GateOutcomes.held_out_measure(winner.candidate, rows)
@@ -307,12 +348,12 @@ defmodule AshEnterprise.Induction.SleepWorker do
 
         true ->
           file_gate(
-            winner.candidate,
+            winner,
             held_out,
             result,
             GateOutcomes.corpus_digest(cases),
             root,
-            date,
+            "sleep #{date}",
             tenant
           )
       end
@@ -321,8 +362,8 @@ defmodule AshEnterprise.Induction.SleepWorker do
     end
   end
 
-  defp file_gate(model, held_out, result, corpus_digest, root, date, tenant) do
-    {:ok, xml} = DMN.encode_xml(model)
+  defp file_gate(winner, held_out, result, corpus_digest, root, origin, tenant) do
+    {:ok, xml} = DMN.encode_xml(winner.candidate)
 
     GateProposal
     |> Ash.Changeset.for_create(:propose, %{
@@ -330,7 +371,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
       xml: xml,
       corpus_digest: corpus_digest,
       held_out: atomless(held_out),
-      proposer: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)} (sleep #{date})",
+      proposer: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)} (#{origin})",
       search_seed: result[:seed] || 0,
       search_stats:
         atomless(
@@ -345,14 +386,144 @@ defmodule AshEnterprise.Induction.SleepWorker do
         ),
       scores:
         atomless(%{
-          error: winner_of(result).error_score,
-          complexity: winner_of(result).complexity_score,
-          total: winner_of(result).total_score
+          error: winner.error_score,
+          complexity: winner.complexity_score,
+          total: winner.total_score
         })
     })
     |> Ash.create!(actor: SystemActor.process(), tenant: tenant)
 
     %{filed: 1, suppressed: 0, under_bar: 0}
+  end
+
+  # --- one candidate, again ---
+
+  @max_generations 4
+
+  @doc """
+  Runs the search `rederivation` asks for, `reviewed` again, and files its candidate when the
+  search found it. Answers `:filed`, or why nothing was filed.
+
+  What to file is read back from the finished walk, so a retry after the walk files what it
+  found and walks no second time.
+  """
+  @spec rederive(
+          AshEnterprise.Induction.Rederivation.t(),
+          AshEnterprise.SystemOne.InductionCheckpoint.t(),
+          Ash.UUID.t()
+        ) ::
+          {:ok, :filed | :not_found | :rejected | :already_open | :under_bar} | {:error, term()}
+  def rederive(rederivation, reviewed, tenant) do
+    %{space: space, run_ref: run_ref} = rederivation
+
+    with {:ok, [%{candidate: topic} | _]} <- ReviewSpace.candidates(reviewed),
+         :ok <- walk_again(space, run_ref, reviewed, topic, tenant),
+         {:ok, %{status: :completed} = walk} <-
+           SystemOne.induction_checkpoint_for_ref(space, run_ref,
+             authorize?: false,
+             tenant: tenant
+           ),
+         {:ok, candidates} <- ReviewSpace.candidates(walk) do
+      file_again(rederivation, walk, candidates, tenant)
+    else
+      {:ok, _unfinished} -> {:error, :walk_not_completed}
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  defp walk_again(space, run_ref, reviewed, topic, tenant) do
+    generations = max(reviewed.generation, @max_generations)
+
+    if pass_done?(space, run_ref, tenant) do
+      :ok
+    else
+      with {:ok, _result} <-
+             walk_space(space, run_ref, reviewed.seed, generations, topic, tenant),
+           do: :ok
+    end
+  end
+
+  defp walk_space("laws", run_ref, seed, generations, %{law_id: law_id}, tenant),
+    do: walk_law(law_id, run_ref, seed, generations, tenant, law_cases(law_id, tenant))
+
+  defp walk_space("gate", run_ref, seed, generations, _topic, tenant) do
+    with {:ok, root} <- GateOutcomes.root_model() do
+      cases = [tenant: tenant] |> GateOutcomes.corpus() |> GateOutcomes.cases(root)
+      walk_gate(root, run_ref, seed, generations, tenant, cases)
+    end
+  end
+
+  defp file_again(%{space: space, candidate_key: key} = rederivation, walk, candidates, tenant) do
+    root = Enum.find(candidates, & &1.root?)
+
+    found =
+      Enum.find(candidates, fn candidate ->
+        candidate.key == key and not candidate.root? and
+          (root == nil or candidate.score < root.score)
+      end)
+
+    cond do
+      found == nil ->
+        {:ok, :not_found}
+
+      MapSet.member?(rejected(space, tenant), key) ->
+        {:ok, :rejected}
+
+      MapSet.member?(open_digests(space, found, tenant), key) ->
+        {:ok, :already_open}
+
+      true ->
+        winner = %{
+          candidate: found.candidate,
+          error_score: found.error_score,
+          complexity_score: found.complexity_score,
+          total_score: found.score
+        }
+
+        result = %{
+          seed: walk.seed,
+          evaluations: walk.state["evaluations"],
+          pruned: walk.state["pruned"],
+          invalid: walk.state["invalid"],
+          crashed: walk.state["crashed_count"],
+          generations_run: walk.state["generations_run"],
+          stop_reason: walk.stop_reason
+        }
+
+        file_space(space, winner, result, "rederive #{rederivation.id}", tenant)
+    end
+  end
+
+  defp open_digests("laws", %{candidate: %{law_id: law_id}}, tenant),
+    do: open_law_digests(law_id, tenant)
+
+  defp open_digests("gate", _found, tenant), do: open_gate_digests(tenant)
+
+  defp file_space("laws", %{candidate: %{law_id: law_id} = candidate} = winner, result, origin, t) do
+    held_out = LawOutcomes.held_out_measure(candidate.pattern, law_id, tenant: t)
+
+    if under_bar?(held_out) do
+      {:ok, :under_bar}
+    else
+      digest = LawOutcomes.corpus_digest(law_cases(law_id, t))
+      file_law(detector_spec(candidate, law_id), held_out, winner, result, digest, origin, t)
+      {:ok, :filed}
+    end
+  end
+
+  defp file_space("gate", winner, result, origin, tenant) do
+    rows = GateOutcomes.corpus(tenant: tenant)
+    held_out = GateOutcomes.held_out_measure(winner.candidate, rows)
+
+    with {:measured, false} <- {:measured, under_bar?(held_out)},
+         {:ok, root} <- GateOutcomes.root_model() do
+      digest = rows |> GateOutcomes.cases(root) |> GateOutcomes.corpus_digest()
+      file_gate(winner, held_out, result, digest, root, origin, tenant)
+      {:ok, :filed}
+    else
+      {:measured, true} -> {:ok, :under_bar}
+      {:error, error} -> {:error, error}
+    end
   end
 
   # --- shared seams ---
@@ -375,32 +546,28 @@ defmodule AshEnterprise.Induction.SleepWorker do
     end)
   end
 
-  defp winner_of(result), do: better_than_root(result)
-
   defp under_bar?(held_out) do
     held_out.precision == nil or held_out.precision < @precision_bar
   end
 
   # A rejected canonical key never comes back, and neither does a refuted one.
-  defp proposal_memory(space, tenant) do
-    rejected =
-      case space do
-        "laws" ->
-          LawProposal
-          |> Ash.Query.filter(status == :rejected)
-          |> Ash.Query.select([:detector_digest])
-          |> Ash.read!(tenant: tenant, authorize?: false)
-          |> MapSet.new(& &1.detector_digest)
+  defp proposal_memory(space, tenant),
+    do: MapSet.union(rejected(space, tenant), Refutations.keys(space, tenant))
 
-        "gate" ->
-          GateProposal
-          |> Ash.Query.filter(status == :rejected)
-          |> Ash.Query.select([:model_digest])
-          |> Ash.read!(tenant: tenant, authorize?: false)
-          |> MapSet.new(& &1.model_digest)
-      end
+  defp rejected("laws", tenant) do
+    LawProposal
+    |> Ash.Query.filter(status == :rejected)
+    |> Ash.Query.select([:detector_digest])
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> MapSet.new(& &1.detector_digest)
+  end
 
-    MapSet.union(rejected, Refutations.keys(space, tenant))
+  defp rejected("gate", tenant) do
+    GateProposal
+    |> Ash.Query.filter(status == :rejected)
+    |> Ash.Query.select([:model_digest])
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> MapSet.new(& &1.model_digest)
   end
 
   defp open_gate_digests(tenant) do
