@@ -47,7 +47,13 @@ defmodule AshEnterprise.Forecast.CompareTest do
     assert table.held_out == 10
 
     by_name = Map.new(table.contenders, &{&1.contender, &1})
-    assert Map.keys(by_name) |> Enum.sort() == ["baseline", "challenger", "induced"]
+
+    assert Map.keys(by_name) |> Enum.sort() == [
+             "baseline",
+             "challenger",
+             "induced",
+             "persistence"
+           ]
 
     for name <- ["baseline", "induced", "challenger"] do
       row = Map.fetch!(by_name, name)
@@ -94,6 +100,92 @@ defmodule AshEnterprise.Forecast.CompareTest do
       assert assessment.observed_coverage == 0.95
       assert Claim.label(assessment) == "95%"
     end
+  end
+
+  test "persistence is named, and a run of equal outcomes is what it predicts", %{
+    tenant: tenant,
+    definition: definition
+  } do
+    # Runs of four, spaced eight days apart, so every prior case's own
+    # seven-day window had closed by its successor's start.
+    outcomes =
+      [1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0] ++ [0, 0, 0]
+
+    start = ~D[2026-08-01]
+
+    for {label, index} <- Enum.with_index(outcomes),
+        do:
+          seed_case!(
+            tenant,
+            definition,
+            Date.add(start, index * 8),
+            0,
+            if(label == 1, do: :success, else: :failure)
+          )
+
+    assert {:ok, table} =
+             Compare.table(tenant, @subject_type,
+               cutoff: ~U[2027-01-10 00:00:00.000000Z],
+               split_at: ~U[2026-11-25 00:00:00.000000Z],
+               horizon_days: 7,
+               minimum_cases: 10
+             )
+
+    by_name = Map.new(table.contenders, &{&1.contender, &1})
+    persistence = Map.fetch!(by_name, "persistence")
+    baseline = Map.fetch!(by_name, "baseline")
+
+    assert persistence.cases == 3
+    assert persistence.abstentions == 0
+    # The last run in discovery is zeros, so every held-out zero was the
+    # previous observation too.
+    assert persistence.brier == 0.0
+    assert baseline.brier > 0.2
+    assert persistence.brier < baseline.brier
+  end
+
+  test "persistence abstains when no prior case could have been known", %{tenant: tenant} do
+    known = definition!(tenant)
+    fresh = definition!(tenant)
+
+    # The known definition carries the history the other models train on.
+    for {label, index} <- Enum.with_index([1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]),
+        do:
+          seed_case!(
+            tenant,
+            known,
+            Date.add(~D[2026-08-01], index * 8),
+            0,
+            if(label == 1, do: :success, else: :failure)
+          )
+
+    # The fresh definition's first cases are all held-out: no prior exists.
+    for index <- 0..1,
+        do:
+          seed_case!(
+            tenant,
+            fresh,
+            Date.add(~D[2026-12-03], index * 8),
+            0,
+            :success
+          )
+
+    assert {:ok, table} =
+             Compare.table(tenant, @subject_type,
+               cutoff: ~U[2027-01-10 00:00:00.000000Z],
+               split_at: ~U[2026-11-25 00:00:00.000000Z],
+               horizon_days: 7,
+               minimum_cases: 10
+             )
+
+    by_name = Map.new(table.contenders, &{&1.contender, &1})
+    persistence = Map.fetch!(by_name, "persistence")
+    baseline = Map.fetch!(by_name, "baseline")
+
+    assert persistence.cases == 2
+    # The fresh definition's first case has no prior at all; its second case's
+    # predecessor closed in time, so exactly one abstention.
+    assert persistence.abstentions == 1
   end
 
   # --- fixtures -------------------------------------------------------------

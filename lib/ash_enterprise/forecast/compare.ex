@@ -63,6 +63,15 @@ defmodule AshEnterprise.Forecast.Compare do
             contender("challenger", held_out, fn case_item ->
               {probability, key} = Challenger.predict(challenger, case_item)
               {probability, key, interval(Challenger.stratum_counts(challenger, case_item))}
+            end),
+            contender("persistence", held_out, fn case_item ->
+              case prior_case(corpus, case_item, horizon) do
+                nil ->
+                  {overall, :persistence, nil, true}
+
+                prior ->
+                  {label(prior), :persistence, nil, false}
+              end
             end)
           ]
 
@@ -84,8 +93,15 @@ defmodule AshEnterprise.Forecast.Compare do
   defp contender(name, held_out, predict) do
     rows =
       Enum.map(held_out, fn case_item ->
-        {probability, stratum, interval} = predict.(case_item)
-        %{case_item: case_item, probability: probability, stratum: stratum, interval: interval}
+        {probability, stratum, interval, abstained?} = prediction(predict.(case_item))
+
+        %{
+          case_item: case_item,
+          probability: probability,
+          stratum: stratum,
+          interval: interval,
+          abstained?: abstained?
+        }
       end)
 
     brier = mean(Enum.map(rows, &:math.pow(&1.probability - label(&1.case_item), 2)))
@@ -117,8 +133,39 @@ defmodule AshEnterprise.Forecast.Compare do
       coverage:
         if(measured == [], do: nil, else: Enum.count(measured, & &1.covered?) / length(measured)),
       width: weighted_width(measured),
-      abstentions: 0
+      abstentions: Enum.count(rows, & &1.abstained?)
     }
+  end
+
+  defp prediction({probability, stratum, interval}), do: {probability, stratum, interval, false}
+
+  defp prediction({probability, stratum, interval, abstained?}),
+    do: {probability, stratum, interval, abstained?}
+
+  # The most recent case of the same definition whose own window had closed
+  # by this case's start: a label that could actually have been known.
+  defp prior_case(corpus, case_item, horizon_days) do
+    horizon = horizon_days * 86_400
+
+    corpus
+    |> Enum.filter(fn prior ->
+      definition_key(prior) == definition_key(case_item) and
+        DateTime.compare(prior.started_at, case_item.started_at) == :lt and
+        DateTime.compare(DateTime.add(prior.started_at, horizon, :second), case_item.started_at) !=
+          :gt
+    end)
+    |> Enum.reduce(nil, fn prior, latest ->
+      if latest == nil or DateTime.compare(prior.started_at, latest.started_at) == :gt,
+        do: prior,
+        else: latest
+    end)
+  end
+
+  defp definition_key(%{triples: triples}) do
+    Enum.find_value(triples, :unknown, fn
+      {_subject, :definition_key, value} -> value
+      _ -> nil
+    end)
   end
 
   defp weighted_width([]), do: nil

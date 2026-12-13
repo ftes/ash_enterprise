@@ -91,9 +91,15 @@ fallback     := recent-history baseline
 
 - **Rolling origin.** For a set of issue dates, build the as-known-at snapshot, run every candidate, then
   attach what happened. Fit and selection use earlier information only.
-- **Three contenders per date:** (1) recent-history baseline — always shown; (2) the induced rule model;
+- **Four contenders per date:** (1) recent-history baseline — always shown; (2) the induced rule model;
   (3) the small statistical challenger (smoothed stratified rate / step-wise survival), whose job is to test
-  whether symbolic complexity buys anything.
+  whether symbolic complexity buys anything; (4) **persistence** — the previous observation of the same
+  definition, which was the missing comparator.
+- **Persistence is a contender, not a footnote.** A pilot on a real time-series corpus set the lesson:
+  forty-five guards beat a seven-window rate, and every one of them lost to the previous observation and to
+  a constant discovery rate. A baseline chosen for convenience will manufacture wins for a search, so the
+  previous observation is now in the table beside it, and a prior case only feeds a later one when its own
+  window had closed by the later case's start (no held-out label leaks backwards).
 - **Metrics:** Brier, log loss, calibration slope/intercept on the calibration split, interval coverage and
   width, abstention rate. A range without an earned coverage claim carries no percentage label.
 - **Corpora:** discovery (optimise) → calibration → test → audit, via `Splits`; one case's snapshots never
