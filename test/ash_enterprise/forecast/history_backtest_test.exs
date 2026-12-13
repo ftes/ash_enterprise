@@ -10,17 +10,19 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import ExUnit.CaptureIO, only: [capture_io: 1]
 
   require Ash.Query
 
   alias AshEnterprise.Bpmn.{Definition, Instance, ProcessEvent}
   alias AshEnterprise.Forecast.{Backtest, ForecastSpec, HistoryBacktest}
+  alias Mix.Tasks.AshEnterprise.ForecastBacktest
 
   @subject_type "AshEnterprise.Credentialing.Credential"
 
   setup do
     admin = tenant!()
-    %{tenant: admin.tenant}
+    %{tenant: admin.tenant, slug: admin.organization.unique_name}
   end
 
   test "scores each cutoff against the outcomes the instances went on to have", %{tenant: tenant} do
@@ -171,6 +173,38 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
     # A depth-0 case completes in the next week only once it is two days old, so
     # depth and age together settle every one: what is left is the smoothing.
     assert row.induced.brier < 0.01
+  end
+
+  test "the task's --json carries every guard and every refusal", %{tenant: tenant, slug: slug} do
+    log!(tenant, definition!(tenant), 0..69, fn n ->
+      if rem(n, 2) == 0,
+        do: {:instance_completed, 9, 0},
+        else: {:instance_errored, 12, 3}
+    end)
+
+    # The first cutoff has too little history, the middle ones find a guard, and at
+    # the last no case is open.
+    args = ~w(--tenant #{slug} --from 2025-11-02 --to 2026-02-01 --step-days 7 --minimum-cases 5)
+
+    output = capture_io(fn -> ForecastBacktest.run(args ++ ["--json"]) end)
+    assert %{"rows" => rows, "summary" => summary} = Jason.decode!(output)
+
+    assert hd(rows)["cutoff"] == "2025-11-02T00:00:00.000000Z"
+
+    assert hd(rows)["induced"]["guard"] == nil
+    assert hd(rows)["induced"]["refused"] == %{"reason" => "insufficient_discovery", "cases" => 0}
+
+    assert List.last(rows)["induced"]["refused"] == %{"reason" => "no_open_subjects"}
+
+    guards = for %{"induced" => %{"guard" => [_ | _] = guard}} <- rows, do: guard
+    assert [[%{"feature" => "trigger_depth", "value" => depth}] | _] = guards
+    assert depth in [0, 3]
+
+    # The summary counts the same guards, one entry each.
+    searched = for %{"induced" => %{"guard" => guard}} when is_list(guard) <- rows, do: guard
+
+    assert Map.new(summary["guards"], &{&1["guard"], &1["cutoffs"]}) ==
+             Enum.frequencies(searched)
   end
 
   test "a subject that had not started by the observation instant is pending", %{tenant: tenant} do

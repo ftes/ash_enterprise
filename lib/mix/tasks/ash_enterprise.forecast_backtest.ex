@@ -24,6 +24,13 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   summary keeps the abstention rate, the open cases that got no probability
   because too few past cases reached their age, and the coverage fraction, and `evidence` says whether the history is enough to
   report a number from at all (plan §5 F1).
+
+  `--json` prints the same report, and nothing below a warning is logged, so the
+  output can be piped. A guard is a list of
+  `{"feature": ..., "value": ...}`, all of which must hold: `[]` is the baseline
+  itself, and `null` a refusal, with `refused` giving its `reason` and, when the
+  history was too thin, the number of `cases` there were. `summary.guards` lists
+  each guard with the number of `cutoffs` that chose it.
   """
 
   use Mix.Task
@@ -32,6 +39,7 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
 
   alias AshEnterprise.Accounts.Organization
   alias AshEnterprise.Forecast.HistoryBacktest
+  alias AshEnterprise.Mix.Helpers
 
   @requirements ["app.config"]
 
@@ -40,12 +48,14 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   @impl Mix.Task
   def run(argv) do
     opts = parse!(argv)
-    boot!()
+    Helpers.boot_repo()
+    # The log shares stdout with the JSON, and dev logs every query.
+    if opts[:json], do: Logger.configure(level: :warning)
     tenant = tenant!(opts[:tenant] || "clinic-demo")
     report = report!(tenant, opts[:subject_type] || @subject_type, report_opts(opts))
 
     if opts[:json] do
-      IO.puts(Jason.encode!(report, pretty: true))
+      IO.puts(report |> for_json() |> Jason.encode!(pretty: true))
     else
       print(report)
     end
@@ -69,16 +79,6 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
     opts
   end
 
-  # Iron Law 23: a read-only diagnostic starts the data layer and its repo,
-  # not the application (whose Oban and endpoint a backtest has no business
-  # draining or binding).
-  defp boot! do
-    for app <- [:postgrex, :ecto_sql, :ash, :ash_postgres],
-        do: {:ok, _} = Application.ensure_all_started(app)
-
-    {:ok, _repo} = AshEnterprise.Repo.start_link()
-  end
-
   defp report!(tenant, subject_type, report_opts) do
     case HistoryBacktest.rolling(tenant.id, subject_type, report_opts) do
       {:ok, report} -> report
@@ -96,6 +96,32 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
       opts
     )
   end
+
+  # JSON has no tuples and only string keys, and the report holds its guards and
+  # refusals as tuples, and counts guards in a map keyed by them.
+  defp for_json(report) do
+    report
+    |> Map.update!(:rows, fn rows -> Enum.map(rows, &row_for_json/1) end)
+    |> update_in([:summary, :guards], fn guards ->
+      for {guard, count} <- guards, do: %{guard: guard_for_json(guard), cutoffs: count}
+    end)
+  end
+
+  defp row_for_json(row) do
+    Map.update!(row, :induced, fn induced ->
+      induced
+      |> Map.update!(:guard, &guard_for_json/1)
+      |> Map.replace_lazy(:refused, &refusal_for_json/1)
+    end)
+  end
+
+  defp guard_for_json(nil), do: nil
+
+  defp guard_for_json(guard),
+    do: Enum.map(guard, fn {:has, name, value} -> %{feature: name, value: value} end)
+
+  defp refusal_for_json({reason, cases}), do: %{reason: reason, cases: cases}
+  defp refusal_for_json(reason), do: %{reason: reason}
 
   defp print(report) do
     Mix.shell().info("""
