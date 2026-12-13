@@ -29,3 +29,10 @@ runs:
       with:
         otp-version: ${{ steps.pin.outputs.otp-version }}
         elixir-version: ${{ steps.pin.outputs.elixir-version }}
+
+    # erlexec, which runs the planning solver, downloads a prebuilt exec-port when it
+    # is compiled as a dependency. This has its Makefile compile ours from the source
+    # in mix.lock instead. Set here because every job that compiles uses this action;
+    # devenv.nix and the Dockerfile set it too.
+    - shell: bash
+      run: echo "REBUILD_ERLEXEC=1" >> "$GITHUB_ENV"

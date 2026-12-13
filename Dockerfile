@@ -49,6 +49,10 @@ RUN mix local.hex --force && mix local.rebar --force
 
 ENV MIX_ENV="prod"
 
+# erlexec's exec-port is compiled here, from the source in mix.lock, and not downloaded
+# prebuilt. devenv.nix and .github/actions/setup-beam set it too.
+ENV REBUILD_ERLEXEC="1"
+
 # Dependencies are copied and fetched before the application source, so an
 # application-only change reuses the cached dependency layer.
 COPY mix.exs mix.lock ./

@@ -120,6 +120,11 @@ in
     HEX_HOME = "${stateDir}/hex";
     ELAN_HOME = "${stateDir}/elan";
 
+    # erlexec, which runs the planning solver, downloads a prebuilt exec-port when it is
+    # compiled as a dependency. With this its Makefile compiles ours from the source in
+    # mix.lock. The Dockerfile and .github/actions/setup-beam set it too.
+    REBUILD_ERLEXEC = "1";
+
     # MIX_ENV is deliberately NOT set. Exporting it pins the environment for
     # every mix invocation, so `mix test` runs in :dev -- config/test.exs is
     # never loaded, the Ecto SQL Sandbox pool is never configured, and the
