@@ -516,3 +516,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "yes"
 msgstr ""
+
+#: lib/ash_enterprise/artifacts/differs/surface_spec.ex:32
+#, elixir-autogen, elixir-format
+msgid "Document pane"
+msgstr ""
+
+#: lib/ash_enterprise/artifacts/differs/surface_spec.ex:31
+#, elixir-autogen, elixir-format
+msgid "Layout"
+msgstr ""

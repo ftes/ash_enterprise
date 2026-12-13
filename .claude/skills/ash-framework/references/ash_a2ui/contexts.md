@@ -252,7 +252,142 @@ end
   writes the steps as nested lists.
 - A surface with a `receipt` button has receipts over exactly one context.
 
+## The newest lines of a log: `component :log_tail`
+
+```elixir
+component :log_tail, :output do
+  label "Output"
+  source MyApp.RunLog     # AshA2ui.LogTail.Source
+  context :run            # optional: the log of what is selected there
+  limit 500               # the most lines kept, 500 without it
+  follow true             # the default; false opens the log at its first line
+end
+```
+
+- The source answers `tail/2` with `{:ok, %{lines:, cursor:}}`, the lines
+  oldest first, each `%{text:}` with an optional `at`, `level` and `source`.
+  It gets `%{name:, surface_id:, contexts:}` and `[actor:, tenant:, as_of:,
+  locale:, limit:, cursor:]`. Read as that actor and tenant: the context's
+  value came from a browser.
+- With a `cursor` the next read asks only for what is after it. A source that
+  answers `cursor: nil` is read whole each time.
+- `topic/2` names a `Phoenix.PubSub` topic, or `nil` for a finished log. After
+  writing lines, call `AshA2ui.LogTail.broadcast(MyApp.PubSub, topic)`. Put no
+  line in a message: what it holds is never drawn. The LiveView asks `tail/2`.
+- The surface must be drawn by `AshA2ui.LiveRenderer` with `pubsub: [module:
+  MyApp.PubSub]`. Without it the compiler warns, and the log says that it is
+  not live. The log's topic does not go into `topics:`: that would refresh the
+  whole surface for each line.
+- New lines go to `/log_tail/<name>` and nowhere else.
+- Answer `{:error, reason}` when the log cannot be read. The component says
+  so, and keeps the lines it had. `{:ok, %{lines: []}}` says the log is empty.
+- The admin catalog draws a `logTail`. The basic catalog draws the lines as
+  one block of preformatted text, and does not scroll by itself.
+
+## Entries with entries below them: `component :tree`
+
+```elixir
+context :part do
+  resource MyApp.Parts.Part
+  picker false
+end
+
+component :tree, :parts do
+  label "Parts"
+  source MyApp.PartsTree   # AshA2ui.Tree.Source
+  context :part            # choosing an entry selects it here
+end
+```
+
+- `roots(opts)` answers with the entries at the top and `children(node, opts)`
+  with those below one, as `%{id:, label:}` with an optional `badge: %{text:,
+  tone:}`, `assurance: 0..5`, `meta: %{"Label" => "text"}`, `selectable: true`,
+  `stale?: true` and `href:`. `opts` is `[actor:, tenant:, as_of:, locale:]`. Read as
+  that actor and tenant.
+- `children/2` is called when an entry is opened, and again for every open entry
+  on a refresh. `[]` means that there is nothing below. When it could not be
+  read answer `{:error, reason}`, or let it raise: the entry says so and offers
+  to try again.
+- An `id` is the id of the record the context selects. Only an entry with
+  `selectable: true` can be chosen. It is used once below one parent: a second
+  entry with the same id is drawn, and can be neither opened nor chosen.
+- An entry that is also above itself, the 501st entry of a branch and the 33rd
+  level (the 7th on the basic catalog) are not drawn. The tree says so.
+- `AshA2ui.LiveRenderer` keeps what is open on a refresh. With a transport of
+  your own pass `tree_state: %{"<name>" => open}`, the `open` of the last state.
+- The admin catalog draws a `treeView` with the keyboard of a WAI-ARIA tree. The
+  basic catalog draws lists in lists.
+
+## Two sides line by line: `component :diff`
+
+```elixir
+component :diff, :comparison do
+  label "What changes"
+  source MyApp.ChangeDiff   # AshA2ui.Diff.Source
+  context :change           # what is selected here is compared
+end
+```
+
+- The source answers `load(id, opts)` with `{:ok, %{title:, left: %{label:, href:},
+  right: %{label:, href:}, hunks: [%{header:, lines: [line]}], fingerprint:}}`.
+  `opts` is `[actor:, tenant:, as_of:, locale:]`. The id came from a browser: read as
+  that actor.
+- A line is `%{kind:, left:, right:}`. `:context` is on both sides and the same,
+  `:added` on the right only, `:removed` on the left only. A changed line is one of each.
+- A line that could not be compared is `:unknown`, with what is known of either
+  side. Do not leave it out: fewer lines read as fewer differences.
+- `receipt:` on a line is an address for the surface's `:receipt` component, and puts a
+  button beside the line.
+- `fingerprint` changes when what is compared does, and not otherwise: a hash of both
+  sides or their version numbers. A time would say "changed" on every refresh.
+- `{:error, words}` is drawn as written. Anything that raises is only said to have
+  failed.
+- At most 2000 lines, and 2000 characters of a line, are drawn. The page says so, and
+  counts them all.
+- The admin catalog draws a `diffView`, side by side or one below the other. The basic
+  catalog draws the lines of one side, then of the other.
+
+## Things and what connects them: `component :graph`
+
+```elixir
+component :graph, :lineage do
+  label "What feeds what"
+  source MyApp.JobGraph   # AshA2ui.Graph.Source
+  context :job            # choosing a node selects it here
+end
+```
+
+- The source answers `graph(context, opts)` with `{:ok, %{nodes: [node], edges: [edge]}}`.
+  `opts` is `[actor:, tenant:, as_of:, locale:]`: read as that actor. It is asked again
+  when a context changes; the same answer leaves the drawing where it is.
+- A node is `%{id:, label:}` with `kind:`, `tone:`, `assurance:` (0 to 5), `href:` and
+  `unresolved:`. **A label names a thing and carries no data value.**
+- An edge is `%{from:, to:, observed:}` with `kind:` and `label:`. `observed: true` is
+  something that was seen to happen, `false` something that is only declared. The two are
+  drawn apart and said in words.
+- `kind: :contains` is containment. The nodes are placed by it, and nested by it in the
+  outline.
+- What could not be found out is part of the answer: `unresolved: true`, or an edge to an
+  id that no node has. Such nodes are drawn in a group of their own. Do not filter them.
+- At most 500 nodes and 1000 connections are drawn, and the page says what is left out.
+  Answer with the part that matters for what is selected rather than with everything.
+- The admin catalog draws a `graphView`, with the outline beside it, and past 45
+  connections offers a table. Pass `loadGraph` to `createAshAdminCatalog` (see the
+  contexts and details topic); without it the outline is there alone. The basic catalog
+  draws the outline.
+
 ## Avoid list
+
+- ❌ A graph that leaves out what it could not resolve, or an edge with `observed: true`
+  that was read from a declaration.
+- ❌ A comparison that answers `hunks: []` when a side could not be read: the page
+  says that there are no differences.
+
+- ❌ A tree source that answers `[]` when the read failed: the reader is told
+  that there is nothing below the entry.
+
+- ❌ A log source that answers `{:ok, %{lines: [], cursor: nil}}` when the read
+  failed: the reader is told that nothing was logged.
 
 - ❌ A receipt source that leaves out the steps it could not read, or answers
   `{:ok, receipt}` with no steps for "not found". Say it with a `gap`, or

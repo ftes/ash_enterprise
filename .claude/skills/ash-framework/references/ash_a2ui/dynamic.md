@@ -21,7 +21,7 @@ end
   surface's resource, every context resource, every related table's
   `resource` and every `sections` source. Keep it to resources an operator
   may reasonably see end-to-end.
-- Other `resolve/2` options: `:surface_id` and `:via_allowlist` — the modules a spec's `via`-delegated row
+- Other `resolve/2` options: `:surface_id`, `:sources` (below) and `:via_allowlist` — the modules a spec's `via`-delegated row
   actions may dispatch to. It defaults to none, so a spec carrying `via` is
   rejected unless the host passes it; like `:allowlist`, it is host
   configuration.
@@ -40,8 +40,15 @@ end
   required `"query"`), and boards (`"display": "board"` with a
   `row_layout` and source-less `"sections"`: `scope_by`, `values`,
   `labels`, `swimlanes_by`, `swimlane_values`, `swimlane_labels`,
-  `swimlane_tones`). It has no vocabulary for inline editing, file export,
-  wizard steps or bulk actions.
+  `swimlane_tones`). Timelines (`"display": "timeline"` with
+  `"date_field"`) and matrices (`"matrix"` with `"row_field"`,
+  `"column_field"`, `"cell_field"`), a top-level `"layout"` (`"name"` and
+  `"columns"`, the rules of the DSL's) and a `"document_pane"`. It has no
+  vocabulary for inline editing, file export, wizard steps,
+  bulk actions, diagrams, page headers, section navigation, save bars, a
+  board's `counts_source` or `refreshes` of single lanes.
+- **Every key is drawn or refused**, with its path: a misspelt one at any
+  depth, and one that another kind of component draws (`"query"` on a form).
 - A composed board follows the DSL board rules plus four of its own:
   - no `source`;
   - attribute names and label/tone keys are existing-atom lookups;
@@ -66,9 +73,52 @@ end
   `AshA2ui.Dynamic.Error.messages(errors)` as the tool error result so the
   agent can self-correct.
 
+## Sources
+
+Charts, reports, trees, graphs, diffs, log tails, tapes and receipts read
+something of the host. The host offers each under a name; a spec gives the
+name (`"source": "lineage"`).
+
+```elixir
+sources = %{
+  "lineage" => MyApp.Jobs.GraphSource,
+  "cash" => {MyApp.Account, :balance_by_week, fields: [:week, :balance]},
+  "forecast" => {MyApp.Account, :projected_balance, fields: [:week, :balance], simulated: true}
+}
+
+AshA2ui.Dynamic.resolve(spec, allowlist: allowlist, sources: sources)
+```
+
+- Offer nothing and a spec has none of these components. Pass the same map
+  to `spec_schema/2`, `deserialize/2`, `to_dsl_source/2` and
+  `Importer.import/2`.
+- `fields` lists the keys of the action's rows that a spec may show. Leave out
+  what a reader should not be shown: an action's rows have no field policies.
+- A spec may ask for the action's **public** arguments only. Mark one that is
+  the host's to fill `public?: false`.
+- Say `simulated: true` or `synthetic: true` in the offer when the rows are: the
+  chart then carries the label. A spec cannot say or unsay it, nor choose an
+  `action` or a `world`.
+- A module source gets the actor, the tenant and the world and decides what
+  they may see.
+
+## Recipes
+
+A spec may name an arrangement instead of writing the surface:
+`{"recipe": "review", "bindings": {...}}`, and nothing else beside the two.
+
+- The host offers recipes: `config :ash_a2ui, :recipes, [AshA2ui.Dynamic.Recipes.Review]`.
+  `Review`, `Directory` and `Compare` are shipped; none is offered by default.
+- Write one with `@behaviour AshA2ui.Dynamic.Recipe`. `expand` gets untrusted bindings: match
+  on what it needs and return `{:error, message}` for the rest. Never read data in it.
+- Its spec is validated like any other, and it cannot name a recipe.
+- `surface.spec` is what the recipe made; `surface.recipe` says which recipe.
+- To evaluate composed surfaces: the schema, `resolve/2`, then `AshA2ui.Dynamic.Judge`, which
+  the host configures. `{:not_judged, reason}` is not a pass.
+
 ## LLM integration
 
-- Hand `AshA2ui.Dynamic.spec_schema(allowlist)` to the LLM as the tool
+- Hand `AshA2ui.Dynamic.spec_schema(allowlist, sources: sources)` to the LLM as the tool
   parameter schema — it constrains resource names to the allowlist and
   documents every knob.
 - Embed `AshA2ui.Dynamic.describe_resources(allowlist)` (fields, enum
@@ -88,7 +138,8 @@ end
 - `build_surface/2` / `build_data_model/2` / `handle_action/3` take the
   standard `:actor` / `:tenant` / `:authorize?` options; authorization is
   actor-based with `authorize?: true` by default, exactly as on declared
-  surfaces.
+  surfaces. On a page that shows worlds give all three its `:world`
+  (`AshA2ui.World`): without it they show and change the live records.
 
 ## The spec lifecycle (persist / diff / promote)
 
@@ -113,9 +164,9 @@ end
 - `AshA2ui.Dynamic.Importer.import/1` turns a declared surface (a resource or
   `AshA2ui.Standalone` module) into the equivalent spec. It returns
   `{:ok, spec, rejections}`: every declared feature the spec cannot carry
-  (inline editing, export, wizard steps, bulk actions,
-  `surface_id`, `record_label`) is a visible rejection with
-  a reason, never a silent drop. Contexts, related tables and links import
+  (inline editing, export, wizard steps, bulk actions, a page header, a
+  diagram, `surface_id`, a source that is not among `sources:`) is a visible
+  rejection with a reason, never a silent drop. Contexts, related tables and links import
   as spec vocabulary. Show the rejections to whoever edits the spec.
 - `AshA2ui.Web.ComposerLive` (`use AshA2ui.Web.ComposerLive, surfaces: [...]`)
   is the self-hosted editor over that pipeline: import, edit, resolve on
@@ -137,6 +188,8 @@ end
   a dynamic surface on a policy-less resource is not access control.
 - ❌ Using dynamic specs for surfaces a human authors — write the DSL and
   get compile-time diagnostics instead.
+- ❌ Offering an action as a source when its rows are simulated or made up
+  without saying so.
 - ❌ `via` in specs without the host's `:via_allowlist` — delegates run host
   code, so the callable modules are resolve-time host configuration (the
   parser still rejects modules/functions that do not exist).

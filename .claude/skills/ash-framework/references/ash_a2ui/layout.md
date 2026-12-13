@@ -363,8 +363,9 @@ topics for the full contracts.
   and drop out of the default `meta`. `display :rows` without a
   `row_layout` does not compile.
 - Admin catalog 1.12: the dataGrid carries `"layout": "rows"` and those
-  columns `"placement": "trailing" | "expand"`. A renderer that draws list
-  rows uses them; one that ignores them draws the grid with every column.
+  columns `"placement": "trailing" | "expand"`. The stock renderer draws the
+  rows, the columns that sort as buttons above them, since there is no header;
+  a host's own that ignores the layout draws the grid with every column.
   The basic card has no trailing slot or disclosure: both join its
   metadata grid.
 - Lines that belong to something (an order's items per warehouse) group
@@ -396,7 +397,9 @@ topics for the full contracts.
 - `group_subtitle` and `group_icon` need a `group_by`; both fields must be
   the table's and drop out of the default `meta`. Admin catalog 1.14: their
   columns carry `"placement": "group" | "groupSubtitle"` and the dataGrid
-  `groupIcon`; the basic card shows them in its metadata grid.
+  `groupIcon`; the basic card shows them in its metadata grid. The stock
+  renderer knows `"home"` and the column icons (`AshA2ui.Column.icons/0`);
+  another name draws no icon there.
 
 ## Cards (`display :cards`)
 
@@ -1355,6 +1358,15 @@ topics for the full contracts.
   of the board: 3 stages x 5 swimlanes is 30 reads per transition. `limit`
   caps the cells (default 50); narrow `values` / `swimlane_values` before
   raising it.
+- On a large board, count every cell in one call with `counts_source
+  MyApp.TaskCounts` in `sections` (`AshA2ui.Board.Counts`; the table needs a
+  `query`). The module must count as the `:actor` and `:tenant` it is given,
+  through `:read_action`: a count reveals rows. Leave a cell out, or raise,
+  when its count is not known: it reads "Not known", never 0. Do not return 0
+  for it.
+- Name the lanes an action touches: `refreshes board: [:open, :claimed]` reads
+  those lanes only and keeps the row and column totals true. For changes made
+  elsewhere, `pubsub: [cell_topics: ...]` (liveview rules) re-reads one cell.
 - `swimlanes_by` needs `display :board` and no `source`; its values, labels
   and tones keys must be enumerated values, tones must be from the
   vocabulary, `swimlane_values` may not be empty, no two swimlanes (or
@@ -1482,7 +1494,7 @@ topics for the full contracts.
   ```
 
 - Columns hold existing `:table` / `:detail` / `:report` / `:chart` /
-  `:tape` / `:receipt` components by name and contexts by name; nothing new renders inside them. Exactly one
+  `:tape` / `:receipt` / `:log_tail` / `:tree` / `:diff` / `:graph` components by name and contexts by name; nothing new renders inside them. Exactly one
   column is `expanded`; columns are never equal (`weight` / `min` are the
   track). Two or three columns; a component in two columns, an unknown
   component or context, an expanded collapsing column, or a layout beside
@@ -1511,5 +1523,5 @@ topics for the full contracts.
 - A `select_context` table marks the row whose record is open
   (`aria-current="true"` and the row-active background) — never mark it
   yourself.
-- `AshA2ui.Dynamic` plans cannot declare a layout — the importer rejects
-  it visibly; keep composed surfaces declared.
+- An `AshA2ui.Dynamic` spec takes `"layout": {"name", "columns": [...]}`
+  under the same rules.

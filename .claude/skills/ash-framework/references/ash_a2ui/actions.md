@@ -218,6 +218,10 @@ surfaces, declare which tables an action's success rewrites:
 action :approve do
   refreshes [:new_items]    # only /records/new_items (+ /query/new_items)
 end
+
+action :claim do
+  refreshes board: [:open, :claimed]    # only these lanes of a board
+end
 ```
 
 Use it when a row action logically belongs to one section — refreshing

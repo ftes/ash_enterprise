@@ -1806,6 +1806,10 @@ _An Ash extension that generates A2UI (Agent to UI) 1.0 payloads from Ash resour
 ## ash_a2ui:time-travel usage
 [ash_a2ui:time-travel usage rules](deps/ash_a2ui/usage-rules/time-travel.md)
 <!-- ash_a2ui:time-travel-end -->
+<!-- ash_a2ui:worlds-start -->
+## ash_a2ui:worlds usage
+[ash_a2ui:worlds usage rules](deps/ash_a2ui/usage-rules/worlds.md)
+<!-- ash_a2ui:worlds-end -->
 <!-- ash_a2ui:zero-jank-start -->
 ## ash_a2ui:zero-jank usage
 [ash_a2ui:zero-jank usage rules](deps/ash_a2ui/usage-rules/zero-jank.md)

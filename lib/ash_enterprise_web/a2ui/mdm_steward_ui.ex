@@ -70,9 +70,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     component :table do
       # A narrow column beside its record: the grid stays a grid (ADR 0091,
-      # display :compact) — one-line rows, the leading columns that fit.
+      # display :compact) — one-line rows, the leading columns that fit. The
+      # name keeps 10rem, which leaves room for one or two more at most, so the
+      # score comes first: it is short, and its receipt opens from here. The
+      # evidence column names and links the golden record.
       display :compact
-      fields [:staged_label, :golden_label, :score, :waiting_since]
+      fields [:staged_label, :score, :golden_label, :waiting_since]
       read_action :review_queue
       query :queue
       # Bulk removed so the queue renders the table contract's dataGrid: a
@@ -85,7 +88,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
       row_layout do
         title :staged_label
-        meta [:golden_label, :score, :waiting_since]
+        meta [:score, :golden_label, :waiting_since]
         columns 2
       end
     end

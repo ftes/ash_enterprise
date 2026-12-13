@@ -48,6 +48,7 @@ metadata:
 - [reports](references/ash_a2ui/reports.md)
 - [shell](references/ash_a2ui/shell.md)
 - [time-travel](references/ash_a2ui/time-travel.md)
+- [worlds](references/ash_a2ui/worlds.md)
 - [zero-jank](references/ash_a2ui/zero-jank.md)
 
 ### ash_acceptance

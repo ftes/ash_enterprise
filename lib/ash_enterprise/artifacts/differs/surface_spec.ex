@@ -27,7 +27,9 @@ defmodule AshEnterprise.Artifacts.Differs.SurfaceSpec do
       context: dgettext_noop("artifacts", "Contexts"),
       column: dgettext_noop("artifacts", "Columns"),
       group: dgettext_noop("artifacts", "Groups"),
-      nested_form: dgettext_noop("artifacts", "Nested forms")
+      nested_form: dgettext_noop("artifacts", "Nested forms"),
+      layout: dgettext_noop("artifacts", "Layout"),
+      document_pane: dgettext_noop("artifacts", "Document pane")
     ]
   end
 

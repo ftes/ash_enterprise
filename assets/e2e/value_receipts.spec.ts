@@ -23,9 +23,12 @@ const steward = (page: Page) => signIn(page, {email: STEWARD, password: demoPass
 const buttons = (page: Page) => page.getByRole("button", {name: /^Receipt for /})
 const receipt = (page: Page) => page.getByRole("dialog", {name: "Where this came from"})
 
-// The queue's one candidate names the golden record it may duplicate, and links to it.
-async function openGolden(page: Page) {
+// The queue's one candidate names the golden record it may duplicate, and links to it: on
+// its card on a phone, and on a wide screen, where the queue is a narrow compact table that
+// keeps only the columns that fit, in the evidence beside it once it is selected.
+async function openGolden(page: Page, {select}: {select: boolean}) {
   await page.goto("/app/mdm")
+  if (select) await page.getByRole("button", {name: "Select candidate"}).first().click()
   await page.locator('a[href^="/app/r/mdm_golden/"]:visible').first().click()
   await page.waitForURL(/\/app\/mdm\/golden\?/)
 }
@@ -34,7 +37,7 @@ const address = (page: Page) => new URL(page.url()).searchParams.get("ctx[receip
 
 test("the keyboard opens a receipt, and Escape gives the focus back", async ({page}) => {
   await steward(page)
-  await openGolden(page)
+  await openGolden(page, {select: true})
 
   const button = page.getByRole("button", {name: "Receipt for Name"})
   await button.focus()
@@ -88,7 +91,7 @@ test.describe("at 390 px", () => {
 
   test("a receipt opens from the keyboard and fits the screen", async ({page}) => {
     await steward(page)
-    await openGolden(page)
+    await openGolden(page, {select: false})
 
     const button = page.getByRole("button", {name: "Receipt for Name"})
     await button.focus()

@@ -516,3 +516,15 @@ msgstr "version %{version}"
 #, elixir-autogen, elixir-format
 msgid "yes"
 msgstr "oui"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise/artifacts/differs/surface_spec.ex:32
+#, elixir-autogen, elixir-format
+msgid "Document pane"
+msgstr "Volet de document"
+
+# review: machine claude-opus-5-5 2026-12-13
+#: lib/ash_enterprise/artifacts/differs/surface_spec.ex:31
+#, elixir-autogen, elixir-format
+msgid "Layout"
+msgstr "Disposition"

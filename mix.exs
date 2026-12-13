@@ -455,12 +455,12 @@ defmodule AshEnterprise.MixProject do
       # projector engine) arrives transitively through `ash_compliance` and is
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
-      # Pinned by ref — publish to Hex, then bump. The ref is the head of the branch
-      # that adds `AshCompliance.ReadScope`, which `AshEnterprise.Compliance.ReadScope`
-      # answers (lukegalea/ash_compliance#63, not merged yet): move it to the merge commit.
+      # Pinned by ref — publish to Hex, then bump. The ref is the merge of
+      # lukegalea/ash_compliance#63, which adds `AshCompliance.ReadScope`, the question
+      # `AshEnterprise.Compliance.ReadScope` answers.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "ffdaa624775017b6e44c519d5df59e1b6cef29c5",
+       ref: "28a44176f7230ef8b87e88351df9a20fec0e8fe3",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
@@ -546,16 +546,15 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the head of the branch that adds `pause` and `resume` to the
-      # run fragment (lukegalea/ash_agent#67, not merged yet), which is the commit
-      # with the host run facets (`config :ash_agent, :open_lineage_run_facets`)
-      # plus that branch; `mix.lock` records it.
+      # `ref:` pins the merge of lukegalea/ash_agent#67, which adds `pause` and
+      # `resume` to the run fragment. It also has the host run facets
+      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
       # `override: true` because `ash_ontology` also requires `ash_agent`
       # unpinned, and a full re-resolve (a new dependency, say) refuses the
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "4498f028331c068c36a15202dbce364c370bb496",
+       ref: "a0da10543a74313894724e00770faa5f12eba561",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------

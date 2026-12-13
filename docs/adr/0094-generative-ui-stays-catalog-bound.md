@@ -6,6 +6,16 @@
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (consequential acts are governed invocations),
   [ADR 0057](0057-actions-declare-their-effects.md) (actions declare their effects),
   [ADR 0070](0070-upstream-first-placement.md) (upstream-first placement)
+- **Amendment 2026-12-13 (layouts, sources, recipes):** this replaces the second point of the decision. A spec may
+  have a `layout` (with rows), a `document_pane`, and the components `chart`, `report`, `tree`, `graph`, `diff`,
+  `log_tail`, `tape` and `receipt`. What such a component reads is a name the host offers (`sources:`). A spec never
+  names a module or an action. Whether rows are simulated or synthetic is part of the host's offer: a spec cannot say
+  it, or name a world. Every key is drawn, or refused by its path, and a spec is bounded in size. A host may offer
+  recipes (`config :ash_a2ui, :recipes`), arrangements a person wrote, which a spec names with its bindings; what a
+  recipe makes goes through the same verifiers. The ladder is the JSON Schema, then `resolve/2`, then a judge the host
+  configures (`config :ash_a2ui, :judge`); a missing or failing judge is "not judged", never a pass. This application
+  offers no source, no recipe and no judge yet, so a composed spec can have a layout and none of those components.
+  Needs `ash_a2ui` admin catalog 3.58.0.
 
 ## Context
 

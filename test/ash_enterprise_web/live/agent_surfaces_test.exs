@@ -283,6 +283,25 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
                )
     end
 
+    # The vocabulary has charts, reports and the rest, each over a source the host offers
+    # by name (ADR 0094). This application offers none.
+    test "a component that needs a source is refused, as none is offered" do
+      for kind <- ["chart", "report", "tree", "graph", "diff", "log_tail", "tape", "receipt"] do
+        assert {:error, [_ | _]} =
+                 AshA2ui.Dynamic.resolve(
+                   %{
+                     "resource" => "legacy_user",
+                     "components" => [
+                       %{"kind" => "table", "fields" => ["login"]},
+                       %{"kind" => kind, "name" => "shown", "source" => "logins"}
+                     ]
+                   },
+                   allowlist: Surfaces.dynamic_allowlist()
+                 ),
+               kind
+      end
+    end
+
     test "it builds rows under the viewer's actor", ctx do
       admin =
         ActorContext.attach(

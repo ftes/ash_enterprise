@@ -38,6 +38,10 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
     }
   end
 
+  test "the package asks this application whose rows an actor reads" do
+    assert AshCompliance.ReadScope.configured() == AshEnterprise.Compliance.ReadScope
+  end
+
   defp tenant do
     n = System.unique_integer([:positive])
 
