@@ -2124,7 +2124,7 @@ msgstr "Une exécution d’agent est en pause"
 msgid "A workspace is not something a page can be read in."
 msgstr "Une page ne peut pas être lue dans un espace de travail."
 
-#: lib/ash_enterprise_web/world_address.ex:83
+#: lib/ash_enterprise_web/world_address.ex:20
 #, elixir-autogen, elixir-format
 msgid "No records are shown"
 msgstr "Aucun enregistrement n'est affiché"
@@ -2134,7 +2134,7 @@ msgstr "Aucun enregistrement n'est affiché"
 msgid "Planning review"
 msgstr "Revue de planification"
 
-#: lib/ash_enterprise_web/world_address.ex:90
+#: lib/ash_enterprise_web/world_address.ex:27
 #, elixir-autogen, elixir-format
 msgid "Show the live records"
 msgstr "Afficher les enregistrements réels"
@@ -2155,7 +2155,7 @@ msgstr "L'adresse ne désigne pas de scénario."
 msgid "The plans proposed for your week, what applying one would write, and your what-if scenarios."
 msgstr "Les plans proposés pour votre semaine, ce que l'application de l'un d'eux écrirait, et vos scénarios hypothétiques."
 
-#: lib/ash_enterprise_web/world_address.ex:85
+#: lib/ash_enterprise_web/world_address.ex:22
 #, elixir-autogen, elixir-format
 msgid "This page only shows the live records, and its address asks for those of a scenario."
 msgstr "Cette page n'affiche que les enregistrements réels, et son adresse demande ceux d'un scénario."

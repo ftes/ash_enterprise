@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
   Read-only over structural fields. The sealed `assignments` are never listed;
   the unresolved obligations are ids and reason codes only. A candidate's
   detail names its run, and the run's preparation and solve axes, optimality,
-  world read from the run's own detail context, and `complete?` from the table of runs.
+  world and `complete?` read from the run's own detail context.
 
   Every button runs the candidate's `human_only` update (`:approve`,
   `:reject`, `:apply`) as the clicking person, under their own grants: neither
@@ -114,11 +114,10 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
     component :detail, :run_detail do
       context :run
 
-      # GAP: a detail of a field ending in `?` (lukegalea/ash_a2ui#273). `complete?` is in the
-      # table of runs; here it would stop the whole page from being drawn.
       fields [
         :preparation_status,
         :solve_status,
+        :complete?,
         :optimality,
         :world,
         :scenario_ref,

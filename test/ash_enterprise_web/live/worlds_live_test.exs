@@ -145,8 +145,21 @@ defmodule AshEnterpriseWeb.WorldsLiveTest do
   test "a navigation that makes no request is refused too", ctx do
     {:ok, view, _html} = live(ctx.conn, "/app/users")
 
-    assert {:error, {:redirect, %{to: "/app?world=plan%3Awinter"}}} =
-             live_redirect(view, to: "/app/teams?world=plan:winter")
+    # The browser asks for that address, and the request is answered as above.
+    to = "/app/teams?world=plan:winter"
+    assert {:error, {:redirect, %{to: ^to}}} = live_redirect(view, to: to)
+  end
+
+  # A page with no hook would show live records to a navigation that makes no request.
+  test "every live session with a surface door refuses worlds" do
+    hooks =
+      for %{metadata: %{phoenix_live_view: {view, _action, _opts, session}}} <-
+            Router.__routes__(),
+          do: {view, Enum.map(session.extra[:on_mount] || [], &elem(&1.id, 0))}
+
+    doors = Enum.filter(hooks, fn {_view, ids} -> AshEnterpriseWeb.SurfaceDoor in ids end)
+    assert length(doors) > 80
+    assert for({view, ids} <- doors, AshA2ui.World.Plug not in ids, do: view) == []
   end
 
   defp component_ids(%{"id" => id, "component" => name} = component)

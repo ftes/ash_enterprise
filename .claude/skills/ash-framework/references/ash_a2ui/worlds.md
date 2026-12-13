@@ -42,6 +42,11 @@ world, that every action taken there says so, and that a reader can tell.
   when it changes and assigns `:ash_a2ui_world`. Give it to every page a world
   is linked to: a page without it shows no records under the address of a world,
   and a button to the live ones.
+- The other pages of the application ignore `?world=` and would show live records
+  under it. Put `plug AshA2ui.World.Plug, html: {MyAppWeb.WorldRefused, :page}` last
+  in the browser pipeline and `on_mount AshA2ui.World.Plug` on each `live_session`:
+  both, as the hook sends the browser to the plug. `page` is a function component
+  without records; `@address` is the way to the live ones.
 - `page_fn`, `inputs_fn`, `on_form_submit`, `on_document_submit`, `open_surface`, the
   `context` of an extra surface and your own callbacks get the socket. Those that
   read, show or write records must look at `ash_a2ui_world`.

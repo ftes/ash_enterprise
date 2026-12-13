@@ -252,9 +252,10 @@ The last two are refused with the same words whatever id follows. `sim:` becomes
 - A ref that is malformed, unknown, another organization's or not the person's to read shows nothing. The last three are one
   answer: before any read, the person must be able to read a run of the scenario in their tenant. That is a read, not a
   policy check, so no check queries. The label is made from the ref alone.
-- A page that does not read worlds shows no records when its address names one. `AshEnterpriseWeb.WorldAddress` answers for
-  every address of the browser pipeline, because the launcher, the designers, the assistant and the hand-written pages
-  would each have ignored the parameter and shown live records.
+- A page that does not read worlds shows no records when its address names one. `AshA2ui.World.Plug` answers for every
+  address of the browser pipeline and for every live navigation, with the page of `AshEnterpriseWeb.WorldAddress`,
+  because the launcher, the designers, the assistant and the hand-written pages would each have ignored the parameter
+  and shown live records.
 
 **Acting.**
 

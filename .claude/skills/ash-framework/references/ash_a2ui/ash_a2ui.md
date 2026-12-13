@@ -262,6 +262,9 @@ end
   `placeholder`), and the keys of a list-of-maps argument's items with
   `column` inside it. A `field` names a resource field; a name is declared
   by one or the other, never both.
+- A predicate (`:complete?`) is a name like any other. In a component's id it is
+  written `complete_x3F_`; in a data path it stays `complete?`. Find a component
+  through `AshA2ui.Manifest` or its data path, not by an id put together by hand.
 - `belongs_to` form fields (name matching the relationship's
   `source_attribute`) render as selects automatically; `source` field paths
   render table columns through loaded relationships — see

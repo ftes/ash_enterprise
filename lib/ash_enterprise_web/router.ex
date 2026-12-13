@@ -102,9 +102,11 @@ defmodule AshEnterpriseWeb.Router do
     # through the tenant it resolved (ADR 0060). Stored in the session for the
     # LiveView mount, which runs AshEnterpriseWeb.LiveLocale.
     plug AshEnterpriseWeb.Plugs.PutLocale, session: true
-    # After the locale, which its answer is written in: an address that names a world
-    # (`?world=`) the page cannot show gets a page that says so, with no records.
-    plug AshEnterpriseWeb.WorldAddress
+    # Last, for its page is drawn in the locale, with the session and the actor: an address
+    # that names a world (`?world=`) the route cannot show gets a page that says so, with no
+    # records. A live navigation makes no request, so each live session below that runs
+    # `SurfaceDoor` has the same module as a hook.
+    plug AshA2ui.World.Plug, html: {AshEnterpriseWeb.WorldAddress, :refused}
   end
 
   pipeline :api do
@@ -224,6 +226,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app", LauncherLive
@@ -272,6 +275,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor,
         AshEnterpriseWeb.Tour
       ] do
@@ -308,6 +312,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/today", DailyLive.Today
@@ -332,6 +337,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/lineage", LineageLive
@@ -346,6 +352,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/explorer", ExplorerLive
@@ -358,6 +365,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/time-travel", TimeTravelLive, :index
@@ -372,6 +380,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/agent", AssistantLive
@@ -391,6 +400,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/mdm/import", ImportLive
@@ -400,6 +410,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/legacy-users", A2uiLive.LegacyUsers
@@ -409,6 +420,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/legacy/agent", LegacyAgentLive
@@ -426,6 +438,7 @@ defmodule AshEnterpriseWeb.Router do
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
         {AshEnterpriseWeb.Bpmn.Helpers, :assign_tenant},
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/processes", Bpmn.CatalogLive, :processes
@@ -444,6 +457,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/showcase/credentialing", ShowcaseLive.Credentialing
@@ -457,6 +471,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/recovery", RecoveryLive, :index
@@ -471,6 +486,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/artifacts", ArtifactLive, :index
@@ -484,6 +500,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/models", ModelProfilesLive, :index
@@ -496,6 +513,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/quality/compare", ComparisonLive
@@ -510,6 +528,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/flights", FlightLive.Instance
@@ -722,6 +741,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       scope "/", AshEnterpriseWeb do
@@ -747,6 +767,7 @@ defmodule AshEnterpriseWeb.Router do
         on_mount: [
           {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
           AshEnterpriseWeb.LiveLocale,
+          AshA2ui.World.Plug,
           AshEnterpriseWeb.SurfaceDoor,
           AshEnterpriseWeb.Tour
         ] do

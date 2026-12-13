@@ -32,9 +32,6 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
   explains an empty page before it happens. ACP checks the same predicate
   (`AshEnterprise.Acp.Commands`), so a surface closed here is closed there.
 
-  Before any of it, an address that names a world (`?world=`) this page cannot show is
-  refused (`AshEnterpriseWeb.WorldAddress`).
-
   Runs after `{AshEnterpriseWeb.LiveUserAuth, :live_user_required}`, which
   installs `:current_user` with its precomputed `ActorContext`.
   """
@@ -43,7 +40,7 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
 
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Doors
-  alias AshEnterpriseWeb.{AttentionBadge, SessionContext, WorldAddress}
+  alias AshEnterpriseWeb.{AttentionBadge, SessionContext}
 
   defmodule Unrouted do
     @moduledoc """
@@ -54,14 +51,7 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
     defexception message: "the page you asked for has no route", plug_status: 404
   end
 
-  def on_mount(:default, params, _session, socket) do
-    case WorldAddress.refuse_live(socket.view, params) do
-      nil -> enter(socket)
-      refusal -> {:halt, Phoenix.LiveView.redirect(socket, to: refusal)}
-    end
-  end
-
-  defp enter(socket) do
+  def on_mount(:default, _params, _session, socket) do
     actor = socket.assigns[:current_user]
     surface = Surfaces.by_live(socket.view, socket.assigns[:live_action])
 

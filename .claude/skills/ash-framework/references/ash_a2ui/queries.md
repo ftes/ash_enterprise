@@ -41,6 +41,10 @@ end
   (1.7) every column whose field is in `sortable` gets a sort control in
   its header; a click sends the `query` action with the new sort and page 1,
   validated against the same allowlist.
+- **`default_sort` need not be `sortable`.** Leave a field out of `sortable`
+  when readers should get its order but not choose it (`position`). The page
+  may send the default back as it got it; another direction, or another field
+  that is not in `sortable`, is rejected.
 - **Declare allowlists minimally.** Only add fields to `sortable`/`filters`/
   `search_fields` that the surface actually needs — every entry is
   client-reachable. Never mirror all public attributes "because they exist".
