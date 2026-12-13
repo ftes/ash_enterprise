@@ -15,7 +15,8 @@ Migrate and start are separate so a failed migration stops the deploy before any
 
 ## What the planning solver needs
 
-Copying a plan ("Plan a scenario from here" on `/app/planning`) has it solved on the node that runs the `planning` queue
+Asking for a plan (`Run.request`), or copying one ("Plan a scenario from here" on `/app/planning`), has it solved on the
+node that runs the `planning` queue
 ([ADR 0062](../adr/0062-planning-proposes-declarations-and-people-commit.md)). That node needs:
 
 | What | Docker image | devenv | Without it, the run ends |

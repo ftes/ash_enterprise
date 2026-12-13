@@ -7,6 +7,7 @@ defmodule AshEnterprise.Planning.DemoDataTest do
   """
 
   use AshEnterprise.DataCase, async: false
+  use Oban.Testing, repo: AshEnterprise.Repo
 
   # The demo tenant's clinic cites documents in the evidence store.
   @moduletag evidence: true
@@ -16,7 +17,7 @@ defmodule AshEnterprise.Planning.DemoDataTest do
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Planning
-  alias AshEnterprise.Planning.DemoData
+  alias AshEnterprise.Planning.{DemoData, RunWorker}
   alias AshEnterprise.Platform.DemoTenant
 
   @preview [:preview_status, :preview_schedules, :preview_unschedules]
@@ -76,6 +77,19 @@ defmodule AshEnterprise.Planning.DemoDataTest do
     before = events(tenant)
 
     assert DemoData.populate(tenant, admin) == first
+    assert events(tenant) == before
+  end
+
+  # Asking for a run enqueues its solve, and these runs hold a recorded answer: a server that
+  # takes their jobs finds them solved and checked.
+  test "the jobs of the seeded runs repeat nothing", %{tenant: tenant, admin: admin} do
+    model_dir!()
+    DemoData.populate(tenant, admin)
+    before = events(tenant)
+
+    jobs = all_enqueued(worker: RunWorker)
+    assert length(jobs) == Ash.count!(Planning.Run, authorize?: false, tenant: tenant)
+    for job <- jobs, do: assert(:ok = perform_job(RunWorker, job.args))
     assert events(tenant) == before
   end
 end

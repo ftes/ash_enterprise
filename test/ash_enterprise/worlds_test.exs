@@ -503,10 +503,11 @@ defmodule AshEnterprise.WorldsTest do
       assert ids(read(PlanningUI, opts, "plan:winter"), "candidates") == [ctx.scenario.id]
 
       since = last_event()
+      jobs = length(all_enqueued(worker: RunWorker))
       assert {:error, _} = fork(opts, "plan:winter")
       assert {:error, _} = fork(opts, nil)
       assert events_since(since) == []
-      assert all_enqueued(worker: RunWorker) == []
+      assert length(all_enqueued(worker: RunWorker)) == jobs
     end
 
     # A run says which world it is of when it is asked for, and nothing changes it after.

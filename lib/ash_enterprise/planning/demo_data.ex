@@ -301,29 +301,41 @@ defmodule AshEnterprise.Planning.DemoData do
     world = Keyword.get(plan, :world, :operational)
     for {title, minutes} <- tasks, do: task!(person, tenant, title, minutes)
 
-    run =
+    asked =
       Enum.find(
         Planning.my_planning_runs!(opts),
         &(&1.model_version_id == version.id and &1.world == world)
-      ) ||
-        Planning.request_planning_run!(
-          %{
-            binding_id: binding.id,
-            model_version_id: version.id,
-            world: world,
-            scenario_ref: plan[:scenario_ref]
-          },
-          opts
-        )
+      )
 
-    if is_nil(run.solve_status), do: solve!(run, tenant, Keyword.get(plan, :first_slot, 400))
+    request = %{
+      binding_id: binding.id,
+      model_version_id: version.id,
+      world: world,
+      scenario_ref: plan[:scenario_ref]
+    }
 
+    # One transaction: asking enqueues the run's job, and a server beside this seed would start a
+    # real solve of a run that is about to be given its recorded answer. Its job now finds the
+    # run solved and checked, and repeats nothing.
+    {:ok, candidate} =
+      Ash.transaction(Planning.Run, fn ->
+        run = asked || Planning.request_planning_run!(request, opts)
+        if is_nil(run.solve_status), do: solve!(run, tenant, Keyword.get(plan, :first_slot, 400))
+        checked!(run, opts)
+      end)
+
+    candidate
+  end
+
+  defp checked!(run, opts) do
     of_run = Keyword.put(opts, :query, filter: [run_id: run.id])
 
     case Planning.list_planning_candidates!(of_run) do
       [] ->
         :ok =
-          CheckPipeline.process(Ash.get!(Planning.Run, run.id, tenant: tenant, authorize?: false))
+          CheckPipeline.process(
+            Ash.get!(Planning.Run, run.id, tenant: opts[:tenant], authorize?: false)
+          )
 
         hd(Planning.list_planning_candidates!(of_run))
 

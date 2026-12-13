@@ -287,8 +287,8 @@ do not say that they know worlds, so the library does not call them in one.
 
 ## Amendment, 2026-12-13 — a copied plan is solved
 
-`fork_world` asked for a run and nothing solved it, so a copied plan stayed empty. It now enqueues
-`AshEnterprise.Planning.RunWorker` for the run it asked for, in the transaction that writes the run. There is one solver: the
+`fork_world` asked for a run and nothing solved it, so a copied plan stayed empty. A run now enqueues
+`AshEnterprise.Planning.RunWorker` when it is asked for, in the transaction that writes it. There is one solver: the
 worker, the one-at-a-time session and the check pipeline of [ADR 0062](0062-planning-proposes-declarations-and-people-commit.md)
 are used as they are.
 
@@ -309,4 +309,5 @@ model file, no `prlimit`, out of time or memory. The page does not follow a solv
 
 **What a deployment needs** is in [the deploy runbook](../runbooks/deploy-and-rollback.md#what-the-planning-solver-needs).
 
-**Not changed.** A run asked for with `Run.request` still has to be enqueued by whoever asks: no page or API does it today.
+**An operational run** asked for with `Run.request` is solved the same way: see the amendment of
+[ADR 0062](0062-planning-proposes-declarations-and-people-commit.md).

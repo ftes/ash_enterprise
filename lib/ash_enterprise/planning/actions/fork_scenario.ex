@@ -14,9 +14,9 @@ defmodule AshEnterprise.Planning.Actions.ForkScenario do
 
   ## The solve
 
-  The run's job (`AshEnterprise.Planning.RunWorker`) is enqueued in the same transaction, so
-  there is never a copy nobody will solve, nor a job whose run was not written: the action is
-  `transaction? true`. The job holds the run's id and nothing else. Which world it works in is
+  `Run.request` writes the run's job (`AshEnterprise.Planning.RunWorker`) with the run, so there
+  is never a copy nobody will solve, nor a job whose run was not written. The job holds the
+  run's id and nothing else. Which world it works in is
   the run row's, and every write it makes is stamped from that row
   (`AshEnterprise.Planning.Changes.StampExecutionContext`). It prepares the run as of a cutoff
   of its own, solves it when the solver is free, and checks what the solver proposes.
@@ -26,7 +26,7 @@ defmodule AshEnterprise.Planning.Actions.ForkScenario do
 
   require Ash.Query
 
-  alias AshEnterprise.Planning.{Run, RunWorker}
+  alias AshEnterprise.Planning.Run
   alias AshEnterprise.Worlds
 
   @impl true
@@ -35,8 +35,7 @@ defmodule AshEnterprise.Planning.Actions.ForkScenario do
 
     with {:ok, run} <- source(Map.get(input.arguments, :from), opts),
          scenario_ref = Ash.UUID.generate(),
-         {:ok, copy} <- request(run, scenario_ref, opts),
-         {:ok, _job} <- RunWorker.enqueue(copy.id) do
+         {:ok, _copy} <- request(run, scenario_ref, opts) do
       {:ok, Worlds.plan_ref(scenario_ref)}
     end
   end

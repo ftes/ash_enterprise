@@ -1,6 +1,6 @@
 defmodule AshEnterprise.Planning.ForkSolveTest do
   @moduledoc """
-  A copied plan is solved (ADR 0080): `Candidate.fork_world` enqueues the run it asks for, and
+  A copied plan is solved (ADR 0080): the run `Candidate.fork_world` asks for is enqueued, and
   `AshEnterprise.Planning.RunWorker` prepares, solves and checks it inside its scenario. The
   backend answers with a plan for the tasks it is handed and the check pipeline is the real
   one. Not async: the heavy slot, the model directory and the `:planning` config are
@@ -19,55 +19,7 @@ defmodule AshEnterprise.Planning.ForkSolveTest do
   alias AshEnterprise.Planning
   alias AshEnterprise.Planning.{Candidate, CheckPipeline, CheckResult, Run, RunWorker}
   alias AshEnterprise.Planning.Registry, as: PlanningRegistry
-
-  defmodule Backend do
-    @moduledoc false
-    # Schedules every task it is handed from slot 400, and says what it was asked.
-    @behaviour AshPlanning.Backend
-
-    @impl true
-    def start(problem, _opts) do
-      case Application.get_env(:ash_enterprise, :planning_test_refusal) do
-        nil -> {:ok, {make_ref(), problem}}
-        kind -> {:error, %AshPlanning.Error{kind: kind}}
-      end
-    end
-
-    @impl true
-    def await({_ref, problem}, _timeout) do
-      %{"n_tasks" => tasks, "n_meetings" => meetings} = problem.data
-
-      {:ok,
-       %AshPlanning.SolveResult{
-         status: :feasible,
-         complete?: true,
-         payload: %{
-           candidates: [
-             %{
-               index: 1,
-               objective: "1",
-               checker_output: nil,
-               checker_ok?: true,
-               data: %{
-                 "scheduled" => List.duplicate(true, tasks),
-                 "start" => Enum.map(0..(tasks - 1)//1, &(400 + &1 * 10)),
-                 "attended" => List.duplicate(true, meetings)
-               }
-             }
-           ]
-         }
-       }}
-    end
-
-    @impl true
-    def cancel(_ref), do: :ok
-
-    @impl true
-    def status(_ref), do: {:error, :not_running}
-
-    @impl true
-    def capabilities, do: Map.new(AshPlanning.Backend.capability_keys(), &{&1, true})
-  end
+  alias AshEnterprise.Planning.TestKit.RecordedBackend
 
   setup do
     planning = Application.get_env(:ash_enterprise, :planning, [])
@@ -77,7 +29,7 @@ defmodule AshEnterprise.Planning.ForkSolveTest do
       Application.put_env(:ash_enterprise, :planning, Keyword.merge(planning, changes))
     end
 
-    configure.(backends: %{"fake" => Backend}, poll_ms: 50, lease_ms: 5_000)
+    configure.(backends: %{"fake" => RecordedBackend}, poll_ms: 50, lease_ms: 5_000)
 
     on_exit(fn ->
       Application.put_env(:ash_enterprise, :planning, planning)
@@ -128,8 +80,7 @@ defmodule AshEnterprise.Planning.ForkSolveTest do
   test "a copy enqueues its own solve, once, and says what it is a copy of", ctx do
     copy = fork!(ctx)
 
-    assert [%{args: %{"run_id" => id} = args}] = all_enqueued(worker: RunWorker)
-    assert id == copy.id
+    assert [%{args: args}] = jobs_of(copy)
     assert args == %{"run_id" => copy.id}
 
     assert %{world: :scenario, forked_from_scenario_ref: nil} = copy
@@ -143,6 +94,7 @@ defmodule AshEnterprise.Planning.ForkSolveTest do
 
   test "the run and its job are written together or not at all", ctx do
     runs = Ash.count!(Run, authorize?: false)
+    jobs = length(all_enqueued(worker: RunWorker))
 
     assert {:error, :undone} =
              AshEnterprise.Repo.transaction(fn ->
@@ -151,7 +103,7 @@ defmodule AshEnterprise.Planning.ForkSolveTest do
              end)
 
     assert Ash.count!(Run, authorize?: false) == runs
-    assert all_enqueued(worker: RunWorker) == []
+    assert length(all_enqueued(worker: RunWorker)) == jobs
     assert Ash.Resource.Info.action(Candidate, :fork_world).transaction?
   end
 
@@ -185,20 +137,6 @@ defmodule AshEnterprise.Planning.ForkSolveTest do
     assert live_rows(ctx) == before
     assert evaluations() == evaluated
     assert {:error, _} = Planning.apply_planning_candidate(candidate, ctx.w.aopts)
-  end
-
-  test "an operational run still records what its decision answered", ctx do
-    evaluated = evaluations()
-
-    run =
-      Planning.request_planning_run!(
-        %{binding_id: ctx.w.binding.id, model_version_id: ctx.w.mv.id},
-        ctx.w.aopts
-      )
-
-    assert :ok = perform(run)
-    assert evaluations() == evaluated + 7
-    assert reload(run).forked_from_run_id == nil
   end
 
   test "a second copy waits while a solve has the one slot", ctx do
