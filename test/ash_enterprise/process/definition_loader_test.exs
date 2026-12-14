@@ -76,7 +76,7 @@ defmodule AshEnterprise.Process.DefinitionLoaderTest do
   defp start(key, tenant) do
     AshBpmn.start_instance(AshEnterprise.Bpmn,
       process: key,
-      subject_type: "AshEnterprise.Accounts.Organization",
+      subject_type: to_string(AshEnterprise.Accounts.Organization),
       subject_id: tenant,
       execution_context: :live,
       actor: SystemActor.process(),

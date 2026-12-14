@@ -139,8 +139,7 @@ defmodule AshEnterprise.Releases.PinningTest do
       execution_context: :live,
       definition: definition,
       process: @process,
-      subject_type: "ClinicCase",
-      subject_id: Ash.UUID.generate(),
+      subject: clinic.admin.user,
       actor: clinic.admin.actor,
       tenant: clinic.tenant
     )

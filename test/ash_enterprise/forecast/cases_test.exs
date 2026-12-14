@@ -92,7 +92,7 @@ defmodule AshEnterprise.Forecast.CasesTest do
         AshEnterprise.Bpmn,
         [
           definition_id: context.definition.id,
-          subject_type: @subject_type,
+          subject_type: "Elixir." <> @subject_type,
           subject_id: Ash.UUID.generate(),
           execution_context: :live
         ] ++ engine
@@ -116,7 +116,7 @@ defmodule AshEnterprise.Forecast.CasesTest do
         AshEnterprise.Bpmn,
         [
           definition_id: context.definition.id,
-          subject_type: @subject_type,
+          subject_type: "Elixir." <> @subject_type,
           subject_id: Ash.UUID.generate(),
           execution_context: :live
         ] ++ engine
