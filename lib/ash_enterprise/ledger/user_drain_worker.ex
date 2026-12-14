@@ -35,20 +35,24 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   has to be ingested and committed inside it. One that is not is rolled back, and the next
   attempt claims the same rows and runs out of time again: the backlog never gets shorter.
 
-  An event costs more the later it comes in its batch. Ash keeps a transaction's notifications in
-  the process dictionary until the commit, and `opentelemetry_process_propagator` 0.3.0 copies
-  that dictionary on every query. Measured on one development host with 300 events waiting,
-  about seventeen queries each:
+  A batch also holds the tenant's audit lock until it commits, so it should be short, and a
+  larger one buys next to nothing: an event costs the same wherever it is in its batch.
+  Measured on one development host with 600 events waiting, about seventeen queries each:
 
   | batch | per event | per batch |
   |---|---|---|
-  | 10 | 39 ms | 0.4 s |
-  | 25 | 74 ms | 1.9 s |
-  | 50 | 122 ms | 6.1 s |
-  | 200 | does not finish | cut off at 15 s, at the 83rd event |
+  | 10 | 16 ms | 0.16 s |
+  | 25 | 18 ms | 0.4 s |
+  | 50 | 13 ms | 0.7 s |
+  | 200 | 13 ms | 2.7 s |
 
-  A small batch also holds the tenant's audit lock for less time, and when an event cannot be
-  ingested, the batches before its own have already committed.
+  Anything else that writes an audit event for the tenant can wait for a whole batch. A small
+  one also leaves room under the limit on a slower host, and when an event cannot be ingested,
+  the batches before its own have already committed.
+
+  The cost stays flat because `opentelemetry_process_propagator` 0.4.0 reads one key of the
+  process dictionary on each query. Ash keeps a transaction's notifications in that dictionary
+  until the commit, and 0.3.0 copied all of it: two hundred events did not finish at all.
   """
 
   use Oban.Worker, queue: :ash_strangler_ledger, max_attempts: 10, unique: [period: 30]

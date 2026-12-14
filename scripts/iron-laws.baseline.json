@@ -103,6 +103,12 @@
  },
  {
   "law": "11",
+  "file": "test/ash_enterprise/telemetry/context_crossing_test.exs",
+  "text": "def handle_event(\"go\", _params, socket) do",
+  "reason": "A LiveView the test defines and mounts with live_isolated/2; no route reaches it. Its only event runs SELECT 1 and SELECT 2 so that their spans can be read back, so there is no record and no actor to authorize."
+ },
+ {
+  "law": "11",
   "file": "lib/ash_enterprise_web/live/explorer_live.ex",
   "text": "def handle_event(\"trace\", %{\"trace\" => %{\"q\" => q}}, socket) do",
   "reason": "Inspect only: no handler writes. trace and select only patch the URL; handle_params then reads the trace (Execution.trace, the Entry trace action, each source read as the signed-in user, so each row is checked by its own resource's policy) and the selected record (Explorer.detail/2, Ash.get as the user). more re-reads the same trace as the user with the next cursors, and import_error only notes that the canvas could not draw. The detector only looks for Ash.can? in the file."
