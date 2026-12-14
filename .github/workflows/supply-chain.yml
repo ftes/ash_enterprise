@@ -139,7 +139,7 @@ jobs:
       # Published advisories for Hex and npm, from the lockfiles alone.
       - name: OSV-Scanner
         if: ${{ !cancelled() }}
-        uses: google/osv-scanner-action/osv-scanner-action@v2.7.0
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
         with:
           scan-args: |-
             --config=.github/osv-scanner.toml
