@@ -152,8 +152,8 @@ defmodule AshEnterprise.Assistant.Requests do
   end
 
   @doc """
-  The field errors of a request the pre-check refused at request time (`error_code`
-  `invalid_request`): one message per input at fault. The details are sealed with the
+  The field errors of a request refused as it was made (`error_code` `invalid_request` or
+  `invalid_arguments`): one message per input at fault. The details are sealed with the
   row, like its arguments: loaded for its owner, and none once erased. A refusal of
   permission carries only "not permitted", and a row that was not refused, nothing.
   """

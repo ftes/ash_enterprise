@@ -153,6 +153,9 @@ defmodule AshEnterprise.Audit.EventLog do
       `AshEnterprise.Audit.LockOrder.lock_rows/3`, and an action whose package code locks
       rows takes `AshEnterprise.Audit.Changes.AuditLockFirst` before that code
       (`AshEnterprise.Audit.LockOrderTest` checks both).
+    * A package that opens a transaction of its own and locks a row in it is given
+      `AshEnterprise.Audit.LockOrder.audit_lock!/1` to call first (`host_lock` in `ash_bpmn`'s
+      and `ash_decisions`' configuration).
     * A transaction that needs another advisory lock takes
       `AshEnterprise.Audit.LockOrder.audit_lock!/1` before it.
     * A transaction that writes in no tenant and in a tenant's chain (a shred that releases

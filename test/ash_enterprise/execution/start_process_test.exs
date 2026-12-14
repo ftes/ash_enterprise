@@ -157,7 +157,9 @@ defmodule AshEnterprise.Execution.StartProcessTest do
     {:ok, row} = ask(clinic, args(note, @other))
 
     assert row.status == :rejected
-    assert row.error_code =~ "process is not a valid"
+    assert row.error_code == "invalid_arguments"
+    read = Execution.get_invocation!(row.id, oban(clinic.tenant) ++ [load: [:rejection_details]])
+    assert [%{"message" => "process is not a valid" <> _}] = read.rejection_details["errors"]
     assert Ash.load!(row, :approval_task, authorize?: false).approval_task == nil
     assert instances(clinic.tenant) == []
   end

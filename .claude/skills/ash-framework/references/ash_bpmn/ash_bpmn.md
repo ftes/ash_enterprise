@@ -364,6 +364,21 @@ gateway conditions, never in resolver specs, never in the invoker.
     it from the log (rules 21 and 22). To start a process because an action happened,
     use `StartProcess` on that action.
 
+    Two more things carry the word, and neither is a BPMN signal event. A host may
+    keep a domain record of its own that it calls a signal: to this package it is
+    plain data, and it starts or wakes nothing. And the *promoted signals* of rules
+    10 to 12 (`ash:promote`, `ash:signal`) are named scalars lifted onto a token's
+    routing variables: nothing is thrown or delivered. So "signal" means one of four
+    things (a BPMN signal event, an Ash signal, a host's domain record, a promoted
+    token variable); say which.
+41. **A host whose writes take a lock of their own names it: `host_lock:`.** An audit log
+    written in order takes the tenant's lock before each row. The engine locks an instance
+    before it writes it, so without the setting two transactions can hold what the other
+    wants (`40P01`). `config :ash_bpmn, host_lock: {MyApp.Audit, :lock!, []}` has the engine
+    take that lock first; it is called with the tenant, and must take the lock the host's
+    writes take, until the transaction ends. Inside the engine, a row or advisory lock is
+    taken in a `Step.transaction/3` given `lock:`, or after `AshBpmn.LockOrder.host_lock!/1`.
+
 ## Testing
 
 - Engine tests run against real Postgres with the Oban shim in `:inline` mode

@@ -9,7 +9,10 @@ defmodule AshEnterprise.Audit.LockOrder do
 
     * **a row lock is taken with `lock_rows/3`**, never with `Ash.Query.lock/2` on its own;
     * **an action whose package code locks rows** (`AshPlanning.Changes.ApplyCandidate`) takes
-      the audit lock before it, with `AshEnterprise.Audit.Changes.AuditLockFirst`.
+      the audit lock before it, with `AshEnterprise.Audit.Changes.AuditLockFirst`;
+    * **a package that opens the transaction itself** (`ash_bpmn`'s token steps, sweeps and
+      timers, and the discarding of its definitions' drafts and `ash_decisions`') is given
+      `audit_lock!/1` to call first: its `host_lock`, in `config/config.exs`.
 
   `AshEnterprise.Audit.LockOrderTest` finds a row lock taken any other way.
 

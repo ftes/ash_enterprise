@@ -219,6 +219,9 @@ config :ash_bpmn,
   # people, an expiry. Without it, a draft with a reminder or an escalation is refused at
   # publish (ash_bpmn DESIGN.md §11.8). `AshEnterprise.Process.TaskNotices`.
   task_notifier: AshEnterprise.Process.TaskNotices,
+  # A transaction of the engine's takes the tenant's audit lock before it locks a row, as every
+  # audited write does (`AshEnterprise.Audit.LockOrder`).
+  host_lock: {AshEnterprise.Audit.LockOrder, :audit_lock!, []},
   # Token movement is broadcast here after each step commits
   # (`AshBpmn.FlightView`): the flight views listen, and refresh their markers
   # by reading again as the viewer. A broadcast carries ids and statuses only.
@@ -237,7 +240,10 @@ config :ash_enterprise, AshEnterprise.Bpmn.Subscription,
 config :ash_enterprise, AshEnterprise.Process.AssignmentResolver,
   no_eligible_candidate: [%{"kind" => "role", "of" => "Platform Operator"}]
 
-config :ash_decisions, ash_domains: [AshEnterprise.Decisions]
+config :ash_decisions,
+  ash_domains: [AshEnterprise.Decisions],
+  # Discarding a draft locks its row; the audit lock comes first, as for `ash_bpmn` above.
+  host_lock: {AshEnterprise.Audit.LockOrder, :audit_lock!, []}
 
 # The paper clause tables' publish gate: a `paper.clause.*` table publishes
 # only when it is UNIQUE, answers a single boolean `include`, gives every rule

@@ -725,6 +725,7 @@ jobs:
       matrix:
         file:
           - test/ash_enterprise/durability/bulk_import_test.exs
+          - test/ash_enterprise/durability/engine_lock_order_test.exs
           - test/ash_enterprise/durability/harness_test.exs
           - test/ash_enterprise/durability/ledger_announcement_test.exs
           - test/ash_enterprise/durability/mdm_refold_lock_order_test.exs

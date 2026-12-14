@@ -107,6 +107,12 @@ A decision answers a question; the caller decides what to do with the answer.
     the LiveView process. A new message in a LiveView goes through `AshDecisions.Web.L10n.t/3`
     and into the template; a test fails otherwise.
 
+17. **A host whose writes take a lock of their own names it: `host_lock:`.** An audit log
+    written in order takes the tenant's lock before each row, and discarding a draft locks the
+    row first, so without the setting a discard and a publish of one draft can deadlock
+    (`40P01`). `config :ash_decisions, host_lock: {MyApp.Audit, :lock!, []}` has the discard
+    take that lock first; it is called with the tenant. See `AshDecisions.LockOrder`.
+
 ## Publish-time verifiers
 
 A host may gate publication on its own evidence (e.g. "this band table has a

@@ -503,7 +503,9 @@ What this repository adds to the package:
   is given none, and an agent whose instructions need one cannot be delegated to.
 - **Its calls.** Each is a governed invocation that asks for its own approval, reads the person's grants as they are
   then, and is recorded like any run's. The `delegate` call is bound to one version of the other agent, and the review
-  packet names it.
+  packet names it. One that is refused has the `error_code` `delegation_refused`, and why, which can repeat what the
+  model wrote, is in its sealed `rejection_details`
+  ([ash_agent #71](https://github.com/lukegalea/ash_agent/pull/71)).
 - **What does not cross.** A run that is not live (`:eval`, `:shadow`) has its `delegate` call answered from its
   fixtures and starts nothing. An agent run is not part of a scenario ([ADR 0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md)), so none is
   started in one.

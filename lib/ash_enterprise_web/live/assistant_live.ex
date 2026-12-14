@@ -1535,8 +1535,8 @@ defmodule AshEnterpriseWeb.AssistantLive do
 
   # A request the pre-check refused at request time: each field's own message, so the
   # person sees what to fix; a refusal of permission says no more than that.
-  defp request_line(%{status: :rejected, error_code: "invalid_request"} = item)
-       when is_list(item.rejection) do
+  defp request_line(%{status: :rejected, error_code: code} = item)
+       when code in ["invalid_request", "invalid_arguments"] and is_list(item.rejection) do
     request_summary(item.description) <>
       ": " <>
       dgettext("assistant", "it could not be asked: %{errors}. Nothing was changed.",
