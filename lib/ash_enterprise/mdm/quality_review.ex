@@ -168,9 +168,12 @@ defmodule AshEnterprise.Mdm.QualityReview do
   defp quality_instance_running?(tenant, subject_id) do
     require Ash.Query
 
+    # As the engine stores it: the module's own name, "Elixir." included.
+    person = to_string(AshEnterprise.Canonical.Person)
+
     AshEnterprise.Bpmn.Instance
     |> Ash.Query.filter(
-      subject_type == "AshEnterprise.Canonical.Person" and subject_id == ^subject_id and
+      subject_type == ^person and subject_id == ^subject_id and
         status == ^:running
     )
     |> Ash.exists?(tenant: tenant, authorize?: false)

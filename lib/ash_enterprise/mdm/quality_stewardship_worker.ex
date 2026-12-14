@@ -13,7 +13,7 @@ defmodule AshEnterprise.Mdm.QualityStewardshipWorker do
     queue: :mdm,
     max_attempts: 3
 
-  alias AshEnterprise.Compliance.Resources.Finding
+  alias AshCompliance.Resources.Finding
   alias AshEnterprise.Mdm.QualityReview
 
   @impl true
