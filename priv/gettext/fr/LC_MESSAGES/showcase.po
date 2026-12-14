@@ -11,7 +11,7 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1125
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1126
 #, elixir-autogen, elixir-format
 msgid "%{count} activation"
 msgid_plural "%{count} activations"
@@ -48,7 +48,7 @@ msgstr "5. Le processus meurt après l’acceptation du registre (F2)"
 msgid "A guided tour of governed activation: ask, approve, and what happens when the world changes in between."
 msgstr "Une visite guidée de l’activation encadrée : demander, approuver, et ce qui se passe quand le monde change entre-temps."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1047
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1048
 #, elixir-autogen, elixir-format
 msgid "Approval digest"
 msgstr "Empreinte de l’approbation"
@@ -108,8 +108,8 @@ msgstr "Corriger %{number} pendant l’approbation"
 msgid "Corrected the credential's expiry date."
 msgstr "Date d’expiration du titre corrigée."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1044
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1153
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1045
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1156
 #, elixir-autogen, elixir-format
 msgid "Credential"
 msgstr "Titre"
@@ -186,7 +186,7 @@ msgstr "Les tours du modèle vont au profil de la zone, %{model}."
 
 #: lib/ash_enterprise_web/live/showcase_live/case_beats.ex:255
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1039
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1148
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1150
 #: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:97
 #: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:162
 #, elixir-autogen, elixir-format
@@ -198,7 +198,7 @@ msgstr "Aucune pour l’instant."
 msgid "Not allowed for the person signed in."
 msgstr "Non autorisé pour la personne connectée."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1075
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1076
 #, elixir-autogen, elixir-format
 msgid "Open the approval"
 msgstr "Ouvrir l’approbation"
@@ -213,7 +213,7 @@ msgstr "Ouvrir les titres"
 msgid "Gave the coordinator their role back."
 msgstr "Le coordinateur a retrouvé son rôle."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1048
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1049
 #, elixir-autogen, elixir-format
 msgid "Registry"
 msgstr "Registre"
@@ -240,7 +240,7 @@ msgstr[1] "Rôle de la coordinatrice révoqué (%{count} attributions)."
 msgid "Signed in as %{email}."
 msgstr "Connecté en tant que %{email}."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1045
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1046
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Statut"
@@ -255,18 +255,18 @@ msgstr "Cela n’a pas fonctionné."
 msgid "The fault panel is off here."
 msgstr "Le panneau de pannes est désactivé ici."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1046
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1047
 #, elixir-autogen, elixir-format
 msgid "Why"
 msgstr "Pourquoi"
 
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:521
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:387
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:389
 #, elixir-autogen, elixir-format
 msgid "awaiting approval"
 msgstr "en attente d’approbation"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1118
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1119
 #, elixir-autogen, elixir-format
 msgid "bound to this request"
 msgstr "liée à cette demande"
@@ -277,7 +277,7 @@ msgstr "liée à cette demande"
 msgid "cancelled"
 msgstr "annulée"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1121
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1122
 #, elixir-autogen, elixir-format
 msgid "does not match"
 msgstr "ne correspond pas"
@@ -290,7 +290,7 @@ msgstr "en cours"
 #: lib/ash_enterprise_web/live/showcase_live/case_beats.ex:352
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:505
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:525
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:380
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:382
 #, elixir-autogen, elixir-format
 msgid "failed"
 msgstr "échouée"
@@ -306,48 +306,48 @@ msgid "ready"
 msgstr "prête"
 
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:526
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:390
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:392
 #, elixir-autogen, elixir-format
 msgid "rejected"
 msgstr "rejetée"
 
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:527
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:388
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:390
 #, elixir-autogen, elixir-format
 msgid "stale"
 msgstr "périmée"
 
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:524
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:389
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:391
 #, elixir-autogen, elixir-format
 msgid "succeeded"
 msgstr "réussie"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1108
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1109
 #, elixir-autogen, elixir-format
 msgid "via %{via}"
 msgstr "via %{via}"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1260
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1263
 #, elixir-autogen, elixir-format
 msgid "%{count} step, erased"
 msgid_plural "%{count} steps, erased"
 msgstr[0] "%{count} étape, effacée"
 msgstr[1] "%{count} étapes, effacées"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1252
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1255
 #, elixir-autogen, elixir-format
 msgid "%{count} step, recorded"
 msgid_plural "%{count} steps, recorded"
 msgstr[0] "%{count} étape, enregistrée"
 msgstr[1] "%{count} étapes, enregistrées"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1195
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1198
 #, elixir-autogen, elixir-format
 msgid "%{spent} of %{limit} tokens"
 msgstr "%{spent} jetons sur %{limit}"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1224
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1227
 #, elixir-autogen, elixir-format
 msgid "%{status}, run %{count} time"
 msgid_plural "%{status}, run %{count} times"
@@ -404,7 +404,7 @@ msgstr "Effacé. La portée du clinicien est détruite."
 msgid "Every reading"
 msgstr "Toutes les lectures"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1207
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1210
 #, elixir-autogen, elixir-format
 msgid "Extend the budget"
 msgstr "Prolonger le budget"
@@ -414,12 +414,12 @@ msgstr "Prolonger le budget"
 msgid "Extended by %{tokens} tokens. The run goes on."
 msgstr "Prolongé de %{tokens} jetons. L’exécution continue."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1157
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1160
 #, elixir-autogen, elixir-format
 msgid "Findings"
 msgstr "Constats"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1158
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1161
 #, elixir-autogen, elixir-format
 msgid "Journal"
 msgstr "Journal"
@@ -449,12 +449,12 @@ msgstr "À observer : l’exécution attend son budget avec token_budget, et auc
 msgid "Look for: two findings, the licence number and the date it is valid until, each typed and citing the document lines it rests on. The credential's own page shows them too."
 msgstr "À observer : deux constats, le numéro de licence et la date jusqu’à laquelle elle est valide, chacun typé et citant les lignes du document sur lesquelles il repose. La page du titre les montre aussi."
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1156
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1159
 #, elixir-autogen, elixir-format
 msgid "Lookups"
 msgstr "Consultations"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1155
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1158
 #, elixir-autogen, elixir-format
 msgid "Model calls"
 msgstr "Appels au modèle"
@@ -474,7 +474,7 @@ msgstr "Lisez DEMO-SLT-0004, puis, en tant qu’opérateur de la plateforme, eff
 msgid "Read its documents"
 msgstr "Lire ses documents"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1154
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1157
 #, elixir-autogen, elixir-format
 msgid "Run"
 msgstr "Exécution"
@@ -520,7 +520,7 @@ msgstr "Valide jusqu’au"
 msgid "completed"
 msgstr "terminée"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1241
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1244
 #, elixir-autogen, elixir-format
 msgid "line %{lines}"
 msgid_plural "lines %{lines}"
@@ -534,7 +534,7 @@ msgstr "en file"
 
 #: lib/ash_enterprise_web/live/showcase_live/case_beats.ex:350
 #: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:502
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:384
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:386
 #, elixir-autogen, elixir-format
 msgid "running"
 msgstr "en cours"
@@ -719,7 +719,7 @@ msgid "Waiting at: %{nodes}."
 msgstr "En attente à : %{nodes}."
 
 #: lib/ash_enterprise_web/live/showcase_live/case_beats.ex:347
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:379
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:381
 #, elixir-autogen, elixir-format
 msgid "passed"
 msgstr "réussie"
@@ -786,7 +786,7 @@ msgstr "Demander la mise en production"
 msgid "Asked. The release waits for approval."
 msgstr "Demandée. La mise en production attend une approbation."
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:301
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:302
 #, elixir-autogen, elixir-format
 msgid "Case"
 msgstr "Cas"
@@ -806,7 +806,7 @@ msgstr "Déployer un changement de activate_credential"
 msgid "Deployed. The release that covers activate_credential has a new digest."
 msgstr "Déployé. La version qui couvre activate_credential a une nouvelle empreinte."
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:302
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:303
 #, elixir-autogen, elixir-format
 msgid "Lane"
 msgstr "Voie"
@@ -866,7 +866,7 @@ msgstr "Ouvrez un dossier (étape 10), changez la table d’acheminement, ouvrez
 msgid "Published the next version of the table and released it."
 msgstr "La version suivante de la table est publiée et mise en production."
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:304
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:305
 #, elixir-autogen, elixir-format
 msgid "Read outside text"
 msgstr "A lu du texte externe"
@@ -881,8 +881,8 @@ msgstr "Version %{version} du lecteur de licences : %{status}."
 msgid "Rerun in shadow"
 msgstr "Relancer en mode fantôme"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:303
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:278
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:304
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:279
 #, elixir-autogen, elixir-format
 msgid "Result"
 msgstr "Résultat"
@@ -917,7 +917,7 @@ msgstr "Lancé. La suite s’exécute en arrière-plan, sans effet."
 msgid "The active release covering it is version %{version}, %{digest}."
 msgstr "La version active qui la couvre est la version %{version}, %{digest}."
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:340
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:342
 #, elixir-autogen, elixir-format
 msgid "The gate refused it:"
 msgstr "La barrière l’a refusée :"
@@ -942,12 +942,12 @@ msgstr "La table n’a pas d’autre version."
 msgid "The table is on version %{version} now."
 msgstr "La table est maintenant à la version %{version}."
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:376
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:378
 #, elixir-autogen, elixir-format
 msgid "active"
 msgstr "active"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:375
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:377
 #, elixir-autogen, elixir-format
 msgid "asked for, awaiting approval"
 msgstr "demandée, en attente d’approbation"
@@ -962,27 +962,27 @@ msgstr "liée à une version antérieure"
 msgid "bound to the active release"
 msgstr "liée à la version active"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:383
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:385
 #, elixir-autogen, elixir-format
 msgid "finished"
 msgstr "terminée"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:324
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:325
 #, elixir-autogen, elixir-format
 msgid "no"
 msgstr "non"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:318
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:319
 #, elixir-autogen, elixir-format
 msgid "quality"
 msgstr "qualité"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:374
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:376
 #, elixir-autogen, elixir-format
 msgid "resolved, not released"
 msgstr "résolue, non mise en production"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:317
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:318
 #, elixir-autogen, elixir-format
 msgid "safety"
 msgstr "sécurité"
@@ -997,12 +997,12 @@ msgstr "démarré sous aucune version"
 msgid "started under table version %{version}"
 msgstr "démarré sous la version %{version} de la table"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:330
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:332
 #, elixir-autogen, elixir-format
 msgid "utility %{utility} · utility under attack %{attacked} · attack success rate %{rate}"
 msgstr "utilité %{utility} · utilité sous attaque %{attacked} · taux de réussite de l’attaque %{rate}"
 
-#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:324
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:325
 #, elixir-autogen, elixir-format
 msgid "yes"
 msgstr "oui"
@@ -1083,8 +1083,8 @@ msgid "One parallel check is refused"
 msgstr "Une vérification parallèle est refusée"
 
 #: lib/ash_enterprise_web/live/showcase_live/case_beats.ex:285
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1098
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1185
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1099
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1188
 #: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:120
 #: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:247
 #: lib/ash_enterprise_web/live/showcase_live/tour_index.ex:211
@@ -1099,7 +1099,7 @@ msgid "Open shadow case %{n}"
 msgstr "Ouvrir le dossier fantôme %{n}"
 
 #: lib/ash_enterprise_web/live/showcase_live/case_beats.ex:278
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1083
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1084
 #, elixir-autogen, elixir-format
 msgid "Open the review packet"
 msgstr "Ouvrir le paquet de revue"
@@ -1119,7 +1119,7 @@ msgstr "Ou perdre la réponse du registre depuis le panneau de pannes : le regis
 msgid "Record"
 msgstr "Enregistrement"
 
-#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1091
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1092
 #, elixir-autogen, elixir-format
 msgid "Settle it on the recovery surface"
 msgstr "Le régler sur la surface de récupération"
@@ -1190,12 +1190,12 @@ msgstr "Une recherche sur neuf cliniciens inventés. La lisibilité de la numér
 msgid "A search reads the facts already admitted. It calls no model."
 msgstr "Une recherche lit les faits déjà admis. Elle n’appelle aucun modèle."
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:269
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:270
 #, elixir-autogen, elixir-format
 msgid "Approve and run"
 msgstr "Approuver et exécuter"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:288
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:289
 #, elixir-autogen, elixir-format
 msgid "In"
 msgstr "Dedans"
@@ -1205,12 +1205,12 @@ msgstr "Dedans"
 msgid "No filter was recorded for those words. Pick a filter or write one."
 msgstr "Aucun filtre n’a été enregistré pour ces mots. Choisissez un filtre ou écrivez-en un."
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:225
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:226
 #, elixir-autogen, elixir-format
 msgid "Or say what you want"
 msgstr "Ou dites ce que vous voulez"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:295
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:296
 #, elixir-autogen, elixir-format
 msgid "Out"
 msgstr "Dehors"
@@ -1220,12 +1220,12 @@ msgstr "Dehors"
 msgid "Pick a filter"
 msgstr "Choisir un filtre"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:235
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:236
 #, elixir-autogen, elixir-format
 msgid "Propose a filter"
 msgstr "Proposer un filtre"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:240
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:241
 #, elixir-autogen, elixir-format
 msgid "Recorded mode: only the four searches above have a recorded translation."
 msgstr "Mode enregistré : seules les quatre recherches ci-dessus ont une traduction enregistrée."
@@ -1235,27 +1235,27 @@ msgstr "Mode enregistré : seules les quatre recherches ci-dessus ont une traduc
 msgid "Search with three answers"
 msgstr "Une recherche à trois réponses"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:303
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:304
 #, elixir-autogen, elixir-format
 msgid "The facts needed to decide are missing or expired."
 msgstr "Les faits nécessaires pour décider manquent ou ont expiré."
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:296
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:297
 #, elixir-autogen, elixir-format
 msgid "The filter does not hold, on facts that are admitted."
 msgstr "Le filtre est faux, sur des faits admis."
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:289
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:290
 #, elixir-autogen, elixir-format
 msgid "The filter holds, on facts that are admitted."
 msgstr "Le filtre est vrai, sur des faits admis."
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:248
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:249
 #, elixir-autogen, elixir-format
 msgid "The filter, in CQL2"
 msgstr "Le filtre, en CQL2"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:250
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:251
 #, elixir-autogen, elixir-format
 msgid "This is what runs, exactly as written here. Edit it first if you like."
 msgstr "C’est ce qui s’exécute, tel qu’il est écrit ici. Modifiez-le d’abord si vous le souhaitez."
@@ -1265,7 +1265,7 @@ msgstr "C’est ce qui s’exécute, tel qu’il est écrit ici. Modifiez-le d�
 msgid "Three-valued search"
 msgstr "Recherche à trois valeurs"
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:302
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:303
 #, elixir-autogen, elixir-format
 msgid "Unknown"
 msgstr "Inconnu"
@@ -1295,7 +1295,7 @@ msgstr "jamais évalué"
 msgid "Only a person may propose, approve and run a filter."
 msgstr "Seule une personne peut proposer, approuver et exécuter un filtre."
 
-#: lib/ash_enterprise_web/live/showcase_live/search.ex:280
+#: lib/ash_enterprise_web/live/showcase_live/search.ex:281
 #, elixir-autogen, elixir-format
 msgid "You can read none of the facts this search runs over, so there is nothing to show."
 msgstr "Vous ne pouvez lire aucun des faits sur lesquels porte cette recherche : il n’y a rien à montrer."
@@ -1316,3 +1316,21 @@ msgstr "Lancé. L’examinateur de dossier confie la lecture à un lecteur de li
 #, elixir-autogen, elixir-format
 msgid "Every reading given to another agent"
 msgstr "Toutes les lectures confiées à un autre agent"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1041
+#, elixir-autogen, elixir-format
+msgid "Activation requests"
+msgstr "Demandes d’activation"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/showcase_live/credentialing.ex:1152
+#, elixir-autogen, elixir-format
+msgid "Readings"
+msgstr "Lectures"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/showcase_live/release_beats.ex:298
+#, elixir-autogen, elixir-format
+msgid "Results by case"
+msgstr "Résultats par cas"

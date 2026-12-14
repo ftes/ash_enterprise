@@ -341,7 +341,7 @@ defmodule AshEnterpriseWeb.RecoveryLive do
         >
           <td class="py-1 pr-3">
             <.link navigate={~p"/app/recovery/#{row.id}"} class="underline font-mono text-xs">
-              {short_target(row.target)}
+              <.code_name name={short_target(row.target)} />
             </.link>
           </td>
           <td class="py-1 pr-3"><.status invocation={row} /></td>

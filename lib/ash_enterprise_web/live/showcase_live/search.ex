@@ -213,6 +213,7 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Search do
               id={"pick-#{preset.id}"}
               type="button"
               size="sm"
+              wrap
               phx-click="pick"
               phx-value-id={preset.id}
             >

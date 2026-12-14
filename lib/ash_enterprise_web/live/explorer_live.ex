@@ -270,7 +270,7 @@ defmodule AshEnterpriseWeb.ExplorerLive do
               data-ref={item.ref}
             >
               <span class="font-base">{type_label(item.type)}</span>
-              <span class="font-mono text-sm">{item.label}</span>
+              <span class="min-w-0 font-mono text-sm"><.code_name name={item.label} /></span>
               <.badge status={item.status}>{item.status}</.badge>
               <.run_mode :if={item.type != "process_instance"} mode={item.mode} />
               <time class="text-xs text-foreground/70" datetime={DateTime.to_iso8601(item.at)}>

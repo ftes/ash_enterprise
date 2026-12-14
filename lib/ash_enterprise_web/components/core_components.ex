@@ -117,11 +117,20 @@ defmodule AshEnterpriseWeb.CoreComponents do
   attr :class, :any, default: nil, doc: "extra classes, appended to the variant's"
   attr :variant, :string, values: ~w(primary accent neutral ghost), default: "neutral"
   attr :size, :string, values: ~w(xs sm md), default: "md"
+
+  attr :wrap, :boolean,
+    default: false,
+    doc: "for a label that is a sentence: it goes on in another line where it does not fit"
+
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
     assigns =
-      assign(assigns, :class, [button_class(assigns.variant, assigns.size), assigns.class])
+      assign(assigns, :class, [
+        button_class(assigns.variant, assigns.size),
+        assigns.wrap && "h-auto! min-h-8 py-1 text-start whitespace-normal!",
+        assigns.class
+      ])
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
       ~H"""
@@ -165,6 +174,20 @@ defmodule AshEnterpriseWeb.CoreComponents do
     }
 
     [base, Map.fetch!(sizes, size), Map.fetch!(variants, variant)]
+  end
+
+  @doc """
+  A dotted or underscored name, such as a module's or an action's. Where it does not fit on
+  a line it breaks after a dot or an underscore, not inside a word.
+  """
+  attr :name, :string, required: true
+
+  def code_name(assigns) do
+    assigns = assign(assigns, :parts, String.split(assigns.name, ~r/(?<=[._])/))
+
+    ~H"""
+    <%= for part <- @parts do %>{part}<wbr /><% end %>
+    """noformat
   end
 
   @doc """
@@ -759,6 +782,23 @@ defmodule AshEnterpriseWeb.CoreComponents do
           </tr>
         </tbody>
       </table>
+    </div>
+    """
+  end
+
+  @doc """
+  A frame for a table with more columns than a narrow screen holds: the table scrolls sideways
+  in it, and the page stays as wide as the screen. Name it with `aria-label` or
+  `aria-labelledby`: it takes the focus, so that the arrow keys scroll it. Text in a
+  caption that is `sticky left-0` and no wider than the screen stays in view while the rows scroll.
+  """
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def scroll_x(assigns) do
+    ~H"""
+    <div role="group" tabindex="0" class="overflow-x-auto" {@rest}>
+      {render_slot(@inner_block)}
     </div>
     """
   end

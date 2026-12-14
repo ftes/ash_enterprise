@@ -1038,103 +1038,105 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
     <p :if={@rows == []} id={"#{@id}-none"} class="text-sm text-foreground/60">
       {dgettext("showcase", "None yet.")}
     </p>
-    <table :if={@rows != []} id={"#{@id}-rows"} class="w-full text-left text-sm">
-      <thead>
-        <tr class="border-b-2 border-border">
-          <th class="py-1 pr-3">{dgettext("showcase", "Credential")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Status")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Why")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Approval digest")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Registry")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          :for={row <- @rows}
-          id={"#{@id}-#{row.invocation.id}"}
-          data-status={row.invocation.status}
-          class="border-b border-border/30 align-top"
-        >
-          <td class="py-1 pr-3">
-            <.link
-              :if={row.credential_id}
-              navigate={~p"/app/r/credentials/#{row.credential_id}"}
-              class="underline"
-            >
-              {Map.get(@numbers, row.credential_id, row.credential_id)}
-            </.link>
-          </td>
-          <td class="py-1 pr-3">
-            <.badge status={row.invocation.status}>{status_label(row.invocation.status)}</.badge>
-            <.link
-              :if={row.task_id && row.packet? && row.invocation.status == :awaiting_approval}
-              id={"#{@id}-approve-#{row.invocation.id}"}
-              navigate={~p"/app/r/approvals/#{row.task_id}"}
-              class="ml-2 underline"
-            >
-              {dgettext("showcase", "Open the approval")}
-            </.link>
-            <.link
-              :if={row.task_id && row.packet? && row.invocation.status != :awaiting_approval}
-              id={"#{@id}-packet-#{row.invocation.id}"}
-              navigate={~p"/app/r/approvals/#{row.task_id}"}
-              class="ml-2 underline"
-            >
-              {dgettext("showcase", "Open the review packet")}
-            </.link>
-            <.link
-              :if={@recovery? && row.invocation.status == :outcome_unknown}
-              id={"#{@id}-recover-#{row.invocation.id}"}
-              navigate={~p"/app/recovery/#{row.invocation.id}"}
-              class="ml-2 underline"
-            >
-              {dgettext("showcase", "Settle it on the recovery surface")}
-            </.link>
-            <.link
-              id={"#{@id}-explore-#{row.invocation.id}"}
-              navigate={TourIndex.explorer_path({:invocation, row.invocation.id})}
-              class="ml-2 underline"
-            >
-              {dgettext("showcase", "Open in explorer")}
-            </.link>
-          </td>
-          <td class="py-1 pr-3 font-mono text-xs">
-            {Enum.join(
-              Enum.reject(
-                [
-                  row.invocation.failure_class,
-                  row.invocation.error_code,
-                  row.invocation.reconciled_via &&
-                    dgettext("showcase", "via %{via}", via: row.invocation.reconciled_via)
-                ],
-                &is_nil/1
-              ),
-              " · "
-            )}
-          </td>
-          <td class="py-1 pr-3 font-mono text-xs">
-            {short(row.invocation.approval_digest)}
-            <span :if={row.bound? == true} data-bound="true">
-              {dgettext("showcase", "bound to this request")}
-            </span>
-            <span :if={row.bound? == false} data-bound="false">
-              {dgettext("showcase", "does not match")}
-            </span>
-          </td>
-          <td class="py-1 pr-3 text-xs" data-registry-activations={row.registry_activations}>
-            {dngettext(
-              "showcase",
-              "%{count} activation",
-              "%{count} activations",
-              row.registry_activations
-            )}
-            <span :if={row.invocation.effect_ref} class="font-mono">
-              {row.invocation.effect_ref}
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <.scroll_x :if={@rows != []} aria-label={dgettext("showcase", "Activation requests")}>
+      <table id={"#{@id}-rows"} class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b-2 border-border">
+            <th class="py-1 pr-3">{dgettext("showcase", "Credential")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Status")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Why")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Approval digest")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Registry")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            :for={row <- @rows}
+            id={"#{@id}-#{row.invocation.id}"}
+            data-status={row.invocation.status}
+            class="border-b border-border/30 align-top"
+          >
+            <td class="py-1 pr-3">
+              <.link
+                :if={row.credential_id}
+                navigate={~p"/app/r/credentials/#{row.credential_id}"}
+                class="underline"
+              >
+                {Map.get(@numbers, row.credential_id, row.credential_id)}
+              </.link>
+            </td>
+            <td class="py-1 pr-3">
+              <.badge status={row.invocation.status}>{status_label(row.invocation.status)}</.badge>
+              <.link
+                :if={row.task_id && row.packet? && row.invocation.status == :awaiting_approval}
+                id={"#{@id}-approve-#{row.invocation.id}"}
+                navigate={~p"/app/r/approvals/#{row.task_id}"}
+                class="ml-2 underline"
+              >
+                {dgettext("showcase", "Open the approval")}
+              </.link>
+              <.link
+                :if={row.task_id && row.packet? && row.invocation.status != :awaiting_approval}
+                id={"#{@id}-packet-#{row.invocation.id}"}
+                navigate={~p"/app/r/approvals/#{row.task_id}"}
+                class="ml-2 underline"
+              >
+                {dgettext("showcase", "Open the review packet")}
+              </.link>
+              <.link
+                :if={@recovery? && row.invocation.status == :outcome_unknown}
+                id={"#{@id}-recover-#{row.invocation.id}"}
+                navigate={~p"/app/recovery/#{row.invocation.id}"}
+                class="ml-2 underline"
+              >
+                {dgettext("showcase", "Settle it on the recovery surface")}
+              </.link>
+              <.link
+                id={"#{@id}-explore-#{row.invocation.id}"}
+                navigate={TourIndex.explorer_path({:invocation, row.invocation.id})}
+                class="ml-2 underline"
+              >
+                {dgettext("showcase", "Open in explorer")}
+              </.link>
+            </td>
+            <td class="py-1 pr-3 font-mono text-xs">
+              {Enum.join(
+                Enum.reject(
+                  [
+                    row.invocation.failure_class,
+                    row.invocation.error_code,
+                    row.invocation.reconciled_via &&
+                      dgettext("showcase", "via %{via}", via: row.invocation.reconciled_via)
+                  ],
+                  &is_nil/1
+                ),
+                " · "
+              )}
+            </td>
+            <td class="py-1 pr-3 font-mono text-xs">
+              {short(row.invocation.approval_digest)}
+              <span :if={row.bound? == true} data-bound="true">
+                {dgettext("showcase", "bound to this request")}
+              </span>
+              <span :if={row.bound? == false} data-bound="false">
+                {dgettext("showcase", "does not match")}
+              </span>
+            </td>
+            <td class="py-1 pr-3 text-xs" data-registry-activations={row.registry_activations}>
+              {dngettext(
+                "showcase",
+                "%{count} activation",
+                "%{count} activations",
+                row.registry_activations
+              )}
+              <span :if={row.invocation.effect_ref} class="font-mono">
+                {row.invocation.effect_ref}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </.scroll_x>
     """
   end
 
@@ -1147,127 +1149,129 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
     <p :if={@rows == []} id={"#{@id}-none"} class="text-sm text-foreground/60">
       {dgettext("showcase", "None yet.")}
     </p>
-    <table :if={@rows != []} id={"#{@id}-rows"} class="w-full text-left text-sm">
-      <thead>
-        <tr class="border-b-2 border-border">
-          <th class="py-1 pr-3">{dgettext("showcase", "Credential")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Run")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Model calls")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Lookups")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Findings")}</th>
-          <th class="py-1 pr-3">{dgettext("showcase", "Journal")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          :for={row <- @rows}
-          id={"#{@id}-#{row.run.id}"}
-          data-status={row.run.status}
-          data-erased={to_string(row.erased?)}
-          class="border-b border-border/30 align-top"
-        >
-          <td class="py-1 pr-3">
-            <.link
-              :if={row.credential}
-              navigate={~p"/app/r/credentials/#{row.credential.id}"}
-              class="underline"
-            >
-              {row.credential.number}
-            </.link>
-          </td>
-          <td class="py-1 pr-3">
-            <.badge status={row.run.status}>{run_status_label(row.run.status)}</.badge>
-            <.link
-              id={"#{@id}-explore-#{row.run.id}"}
-              navigate={TourIndex.explorer_path({:run, row.run.id})}
-              class="ml-2 underline"
-            >
-              {dgettext("showcase", "Open in explorer")}
-            </.link>
-            <div
-              :if={row.run.blocked_on || row.run.failure_class}
-              class="font-mono text-xs"
-              data-blocked-on={row.run.blocked_on}
-            >
-              {row.run.blocked_on || row.run.failure_class} · {row.run.error_code}
-            </div>
-            <div class="text-xs" data-budget={"#{row.run.budget_spent}/#{row.run.budget_limit}"}>
-              {dgettext("showcase", "%{spent} of %{limit} tokens",
-                spent: row.run.budget_spent || 0,
-                limit: row.run.budget_limit || 0
-              )}
-            </div>
-            <.button
-              :if={@extend? and row.run.blocked_on == :budget}
-              id={"extend-#{row.run.id}"}
-              phx-click="extend"
-              phx-value-id={row.run.id}
-              size="sm"
-            >
-              {dgettext("showcase", "Extend the budget")}
-            </.button>
-          </td>
-          <td
-            class="py-1 pr-3 font-mono text-xs"
-            data-model-calls={Enum.map_join(row.model_calls, ",", & &1.outcome)}
+    <.scroll_x :if={@rows != []} aria-label={dgettext("showcase", "Readings")}>
+      <table id={"#{@id}-rows"} class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b-2 border-border">
+            <th class="py-1 pr-3">{dgettext("showcase", "Credential")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Run")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Model calls")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Lookups")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Findings")}</th>
+            <th class="py-1 pr-3">{dgettext("showcase", "Journal")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            :for={row <- @rows}
+            id={"#{@id}-#{row.run.id}"}
+            data-status={row.run.status}
+            data-erased={to_string(row.erased?)}
+            class="border-b border-border/30 align-top"
           >
-            <div :for={call <- row.model_calls}>
-              {call.outcome}<span :if={call.error_class}> · {call.error_class}</span>
-            </div>
-          </td>
-          <td
-            class="py-1 pr-3 text-xs"
-            data-lookups={length(row.lookups)}
-            data-attempts={Enum.map_join(row.lookups, ",", & &1.attempt_count)}
-          >
-            <div :for={lookup <- row.lookups}>
-              {dngettext(
-                "showcase",
-                "%{status}, run %{count} time",
-                "%{status}, run %{count} times",
-                lookup.attempt_count,
-                status: status_label(lookup.status)
-              )}
-            </div>
-          </td>
-          <td class="py-1 pr-3 text-xs" data-findings={length(row.findings)}>
-            <div
-              :for={finding <- row.findings}
-              data-question={finding.question}
-              data-status={finding.status}
+            <td class="py-1 pr-3">
+              <.link
+                :if={row.credential}
+                navigate={~p"/app/r/credentials/#{row.credential.id}"}
+                class="underline"
+              >
+                {row.credential.number}
+              </.link>
+            </td>
+            <td class="py-1 pr-3">
+              <.badge status={row.run.status}>{run_status_label(row.run.status)}</.badge>
+              <.link
+                id={"#{@id}-explore-#{row.run.id}"}
+                navigate={TourIndex.explorer_path({:run, row.run.id})}
+                class="ml-2 underline"
+              >
+                {dgettext("showcase", "Open in explorer")}
+              </.link>
+              <div
+                :if={row.run.blocked_on || row.run.failure_class}
+                class="font-mono text-xs"
+                data-blocked-on={row.run.blocked_on}
+              >
+                {row.run.blocked_on || row.run.failure_class} · {row.run.error_code}
+              </div>
+              <div class="text-xs" data-budget={"#{row.run.budget_spent}/#{row.run.budget_limit}"}>
+                {dgettext("showcase", "%{spent} of %{limit} tokens",
+                  spent: row.run.budget_spent || 0,
+                  limit: row.run.budget_limit || 0
+                )}
+              </div>
+              <.button
+                :if={@extend? and row.run.blocked_on == :budget}
+                id={"extend-#{row.run.id}"}
+                phx-click="extend"
+                phx-value-id={row.run.id}
+                size="sm"
+              >
+                {dgettext("showcase", "Extend the budget")}
+              </.button>
+            </td>
+            <td
+              class="py-1 pr-3 font-mono text-xs"
+              data-model-calls={Enum.map_join(row.model_calls, ",", & &1.outcome)}
             >
-              <span class="font-heading">{question_label(finding.question)}</span>:
-              <span class="font-mono">{finding.value || "—"}</span>
-              ({finding.status}; {finding.document.title}, {dngettext(
-                "showcase",
-                "line %{lines}",
-                "lines %{lines}",
-                length(finding.lines),
-                lines: Enum.map_join(finding.lines, ", ", & &1.line)
-              )})
-            </div>
-          </td>
-          <td class="py-1 pr-3 text-xs" data-steps={length(row.steps)}>
-            <span :if={not row.erased?}>
-              {dngettext(
-                "showcase",
-                "%{count} step, recorded",
-                "%{count} steps, recorded",
-                length(row.steps)
-              )}
-            </span>
-            <span :if={row.erased?}>
-              {dngettext(
-                "showcase",
-                "%{count} step, erased",
-                "%{count} steps, erased",
-                length(row.steps)
-              )}
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+              <div :for={call <- row.model_calls}>
+                {call.outcome}<span :if={call.error_class}> · {call.error_class}</span>
+              </div>
+            </td>
+            <td
+              class="py-1 pr-3 text-xs"
+              data-lookups={length(row.lookups)}
+              data-attempts={Enum.map_join(row.lookups, ",", & &1.attempt_count)}
+            >
+              <div :for={lookup <- row.lookups}>
+                {dngettext(
+                  "showcase",
+                  "%{status}, run %{count} time",
+                  "%{status}, run %{count} times",
+                  lookup.attempt_count,
+                  status: status_label(lookup.status)
+                )}
+              </div>
+            </td>
+            <td class="py-1 pr-3 text-xs" data-findings={length(row.findings)}>
+              <div
+                :for={finding <- row.findings}
+                data-question={finding.question}
+                data-status={finding.status}
+              >
+                <span class="font-heading">{question_label(finding.question)}</span>:
+                <span class="font-mono">{finding.value || "—"}</span>
+                ({finding.status}; {finding.document.title}, {dngettext(
+                  "showcase",
+                  "line %{lines}",
+                  "lines %{lines}",
+                  length(finding.lines),
+                  lines: Enum.map_join(finding.lines, ", ", & &1.line)
+                )})
+              </div>
+            </td>
+            <td class="py-1 pr-3 text-xs" data-steps={length(row.steps)}>
+              <span :if={not row.erased?}>
+                {dngettext(
+                  "showcase",
+                  "%{count} step, recorded",
+                  "%{count} steps, recorded",
+                  length(row.steps)
+                )}
+              </span>
+              <span :if={row.erased?}>
+                {dngettext(
+                  "showcase",
+                  "%{count} step, erased",
+                  "%{count} steps, erased",
+                  length(row.steps)
+                )}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </.scroll_x>
     """
   end
 end

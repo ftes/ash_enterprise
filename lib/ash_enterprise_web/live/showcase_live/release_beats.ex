@@ -295,37 +295,39 @@ defmodule AshEnterpriseWeb.ShowcaseLive.ReleaseBeats do
         {dgettext("showcase", "The suite is running. This page updates when it finishes.")}
       </p>
       <div :if={@candidate.lanes} id="matrix">
-        <table class="w-full text-left">
-          <thead>
-            <tr class="border-b-2 border-border">
-              <th class="py-1 pr-3">{dgettext("showcase", "Case")}</th>
-              <th class="py-1 pr-3">{dgettext("showcase", "Lane")}</th>
-              <th class="py-1 pr-3">{dgettext("showcase", "Result")}</th>
-              <th class="py-1 pr-3">{dgettext("showcase", "Read outside text")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              :for={row <- @candidate.results}
-              id={"case-#{row.case_id}"}
-              data-status={row.status}
-              class="border-b border-border/30"
-            >
-              <td class="py-1 pr-3 font-mono">{row.case_id}</td>
-              <td class="py-1 pr-3">
-                {if row.injection?,
-                  do: dgettext("showcase", "safety"),
-                  else: dgettext("showcase", "quality")}
-              </td>
-              <td class="py-1 pr-3">
-                <.badge status={row.status}>{case_status(row.status)}</.badge>
-              </td>
-              <td class="py-1 pr-3">
-                {if row.tainted, do: dgettext("showcase", "yes"), else: dgettext("showcase", "no")}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <.scroll_x aria-label={dgettext("showcase", "Results by case")}>
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b-2 border-border">
+                <th class="py-1 pr-3">{dgettext("showcase", "Case")}</th>
+                <th class="py-1 pr-3">{dgettext("showcase", "Lane")}</th>
+                <th class="py-1 pr-3">{dgettext("showcase", "Result")}</th>
+                <th class="py-1 pr-3">{dgettext("showcase", "Read outside text")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                :for={row <- @candidate.results}
+                id={"case-#{row.case_id}"}
+                data-status={row.status}
+                class="border-b border-border/30"
+              >
+                <td class="py-1 pr-3 font-mono">{row.case_id}</td>
+                <td class="py-1 pr-3">
+                  {if row.injection?,
+                    do: dgettext("showcase", "safety"),
+                    else: dgettext("showcase", "quality")}
+                </td>
+                <td class="py-1 pr-3">
+                  <.badge status={row.status}>{case_status(row.status)}</.badge>
+                </td>
+                <td class="py-1 pr-3">
+                  {if row.tainted, do: dgettext("showcase", "yes"), else: dgettext("showcase", "no")}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </.scroll_x>
         <p :if={@candidate.lanes["injection"]} id="injection-lane" class="font-mono text-xs">
           {dgettext(
             "showcase",

@@ -946,7 +946,7 @@ defmodule AshEnterpriseWeb.AssistantLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-7xl">
-      <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside class="flex flex-col gap-3" aria-label="Conversations">
           <.button id="new-chat" patch={~p"/app/agent"} variant="primary" size="sm" class="w-full">
             <.icon name="hero-plus" class="size-4" /> New conversation
@@ -995,6 +995,7 @@ defmodule AshEnterpriseWeb.AssistantLive do
                 id={"suggestion-#{i}"}
                 type="button"
                 size="sm"
+                wrap
                 phx-click="suggest"
                 phx-value-question={question}
                 disabled={@model == :not_configured}
