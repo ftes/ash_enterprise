@@ -265,6 +265,10 @@ control whose answer it compared, with a `kind`:
   its evaluations `:unreproducible`. State a cap on what you read.
 - **Compare bundles with `rules_hash/1`.** `content_hash` covers the manifest
   revision too, so the same rules compiled at two moments can differ in it.
+- **The order of a compile is stated, not the database's.** Rule sets go by layer,
+  then shared before own, then name; overrides by approval. Two sets of one layer that
+  declare the same rule are settled by name, so give the rule one home instead. A
+  `ContributionSource` of your own sorts what it reads.
 
 ## Agent integration
 

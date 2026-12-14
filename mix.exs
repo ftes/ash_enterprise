@@ -456,13 +456,14 @@ defmodule AshEnterprise.MixProject do
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Pinned by ref — publish to Hex, then bump. The ref is the merge of
-      # lukegalea/ash_compliance#68: `AshCompliance.Authorship`, which asks
-      # `AshEnterprise.Compliance.Authorship` who wrote a rule set and who puts it
-      # into force. `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
+      # lukegalea/ash_compliance#69: the same rules always get the same hash, which
+      # `AshEnterprise.Compliance.RuleTrial` compares. `AshCompliance.Authorship` asks
+      # `AshEnterprise.Compliance.Authorship` who wrote a rule set and who puts it into
+      # force, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
       # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "0283a47e221182ef7e6c7100a0e8929c866ac157",
+       ref: "97156847b2976513164c5ec7e1efc7020d7e5530",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------

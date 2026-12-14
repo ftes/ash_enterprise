@@ -101,7 +101,8 @@ evaluations. Decisions 1 to 3, 5 and 6 hold for it as written. What differs:
     `RuleTrialFlip`s, never an edit. Two hashes say whether it is current: the draft's rules, and what the organization
     would decide by with the draft in force. The second moves without the draft (another rule set, a waiver approved or
     run out), and the report is then stale. A draft measured again makes the earlier report unusable. Evaluations
-    recorded since do not: they arrive all the time, and the report says when it was measured.
+    recorded since do not: they arrive all the time, and the report says when it was measured. Neither
+    hash follows the order the database returns the rule sets in (`AshCompliance.Compiler.DatabaseSource`).
 12. **A person acknowledges each flip.** `RuleTrialAcknowledgement` records who and when, once. It belongs to the flip
     and so to one report: a new measurement starts with none. Several flips of one report can be acknowledged together,
     all or none, except a flip of high severity, which is acknowledged alone. The refusal is in the acknowledgement's own
