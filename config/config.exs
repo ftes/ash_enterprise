@@ -39,7 +39,7 @@ config :ash_enterprise, Oban,
   engine: Oban.Engines.Basic,
   notifier: Oban.Notifiers.Postgres,
   # `:bpmn` is where the process engine runs. Every token advance, every timer and the
-  # reconciliation sweep are jobs on it, so a stuck queue is a stuck process rather than a
+  # trigger sweep are jobs on it, so a stuck queue is a stuck process rather than a
   # slow one -- which is why it is separate from `:default` and not sharing its budget with
   # whatever else the application enqueues.
   #
@@ -111,6 +111,13 @@ config :ash_enterprise, Oban,
          # rather than by calling it: this file is evaluated before dependencies are compiled,
          # so a function call into a dep would break the cold `mix setup` path.
          {"* * * * *", AshBpmn.Triggers.CronSweep, queue: :bpmn, max_attempts: 1},
+         # The engine's other sweep, `AshBpmn.Runtime.SweepWorker`, hands back a step whose job
+         # is gone, and is not scheduled. It does not ask whether the job is gone: a step waiting
+         # to retry is run again at once and spends its attempts early, so the sweep could fail
+         # an instance that was about to recover. It also reads the token table once per running
+         # instance, with no index on the instance. Until the package changes that, the
+         # instance of a step whose job is spent or lost stays `running` until someone cancels
+         # it (test/ash_enterprise/durability/stranded_step_test.exs).
          # MDM-7: noncompliant findings open their stewardship tasks on the
          # drain cadence (idempotent; a golden already running an instance is
          # skipped).
