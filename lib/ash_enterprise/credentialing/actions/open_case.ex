@@ -30,10 +30,15 @@ defmodule AshEnterprise.Credentialing.Actions.OpenCase do
   end
 
   defp may_change(credential, context) do
-    if Ash.can?({credential, :correct}, context.actor, tenant: context.tenant),
+    if may?(credential, [], context.actor, context.tenant),
       do: :ok,
       else: {:error, Ash.Error.Forbidden.exception([])}
   end
+
+  @doc "Whether `actor` may open `credential`'s case: who may change it may."
+  @spec may?(struct(), keyword(), term(), term()) :: boolean()
+  def may?(credential, _opts, actor, tenant),
+    do: Ash.can?({credential, :correct}, actor, tenant: tenant)
 
   defp open(credential, actor) do
     tenant = credential.organization_id

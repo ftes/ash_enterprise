@@ -293,6 +293,7 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
     "ont_why" => "The Why page and explain's value form, which tests turn on (ADR 0078).",
     "ont_steward_why" => "The steward's Why links, which tests turn on (ADR 0078).",
     "ont_explore" => "Explore at /app/explore, which tests turn on.",
+    "ont_record_page" => "The record page at /app/r, which tests turn on.",
     "ont_proposals" => "The proposals on /app/approvals, which tests turn on.",
     "test.alpha" => "A synthetic flag the flag tests turn on and off.",
     "test.beta" => "A second synthetic flag, for isolation between keys."

@@ -71,8 +71,13 @@ defmodule AshEnterprise.Explore do
   """
   @spec fetch(String.t() | term(), term()) :: {:ok, explorable()} | :error
   def fetch(key, actor) when is_binary(key) do
-    type = Enum.find(all(), &(&1.key == key))
-    if type && offered?(type, actor), do: {:ok, type}, else: :error
+    with %{} = entry <- Enum.find(Overlay.resources(), &(&1.module == key)),
+         [type] <- explorable(entry),
+         true <- offered?(type, actor) do
+      {:ok, type}
+    else
+      _no_type_of_theirs -> :error
+    end
   end
 
   def fetch(_key, _actor), do: :error
@@ -101,10 +106,11 @@ defmodule AshEnterprise.Explore do
 
   @doc "Every type of this build that could be explored, whoever asks."
   @spec all() :: [explorable()]
-  def all do
-    for %{module: module, relation: relation} <- Overlay.resources(),
+  def all, do: Enum.flat_map(Overlay.resources(), &explorable/1)
+
+  defp explorable(%{module: module, relation: relation}) do
+    for {:ok, resource} <- [compiled(module)],
         not is_nil(relation),
-        {:ok, resource} <- [compiled(module)],
         explorable?(resource),
         do: %{key: module, resource: resource, domain: Info.domain(resource)}
   end

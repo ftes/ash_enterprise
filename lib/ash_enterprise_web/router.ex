@@ -237,12 +237,26 @@ defmodule AshEnterpriseWeb.Router do
     get "/app/hub", PageController, :launcher
     get "/app/demo", PageController, :launcher
 
-    # The deep link every reference link carries: one record on its registry
-    # surface, re-authorized as the signed-in person, then a redirect to the
-    # surface with the record selected. See AshEnterpriseWeb.RecordController.
-    get "/app/r/:surface/:id", RecordController, :show
     # The nth row of a surface's list, as `/open <surface> <n>` asks for it.
     get "/app/r/:surface/row/:n", RecordController, :row
+
+    # The deep link every reference link carries. With `ont_record_page` on for the person
+    # it is the record's page; for everybody else the plug answers with what it has always
+    # been: the record on its registry surface, re-authorized as the signed-in person, then
+    # a redirect to the surface with the record selected. See AshEnterpriseWeb.RecordController.
+    scope "/" do
+      pipe_through AshEnterpriseWeb.Plugs.RecordPage
+
+      ash_authentication_live_session :record,
+        on_mount: [
+          {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
+          AshEnterpriseWeb.LiveLocale,
+          AshA2ui.World.Plug,
+          AshEnterpriseWeb.SurfaceDoor
+        ] do
+        live "/app/r/:surface/:id", RecordLive
+      end
+    end
 
     # The original bytes of a document a signature request names, to the people it names
     # (ADR 0074). 404 for anyone else. See AshEnterpriseWeb.AcknowledgementDocumentController.

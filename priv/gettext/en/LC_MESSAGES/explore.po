@@ -33,6 +33,16 @@ msgstr ""
 msgid "Acknowledged at"
 msgstr ""
 
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
+#, fuzzy
+msgid "Acknowledged by"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+#, fuzzy
+msgid "Acknowledgement"
+msgstr ""
+
 #: AshEnterprise.Execution.Run
 msgctxt "one_of:origin"
 msgid "Acp"
@@ -92,6 +102,7 @@ msgid "Agent"
 msgstr ""
 
 #: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.Run
 #: AshEnterprise.Quality.SuiteRun
 #: AshEnterprise.Security.AgentStartGrant
 msgid "Agent key"
@@ -110,6 +121,8 @@ msgid "Agent session"
 msgstr ""
 
 #: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.Run
 msgid "Agent version"
 msgstr ""
 
@@ -122,6 +135,11 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.EvidenceAssertion
 msgid "Aggregation rule version"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+#, fuzzy
+msgid "Alert count"
 msgstr ""
 
 #: AshEnterprise.Automation.Incident
@@ -168,6 +186,12 @@ msgstr ""
 msgid "Approval mode"
 msgstr ""
 
+#: AshEnterprise.Agents.MorningBrief
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Approval task"
+msgstr ""
+
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgctxt "one_of:settled"
 msgid "Approved"
@@ -206,6 +230,14 @@ msgstr ""
 #: AshEnterprise.Execution.Step
 msgctxt "one_of:role"
 msgid "Assistant"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Attempt count"
+msgstr ""
+
+#: AshEnterprise.Canonical.Person
+msgid "Attendances"
 msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -349,6 +381,20 @@ msgctxt "one_of:failure_class"
 msgid "Budget"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Budget limit"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Budget reserved"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Budget spent"
+msgstr ""
+
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
 msgctxt "one_of:failure_class"
@@ -358,6 +404,10 @@ msgstr ""
 #: AshEnterprise.BusinessEvents.Ledger
 #: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
 msgid "Business events"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgid "Cache key"
 msgstr ""
 
 #: AshEnterprise.Assistant.PinnedApp
@@ -389,6 +439,11 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.TimerJob
 msgid "Cancel reason"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgid "Cancel requested at"
 msgstr ""
 
 #: AshEnterprise.Planning.Run
@@ -425,10 +480,19 @@ msgstr ""
 msgid "Case result"
 msgstr ""
 
+#: AshEnterprise.Quality.SuiteRun
+#, fuzzy
+msgid "Case results"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Dispatch
 #: AshEnterprise.Bpmn.TimerJob
 msgctxt "one_of:kind"
 msgid "Catch"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgid "Category"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Subscription
@@ -474,6 +538,11 @@ msgstr ""
 msgid "Check result"
 msgstr ""
 
+#: AshEnterprise.Planning.Candidate
+#, fuzzy
+msgid "Check results"
+msgstr ""
+
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Planning.Candidate
 msgid "Check status"
@@ -492,9 +561,21 @@ msgstr ""
 msgid "Checker status"
 msgstr ""
 
+#: AshEnterprise.Accounts.BusinessUnit
+msgid "Child business units"
+msgstr ""
+
 #: AshEnterprise.Bpmn.ProcessEvent
 msgctxt "one_of:kind"
 msgid "Child completed"
+msgstr ""
+
+#: AshEnterprise.Accounts.Position
+msgid "Child positions"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Child runs"
 msgstr ""
 
 #: AshEnterprise.Bpmn.ProcessEvent
@@ -516,8 +597,18 @@ msgstr ""
 msgid "Claimed at"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgid "Claims since turn"
+msgstr ""
+
 #: AshEnterprise.Credentialing.Clinic
+#: AshEnterprise.Credentialing.Clinician
 msgid "Clinic"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Clinic
+#, fuzzy
+msgid "Clinicians"
 msgstr ""
 
 #: AshEnterprise.Automation.Incident
@@ -560,12 +651,18 @@ msgctxt "one_of:status"
 msgid "Complete"
 msgstr ""
 
+#: AshEnterprise.Planning.Run
+#, fuzzy
+msgid "Complete?"
+msgstr ""
+
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Signatures.Completion
 msgid "Completed at"
 msgstr ""
 
 #: AshEnterprise.Signatures.Completion
+#: AshEnterprise.Signatures.Request
 msgid "Completion"
 msgstr ""
 
@@ -659,8 +756,18 @@ msgid "Correlation key"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Subscription
+#, fuzzy
+msgid "Correlation key feel"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:match_action_type"
 msgid "Create"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
+#, fuzzy
+msgid "Created by"
 msgstr ""
 
 #: AshEnterprise.Accounts.BusinessUnit
@@ -833,6 +940,12 @@ msgctxt "one_of:status"
 msgid "Dead"
 msgstr ""
 
+#: AshEnterprise.Execution.Mission
+#, fuzzy
+msgid "Deadline"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
 msgid "Deadline at"
 msgstr ""
@@ -862,12 +975,18 @@ msgid "Decision evaluated"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.Subscription
 #: AshEnterprise.SystemOne.DmnTableProposal
 msgid "Decision key"
 msgstr ""
 
 #: AshEnterprise.Security.AccessRequest
 msgid "Decision outcome"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationReviewItem
+#, fuzzy
+msgid "Decision reason"
 msgstr ""
 
 #: AshEnterprise.Canonical.EventAttendee
@@ -909,6 +1028,12 @@ msgstr ""
 msgid "Delivered at"
 msgstr ""
 
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#, fuzzy
+msgid "Delivery key"
+msgstr ""
+
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
 msgctxt "one_of:failure_class"
@@ -925,6 +1050,7 @@ msgid "Dependency"
 msgstr ""
 
 #: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.Bpmn.Dispatch
 #: AshEnterprise.Security.RolePrivilege
 msgid "Depth"
 msgstr ""
@@ -1001,6 +1127,7 @@ msgstr ""
 #: AshEnterprise.Documents.PaperClause
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Documents.PaperRun
+#: AshEnterprise.Signatures.Request
 msgid "Documents"
 msgstr ""
 
@@ -1021,6 +1148,10 @@ msgstr ""
 msgid "Due at"
 msgstr ""
 
+#: AshEnterprise.Execution.Mission
+msgid "Durable?"
+msgstr ""
+
 #: AshEnterprise.Assistant.Turn
 msgid "Duration ms"
 msgstr ""
@@ -1029,14 +1160,40 @@ msgstr ""
 msgid "Duration us"
 msgstr ""
 
+#: AshEnterprise.SystemOne.CalibrationRun
+msgid "Ece"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Effect observed at"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Effect ref"
+msgstr ""
+
 #: AshEnterprise.Bpmn.ProcessEvent
 msgctxt "one_of:kind"
 msgid "Effect refused"
 msgstr ""
 
+#: AshEnterprise.Execution.Invocation
+msgid "Effect system"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgid "Effective sequence"
+msgstr ""
+
 #: AshEnterprise.Security.AccessRequest
 msgctxt "one_of:requested_role_tier"
 msgid "Elevated"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgid "Enabled"
 msgstr ""
 
 #: AshEnterprise.Lineage.JobRun
@@ -1064,6 +1221,12 @@ msgstr ""
 
 #: AshEnterprise.Assistant.Turn
 msgid "Error class"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Error code"
 msgstr ""
 
 #: AshEnterprise.Lineage.JobRun
@@ -1101,6 +1264,10 @@ msgctxt "one_of:kind"
 msgid "Escalation reached nobody"
 msgstr ""
 
+#: AshEnterprise.Canonical.Task
+msgid "Estimated minutes"
+msgstr ""
+
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
 #: AshEnterprise.SystemOne.Judgment
@@ -1131,10 +1298,16 @@ msgstr ""
 msgid "Event attendee"
 msgstr ""
 
+#: AshEnterprise.Lineage.JobRun
+#, fuzzy
+msgid "Event count"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Dispatch
 msgid "Event occurred at"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Dispatch
 #: AshEnterprise.Bpmn.Redrive
 #: AshEnterprise.Integration.Outbound.Delivery
 msgid "Event sequence"
@@ -1224,6 +1397,7 @@ msgstr ""
 #: AshEnterprise.Canonical.Conversation
 #: AshEnterprise.Canonical.Message
 #: AshEnterprise.Canonical.Project
+#: AshEnterprise.Canonical.Task
 msgid "External system"
 msgstr ""
 
@@ -1324,6 +1498,11 @@ msgstr ""
 msgid "Fired at"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Dispatch
+#, fuzzy
+msgid "Fired rule"
+msgstr ""
+
 #: AshEnterprise.Automation.Incident
 msgid "First alert at"
 msgstr ""
@@ -1349,6 +1528,7 @@ msgstr ""
 msgid "Flags"
 msgstr ""
 
+#: AshEnterprise.Compliance.RuleTrial
 #: AshEnterprise.Mdm.MatchRuleProposal
 msgid "Flips"
 msgstr ""
@@ -1373,6 +1553,11 @@ msgstr ""
 
 #: AshEnterprise.Forecast.ForecastSpec
 msgid "Forecast spec"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+#, fuzzy
+msgid "Forked from scenario ref"
 msgstr ""
 
 #: AshEnterprise.Process.Binding
@@ -1428,6 +1613,10 @@ msgstr ""
 msgid "Goal version"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Golden"
+msgstr ""
+
 #: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Mdm.MatchCandidate
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -1461,9 +1650,19 @@ msgctxt "one_of:reason"
 msgid "Guard false"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Subscription
+#, fuzzy
+msgid "Guard feel"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:reason"
 msgid "Guard null"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Hash"
 msgstr ""
 
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -1493,6 +1692,7 @@ msgstr ""
 msgid "Hit policy"
 msgstr ""
 
+#: AshEnterprise.Forecast.ForecastRun
 #: AshEnterprise.Forecast.ForecastSpec
 msgid "Horizon days"
 msgstr ""
@@ -1623,8 +1823,16 @@ msgctxt "one_of:origin_kind"
 msgid "Inference"
 msgstr ""
 
+#: AshEnterprise.Execution.Invocation
+msgid "Info task"
+msgstr ""
+
 #: AshEnterprise.Security.AccessGrant
 msgid "Inherited rights mask"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Input task"
 msgstr ""
 
 #: AshEnterprise.Bpmn.TimerJob
@@ -1709,8 +1917,19 @@ msgstr ""
 msgid "Intervention"
 msgstr ""
 
+#: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 msgid "Invocation"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Invocation key"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Invocations"
 msgstr ""
 
 #: AshEnterprise.Security.Role
@@ -1881,9 +2100,17 @@ msgstr ""
 msgid "Late"
 msgstr ""
 
+#: AshEnterprise.SystemOne.Judgment
+msgid "Latency us"
+msgstr ""
+
 #: AshEnterprise.Canonical.Task
 msgctxt "one_of:plan"
 msgid "Later"
+msgstr ""
+
+#: AshEnterprise.Integration.LinkedAccount
+msgid "Latest lineage run"
 msgstr ""
 
 #: AshEnterprise.SystemOne.LawDetectorOutcome
@@ -1894,7 +2121,9 @@ msgstr ""
 msgid "Law proposal"
 msgstr ""
 
+#: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
+#: AshEnterprise.Planning.Run
 msgid "Lease expires at"
 msgstr ""
 
@@ -1908,6 +2137,11 @@ msgstr ""
 
 #: AshEnterprise.Credentialing.LicenceDocument
 msgid "Licence document"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Credential
+#, fuzzy
+msgid "Licence documents"
 msgstr ""
 
 #: AshEnterprise.Licences.Dependency
@@ -1964,6 +2198,11 @@ msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
 msgid "Local"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Subscription
+#, fuzzy
+msgid "Lookback minutes"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Token
 msgid "Lookback until"
 msgstr ""
@@ -1979,6 +2218,11 @@ msgstr ""
 
 #: AshEnterprise.Mdm.MappingProposal
 msgid "Mapping proposal"
+msgstr ""
+
+#: AshEnterprise.Canonical.Person
+#, fuzzy
+msgid "Master"
 msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -2002,6 +2246,11 @@ msgstr ""
 msgid "Match candidate"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Subscription
+#, fuzzy
+msgid "Match resource"
+msgstr ""
+
 #: AshEnterprise.Mdm.MatchRuleProposal
 msgid "Match rule proposal"
 msgstr ""
@@ -2010,8 +2259,29 @@ msgstr ""
 msgid "Match rule set"
 msgstr ""
 
+#: AshEnterprise.Execution.Mission
+msgid "Max output tokens"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Max prompt tokens"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgid "Max starts per event"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Max tool calls"
+msgstr ""
+
 #: AshEnterprise.Compliance.RuleTrial
 msgid "Measured at"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrial
+#, fuzzy
+msgid "Measured by"
 msgstr ""
 
 #: AshEnterprise.Security.AccessRequest
@@ -2062,13 +2332,30 @@ msgstr ""
 msgid "Model digest kind"
 msgstr ""
 
+#: AshEnterprise.Quality.CertificationReviewItem
+#, fuzzy
+msgid "Model reason"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgid "Model spec requested"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationReviewItem
+#, fuzzy
+msgid "Model verdict"
+msgstr ""
+
 #: AshEnterprise.Forecast.ForecastRun
 #: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.Planning.Run
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.HumanVerdict
+#: AshEnterprise.SystemOne.Judgment
 msgid "Model version"
 msgstr ""
 
+#: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.Accounts.Offboarding
 #: AshEnterprise.Accounts.Position
 #: AshEnterprise.Accounts.ProjectedUser
@@ -2082,14 +2369,21 @@ msgstr ""
 #: AshEnterprise.Assistant.ReplyDraft
 #: AshEnterprise.Assistant.Thread
 #: AshEnterprise.Assistant.Turn
+#: AshEnterprise.Automation.Incident
 #: AshEnterprise.Automation.Occurrence
 #: AshEnterprise.Bpmn.Cursor
 #: AshEnterprise.Bpmn.Definition
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.HumanTask
+#: AshEnterprise.Bpmn.Instance
 #: AshEnterprise.Bpmn.ProcessEvent
 #: AshEnterprise.Bpmn.Redrive
+#: AshEnterprise.Bpmn.Subscription
 #: AshEnterprise.Bpmn.TaskCandidate
 #: AshEnterprise.Bpmn.TimerJob
 #: AshEnterprise.Bpmn.Token
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
 #: AshEnterprise.Canonical.Account
 #: AshEnterprise.Canonical.CalendarEvent
 #: AshEnterprise.Canonical.CommitmentScan
@@ -2099,11 +2393,14 @@ msgstr ""
 #: AshEnterprise.Canonical.Message
 #: AshEnterprise.Canonical.Person
 #: AshEnterprise.Canonical.Project
+#: AshEnterprise.Canonical.Task
 #: AshEnterprise.Compliance.Policy
 #: AshEnterprise.Compliance.RuleTrial
 #: AshEnterprise.Compliance.RuleTrialAcknowledgement
+#: AshEnterprise.Compliance.RuleTrialFlip
 #: AshEnterprise.Credentialing.Clinic
 #: AshEnterprise.Credentialing.Clinician
+#: AshEnterprise.Credentialing.Credential
 #: AshEnterprise.Credentialing.DocumentEvent
 #: AshEnterprise.Credentialing.LicenceDocument
 #: AshEnterprise.Decisions.Definition
@@ -2114,24 +2411,37 @@ msgstr ""
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.Intervention
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Mission
 #: AshEnterprise.Execution.ReleaseManifest
+#: AshEnterprise.Execution.Run
 #: AshEnterprise.Execution.RunFinished
 #: AshEnterprise.Execution.Step
 #: AshEnterprise.Explore.SavedSet
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastReview
+#: AshEnterprise.Forecast.ForecastRun
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
 #: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Gmail.SyncState
+#: AshEnterprise.Integration.LinkedAccount
+#: AshEnterprise.Integration.Outbound.Delivery
 #: AshEnterprise.Integration.Outbound.Endpoint
+#: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
 #: AshEnterprise.Licences.Dependency
+#: AshEnterprise.Lineage.Job
+#: AshEnterprise.Lineage.JobRun
 #: AshEnterprise.Lineage.Run
+#: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Mdm.ImportBatch
 #: AshEnterprise.Mdm.ImportRowRefusal
+#: AshEnterprise.Mdm.Mapping
 #: AshEnterprise.Mdm.MappingProposal
 #: AshEnterprise.Mdm.MatchCandidate
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -2142,9 +2452,12 @@ msgstr ""
 #: AshEnterprise.Planning.Candidate
 #: AshEnterprise.Planning.CheckResult
 #: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.Planning.Run
 #: AshEnterprise.Process.Binding
 #: AshEnterprise.Process.TaskNotice
 #: AshEnterprise.Quality.CaseResult
+#: AshEnterprise.Quality.CertificationCandidate
+#: AshEnterprise.Quality.CertificationReviewItem
 #: AshEnterprise.Quality.CertificationSignature
 #: AshEnterprise.Quality.CertificationWaiver
 #: AshEnterprise.Quality.Suite
@@ -2159,19 +2472,32 @@ msgstr ""
 #: AshEnterprise.Security.TeamRole
 #: AshEnterprise.Security.UserRole
 #: AshEnterprise.Signatures.Completion
+#: AshEnterprise.Signatures.Request
 #: AshEnterprise.Signatures.RequestDocument
+#: AshEnterprise.Signatures.Signer
 #: AshEnterprise.Signatures.SignerEvent
+#: AshEnterprise.SystemOne.BandTableCertification
 #: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.DmnTableProposal
 #: AshEnterprise.SystemOne.EvidenceAssertion
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
+#: AshEnterprise.SystemOne.GateCallOutcome
 #: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.HumanVerdict
+#: AshEnterprise.SystemOne.InductionCheckpoint
 #: AshEnterprise.SystemOne.InductionRefutation
+#: AshEnterprise.SystemOne.Judgment
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
 msgid "Modified on"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
+msgid "N"
 msgstr ""
 
 #: AshEnterprise.Lineage.Job
@@ -2183,6 +2509,7 @@ msgctxt "one_of:response_status"
 msgid "Needs action"
 msgstr ""
 
+#: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Integration.Outbound.Delivery
 msgid "Next attempt at"
 msgstr ""
@@ -2315,12 +2642,26 @@ msgctxt "one_of:last_reset_reason"
 msgid "Operator"
 msgstr ""
 
+#: AshEnterprise.Signatures.Signer
+msgid "Order"
+msgstr ""
+
+#: AshEnterprise.Canonical.Person
+#, fuzzy
+msgid "Organized events"
+msgstr ""
+
 #: AshEnterprise.Execution.Run
 msgid "Origin"
 msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Origin kind"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+#, fuzzy
+msgid "Origin type"
 msgstr ""
 
 #: AshEnterprise.SystemOne.FilterExecution
@@ -2344,6 +2685,10 @@ msgstr ""
 #: AshEnterprise.Execution.Invocation
 msgctxt "one_of:status"
 msgid "Outcome unknown"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Output tokens used"
 msgstr ""
 
 #: AshEnterprise.Execution.AgentVersion
@@ -2375,13 +2720,34 @@ msgstr ""
 msgid "Paper run"
 msgstr ""
 
+#: AshEnterprise.Accounts.BusinessUnit
+msgid "Parent business unit"
+msgstr ""
+
+#: AshEnterprise.Accounts.Position
+msgid "Parent position"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Parent run"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Token
 msgid "Parked at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgid "Parser version"
 msgstr ""
 
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:status"
 msgid "Partially signed"
+msgstr ""
+
+#: AshEnterprise.Canonical.Conversation
+#: AshEnterprise.Canonical.Person
+msgid "Participations"
 msgstr ""
 
 #: AshEnterprise.Compliance.RuleTrialFlip
@@ -2417,6 +2783,11 @@ msgstr ""
 #: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Path"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Paused at"
 msgstr ""
 
 #: AshEnterprise.Documents.PaperRun
@@ -2510,14 +2881,31 @@ msgctxt "one_of:kind"
 msgid "Process"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Process instance"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Dispatch
 #: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Bpmn.Subscription
 msgid "Process key"
 msgstr ""
 
 #: AshEnterprise.Process.Binding
 #: AshEnterprise.Process.TaskNotice
 msgid "Process operations"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#, fuzzy
+msgid "Process ref"
+msgstr ""
+
+#: AshEnterprise.Agents.MorningBrief
+#, fuzzy
+msgid "Process run"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
@@ -2551,6 +2939,10 @@ msgstr ""
 msgid "Promoted at"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgid "Prompt tokens used"
+msgstr ""
+
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Proposal version"
 msgstr ""
@@ -2566,6 +2958,11 @@ msgstr ""
 
 #: AshEnterprise.Integration.LinkedAccount
 msgid "Provider config key"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+#, fuzzy
+msgid "Provider ref"
 msgstr ""
 
 #: AshEnterprise.Canonical.Conversation
@@ -2587,6 +2984,11 @@ msgstr ""
 msgid "Put into force at"
 msgstr ""
 
+#: AshEnterprise.Compliance.RuleTrial
+#, fuzzy
+msgid "Put into force by"
+msgstr ""
+
 #: AshEnterprise.Quality.CaseResult
 #: AshEnterprise.Quality.CertificationCandidate
 #: AshEnterprise.Quality.CertificationReviewItem
@@ -2602,6 +3004,7 @@ msgid "Question proposal"
 msgstr ""
 
 #: AshEnterprise.SystemOne.HumanVerdict
+#: AshEnterprise.SystemOne.Judgment
 msgid "Question version"
 msgstr ""
 
@@ -2640,6 +3043,10 @@ msgstr ""
 #: AshEnterprise.Security.AutomationRole
 msgctxt "one_of:principal"
 msgid "Recipe runner"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Reconciled via"
 msgstr ""
 
 #: AshEnterprise.SystemOne.BandTableCertification
@@ -2695,7 +3102,9 @@ msgstr ""
 msgid "Refuting case ref"
 msgstr ""
 
+#: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.Judgment
 msgid "Region"
 msgstr ""
 
@@ -2727,6 +3136,7 @@ msgid "Rejected by"
 msgstr ""
 
 #: AshEnterprise.Execution.ReleaseManifest
+#: AshEnterprise.SystemOne.Judgment
 msgid "Release manifest"
 msgstr ""
 
@@ -2748,6 +3158,10 @@ msgstr ""
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:render_status"
 msgid "Rendered"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Repair count"
 msgstr ""
 
 #: AshEnterprise.Assistant.ReplyDraft
@@ -2783,7 +3197,22 @@ msgid "Requested"
 msgstr ""
 
 #: AshEnterprise.Security.AccessRequest
+#, fuzzy
+msgid "Requested role"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
 msgid "Requested role tier"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+#, fuzzy
+msgid "Requesterless"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+#, fuzzy
+msgid "Rerun"
 msgstr ""
 
 #: AshEnterprise.Execution.Intervention
@@ -2797,6 +3226,7 @@ msgid "Rescheduled"
 msgstr ""
 
 #: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Gmail.SyncState
 msgid "Reset count"
 msgstr ""
 
@@ -2807,6 +3237,16 @@ msgstr ""
 
 #: AshEnterprise.Execution.Intervention
 msgid "Resolution"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Resolution requested at"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Resolution task"
 msgstr ""
 
 #: AshEnterprise.Execution.Intervention
@@ -2832,6 +3272,10 @@ msgstr ""
 msgid "Retired at"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Subscription
+msgid "Retired sequence"
+msgstr ""
+
 #: AshEnterprise.Mdm.AttributeAssertion
 msgctxt "one_of:origin_kind"
 msgid "Retraction"
@@ -2855,6 +3299,16 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgctxt "one_of:tier"
 msgid "Review"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+#, fuzzy
+msgid "Review items"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+#, fuzzy
+msgid "Review run"
 msgstr ""
 
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -2888,7 +3342,12 @@ msgid "Rights mask"
 msgstr ""
 
 #: AshEnterprise.Security.AccessRequest
+#: AshEnterprise.SystemOne.CalibrationRun
 msgid "Risk level"
+msgstr ""
+
+#: AshEnterprise.Security.Role
+msgid "Role privileges"
 msgstr ""
 
 #: AshEnterprise.Execution.ReleaseManifest
@@ -2909,6 +3368,7 @@ msgid "Row number"
 msgstr ""
 
 #: AshEnterprise.Compliance.RuleTrial
+#: AshEnterprise.Compliance.RuleTrialFlip
 msgid "Rule trial"
 msgstr ""
 
@@ -2916,12 +3376,18 @@ msgstr ""
 msgid "Rule trial acknowledgement"
 msgstr ""
 
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgid "Rule trial flip"
 msgstr ""
 
 #: AshEnterprise.Lineage.Job
 msgid "Run count"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Run key"
 msgstr ""
 
 #: AshEnterprise.Induction.Verdict
@@ -2949,12 +3415,22 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.Judgment
 msgid "Runtime version"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Scenario ref"
 msgstr ""
 
 #: AshEnterprise.Execution.Run
 msgctxt "one_of:origin"
 msgid "Schedule"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+#, fuzzy
+msgid "Scheduled"
 msgstr ""
 
 #: AshEnterprise.Bpmn.TimerJob
@@ -2968,6 +3444,13 @@ msgstr ""
 
 #: AshEnterprise.Canonical.Task
 msgid "Scheduled start at"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+#: AshEnterprise.Security.AutomationRole
+#: AshEnterprise.Security.TeamRole
+#: AshEnterprise.Security.UserRole
+msgid "Scoping business unit"
 msgstr ""
 
 #: AshEnterprise.SystemOne.Judgment
@@ -2986,6 +3469,15 @@ msgstr ""
 msgid "Selector"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgid "Self checked?"
+msgstr ""
+
+#: AshEnterprise.Canonical.Message
+#, fuzzy
+msgid "Sender"
+msgstr ""
+
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:status"
 msgid "Sent"
@@ -2996,13 +3488,34 @@ msgstr ""
 msgid "Sent at"
 msgstr ""
 
+#: AshEnterprise.Canonical.Person
+#, fuzzy
+msgid "Sent messages"
+msgstr ""
+
 #: AshEnterprise.Execution.Step
 msgid "Seq"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#, fuzzy
+msgid "Sequence"
 msgstr ""
 
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:routing"
 msgid "Sequential"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentRun
+#, fuzzy
+msgid "Session"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+#, fuzzy
+msgid "Session pid"
 msgstr ""
 
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -3042,6 +3555,11 @@ msgctxt "one_of:kind"
 msgid "Signal"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Subscription
+#, fuzzy
+msgid "Signal name"
+msgstr ""
+
 #: AshEnterprise.Bpmn.ProcessEvent
 msgctxt "one_of:kind"
 msgid "Signal not delivered"
@@ -3071,11 +3589,17 @@ msgid "Signed at"
 msgstr ""
 
 #: AshEnterprise.Signatures.Signer
+#: AshEnterprise.Signatures.SignerEvent
 msgid "Signer"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent
 msgid "Signer event"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+#, fuzzy
+msgid "Signers"
 msgstr ""
 
 #: AshEnterprise.Quality.CertificationCandidate
@@ -3084,7 +3608,17 @@ msgid "Signing"
 msgstr ""
 
 #: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#: AshEnterprise.Execution.Invocation
+msgid "Simulated"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
 msgid "Simulation event"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#, fuzzy
+msgid "Simulation run"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
@@ -3192,6 +3726,20 @@ msgstr ""
 msgid "Status reason"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Step count"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgid "Step seq"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Steps"
+msgstr ""
+
 #: AshEnterprise.SystemOne.InductionCheckpoint
 msgid "Stop reason"
 msgstr ""
@@ -3207,13 +3755,21 @@ msgctxt "one_of:residency"
 msgid "Sub processor"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Subscription
+#, fuzzy
+msgid "Subject of"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
 #: AshEnterprise.Bpmn.Instance
 #: AshEnterprise.BusinessEvents.Ledger
 #: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
 #: AshEnterprise.Compliance.RuleTrialFlip
 #: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.Run
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Signatures.Request
+#: AshEnterprise.SystemOne.Judgment
 msgid "Subject type"
 msgstr ""
 
@@ -3232,9 +3788,11 @@ msgid "Succeeded"
 msgstr ""
 
 #: AshEnterprise.Quality.Suite
+#: AshEnterprise.Quality.SuiteRun
 msgid "Suite"
 msgstr ""
 
+#: AshEnterprise.Quality.CaseResult
 #: AshEnterprise.Quality.SuiteRun
 msgid "Suite run"
 msgstr ""
@@ -3299,6 +3857,16 @@ msgstr ""
 
 #: AshEnterprise.Quality.CaseResult
 msgid "Tainted"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Tainted?"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgid "Target"
 msgstr ""
 
 #: AshEnterprise.Flags.Flag
@@ -3372,6 +3940,15 @@ msgctxt "one_of:principal_type"
 msgid "Team"
 msgstr ""
 
+#: AshEnterprise.Accounts.Team
+msgid "Team memberships"
+msgstr ""
+
+#: AshEnterprise.Security.Role
+msgid "Team roles"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
 msgid "Tenant"
 msgstr ""
@@ -3455,6 +4032,11 @@ msgid "Tool call"
 msgstr ""
 
 #: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Tool call count"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
 msgctxt "one_of:blocked_on"
 msgid "Tools"
 msgstr ""
@@ -3474,8 +4056,17 @@ msgctxt "one_of:closed_reason"
 msgid "Triage concluded"
 msgstr ""
 
+#: AshEnterprise.Bpmn.Instance
+msgid "Trigger depth"
+msgstr ""
+
 #: AshEnterprise.Assistant.Turn
 msgid "Turn"
+msgstr ""
+
+#: AshEnterprise.Assistant.Thread
+#, fuzzy
+msgid "Turns"
 msgstr ""
 
 #: AshEnterprise.Compliance.RuleTrialFlip
@@ -3554,6 +4145,10 @@ msgctxt "one_of:role"
 msgid "User"
 msgstr ""
 
+#: AshEnterprise.Security.Role
+msgid "User roles"
+msgstr ""
+
 #: AshEnterprise.Documents.PaperAnswer
 #: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Security.AgentStartGrant
@@ -3598,6 +4193,11 @@ msgstr ""
 #: AshEnterprise.Execution.Run
 msgctxt "one_of:status"
 msgid "Waiting"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+#, fuzzy
+msgid "Waiting token"
 msgstr ""
 
 #: AshEnterprise.Forecast.ForecastReview

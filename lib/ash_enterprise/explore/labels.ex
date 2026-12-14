@@ -1,6 +1,7 @@
 defmodule AshEnterprise.Explore.Labels do
   @moduledoc """
-  The words of the Explore page, in the reader's language.
+  The words of the Explore page and of a record's page (`AshEnterprise.RecordPage`), in the
+  reader's language.
 
   A type's page is composed from the resource, so no surface module declares its labels and
   `mix ash_a2ui.gettext.extract_metadata` does not see them. They have a Gettext domain of
@@ -15,6 +16,7 @@ defmodule AshEnterprise.Explore.Labels do
   alias AshA2ui.{Label, TypeMapper}
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Columns, Page}
+  alias AshEnterprise.RecordPage
   alias AshEnterpriseWeb.Gettext, as: Backend
 
   @domain "explore"
@@ -104,7 +106,11 @@ defmodule AshEnterprise.Explore.Labels do
   @spec messages() :: %{AshA2ui.Gettext.Metadata.key() => [String.t()]}
   def messages do
     elsewhere = declared_elsewhere()
-    of_the_page = for label <- Page.labels(), do: {{nil, label}, inspect(Page)}
+
+    of_the_page =
+      for page <- [Page, RecordPage.Page],
+          label <- page.labels(),
+          do: {{nil, label}, inspect(page)}
 
     of_the_types =
       for %{resource: resource, domain: domain} <- Explore.all(),
@@ -118,11 +124,13 @@ defmodule AshEnterprise.Explore.Labels do
   end
 
   defp labels(resource) do
-    columns = Columns.all(resource)
+    columns = RecordPage.Page.columns(resource)
+    %{one: one, many: many} = RecordPage.Page.relationships(resource)
     choices = for %{kind: :choice, name: name} <- columns, do: name
 
     [{nil, Label.resource_name(resource)}] ++
       for(%{name: name} <- columns, do: {nil, Columns.label(name)}) ++
+      for(%{name: name} <- one ++ many, do: {nil, Label.humanize(name)}) ++
       for name <- choices,
           {_value, label} <- TypeMapper.choices(resource, name),
           do: {TypeMapper.choice_context(resource, name), label}

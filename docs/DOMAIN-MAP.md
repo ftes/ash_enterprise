@@ -1429,6 +1429,7 @@ Finding records of any type a person may read, asking only about the fields they
 | **open column** | A column the reader may filter, range, sort and search by: not secured, or granted to them on every row, and under no field policy of its own. |
 | **exploration** | A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed. |
 | **saved set** | An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found. |
+| **record page** | One page for one record of any type, composed for its reader (AshEnterprise.RecordPage): its values, the records it belongs to and those that belong to it, and what the reader may do to it. |
 
 **Resources** — 2 introspected
 

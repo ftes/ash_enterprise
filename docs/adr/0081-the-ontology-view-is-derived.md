@@ -259,6 +259,26 @@ person may read. The types come from the overlay; what a person may see and ask 
   about a column its reader may not see is refused whole: without that condition it would show more than it means. Sets
   are owner-only; another person opens one through an explicit share.
 
+## What is built on it: the record page
+
+*Added 2026-12-14.* `/app/r/:surface/:id` (`AshEnterprise.RecordPage`, flag `ont_record_page`, off) is one page for one
+record of any type. With the flag off it is the redirect to the record's own surface it has always been. The page has the
+record's values, the records it refers to, the lists of those that refer to it, and what the reader may do.
+
+- **An address names a surface or a type.** A type that has no surface is called by its name, and only for a reader whom
+  Explore offers the type. So the page is no way to a record that nothing led to, and a type of the legacy estate has a
+  page as any other does.
+- **One answer for everything a reader may not open**: no such record, a deleted one, another organization's, one they may
+  not read, an id that is none, a name that is no type.
+- **A type they may not read is absent**: no link to it, no empty list, no name. A list with nothing in it for them is left
+  out as well, so its absence says nothing.
+- **An action comes from the type's own pages, with the label and condition it has there**, and only when the reader may take
+  it on this record. The policy of a generic action asks for a read and no more, so the action is asked whom it would serve
+  (`may?/4`). When one of them cannot be drawn as its own page draws it (it asks first, or is marked as a refusal), the page
+  offers none, and its link to the record's own page leads to them all: *Approve* without *Reject* would lean on the person
+  who decides.
+- **A sealed value is shown only when the type gives a receipt for it.** The others are opened on the type's own page.
+
 ## Reversal
 
 The overlay is a generated file and a generator. Dropping it means deleting `docs/ontology.json`, its mix task and

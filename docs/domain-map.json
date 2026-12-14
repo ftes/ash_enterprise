@@ -1431,6 +1431,10 @@
         {
           "term": "saved set",
           "definition": "An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found."
+        },
+        {
+          "term": "record page",
+          "definition": "One page for one record of any type, composed for its reader (AshEnterprise.RecordPage): its values, the records it belongs to and those that belong to it, and what the reader may do to it."
         }
       ],
       "edges": []

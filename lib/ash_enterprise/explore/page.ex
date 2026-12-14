@@ -27,11 +27,12 @@ defmodule AshEnterprise.Explore.Page do
   alias AshA2ui.{Component, Dynamic, Label}
   alias AshEnterprise.Explore.Columns
   alias AshEnterprise.Provenance.ReceiptSource
-  alias AshEnterprise.Surfaces
+  alias AshEnterprise.{RecordPage, Surfaces}
   alias Spark.Dsl.Extension
 
   @path "/app/explore"
   @page_size 25
+  @related_page_size 5
   # Pickers drawn above a table: the first few, in column order.
   @max_filters 4
 
@@ -71,20 +72,66 @@ defmodule AshEnterprise.Explore.Page do
     columns = Columns.for_reader(resource, actor)
     title = Label.resource_name(resource)
 
+    surface = type |> spec(columns, title, actor, opts) |> resolve!(resource, "explore")
+    %{resource: resource, title: title, surface: with_bulk(surface, bulk(resource, actor))}
+  end
+
+  @doc """
+  The records of `resource` that belong to one other record, as a list on that record's page
+  (`AshEnterprise.RecordPage`): the same columns and links, held to the rows whose `by:`
+  (`{column, value}`) is that record, newest first, a few at a time, with nothing to ask.
+  `name:` tells the lists of one page apart and `label:` heads this one.
+  """
+  @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
+  def related!(resource, actor, opts) do
+    columns = Columns.for_reader(resource, actor)
+    names = Enum.map(columns, & &1.name)
+    receipts = Enum.filter(names, &receipt?(resource, &1))
+    {by, value} = Keyword.fetch!(opts, :by)
+
+    table =
+      resource
+      |> table(names)
+      |> Map.delete("footer_link")
+      |> Map.put("heading", Keyword.fetch!(opts, :label))
+
+    query =
+      held_to(
+        %{
+          "name" => "records",
+          "default_sort" => [%{"field" => "created_on", "direction" => "desc"}],
+          "page_size" => @related_page_size
+        },
+        %{Atom.to_string(by) => value}
+      )
+
+    resolve!(
+      %{
+        "resource" => "type",
+        "title" => Keyword.fetch!(opts, :label),
+        "components" => [table | receipt(receipts)],
+        "queries" => [query],
+        "fields" => fields(resource, columns, receipts, actor),
+        "contexts" => if(receipts == [], do: [], else: [receipt_context()])
+      },
+      resource,
+      "record_#{Keyword.fetch!(opts, :name)}"
+    )
+  end
+
+  @doc "Resolves a composed `spec` over `resource`, the one type it may name."
+  @spec resolve!(map(), Ash.Resource.t(), String.t()) :: map()
+  def resolve!(spec, resource, surface_id) do
     {:ok, surface} =
-      Dynamic.resolve(spec(type, columns, title, actor, opts),
+      Dynamic.resolve(spec,
         allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
         sources: %{"provenance" => ReceiptSource},
-        surface_id: "explore",
+        surface_id: surface_id,
         # Nobody wrote these words for this page: they are looked up as any label is.
         imported?: true
       )
 
-    %{
-      resource: resource,
-      title: title,
-      surface: with_bulk(surface.dsl_state, bulk(resource, actor))
-    }
+    surface.dsl_state
   end
 
   defp spec(%{resource: resource}, columns, title, actor, opts) do
@@ -95,7 +142,7 @@ defmodule AshEnterprise.Explore.Page do
       "resource" => "type",
       "title" => title,
       "components" => [table(resource, names) | receipt(receipts)],
-      "queries" => [columns |> query(opts[:asked] || []) |> held_to(opts[:only])],
+      "queries" => [columns |> query(opts[:asked] || []) |> held_to(members(opts[:only]))],
       "fields" => fields(resource, columns, receipts, actor),
       "contexts" => if(receipts == [], do: [], else: [receipt_context()])
     }
@@ -114,13 +161,16 @@ defmodule AshEnterprise.Explore.Page do
   # One preset that is always on and draws no picker: nothing an address holds undoes it.
   defp held_to(query, nil), do: query
 
-  defp held_to(query, ids) do
+  defp held_to(query, filter) do
     Map.merge(query, %{
-      "presets" => [%{"name" => "members", "filter" => %{"id" => ids}}],
+      "presets" => [%{"name" => "members", "filter" => filter}],
       "default_preset" => "members",
       "preset_picker" => false
     })
   end
+
+  defp members(nil), do: nil
+  defp members(ids), do: %{"id" => ids}
 
   defp query(columns, asked) do
     filters = columns |> Columns.open([:choice, :flag]) |> first(@max_filters, asked)
@@ -148,13 +198,13 @@ defmodule AshEnterprise.Explore.Page do
   defp put_names(query, _key, []), do: query
   defp put_names(query, key, names), do: Map.put(query, key, strings(names))
 
-  # The first column opens the record on its own page, when the type has one that is open to
-  # the reader; the link is authorized again where it leads (`/app/r`).
+  # The first column opens the record's page, when there is one for the reader
+  # (`AshEnterprise.RecordPage.key_for/2`); it is authorized again where it leads (`/app/r`).
   defp fields(resource, [first | rest], receipts, actor) do
     link =
-      case Surfaces.record_surface(resource) do
+      case RecordPage.key_for(resource, actor) do
         nil -> %{}
-        page -> if Surfaces.open?(page, actor), do: link(page), else: %{}
+        key -> %{"link" => %{"surface" => key, "path" => ["id"]}}
       end
 
     for {column, extra} <- [{first, link} | Enum.map(rest, &{&1, %{}})],
@@ -163,7 +213,9 @@ defmodule AshEnterprise.Explore.Page do
         do: Map.put(extra, "name", Atom.to_string(column.name))
   end
 
-  defp shown(column, receipt?) do
+  @doc "What a composed page says of `column`: a label of its own, and its receipt."
+  @spec shown(%{name: atom()}, boolean()) :: map()
+  def shown(column, receipt?) do
     label = Columns.label(column.name)
 
     %{}
@@ -171,17 +223,21 @@ defmodule AshEnterprise.Explore.Page do
     |> then(&if receipt?, do: Map.put(&1, "receipt", true), else: &1)
   end
 
-  defp link(page), do: %{"link" => %{"surface" => Atom.to_string(page.key), "path" => ["id"]}}
-
-  # Where the value came from (ADR 0078): a field with an address beside it. The address is
-  # empty, so nothing is drawn, for a reader whose receipts are not turned on.
-  defp receipt?(resource, name) do
+  @doc """
+  Whether `name` has a receipt, where its value came from (ADR 0078): a field with an address
+  beside it. The address is empty, so nothing is drawn, for a reader whose receipts are not
+  turned on.
+  """
+  @spec receipt?(Ash.Resource.t(), atom()) :: boolean()
+  def receipt?(resource, name) do
     Enum.any?(Info.public_calculations(resource), &(Atom.to_string(&1.name) == "#{name}_receipt"))
   end
 
-  defp receipt([]), do: []
+  @doc "The card a page with `receipts` opens them in, and none for a page without."
+  @spec receipt([atom()]) :: [map()]
+  def receipt([]), do: []
 
-  defp receipt(_some) do
+  def receipt(_some) do
     [
       %{
         "kind" => "receipt",
@@ -193,7 +249,9 @@ defmodule AshEnterprise.Explore.Page do
     ]
   end
 
-  defp receipt_context,
+  @doc "The selection that card reads."
+  @spec receipt_context() :: map()
+  def receipt_context,
     do: %{"name" => "receipt", "resource" => "receipt_address", "picker" => false}
 
   defp strings(names), do: Enum.map(names, &Atom.to_string/1)

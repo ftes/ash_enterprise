@@ -93,6 +93,23 @@ defmodule AshEnterprise.Execution.Actions.RequestInvocation do
     end
   end
 
+  @doc """
+  Whether `actor` may run what a request on `record` asks for. The request's own policy is
+  the one of a read, so a page that offers it to those it would serve asks here.
+  """
+  @spec may?(struct(), keyword(), term(), term()) :: boolean()
+  def may?(%resource{} = record, opts, actor, tenant) do
+    target = Keyword.fetch!(opts, :target)
+
+    subject =
+      case Ash.Resource.Info.action(resource, target).type do
+        type when type in [:update, :destroy] -> record
+        _of_no_record -> resource
+      end
+
+    Ash.can?({subject, target}, actor, tenant: tenant, maybe_is: false)
+  end
+
   # The task is read without authorization: the requester is not asked to approve their
   # own request, so they may not read it, and only its address leaves here.
   defp approval_url(%{status: :awaiting_approval} = row) do

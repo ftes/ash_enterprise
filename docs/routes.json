@@ -523,9 +523,9 @@
       "verb": "GET"
     },
     {
-      "action": "show",
-      "kind": "controller",
-      "module": "AshEnterpriseWeb.RecordController",
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.RecordLive",
       "path": "/app/r/:surface/:id",
       "verb": "GET"
     },

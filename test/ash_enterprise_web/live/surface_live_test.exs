@@ -42,6 +42,9 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     guide_decide_a_match_candidate explore
   )a
 
+  # A page about one record has no address to list: it is reached through `/app/r` only.
+  @unlisted [AshEnterpriseWeb.RecordLive]
+
   defp renderer?(module) do
     Code.ensure_loaded?(module) and function_exported?(module, :__ash_a2ui_config__, 0)
   end
@@ -54,6 +57,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     for module <- modules,
         renderer?(module),
         module not in generated,
+        module not in @unlisted,
         not match?(%Surface{renderer: :specialist}, Surfaces.by_live(module)),
         do: module
   end

@@ -71,9 +71,19 @@ defmodule AshEnterprise.Explore.Columns do
           )
   end
 
-  @doc "The columns of `resource`, whoever reads it: their names and kinds."
+  @doc "The columns of `resource`, whoever reads it: their names and kinds, eight at most."
   @spec all(Ash.Resource.t()) :: [%{name: atom(), kind: kind()}]
   def all(resource) do
+    {created, rest} = resource |> every() |> Enum.split_with(&(&1.name == :created_on))
+    Enum.take(rest, @max - 1) ++ created
+  end
+
+  @doc """
+  Every column of `resource`, in the same order: what a page about one record shows
+  (`AshEnterprise.RecordPage`).
+  """
+  @spec every(Ash.Resource.t()) :: [%{name: atom(), kind: kind()}]
+  def every(resource) do
     attributes =
       for attribute <- Info.public_attributes(resource),
           not attribute.primary_key?,
@@ -92,7 +102,17 @@ defmodule AshEnterprise.Explore.Columns do
       |> Enum.sort_by(fn {column, at} -> {rank(column), at} end)
       |> Enum.map(&elem(&1, 0))
 
-    Enum.take(first ++ rest, @max - 1) ++ created(resource)
+    first ++ rest ++ created(resource)
+  end
+
+  @doc "The column that names a record of `resource`, or `nil` when none does."
+  @spec naming(Ash.Resource.t()) :: atom() | nil
+  def naming(resource) do
+    case every(resource) do
+      [%{name: name} | _rest] when name in @names -> name
+      [%{name: name, kind: :calculation} | _rest] -> name
+      _no_name -> nil
+    end
   end
 
   @doc "The columns of `columns` of one of `kinds` that the reader may ask about."
