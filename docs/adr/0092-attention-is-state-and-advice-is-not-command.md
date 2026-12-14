@@ -66,6 +66,22 @@ context band on every page carries the badge.
   such a call waits on is an item already. One cause, one item.
 - **The badge is as old as its page.** It is read once, beside the page, and says when.
 
+### What waits for a decision
+
+*Added 2026-12-14.* A proposal is not attention: it can wait, and nothing is wrong while it does. Had proposals been
+items, the badge of everybody who may read one would be on for as long as one waits, and a badge that is always on
+says nothing. So `AshEnterprise.Attention.Proposal` is a second read beside the items, in the same domain and by the
+same rules: computed and never stored, read as the reader, silent where they are refused, a row that says so where a
+place cannot be read, and a stated bound. `/app/approvals` shows it under the tasks, behind the `ont_proposals` flag.
+
+- **It decides nothing.** A row links to the page where its record is decided. Who may decide is read from the grants
+  the reader came with, and the record's own policy has the last word.
+- **Out of date is said where it can be known from what was read**: the rules, the gate, the table or the fields a
+  proposal was made against are not the present ones. A base the reader may not read is not known, and never up to
+  date. An approval and a match are checked when they are decided, and the row says that.
+- **What a decision would do is on the page that decides it**, because it takes a read for each record.
+- **What waits has one definition.** `AshEnterprise.SystemOne.ReviewQueue` answers for the kinds it has.
+
 Not built: the urgency-animation table (nothing flashes), the palettes, acknowledging or shelving an item, and moving
 `/ui/feedback` call sites to records. `not_replayed`, `unreachable` and an unreviewed judgment have no source here yet;
 the rule that maps them is in place and tested.

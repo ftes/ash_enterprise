@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:b57caf2eaa634c7305dbe5cb92c24e249030e0b7d2bc2dd819a9e86f6ca60ab2",
-  "digest": "sha256:a4843b2012ead044214bbf4f842a4b8ea74404935c511848ae28b6fc225c8cfa",
+  "manifest_digest": "sha256:e1f92eb01782f8e55ebfe45b1dd9aef613698de299ada453506398e451681d3d",
+  "digest": "sha256:3ca9ba38148b527556967aa071f24ab1632520a0cf77fe049437f551eb174f0b",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -2612,6 +2612,23 @@
           "name": "worst_open_severity",
           "action_type": "action",
           "primary": false
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Attention.Proposal",
+      "domain": "AshEnterprise.Attention",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "waiting",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
         }
       ],
       "relationships": []

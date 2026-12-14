@@ -1379,7 +1379,7 @@
       "name": "Attention",
       "domain": "AshEnterprise.Attention",
       "plane": "experience",
-      "mission": "What needs someone, read as them from the records that have the state; what cannot be read is said to be unknown.",
+      "mission": "What needs someone, and what waits for a decision, read as them from the records that have the state; what cannot be read is said to be unknown.",
       "packages": [],
       "adrs": [
         92
@@ -1396,6 +1396,10 @@
         {
           "term": "blocked",
           "definition": "The state of an item whose answer is not known, so that it never reads as a pass."
+        },
+        {
+          "term": "proposal",
+          "definition": "What somebody or something proposed that waits for a person's decision. Nothing is wrong while it waits, so it is listed apart from the items and has no part in the badge."
         }
       ],
       "edges": []

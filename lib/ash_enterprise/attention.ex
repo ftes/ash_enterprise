@@ -36,7 +36,7 @@ defmodule AshEnterprise.Attention do
 
   use Ash.Domain, otp_app: :ash_enterprise
 
-  alias AshEnterprise.Attention.Item
+  alias AshEnterprise.Attention.{Item, Proposal}
 
   resources do
     # No table: an item is computed from the record whose state it is.
@@ -48,6 +48,12 @@ defmodule AshEnterprise.Attention do
       define :rectified_items, action: :rectified
       define :summary, action: :summary
       define :worst_open_severity, action: :worst_open_severity
+    end
+
+    # No table either: what waits for a decision, which nothing is wrong about. It has no part
+    # in the list or the badge above.
+    resource Proposal do
+      define :waiting_proposals, action: :waiting
     end
   end
 

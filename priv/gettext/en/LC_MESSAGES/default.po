@@ -2239,3 +2239,108 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "The saved set “%{title}”: of the records found when it was saved, the ones you may read."
 msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:138
+#, elixir-autogen, elixir-format
+msgid "%{staged} may be %{golden}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:311
+#, elixir-autogen, elixir-format
+msgid "A change to the agent gate"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:308
+#, elixir-autogen, elixir-format
+msgid "A detector for rule %{rule}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:205
+#, elixir-autogen, elixir-format
+msgid "A plan for your week, option %{number}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:109
+#, elixir-autogen, elixir-format
+msgid "A question drafted from %{source}"
+msgid_plural "%{count} questions drafted from %{source}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:166
+#, elixir-autogen, elixir-format
+msgid "A search written as a filter"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:168
+#, elixir-autogen, elixir-format
+msgid "Asked in %{place}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:123
+#, elixir-autogen, elixir-format
+msgid "Band table for %{family}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:319
+#, elixir-autogen, elixir-format
+msgid "Decision table %{name}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:339
+#, elixir-autogen, elixir-format
+msgid "Everything asked for is placed"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:124
+#, elixir-autogen, elixir-format
+msgid "Fitted on one verdict"
+msgid_plural "Fitted on %{count} verdicts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:182
+#, elixir-autogen, elixir-format
+msgid "Match rules for %{type}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals.ex:113
+#, elixir-autogen, elixir-format
+msgid "More of these wait than the %{count} listed."
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:185
+#, elixir-autogen, elixir-format
+msgid "One reviewed pair would move, %{flips} against its verdict"
+msgid_plural "%{count} reviewed pairs would move, %{flips} against their verdict"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:342
+#, elixir-autogen, elixir-format
+msgid "One thing could not be placed"
+msgid_plural "%{count} things could not be placed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:324
+#, elixir-autogen, elixir-format
+msgid "Right on %{share} % of held-out examples"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:143
+#, elixir-autogen, elixir-format
+msgid "Score %{score}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals.ex:103
+#, elixir-autogen, elixir-format
+msgid "Some proposals could not be read. What waits there is not known."
+msgstr ""
+
+#: lib/ash_enterprise/attention/proposals/places.ex:334
+#, elixir-autogen, elixir-format
+msgid "one counterexample recorded"
+msgid_plural "%{count} counterexamples recorded"
+msgstr[0] ""
+msgstr[1] ""

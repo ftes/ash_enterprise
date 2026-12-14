@@ -283,6 +283,10 @@ msgstr ""
 msgid "Approvals"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Approvals here"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -497,6 +501,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Band"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Band table"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1
@@ -750,6 +759,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Check"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Checked when decided"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -1050,6 +1063,11 @@ msgctxt "one_of:freshness"
 msgid "Current"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Current"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Cursor"
 msgstr ""
@@ -1096,6 +1114,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Decision"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Decision table"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -1183,6 +1206,11 @@ msgctxt "one_of:combining"
 msgid "Deny overrides"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:decide"
+msgid "Depends on record"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
@@ -1202,6 +1230,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Details"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Detector"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
@@ -1586,6 +1619,11 @@ msgstr ""
 msgid "Field rules"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Filter"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Finding"
 msgstr ""
@@ -1713,6 +1751,11 @@ msgctxt "one_of:kind"
 msgid "Gap"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Gate change"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Get active by email"
 msgstr ""
@@ -1811,6 +1854,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Impact changes"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:posture"
+msgid "Implementation"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
@@ -2007,6 +2055,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:573
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:152
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:284
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Kind"
 msgstr ""
 
@@ -2226,6 +2275,16 @@ msgstr ""
 msgid "Mark unsure"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Match"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Match rules"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgctxt "one_of:status"
 msgid "Matched"
@@ -2411,6 +2470,10 @@ msgstr ""
 msgid "No prlimit on this server"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "No proposals wait"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
 msgstr ""
@@ -2465,6 +2528,10 @@ msgctxt "one_of:outcome"
 msgid "Not completed"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Not known"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #, fuzzy
 msgid "Not solved"
@@ -2495,6 +2562,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing waits here"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Nothing you may read is waiting for a decision."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
@@ -2552,6 +2623,11 @@ msgstr ""
 msgid "On behalf of"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "On decision"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgctxt "one_of:combining"
 msgid "Only one applicable"
@@ -2561,6 +2637,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
@@ -2669,6 +2746,15 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 msgid "Oscal uuid"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:decide"
+msgid "Others"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Out of date"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2817,6 +2903,11 @@ msgstr ""
 msgid "Plan"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Plan"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Plan a scenario from here"
 msgstr ""
@@ -2915,6 +3006,10 @@ msgstr ""
 msgid "Proposal detail"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Proposals"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
@@ -2997,6 +3092,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
+msgid "Question"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
 msgid "Question"
 msgstr ""
 
@@ -3325,6 +3425,10 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Restore"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Rests on"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -3813,11 +3917,17 @@ msgid "Signed"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Since"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:573
 msgid "Slack"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:posture"
+msgid "Small team"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -3900,12 +4010,22 @@ msgctxt "one_of:signature_verdict"
 msgid "Stale"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Stale"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Stalled"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 msgid "Stalled reviews"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:posture"
+msgid "Standard"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -3983,6 +4103,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 msgid "Stewardship in flight"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Still current"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -4089,6 +4213,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
+msgid "Task"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
 msgid "Task"
 msgstr ""
 
@@ -4307,6 +4436,11 @@ msgctxt "one_of:solve_status"
 msgid "Unknown"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Unknown"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:status"
 msgid "Unknown"
@@ -4329,6 +4463,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Unresolved inputs"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Up to date"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:152
@@ -4474,6 +4612,7 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "What"
 msgstr ""
@@ -4488,6 +4627,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "What the model judged"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "What waits for a decision, wherever it is kept. Each is decided on its own page."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
@@ -4539,6 +4682,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Where this fact came from"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Who may decide"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
@@ -4619,6 +4766,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgctxt "one_of:answer"
 msgid "Yes"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:decide"
+msgid "You"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -4731,6 +4883,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 msgid "process run"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "proposal"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1

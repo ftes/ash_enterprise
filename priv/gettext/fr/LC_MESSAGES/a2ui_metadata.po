@@ -286,6 +286,11 @@ msgstr "Condensé d’approbation"
 msgid "Approvals"
 msgstr "Approbations"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Approvals here"
+msgstr "Approbations ici"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -505,6 +510,12 @@ msgstr "Échec du backend"
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Band"
 msgstr "Bande"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Band table"
+msgstr "Table de bandes"
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1
 msgid "Band tables to certify"
@@ -764,6 +775,11 @@ msgstr "Modifications demandées"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Check"
 msgstr "Vérification"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Checked when decided"
+msgstr "Vérifié au moment de décider"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:check_status"
@@ -1064,6 +1080,12 @@ msgctxt "one_of:freshness"
 msgid "Current"
 msgstr "Actuel"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Current"
+msgstr "À jour"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Cursor"
 msgstr "Curseur"
@@ -1111,6 +1133,12 @@ msgstr "Abandons consécutifs"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Decision"
 msgstr "Décision"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Decision table"
+msgstr "Table de décision"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -1196,6 +1224,12 @@ msgctxt "one_of:combining"
 msgid "Deny overrides"
 msgstr "Le refus l’emporte"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:decide"
+msgid "Depends on record"
+msgstr "Selon l’enregistrement"
+
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
@@ -1216,6 +1250,12 @@ msgstr "Détruire"
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Details"
 msgstr "Détails"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Detector"
+msgstr "Détecteur"
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 msgid "Direct"
@@ -1602,6 +1642,12 @@ msgstr "Réalisable"
 msgid "Field rules"
 msgstr "Règles de champ"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Filter"
+msgstr "Filtre"
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Finding"
 msgstr "Constatation"
@@ -1729,6 +1775,12 @@ msgctxt "one_of:kind"
 msgid "Gap"
 msgstr "Lacune"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Gate change"
+msgstr "Modification de la porte"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Get active by email"
 msgstr "Obtenir un utilisateur actif par courriel"
@@ -1830,6 +1882,12 @@ msgstr "Impact"
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Impact changes"
 msgstr "Changements d'impact"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:posture"
+msgid "Implementation"
+msgstr "Mise en place"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Import batches"
@@ -2029,6 +2087,7 @@ msgstr "Arrêter"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:573
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:152
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:284
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Kind"
 msgstr "Type"
 
@@ -2247,6 +2306,18 @@ msgstr "Marquer comme envoyé"
 msgid "Mark unsure"
 msgstr "Marquer comme incertain"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Match"
+msgstr "Rapprochement"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Match rules"
+msgstr "Règles de rapprochement"
+
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgctxt "one_of:status"
 msgid "Matched"
@@ -2436,6 +2507,11 @@ msgstr "Aucun plan possible"
 msgid "No prlimit on this server"
 msgstr "Pas de prlimit sur ce serveur"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "No proposals wait"
+msgstr "Aucune proposition en attente"
+
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
 msgstr "Aucune question n’attend de confirmation"
@@ -2494,6 +2570,11 @@ msgctxt "one_of:outcome"
 msgid "Not completed"
 msgstr "Non terminé"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Not known"
+msgstr "Inconnu"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Not solved"
@@ -2528,6 +2609,11 @@ msgstr "Rien à explorer"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing waits here"
 msgstr "Rien n’attend ici"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Nothing you may read is waiting for a decision."
+msgstr "Rien de ce que vous pouvez lire n’attend une décision."
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2582,6 +2668,12 @@ msgstr "Omis"
 msgid "On behalf of"
 msgstr "Au nom de"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "On decision"
+msgstr "Au moment de décider"
+
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgctxt "one_of:combining"
 msgid "Only one applicable"
@@ -2591,6 +2683,7 @@ msgstr "Une seule applicable"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
@@ -2701,6 +2794,17 @@ msgstr "Orphelin balayé"
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 msgid "Oscal uuid"
 msgstr "UUID OSCAL"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:decide"
+msgid "Others"
+msgstr "D’autres"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Out of date"
+msgstr "Périmé"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2852,6 +2956,12 @@ msgstr "Unité de placement"
 msgid "Plan"
 msgstr "Plan"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Plan"
+msgstr "Plan"
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Plan a scenario from here"
 msgstr "Planifier un scénario à partir d'ici"
@@ -2951,6 +3061,11 @@ msgstr "Proposition"
 msgid "Proposal detail"
 msgstr "Détail de la proposition"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Proposals"
+msgstr "Propositions"
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
@@ -3029,6 +3144,12 @@ msgstr "Graphique d'impulsion"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
+msgid "Question"
+msgstr "Question"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
 msgid "Question"
 msgstr "Question"
 
@@ -3361,6 +3482,11 @@ msgstr "Réponse"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Restore"
 msgstr "Rétablir"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Rests on"
+msgstr "Repose sur"
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "Result"
@@ -3855,12 +3981,19 @@ msgstr "Signé"
 
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Since"
 msgstr "Depuis"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:573
 msgid "Slack"
 msgstr "Slack"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:posture"
+msgid "Small team"
+msgstr "Petite équipe"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Snapshot digest"
@@ -3944,6 +4077,12 @@ msgctxt "one_of:signature_verdict"
 msgid "Stale"
 msgstr "Périmée"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Stale"
+msgstr "Périmé"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Stalled"
 msgstr "Bloqué"
@@ -3951,6 +4090,12 @@ msgstr "Bloqué"
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 msgid "Stalled reviews"
 msgstr "Revues bloquées"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:posture"
+msgid "Standard"
+msgstr "Standard"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -4029,6 +4174,11 @@ msgstr "File du gardien"
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 msgid "Stewardship in flight"
 msgstr "Gardiennage en cours"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Still current"
+msgstr "Toujours à jour"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Store confirmation changes"
@@ -4136,6 +4286,12 @@ msgstr "Ressource cible"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
+msgid "Task"
+msgstr "Tâche"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:kind"
 msgid "Task"
 msgstr "Tâche"
 
@@ -4360,6 +4516,12 @@ msgctxt "one_of:solve_status"
 msgid "Unknown"
 msgstr "Inconnu"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Unknown"
+msgstr "Inconnu"
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:status"
 msgid "Unknown"
@@ -4383,6 +4545,11 @@ msgstr "Non résolu"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Unresolved inputs"
 msgstr "Entrées non résolues"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Up to date"
+msgstr "À jour"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:152
 msgid "Upcoming"
@@ -4531,6 +4698,7 @@ msgstr "Semaine"
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "What"
 msgstr "Quoi"
@@ -4546,6 +4714,11 @@ msgstr "Ce qu’il affirme"
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "What the model judged"
 msgstr "Ce que le modèle a jugé"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "What waits for a decision, wherever it is kept. Each is decided on its own page."
+msgstr "Ce qui attend une décision, où que ce soit conservé. Chaque proposition se décide sur sa propre page."
 
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
 msgid "What would satisfy it"
@@ -4599,6 +4772,11 @@ msgstr "D’où cela vient"
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Where this fact came from"
 msgstr "D’où vient ce fait"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Who may decide"
+msgstr "Qui peut décider"
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -4680,6 +4858,12 @@ msgstr "Oui"
 msgctxt "one_of:answer"
 msgid "Yes"
 msgstr "Oui"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgctxt "one_of:decide"
+msgid "You"
+msgstr "Vous"
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Your verdict, recorded as a calibration label"
@@ -4792,6 +4976,11 @@ msgstr "personne"
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 msgid "process run"
 msgstr "exécution de processus"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "proposal"
+msgstr "proposition"
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1
 msgid "proposed band table"

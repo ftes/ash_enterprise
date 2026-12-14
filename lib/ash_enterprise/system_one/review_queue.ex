@@ -52,21 +52,26 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
   def pending(opts \\ []) do
     kinds = Keyword.get(opts, :kinds, @kinds)
     read_opts = read_opts(opts)
+    offset = max(Keyword.get(opts, :offset, 0), 0)
+    limit = max(Keyword.get(opts, :limit, 50), 0)
 
     items =
       kinds
-      |> Enum.flat_map(&collect(&1, read_opts))
+      |> Enum.flat_map(&collect(&1, read_opts, offset + limit))
       |> Enum.sort_by(& &1.queued_since, DateTime)
-      |> Enum.drop(max(Keyword.get(opts, :offset, 0), 0))
-      |> Enum.take(max(Keyword.get(opts, :limit, 50), 0))
+      |> Enum.drop(offset)
+      |> Enum.take(limit)
 
     {:ok, %{items: items, total: length(items)}}
   end
 
-  defp collect(:question_proposal, read_opts) do
+  # `first` is how many items a page can need of one kind: a kind with a record per item asks
+  # for its oldest `first` and no more. The others are found by comparing records.
+  defp collect(:question_proposal, read_opts, first) do
     {:ok, proposals} =
       QuestionProposal
       |> Ash.Query.for_read(:awaiting_confirmation)
+      |> Ash.Query.limit(first)
       |> Ash.read(read_opts)
 
     Enum.map(proposals, fn proposal ->
@@ -82,7 +87,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     end)
   end
 
-  defp collect(:band_table_proposal, read_opts) do
+  defp collect(:band_table_proposal, read_opts, _first) do
     with {:ok, runs} <- proposed_runs(read_opts),
          {:ok, certifications} <- active_certifications(read_opts) do
       certified_keys = MapSet.new(certifications, & &1.definition_key)
@@ -96,7 +101,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     end
   end
 
-  defp collect(:certification_revocation, read_opts) do
+  defp collect(:certification_revocation, read_opts, _first) do
     with {:ok, certifications} <- active_certifications(read_opts) do
       certifications
       |> Enum.filter(&run_aged?(&1, read_opts))
@@ -107,10 +112,11 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
   # The steward queue's own read: review band, pending, and only where the
   # reader may read the golden — a candidate for a golden they cannot read
   # would disclose that golden's existence (ADR 0017, ADR 0054).
-  defp collect(:mdm_match, read_opts) do
+  defp collect(:mdm_match, read_opts, first) do
     {:ok, candidates} =
       AshEnterprise.Mdm.MatchCandidate
       |> Ash.Query.for_read(:review_queue)
+      |> Ash.Query.limit(first)
       |> Ash.read(read_opts)
 
     Enum.map(candidates, fn candidate ->
@@ -127,7 +133,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     end)
   end
 
-  defp collect(:review_band, read_opts) do
+  defp collect(:review_band, read_opts, _first) do
     with {:ok, bandings} <- review_bandings(read_opts),
          {:ok, verdict_ids} <- verdict_ids_for(bandings, read_opts) do
       bandings
@@ -141,7 +147,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
   # carries the refutations the recorded examples already defeated on the
   # same space. Refutations are digests and case references only, and this
   # read never touches the search itself.
-  defp collect(:induction_proposal, read_opts) do
+  defp collect(:induction_proposal, read_opts, first) do
     tenant = read_opts[:tenant]
 
     Enum.flat_map(
@@ -155,6 +161,8 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
           resource
           |> Ash.Query.for_read(:read)
           |> Ash.Query.filter(status == :proposed)
+          |> Ash.Query.sort(proposed_at: :asc, id: :asc)
+          |> Ash.Query.limit(first)
           |> Ash.read(read_opts)
 
         refutations = Review.refutations(space, tenant)

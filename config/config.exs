@@ -716,7 +716,9 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
     "ont_steward_why" =>
       "The steward's Why: a button beside a golden record's name and email, and a match's score, that opens where the value came from (ADR 0078). Needs ont_why.",
     "ont_explore" =>
-      "Explore at /app/explore: the types a person may read, and the records of each, found by the fields they may see."
+      "Explore at /app/explore: the types a person may read, and the records of each, found by the fields they may see.",
+    "ont_proposals" =>
+      "The proposals on /app/approvals: what waits for a person's decision across the places that hold proposals, as one list to read. Each is decided on its own page."
   }
 
 # ADR 0026 as amended: a model outside the zone is a sub-processor, called only for a
