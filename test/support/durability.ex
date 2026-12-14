@@ -33,6 +33,9 @@ defmodule AshEnterprise.Durability do
   @doc """
   Configures ExUnit for a durability run: only `:durability` tests, one at a time, and the
   database dropped when the suite ends. Called from `test_helper.exs`.
+
+  A run that executed no test fails: everything else is excluded here, so a file without the
+  tag would otherwise pass by doing nothing.
   """
   @spec configure_suite!() :: :ok
   def configure_suite! do
@@ -40,8 +43,22 @@ defmodule AshEnterprise.Durability do
     # here means a durability run cannot pick up a sandboxed test by accident, which would
     # fail on the missing sandbox at best and commit into this database at worst.
     ExUnit.configure(exclude: [:test], include: [:durability], max_cases: 1)
-    ExUnit.after_suite(fn _result -> drop_database!() end)
+
+    ExUnit.after_suite(fn result ->
+      drop_database!()
+      refuse_empty_run!(result)
+    end)
+
     :ok
+  end
+
+  defp refuse_empty_run!(%{total: total, excluded: excluded, skipped: skipped}) do
+    if total - excluded - skipped == 0 do
+      raise """
+      this durability run executed no test (#{excluded} excluded, #{skipped} skipped). A test of \
+      the tier uses AshEnterprise.DurabilityCase (see docs/DURABILITY-TESTS.md).
+      """
+    end
   end
 
   @doc """

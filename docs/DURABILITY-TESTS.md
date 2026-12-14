@@ -18,9 +18,18 @@ devenv shell -- mix test.durability test/ash_enterprise/durability/harness_test.
 `MIX_TEST_PARTITION` is honoured as everywhere else, so two checkouts on one cluster do not
 share a database.
 
-CI runs the whole tier in a job of its own (`Durability tier`), with its own database server,
-alongside the suite's shards, and `devenv shell -- check` runs it too, so a durability test gates a
-merge like any other.
+CI runs the whole tier beside the suite's shards, and `devenv shell -- check` runs it too, so a
+durability test gates a merge like any other.
+
+You do not add a new file to any list. `scripts/ci-shard.exs durability` finds the tier by reading
+the test files (`DurabilityCase`, or the `:durability` tag) and packs them into the `Durability
+shard` jobs by the seconds recorded in `test/support/ci_durability_timings.json`. Six files keep a
+job each, because the branch protection requires those jobs by name; every other file is required
+through `Test suite (all shards)`, which waits for the shards and fails with them. Each shard first
+checks that every file of the tier is in exactly one place
+(`elixir scripts/ci-shard.exs durability check 3`), and
+`test/ash_enterprise/ci/durability_tier_in_ci_test.exs` holds the workflow to the same. A
+durability run that executes no test fails.
 
 The ordinary `mix test` excludes the tier. `mix test --only durability` does not run it either:
 the tests fail at once and say to use `mix test.durability`, because running them on the

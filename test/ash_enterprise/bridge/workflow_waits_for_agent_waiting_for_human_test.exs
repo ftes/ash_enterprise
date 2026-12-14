@@ -15,7 +15,8 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
     * the process starts the run and dies before its token moves on;
     * the run finishes, and its worker dies with the run final and announced but not
       committed;
-    * the envelope is committed and the sweep that delivers it dies mid-delivery.
+    * the envelope is committed and the sweep that delivers it dies in the process's next
+      step, with the delivery committed and the sweep's cursor not yet moved.
 
   A finish that comes before the wait, and a finish delivered twice, move the process on
   once. Cancelling the instance cancels its run, and a timeout cancels the run it stops
@@ -337,6 +338,16 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
     job
   end
 
+  # How far into the audit log the tenant's sweep has read.
+  defp cursor(clinic) do
+    Repo.one!(
+      from(c in "bpmn_cursors",
+        where: c.organization_id == type(^clinic.tenant, Ecto.UUID),
+        select: c.last_sequence
+      )
+    )
+  end
+
   # The sweep the cron fans out to this tenant: delivers what is in the log past the cursor.
   defp sweep!(clinic), do: SweepWorker.perform(%Oban.Job{args: %{"tenant" => clinic.tenant}})
 
@@ -463,15 +474,38 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
     # The process has not heard yet.
     assert token_status(clinic, instance, "AwaitRun") == [:waiting]
 
-    # Hop 3, as the engine's inline mode runs it: the sweep dies in the middle of delivering
-    # the message, and the advance runs inside the sweep's transaction, so nothing of the
-    # delivery survives and the next sweep delivers it. (With the engine queueing as it does
-    # in production, the wake is committed first: the test after the timeout one.)
+    # Hop 3: the sweep commits the delivery, then dies in the step the delivery woke, before
+    # it has moved its cursor. The engine delivers each event in a transaction of its own and
+    # runs what that enqueued after it commits, inline as in production
+    # (`AshBpmn.Runtime.Step.boundary/1`). So the wake is on file and the next node is held by
+    # a claim nobody will hand back. (The last test kills the same step as a queued job.)
+    position = cursor(clinic)
     Faults.arm(:process_agent_run_outcome_read, :kill)
     killed(fn -> sweep!(clinic) end)
+
+    assert instance(clinic, definition).status == :running
+    assert [_one] = heard(clinic, instance)
+    assert token_status(clinic, instance, "AwaitRun") == [:consumed]
+
+    assert [%{status: :executing} = read] =
+             EvidenceChecks.tokens_at(clinic, instance, "ReadOutcome")
+
+    assert cursor(clinic) == position
+
+    # The next sweep reads the message again and delivers it to nobody: the wait it was for
+    # is over. Nor does it run the step it finds claimed.
+    sweep!(clinic)
+    assert cursor(clinic) > position
+    assert [_one] = heard(clinic, instance)
+    assert token_status(clinic, instance, "ReadOutcome") == [:executing]
     assert instance(clinic, definition).status == :running
 
-    sweep!(clinic)
+    # The step is not lost with its worker. Its job is redelivered, waits for as long as the
+    # claim may still be a live worker's, then takes the node back and finishes the process.
+    retry = EvidenceChecks.retry_job(clinic, instance, read, 2)
+    assert {:snooze, _seconds} = AdvanceWorker.perform(retry)
+    claim_lapses!(read)
+    assert {:ok, :advanced} = AdvanceWorker.perform(retry)
 
     done = instance(clinic, definition)
     assert {done.status, done.outcome} == {:completed, "agent_completed"}

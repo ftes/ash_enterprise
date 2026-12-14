@@ -35,8 +35,8 @@ concurrency:
 # SELF_HOSTED_JOBS repository variable, a JSON array such as
 # ["test-shards","durability"]. Unset, the variable is `[]` and nothing moves.
 # The ids that can be listed are the jobs' keys below: test, test-shards, tests,
-# durability, e2e, quick, dialyzer. `integration` is not one of them: it always
-# runs on ubuntu-latest (see that job). test-shards then needs a runner
+# durability (durability-shards with it), e2e, quick, dialyzer. `integration` is
+# not one of them: it always runs on ubuntu-latest (see that job). test-shards then needs a runner
 # labelled `shard` (the runner host's shard pool); every other routed job a
 # runner labelled `homelab`. A runner that takes them needs Docker (each job's
 # Postgres runs as a service container on host port 5432 of its own Docker
@@ -532,7 +532,8 @@ jobs:
     name: Test suite (all shards)
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'tests') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     # One result for the whole suite, so a required check need not name the
-    # shards. It fails when any shard failed or was cancelled.
+    # shards. It fails when any shard failed or was cancelled, the durability
+    # tier's shards included: they are required through this job.
     #
     # When the shards ran, it also blends their logs into
     # test/support/ci_timings.json (each file moves halfway to this run's time)
@@ -544,7 +545,7 @@ jobs:
     # the suite's files had none: twenty of them, weighed at about ten seconds
     # each, took forty minutes in one shard. These steps never decide the
     # result; the last step does.
-    needs: [route, test-shards]
+    needs: [route, test-shards, durability-shards]
     # Not always(): a run that was cancelled (superseded by a newer push) would
     # then post a red "Test suite (all shards)" on that commit, under a
     # required check's name, while the run that counts is still going. And it
@@ -577,11 +578,11 @@ jobs:
           logs="$RUNNER_TEMP/shard-logs"
           mkdir -p "$logs"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name | startswith("Test shard ")) | .id' |
-            while read -r id; do
+            --jq '.jobs[] | select(.name | test("^(Test|Durability) shard ")) | "\(.id) \(.name | split(" ")[0])"' |
+            while read -r id kind; do
               # curl, not `gh api`: newer gh refuses a body with terminal escapes.
               curl -sSfL -H "Authorization: Bearer $GH_TOKEN" \
-                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" -o "$logs/$id.log"
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" -o "$logs/$kind-$id.log"
             done
           {
             echo "### Shard timings"
@@ -591,14 +592,17 @@ jobs:
             echo '```'
             elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
             elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
+            elixir scripts/ci-shard.exs durability plan ${{ needs.durability-shards.outputs.shards }}
             echo '```'
-            elixir scripts/ci-shard.exs timings --blend "$logs"/*.log
+            elixir scripts/ci-shard.exs timings --blend "$logs"/Test-*.log
+            elixir scripts/ci-shard.exs durability timings --blend "$logs"/Durability-*.log
             echo
             echo "Blended with this run (the \`ci-timings\` artifact):"
             echo
             echo '```'
             elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
             elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
+            elixir scripts/ci-shard.exs durability plan ${{ needs.durability-shards.outputs.shards }}
             echo '```'
             echo
             echo "To commit it: \`gh run download $GITHUB_RUN_ID -n ci-timings -D test/support\`"
@@ -610,12 +614,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ci-timings
-          path: test/support/ci_timings.json
+          path: |
+            test/support/ci_timings.json
+            test/support/ci_durability_timings.json
           retention-days: 30
 
       - name: Every shard passed
         if: always()
-        run: test "${{ needs.test-shards.result }}" = success
+        run: |
+          echo "suite shards: ${{ needs.test-shards.result }}"
+          echo "durability shards: ${{ needs.durability-shards.result }}"
+          test "${{ needs.test-shards.result }}" = success
+          test "${{ needs.durability-shards.result }}" = success
 
   migrations-and-docs:
     name: Migrations, SQL lint and generated catalogs
@@ -717,24 +727,20 @@ jobs:
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'durability') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     # The durability tier (docs/DURABILITY-TESTS.md): races between connections,
     # jobs killed between two commits, leases taken over. The suite excludes it,
-    # because the SQL sandbox cannot show any of that. One file per runner, each
-    # against a database of its own: in one job the six files took 25-33 minutes
-    # and were the workflow's long pole once the suite was split 32 ways.
+    # because the SQL sandbox cannot show any of that. These six files have a job
+    # each because the branch protection requires them by these names: renaming
+    # one, or taking it out, leaves a required check that never reports. Every
+    # other file of the tier runs in `durability-shards` below, which needs no
+    # list, so a new durability test belongs there and nothing is added here.
     strategy:
       fail-fast: false
       matrix:
         file:
           - test/ash_enterprise/durability/bulk_import_test.exs
-          - test/ash_enterprise/durability/engine_lock_order_test.exs
           - test/ash_enterprise/durability/harness_test.exs
           - test/ash_enterprise/durability/ledger_announcement_test.exs
           - test/ash_enterprise/durability/mdm_refold_lock_order_test.exs
           - test/ash_enterprise/durability/person_seal_concurrency_test.exs
-          - test/ash_enterprise/durability/row_lock_order_test.exs
-          - test/ash_enterprise/durability/rule_trial_test.exs
-          - test/ash_enterprise/durability/run_delegation_test.exs
-          - test/ash_enterprise/durability/run_pause_test.exs
-          - test/ash_enterprise/durability/trigger_lock_order_test.exs
           - test/ash_enterprise_web/live/showcase_credentialing_durability_test.exs
 
     # pgvector on pg18, as on the other jobs. No POSTGRES_DB: config/test.exs names
@@ -784,6 +790,84 @@ jobs:
 
       - name: Durability tier
         run: mix test.durability ${{ matrix.file }}
+
+  durability-shards:
+    name: Durability shard ${{ matrix.partition }} of ${{ strategy.job-total }}
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'durability') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
+    # `strategy` is legal in outputs; every matrix leg computes the same number.
+    outputs:
+      shards: ${{ strategy.job-total }}
+    # Every file of the durability tier that has no job of its own above.
+    # scripts/ci-shard.exs finds them by what they say (the case template or the
+    # tag), leaves out the files the `durability` job names, and packs the rest by
+    # recorded seconds as it does the suite's, so a new file runs here without
+    # anyone adding it to a list. `Test suite (all shards)` needs this job, which
+    # is what makes a failure here block a merge.
+    # The seconds are the committed test/support/ci_durability_timings.json only:
+    # shards that each fetched the newest could plan from two versions of it, and
+    # a file could fall between them.
+    # A shard costs about two and a half minutes before its first test (restore,
+    # boot, a database created and migrated), so few shards with several files
+    # each are much cheaper than a job per file.
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [1, 2, 3]
+
+    # pgvector on pg18, as on the other jobs. No POSTGRES_DB: config/test.exs names
+    # the database ash_enterprise_test<partition>_durability.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        # A throwaway database on tmpfs: durability buys nothing here, and every
+        # committed write would otherwise pay an fsync.
+        command: -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=400
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
+
+    env:
+      MIX_TEST_PARTITION: _durshard${{ matrix.partition }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      - name: Restore dependency and build cache
+        uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      - name: Install xmllint
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
+
+      - run: mix deps.get
+      - run: mix deps.compile
+
+      # Every file of the tier must be in exactly one shard or have a job of its
+      # own above; this fails otherwise, and when a shard would be empty.
+      - name: Check shard assignment
+        run: elixir scripts/ci-shard.exs durability check ${{ strategy.job-total }}
+
+      # The harness fails a run that executed no test (AshEnterprise.Durability).
+      - name: Durability tier
+        run: |
+          mapfile -t files < <(elixir scripts/ci-shard.exs durability files ${{ matrix.partition }} ${{ strategy.job-total }})
+          echo "durability shard ${{ matrix.partition }}: ${#files[@]} files"
+          test "${#files[@]}" -gt 0
+          mix test.durability --slowest-modules 10 "${files[@]}"
 
   integration:
     name: Scale budget and restore drills
