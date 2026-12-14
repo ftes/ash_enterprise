@@ -42,7 +42,9 @@ end
   `labels`, `swimlanes_by`, `swimlane_values`, `swimlane_labels`,
   `swimlane_tones`). Timelines (`"display": "timeline"` with
   `"date_field"`) and matrices (`"matrix"` with `"row_field"`,
-  `"column_field"`, `"cell_field"`), a top-level `"layout"` (`"name"` and
+  `"column_field"`, `"cell_field"`, and `"cell_mark"` with
+  `{"calc": "<cell_field>_mark"}` and `"cell_sign": "yes_no"` for a boolean),
+  a top-level `"layout"` (`"name"` and
   `"columns"`, the rules of the DSL's) and a `"document_pane"`. It has no
   vocabulary for inline editing, file export, wizard steps,
   bulk actions, diagrams, page headers, section navigation, save bars, a
@@ -104,6 +106,14 @@ AshA2ui.Dynamic.resolve(spec, allowlist: allowlist, sources: sources)
   `action` or a `world`.
 - A module source gets the actor, the tenant and the world and decides what
   they may see.
+
+## Marks
+
+A field's `mark` in a spec is `{"calc": "<field>_mark"}` and nothing else (a
+`row_layout`'s is `{"calc": "<title>_mark"}`): the mark its record gives. A spec
+cannot choose one, and an import leaves out a mark that a spec cannot say and
+reports it. Name the calculation of a field's mark `<field>_mark`. `evidence`,
+`assurance` and `disagreement` are the same, from `<field>_evidence` and so on.
 
 ## Recipes
 

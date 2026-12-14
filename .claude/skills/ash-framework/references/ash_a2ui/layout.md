@@ -594,6 +594,114 @@ topics for the full contracts.
   in a table whose resource lacks the named field. Whether a person may
   mark a value reviewed is the host's action and policy, not this option.
 
+## Whether a value is a fact: `mark`
+
+```elixir
+field :score do
+  mark {:calc, :score_mark}      # each record's own, a public field of it
+end
+
+field :suggested_owner do
+  mark :proposed                 # the same for every record
+end
+
+component :table do
+  fields [:name, :score]
+  row_layout do
+    title :name
+    mark {:calc, :name_mark}     # the title's
+  end
+end
+```
+
+- The marks are `:proposed` (a suggestion), `:observed` (a source recorded it,
+  nobody has accepted it), `:admitted` (accepted), `:authorized` (a grant, or
+  an effect that may run), `:unknown` and `:stale` (was accepted, and
+  something it rests on has changed). A calculation returns one as an atom or
+  as text. See `AshA2ui.Mark`.
+- It **fails towards `:unknown`**, and nothing needs to be written for that: a
+  record with no mark or another word, a mark or a value the reader may not
+  see, a mark computed from a field they may not see, an empty value under a
+  mark declared for every record, a change that is not saved.
+- A module calculation that returns a mark names the fields it reads in
+  `load/3`. Without that the library cannot tell that it reads a hidden one.
+- It is drawn in tables, on `:detail` cards and in the record panel (admin
+  catalog 3.62: an outline or a pattern and a word; basic: the word beside
+  the value), and in a `:matrix` through `cell_mark` and the others. Not in an
+  alert, a cell edited in its row, a value
+  folded by a `column`, or a group's header: that does not compile.
+- `mark :authorized` compiles only on a resource that declares `effects`.
+
+Do not:
+
+- ❌ Return `:admitted` from a calculation as its default, or for an error.
+  Return `nil`.
+- ❌ Use `:observed` for "probably right", or count observed values with the
+  admitted ones. A source recorded them, and that is all.
+- ❌ Compute a mark from a related record's hidden field. Give the mark a field
+  policy of its own if its readers may know it.
+- ❌ Say a mark in a badge or a tone instead. Those carry the domain's words.
+
+### What the evidence for it comes to: `evidence`
+
+```elixir
+field :income do
+  evidence {:calc, :income_evidence}
+end
+```
+
+- In place of `mark`, on a `field` or a `row_layout`, where the value rests on
+  evidence. Both on one value do not compile. Admin catalog 3.63.
+- The state decides the mark: `:observed` is observed, `:inferred` and
+  `:submitted` proposed, `:accepted` and `:established` admitted, `:unverified`
+  and `:conflicting` unknown, `:stale` stale. See `AshA2ui.Evidence`.
+- It fails towards `:unknown` exactly as a mark does. `:unverified` is a
+  finding ("we looked, and it does not establish the claim"), so return `nil`,
+  not `:unverified`, when nothing is known.
+- ❌ Return `:accepted` because an item exists. An item nobody reviewed is
+  `:submitted`.
+
+### How much: `assurance` and `disagreement`
+
+```elixir
+field :income do
+  mark {:calc, :income_mark}
+  assurance {:calc, :income_assurance}          # 0 to 5, the steps it passed
+  disagreement {:calc, :income_disagreement}    # 0.0 to 1.0
+end
+```
+
+- Each reads a public field of the record, and goes where `mark` goes, with one
+  or without. Admin catalog 3.64: five ticks and a split bar, each with its
+  words; basic: the words. See `AshA2ui.Gauge`.
+- Return `nil` for "not measured". That, a number out of its range and one the
+  reader may not see are drawn as not known. `0` says "none of the five" and
+  `0.0` "the sources agree".
+- They do not change the mark.
+- ❌ Scale a percentage or a count of your own into `assurance`. It is five
+  steps that the value passes in order.
+
+### A number against its limit: `meter`
+
+```elixir
+field :spent do
+  meter maximum: {:calc, :budget},       # a public field of the record
+        unlimited: {:calc, :uncapped},   # optional: true where there is no limit
+        tone: {:calc, :budget_tone}      # optional: a badge tone, or the field that names one
+end
+```
+
+- For a budget, a quota or an allowance: how much of a limit a value is. Admin
+  catalog 3.67: a bar under the value, with words; basic: the words.
+- Both are numbers: integers, floats or decimals. Give an amount with a currency a
+  calculation that returns its number.
+- A `nil` limit is "not known". Only `unlimited` says that there is none, and a record
+  that says so and has a limit is not known either.
+- Over the limit is said in words and by the bar, whatever the `tone`.
+- Not in a `:matrix`, an alert, a `column` that folds the field or a cell that is edited.
+- ❌ Compute the share yourself and declare it as the value. Declare what was spent.
+- ❌ `tone: :danger` to say that it is over. The meter says it.
+
 ## Field actions (`field_action`)
 
 - A button beside one detail value, running an update action on the
@@ -1468,6 +1576,42 @@ topics for the full contracts.
   size that holds the grid: it is built from the page read.
 - Both render basic-catalog compositions under every catalog, so a client
   that only advertises the basic catalog shows them in full.
+
+### Marks and receipts in a matrix's cells
+
+```elixir
+display :matrix
+row_field :case_name
+column_field :candidate
+cell_field :outcome
+cell_mark {:calc, :outcome_mark}          # or cell_evidence, not both
+cell_assurance {:calc, :outcome_assurance}
+cell_disagreement {:calc, :outcome_disagreement}
+cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
+```
+
+- Each means for a cell what it means for a field, and reads a public field of
+  the cell's record. Admin catalog 3.65: a `matrixGrid`; basic: the words under
+  the cell.
+- Declare one wherever a missing cell could be read as "nothing happened". The
+  cells then fail towards `:unknown`: no record ("Not known", also for one the
+  reader may not see or on another page), two records ("More than one record"),
+  a hidden value ("Hidden").
+- Read all the records in one page: give the query a `page_size` that holds them
+  and a `max_page_size` that allows it. While there are more, a second record for
+  any cell may be among them, and every mark is `:unknown`.
+- A matrix without them still says "Not recorded" for every missing cell and
+  shows the first of two records.
+- A boolean cell: `cell_sign :yes_no` draws a tick or a cross, with "Yes" or "No"
+  as its name and tooltip (admin catalog 3.68; basic: the word). It is what the
+  value is, and goes with a `cell_mark`, a `cell_evidence` or neither. A missing
+  value is `:unknown`, never a no.
+- ❌ Return evidence `:accepted` for a "yes" to get a tick, or any mark for a
+  "no". They say how the value is known. Declare `cell_sign`.
+- ❌ Put two things in one cell and expect the matrix to choose. Filter the
+  query, or name a third field in the row's value.
+- ❌ Return `:unknown` marks for cells you have no record of. There is nothing
+  to return them from, and the library does it.
 
 ## Avoid
 

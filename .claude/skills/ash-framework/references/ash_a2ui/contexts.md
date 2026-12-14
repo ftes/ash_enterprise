@@ -182,6 +182,10 @@ with `?ctx[<context>]=<id>`), its `:detail` cards and its related tables:
   fields"; admin catalog 1.17).
 - A field's `note` ("Calculated") sits beside its label on detail cards
   (admin catalog), saying how the value came to be.
+- `hide_label true` on a `field` draws its value on cards and in the record
+  panel without its label (admin catalog 3.68): for a lone value under a heading
+  that names it. The label stays its name for a screen reader, so still give it
+  a good one. Headings of tables, inputs and the basic catalog keep it.
 - A value the record does not state shows the field's `empty_text`
   ("Not stated") instead of a blank; a row that only makes sense when set
   ("Cancelled by") is listed in the card's `hide_empty` and left out while

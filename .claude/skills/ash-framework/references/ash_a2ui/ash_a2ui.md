@@ -22,7 +22,11 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   `step` wizard pages on forms (Back/Next with server-side per-step
   validation, optional review step), `flow_progress` (a page's place in
   a flow of several pages), `row_layout` card-style table rows
-  (title + badge header, metadata grid), `display :board` boards (lanes
+  (title + badge header, metadata grid), `mark` (whether a value is a fact, a
+  suggestion or not known, `AshA2ui.Mark`) or `evidence` (what decides that,
+  `AshA2ui.Evidence`), `assurance` and `disagreement` (how far it was tested
+  and how far its sources disagree, `AshA2ui.Gauge`), `meter` (a number
+  against its limit, `AshA2ui.Meter`), `display :board` boards (lanes
   over an attribute's values, optionally split into swimlanes), and
   `display :calendar` calendars (a month/week/day window over a queried
   table), `display :timeline` timelines (a table in time order, each row
