@@ -6,6 +6,8 @@
 #   elixir scripts/ci-shard.exs timings [--blend] LOG...
 #                                                    # rewrite test/support/ci_timings.json
 #                                                    # from CI shard logs (see below)
+#   elixir scripts/ci-shard.exs ran LOG              # print the files a shard's test output says ran
+#   elixir scripts/ci-shard.exs covered LIST...      # assert the `ran` lists hold every file
 #
 # Each of these takes a leading `durability` to mean the durability tier's shards
 # (docs/DURABILITY-TESTS.md) instead of the suite's:
@@ -23,6 +25,11 @@
 # seconds recorded in test/support/ci_timings.json. A file missing from that
 # file (a new test) gets the median recorded weight, so it still lands
 # somewhere sensible. battery/ is its own mix project and is not under test/.
+#
+# Every shard computes the whole plan and takes its part, so the parts fit only
+# when the shards plan from the same seconds. CI's `route` job fetches the newest
+# once and hands them to every shard; `check` proves one plan holds every file,
+# and `covered` proves the shards between them ran every file.
 #
 # Refreshing the timings: the shard jobs run `mix test --slowest-modules`,
 # which implies --trace, so each module prints a `Module [test/x_test.exs]`
@@ -115,6 +122,32 @@ defmodule CiShard do
         "shard #{i}: #{length(fs)} files, #{Enum.sum(Enum.map(fs, &elem(&1, 1))) |> round()}s"
       )
     end)
+  end
+
+  defp run(["ran", log], _suite) do
+    ~r/^\S+ \[(test\/[^\]]+_test\.exs)\]\s*$/m
+    |> Regex.scan(File.read!(log), capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.uniq()
+    |> Enum.sort()
+    |> Enum.each(&IO.puts/1)
+  end
+
+  defp run(["covered" | lists], suite) when lists != [] do
+    ran = Enum.flat_map(lists, &(&1 |> File.read!() |> String.split("\n", trim: true)))
+    expected = all_files(suite) -- own_job_files(suite)
+
+    case expected -- ran do
+      [] ->
+        IO.puts(
+          "ok: #{length(expected)} test files, each run by one of the #{length(lists)} shards"
+        )
+
+      missing ->
+        IO.puts(:stderr, "#{length(missing)} test files were run by no shard:")
+        Enum.each(missing, &IO.puts(:stderr, "  " <> &1))
+        System.halt(1)
+    end
   end
 
   defp run(["timings", "--blend" | logs], suite) when logs != [],

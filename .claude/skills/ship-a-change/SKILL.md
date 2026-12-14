@@ -98,6 +98,10 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
   has no timing for. When that grows, or one shard runs far longer than the rest, commit the
   rebuilt file: `gh run download <run-id> -n ci-timings -D test/support`. The same artifact holds the
   durability tier's timings (`ci_durability_timings.json`), which CI plans from as committed.
+- **"test files were run by no shard".** Each shard lists the files its output says ran, and
+  `Test suite (all shards)` fails when a file is in no list. Every shard must plan from the timings the
+  `route` job fetched (`needs.route.outputs.timings`); a shard that planned from other ones leaves files
+  between the plans. Rerunning failed jobs keeps that output, so it keeps the plan.
 - **Everything is green.** If `main` moved and touches files you changed, merge it in, push, and wait
   again. Otherwise squash-merge; the branch goes with it:
 
