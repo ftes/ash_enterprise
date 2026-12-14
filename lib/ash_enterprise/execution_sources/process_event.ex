@@ -82,7 +82,7 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
   end
 
   @doc "The event's kind, except for a step the recovery sweep could not recover."
-  @spec label(%{kind: atom(), data: map() | nil}) :: atom()
+  @spec label(Ash.Resource.record()) :: atom()
   def label(%{kind: :sweep_recovered, data: %{"problem" => problem}})
       when problem not in @recovered,
       do: :sweep_not_recovered
