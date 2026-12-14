@@ -401,15 +401,3 @@
   list-style: disc;
   padding-inline-start: 1.5em;
 }
-
-/* A row of an A2UI table drawn from basic components (one with bulk actions, a
- * board's card, the column choices of an export) goes on in another line before
- * a label in it takes two. A board's lanes keep one line: they have a scroll
- * frame of their own.
- * GAP: the package wraps a Row only when its words no longer fit, so "Claim
- * task" takes two lines first (lukegalea/ash_a2ui#308; docs/BLEEDING-EDGE.md,
- * section 3). */
-ash-a2ui-row:not(.board-lanes > *, .board-stages > *) {
-  flex-wrap: wrap;
-  overflow-wrap: anywhere;
-}

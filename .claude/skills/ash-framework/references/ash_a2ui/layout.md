@@ -1734,9 +1734,9 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
 - ❌ Expecting a real grid/wrap — "columns" is server-side chunking into
   Rows of equal-weight Columns.
 - ❌ Writing CSS that wraps `ash-a2ui-row`, for the buttons of a card that run
-  off a phone. A Row that does not fit on its line with its words whole goes
-  on in another by itself, also in a column of a split view, and one that fits
-  keeps its line. `flex-wrap: wrap` on every Row
+  off a phone. A Row that does not fit on its line with its words and the
+  labels of its buttons whole goes on in another by itself, also in a column of
+  a split view, and one that fits keeps its line. `flex-wrap: wrap` on every Row
   also breaks the ones that fit because a text in them takes two lines.
 - ❌ Styling through the DSL — spacing, colors, and card chrome belong to
   the renderer/theme, not the payload.
