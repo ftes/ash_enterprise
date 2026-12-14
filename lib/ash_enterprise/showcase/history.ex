@@ -21,7 +21,8 @@ defmodule AshEnterprise.Showcase.History do
   disarm them when the beat ends, also when it fails. Their jobs, and every beat's, are held
   (`AshEnterprise.Showcase.History.HeldJobs`): no other node on the database runs them, and
   this process drains them itself. A decision is made and applied in one transaction, so no
-  other node's sweep finds one to apply. The F1 run is left waiting on its lease; the
+  other node's sweep finds one to apply, and the F1 run's steps are taken while its job is
+  held, so no other node takes one. The F1 run is left waiting on its lease; the
   platform's own recover sweep finishes it when the lease runs out, on whichever node sweeps.
   F2 is the "answer lost" variant: the "worker killed" one is settled by the reconcile sweep asking
   the demo registry, whose memory is the node that took the activation, so its outcome would
@@ -287,7 +288,6 @@ defmodule AshEnterprise.Showcase.History do
       nil ->
         credential = credential!(ctx, "DEMO-OT-0003")
         row = ask!(ctx, credential, key)
-        quiet_window!()
 
         row =
           armed(Tour.lost_answer_points(), &Tour.arm_lost_answer/0, fn ->
@@ -318,16 +318,31 @@ defmodule AshEnterprise.Showcase.History do
 
       _none ->
         credential = credential!(ctx, "DEMO-RN-0002")
-        quiet_window!()
 
         {:ok, run} =
           armed([Tour.timeout_point()], &Tour.arm_model_timeout/0, fn ->
             {:ok, run} = Tour.start_reading(credential.id, as(ctx.coordinator, ctx.tenant), key)
+            take_steps!(ctx, run)
             HeldJobs.drain!()
             {:ok, run}
           end)
 
         entry(7, ["F1"], timeout_status(ctx, run), ref(:run, run.id))
+    end
+  end
+
+  # Takes the run's steps in this process, with the lookups each asks for, until one leaves it
+  # nothing to do: here, the one whose model call fails.
+  #
+  # The run's own `:step` job stays held meanwhile. A run has one such job while it waits to
+  # run, so no other node's sweep can add one; once a job has started, a sweep can, and the
+  # node it runs on might claim the next step, where no fault point is armed. The claim lets
+  # one node take a step either way (`AshAgent.Run.Stepper`). The held job runs last, and finds
+  # nothing to do.
+  defp take_steps!(ctx, run) do
+    if Execution.step_agent_run!(%{"id" => run.id}, ctx.oban) in [:queued, :waiting] do
+      Oban.drain_queue(queue: :execution, with_recursion: true)
+      take_steps!(ctx, run)
     end
   end
 
@@ -362,18 +377,6 @@ defmodule AshEnterprise.Showcase.History do
     after
       Enum.each(points, &Faults.disarm/1)
     end
-  end
-
-  # A sweep on another node can enqueue a second `:step` job for a run whose own job has
-  # started and not claimed it yet: a `:step` job is the run's only one until it starts, not
-  # until it ends. The run's claim lets one node take the step, but if the other node won it
-  # the fault would not fire there. The sweeps run at the minute, so a faulted beat starts
-  # clear of a minute boundary: its critical section is well under a second. The outcome is
-  # checked afterwards all the same.
-  defp quiet_window! do
-    second = DateTime.utc_now().second
-    if second >= 50 or second < 5, do: Process.sleep(:timer.seconds(rem(65 - second, 60)))
-    :ok
   end
 
   # --- the case beats ------------------------------------------------------------------

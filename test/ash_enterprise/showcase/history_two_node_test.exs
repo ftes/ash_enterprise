@@ -12,8 +12,9 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
     * Every beat still ends in its failure while the server's queues run beside it, so the
       faulted beats' jobs ran in the seed, armed, and not in the server.
     * The seed is stopped at the moments where a sweep of the server's could take its work (a
-      task just approved, a job just started, a webhook just recorded), and the server sweeps
-      there: the seed still applies each decision and runs what follows.
+      task just approved, a job just started, an agent run's step about to be taken, a webhook
+      just recorded), and the server sweeps there: the seed still applies each decision, runs
+      what follows and takes every step.
     * Nothing stays armed in the seed and no job stays held.
 
   SYNTHETIC data only.
@@ -31,7 +32,7 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Credentialing.{DemoData, DocumentEvent}
   alias AshEnterprise.Durability.Gate
-  alias AshEnterprise.Execution.Invocation
+  alias AshEnterprise.Execution.{Invocation, Run}
   alias AshEnterprise.Platform.DemoTenant
   alias AshEnterprise.Showcase.Credentialing, as: Tour
   alias AshEnterprise.Showcase.History
@@ -138,7 +139,14 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
 
     {report, moments} = run_while_sweeping(seed, organization)
 
-    assert Enum.sort(Enum.uniq(moments)) == [:apply_decision, :events, :execute, :reconcile]
+    assert Enum.sort(Enum.uniq(moments)) == [
+             :apply_decision,
+             :events,
+             :execute,
+             :reconcile,
+             :step
+           ]
+
     assert Enum.map(report, & &1.beat) == History.beats()
     assert Map.new(report, &{&1.beat, &1.status}) == Map.new(History.beats(), &{&1, :produced})
 
@@ -147,6 +155,10 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
     requests = for %{ref: "invocation:" <> id} <- report, do: id
     assert length(requests) == 4
     assert ran_by(requests) == [@seed_node]
+
+    # Beat 7 is an agent run: the server swept before each of its steps, and added no job.
+    assert [run_id] = for(%{ref: "run:" <> id} <- report, do: id)
+    assert ran_by([run_id]) == [@seed_node]
 
     # The seed ran the held jobs, and only those.
     assert jobs_attempted_by(@seed_node) != []
@@ -175,7 +187,8 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
 
   # The moments the seed is stopped at, each named by the sweep of the server's that looks for
   # the state the seed is then in: a task just approved, a job that has started and has not
-  # claimed its row yet, a webhook's document just recorded.
+  # claimed its row yet, a run whose step is about to be taken and is not claimed, a webhook's
+  # document just recorded.
   defp moments do
     started = [:oban, :job, :start]
 
@@ -184,6 +197,8 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
        %{resource: HumanTask, action: :approve}},
       {:execute, started, %{worker: inspect(Invocation.ExecuteWorker)}},
       {:reconcile, started, %{worker: inspect(Invocation.ReconcileWorker)}},
+      {:step, [:ash, Ash.Domain.Info.short_name(AshEnterprise.Execution), :action, :start],
+       %{resource: Run, action: :step}},
       {:events, stop(AshEnterprise.Credentialing, :create),
        %{resource: DocumentEvent, action: :receive}}
     ]
@@ -223,29 +238,32 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
   end
 
   # What the server's cron does every minute, and the jobs that makes: the process engine's
-  # sweep of the tenant's events, or an invocation trigger's.
+  # sweep of the tenant's events, or the trigger's of an invocation or a run.
   defp sweep!(:events, tenant),
     do: :ok = SweepWorker.perform(%Oban.Job{args: %{"tenant" => tenant}})
 
   defp sweep!(trigger, _tenant) do
-    %{scheduler: scheduler, worker: worker} = AshOban.Info.oban_trigger(Invocation, trigger)
-    before = invocation_jobs(worker)
+    %{scheduler: scheduler, worker: worker} = AshOban.Info.oban_trigger(swept(trigger), trigger)
+    before = jobs_of(worker)
     :ok = scheduler.perform(%Oban.Job{args: %{}})
-    for id <- invocation_jobs(worker) -- before, do: await_job(id, :success)
+    for id <- jobs_of(worker) -- before, do: await_job(id, :success)
   end
 
-  defp invocation_jobs(worker) do
+  defp swept(:step), do: Run
+  defp swept(_trigger), do: Invocation
+
+  defp jobs_of(worker) do
     Repo.all(
       from(j in "oban_jobs", where: j.worker == ^inspect(worker), select: j.id),
       prefix: Oban.config().prefix
     )
   end
 
-  # The nodes that ran a job of one of these invocations.
-  defp ran_by(invocation_ids) do
+  # The nodes that ran a job of one of these invocations or runs.
+  defp ran_by(ids) do
     Repo.all(
       from(j in "oban_jobs",
-        where: fragment("?->'primary_key'->>'id'", j.args) in ^invocation_ids,
+        where: fragment("?->'primary_key'->>'id'", j.args) in ^ids,
         where: not is_nil(j.attempted_by),
         distinct: true,
         select: fragment("?[1]", j.attempted_by)
