@@ -17,6 +17,7 @@ defmodule AshEnterprise.Execution.ResolutionTest do
 
   require Ash.Query
 
+  alias AshBpmn.Runtime.Oban.TestJobs
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.{Invocation, Resolution}
@@ -63,6 +64,9 @@ defmodule AshEnterprise.Execution.ResolutionTest do
     |> Ash.read_one!(authorize?: false, tenant: ctx.tenant)
   end
 
+  # The task's pending timers: in tests the engine keeps them in its own store.
+  defp timers(task), do: Enum.filter(TestJobs.all(), &(&1.args["task_id"] == task.id))
+
   defp act(action, task, who, ctx, extra \\ %{}) do
     HumanTask
     |> Ash.ActionInput.for_action(action, Map.put(extra, :record_id, task.id),
@@ -76,6 +80,21 @@ defmodule AshEnterprise.Execution.ResolutionTest do
     AshEnterprise.Execution.Intervention
     |> Ash.Query.filter(invocation_id == ^row.id)
     |> Ash.read!(authorize?: false, tenant: ctx.tenant)
+  end
+
+  # What the outside system says about the referral, by a callback.
+  defp told!(row, ctx, outcome, extra \\ %{}) do
+    Execution.complete_invocation_externally!(
+      get(row, ctx),
+      Map.merge(%{outcome: outcome, via: "callback"}, extra),
+      oban(ctx)
+    )
+  end
+
+  defp contradictions(row, ctx) do
+    ctx.tenant
+    |> AshCompliance.Domain.findings_for_organization!(authorize?: false)
+    |> Enum.filter(&(&1.subject_id == row.id))
   end
 
   defp apply_resolutions do
@@ -191,6 +210,83 @@ defmodule AshEnterprise.Execution.ResolutionTest do
              interventions(row, ctx)
 
     assert i.owner_id == ctx.admin.user.id
+  end
+
+  test "a resolution task is due in a day, reminds then, and escalates after three", ctx do
+    task = ctx |> unknown!() |> resolution_task(ctx)
+    assert_in_delta DateTime.diff(task.due_at, task.inserted_at, :hour), 24, 1
+
+    timers =
+      Map.new(
+        timers(task),
+        &{&1.args["kind"], DateTime.diff(&1.scheduled_at, task.inserted_at, :hour)}
+      )
+
+    assert_in_delta timers["remind"], 24, 1
+    assert_in_delta timers["escalate"], 72, 1
+    assert map_size(timers) == 2
+  end
+
+  for outcome <- [:succeeded, :failed] do
+    test "a callback that settles it as #{outcome} first takes the question back", ctx do
+      row = unknown!(ctx)
+      task = resolution_task(row, ctx)
+      assert [_, _] = timers(task)
+
+      assert told!(row, ctx, unquote(outcome)).status == unquote(outcome)
+      assert %{status: :cancelled, outcome: nil, decided_by_id: nil} = resolution_task(row, ctx)
+      assert timers(task) == []
+
+      # Nobody can answer it any more, and nothing applies it.
+      assert {:error, _} =
+               act(:resolve, task, ctx.admin, ctx, %{outcome: :retry, comment: "Too late."})
+
+      apply_resolutions()
+      assert get(row, ctx).status == unquote(outcome)
+      assert contradictions(row, ctx) == []
+    end
+  end
+
+  test "a person's decision that is not applied yet gives way to a callback, and stays", ctx do
+    row = unknown!(ctx)
+
+    assert {:ok, _} =
+             act(:resolve, resolution_task(row, ctx), ctx.admin, ctx, %{
+               outcome: :failed,
+               comment: "The board has no such referral."
+             })
+
+    unless get(row, ctx).status == :failed, do: told!(row, ctx, :failed)
+    assert %{status: :completed, outcome: "failed"} = resolution_task(row, ctx)
+  end
+
+  describe "a callback about a row that is final" do
+    setup ctx do
+      row = unknown!(ctx)
+      told!(row, ctx, :failed, %{error_code: "no_such_referral"})
+      %{row: row}
+    end
+
+    test "that says the opposite is filed for a person to look into, once", ctx do
+      for _ <- 1..2, do: told!(ctx.row, ctx, :succeeded, %{effect_ref: "REF-1"})
+
+      # The row does not change: a callback never rewrites what was recorded.
+      assert %{status: :failed, evidence: [%{"outcome" => "succeeded"}, _]} = get(ctx.row, ctx)
+
+      assert [finding] = contradictions(ctx.row, ctx)
+      assert {finding.severity, finding.gap} == {:high, "outcome_contradicted"}
+      assert is_nil(finding.resolved_at)
+      assert finding.explanation =~ "is recorded as failed"
+      assert finding.explanation =~ "evidence (callback) says it succeeded"
+      # Neither what was sent nor the outside system's reference is copied into it.
+      refute finding.explanation =~ "REF-1"
+    end
+
+    test "that says the same is kept as evidence and files nothing", ctx do
+      told!(ctx.row, ctx, :failed)
+      assert %{status: :failed, evidence: [%{"outcome" => "failed"}]} = get(ctx.row, ctx)
+      assert contradictions(ctx.row, ctx) == []
+    end
   end
 
   test "no surface offers the task's own decision, only the recorded settlement" do

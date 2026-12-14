@@ -88,7 +88,12 @@ defmodule AshEnterprise.Execution.Invocation do
       `HumanTask.resolve` with `succeeded`, `failed` or `retry`
       (`AshEnterprise.Execution.Resolution`), and the `:apply_resolution` trigger applies
       the decision (`AshEnterprise.Execution.Changes.ReadResolution`). Never
-      `on_complete`.
+      `on_complete`. The task is due in a day and escalates after three. If the outside
+      system reports the outcome first, the task is withdrawn
+      (`AshEnterprise.Execution.Changes.WithdrawResolutionTask`).
+    * **Evidence that comes too late.** A callback about a row that is final changes
+      nothing but its `evidence`. One that contradicts the record is filed as a finding
+      (`AshEnterprise.Execution.Changes.FileContradiction`).
     * **An agent run's tool calls.** A run's call that is not an in-loop read is one of
       these rows, keyed `run:<run id>:<step seq>:<tool call id>` with the run as its
       parent; when it finishes, or is refused as it is made, it wakes the run
@@ -215,6 +220,13 @@ defmodule AshEnterprise.Execution.Invocation do
       where: [action_is(:request_resolution)]
 
     change AshEnterprise.Execution.Changes.ReadResolution, where: [action_is(:apply_resolution)]
+
+    change AshEnterprise.Execution.Changes.WithdrawResolutionTask,
+      where: [action_is(:complete_external)]
+
+    change AshEnterprise.Execution.Changes.FileContradiction,
+      where: [action_is(:complete_external)]
+
     change AshEnterprise.Execution.Changes.OpenInputTask, where: [action_is(:dispatch)]
 
     # A run's tool call that finishes wakes its run, in the same transaction. On create
