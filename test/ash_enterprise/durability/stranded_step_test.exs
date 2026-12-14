@@ -1,18 +1,17 @@
 defmodule AshEnterprise.Durability.StrandedStepTest do
   @moduledoc """
   A process step whose job is gone, and the engine's recovery sweep
-  (`AshBpmn.Runtime.SweepWorker`), which this application does not schedule.
+  (`AshBpmn.Runtime.SweepWorker`), which the crontab runs every five minutes.
 
   A step is carried by one Oban job. A worker that dies inside the step does not strand it:
-  each retry takes the claim back, and after five claims the engine fails the instance. Two
-  other ends do. The job is spent before the step was ever claimed, or the claim's own write
-  fails and the engine reads that as another worker's win. Either way the token is `:active`,
-  the instance `:running`, and nothing is left to carry it.
+  each retry takes the claim back, and after five claims the engine fails the instance. A
+  claim the database refuses fails its job, and the next attempt makes it. What strands a step
+  is a job that ends without having moved it: spent before the step was ever claimed, or
+  cancelled. The token is then `:active`, or `:executing` under a claim nobody holds, the
+  instance `:running`, and nothing is left to carry it. The sweep hands it on.
 
-  The sweep recovers both, and leaves a slow step and a parked wait alone. It is not on the
-  crontab because it does not ask whether an `:active` token still has its job: the last two
-  tests show what that does to a step that is only queued or waiting to retry. When a bump of
-  `ash_bpmn` turns them red, look again at scheduling it, and at what one sweep costs.
+  It runs beside every healthy process there is, so most of this file is what it must not
+  touch: a step that still has its job, however long it has stood, and a parked wait.
   """
 
   use AshEnterprise.DurabilityCase, async: false
@@ -146,41 +145,133 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
       end
 
       await_job(job.id, :discard)
-
       assert stranded?(run, "Start")
+
+      # Not at once: a step just made active may have its job still on the way.
       sweep!()
-      assert [%{data: %{}, node_id: "Start"}] = reports(run)
+      assert {reports(run), live_jobs(run)} == {[], []}
+
+      stands_for_an_hour!(run)
+      for _tick <- 1..3, do: sweep!()
+
+      assert [%{data: %{"problem" => "lost_job"}, node_id: "Start"}] = reports(run)
       settle!(run)
       assert tokens(run, "Wait") == [{:waiting, 1}]
     end
 
-    test "its claim refused by the database, once: the sweep carries it on", %{run: run} do
+    test "its claim refused by the database, once: its own job carries it on", %{run: run} do
       [job] = live_jobs(run)
 
       # The claim's update waits for this row, and is cancelled there.
-      holding_tokens(run, fn ->
+      holding(fn -> lock_tokens!(run) end, fn ->
         Oban.resume_queue(queue: :bpmn)
         cancel_waiting_claim()
-        assert await_job(job.id, :success).result == {:ok, :lost_race}
+        await_job(job.id, :failure)
       end)
 
-      assert job!(job.id).attempt == 1
-      assert stranded?(run, "Start")
-      sweep!()
+      assert tokens(run, "Start") == [{:active, 0}]
+      assert job!(job.id).state == "retryable"
+
+      Oban.retry_job(job.id)
+      await_job(job.id, :success)
       settle!(run)
+      assert tokens(run, "Start") == [{:consumed, 1}]
       assert tokens(run, "Wait") == [{:waiting, 1}]
+      assert reports(run) == []
     end
   end
 
   describe "what the sweep leaves alone" do
-    test "a step that is only slow moves once", %{run: run} do
-      [start] = live_jobs(run)
-      assert {:ok, :advanced} = AdvanceWorker.perform(start)
-      Oban.cancel_job(start.id)
-      [job] = live_jobs(run)
+    test "a step whose job is still queued", %{run: run} do
+      assert [%{state: "available"}] = live_jobs(run)
+      assert_left_alone(run)
+    end
 
-      # The worker has claimed the step and is inside the check when its claim lapses. The
-      # sweep takes the claim back, and the worker finishes the check after it.
+    test "a step waiting for its retry, whose attempts are still its own", %{run: run} do
+      job = at_the_check!(run, :raise)
+      assert %{state: "retryable", attempt: 1} = job!(job.id)
+      assert_left_alone(run)
+
+      Oban.retry_job(job.id)
+      await_job(job.id, :success)
+      settle!(run)
+      assert tokens(run, "Check") == [{:consumed, 2}]
+    end
+
+    test "a step whose job waits for a dead worker's claim to lapse", %{run: run} do
+      job = at_the_check!(run, :kill)
+      Oban.retry_job(job.id)
+      await_job(job.id, :snoozed)
+      assert %{state: "scheduled"} = job!(job.id)
+      assert_left_alone(run)
+      assert tokens(run, "Check") == [{:executing, 1}]
+    end
+
+    test "a step that is running, for longer than a claim lasts", %{run: run} do
+      job = at_the_check_by_hand!(run)
+
+      # The worker has claimed the step, and waits for the tenant's audit lock inside it.
+      holding(fn -> Triggers.SweepWorker.lock_tenant(Repo, run.clinic.tenant) end, fn ->
+        Oban.resume_queue(queue: :bpmn)
+        await_advisory_waiters(1)
+        assert %{state: "executing"} = job!(job.id)
+        assert tokens(run, "Check") == [{:executing, 1}]
+        assert_left_alone(run)
+      end)
+
+      assert await_job(job.id, :success).result == {:ok, :advanced}
+      settle!(run)
+      assert tokens(run, "Check") == [{:consumed, 1}]
+      assert [%{status: :succeeded, lease_epoch: 1}] = invocations(run.clinic)
+    end
+
+    test "every step of many processes, with both sweeps running all the while", %{run: run} do
+      runs = [run | for(_ <- 1..7, do: started!(@person))]
+      test = self()
+
+      sweeps =
+        Task.async(fn ->
+          Stream.repeatedly(fn ->
+            for run <- runs, do: stands_for_an_hour!(run)
+            sweep!()
+
+            for run <- runs do
+              args = %{"tenant" => run.clinic.tenant}
+              assert :ok = Triggers.SweepWorker.perform(%Oban.Job{args: args})
+            end
+
+            send(test, :swept)
+
+            receive do
+              :stop -> :stop
+            after
+              0 -> :go_on
+            end
+          end)
+          |> Enum.find_index(&(&1 == :stop))
+        end)
+
+      assert_receive :swept, 20_000
+      Oban.resume_queue(queue: :bpmn)
+      for run <- runs, do: settle!(run)
+      send(sweeps.pid, :stop)
+      assert Task.await(sweeps, 20_000) > 0
+
+      for run <- runs do
+        assert reports(run) == []
+        assert Enum.map(jobs(run), &{&1.state, &1.attempt}) == List.duplicate({"completed", 1}, 3)
+        for node <- ~w(Start Check), do: assert(tokens(run, node) == [{:consumed, 1}])
+        assert tokens(run, "Wait") == [{:waiting, 1}]
+      end
+    end
+
+    test "a step that is only slow moves once, though its job was cancelled", %{run: run} do
+      job = at_the_check_by_hand!(run)
+      Oban.cancel_job(job.id)
+
+      # The worker has claimed the step and is inside the check when its claim lapses. Nothing
+      # says it is still there, so the sweep takes the claim back, and the worker finishes the
+      # check after it.
       {slow, _swept} =
         in_turn(run.clinic.tenant, fn -> AdvanceWorker.perform(job) end, fn ->
           claim_lapses!(run)
@@ -203,19 +294,19 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
         settle!(run)
         assert tokens(run, "Wait") == [{:waiting, 1}]
         parked_long_ago!(run)
-        before = jobs(run)
-
-        sweep!()
-
+        assert_left_alone(run)
         assert tokens(run, "Wait") == [{:waiting, 1}]
-        assert {reports(run), jobs(run)} == {[], before}
       end
     end
   end
 
   test "each recovery is written in its own instance's tenant", %{run: run} do
     runs = [run, started!(@person)]
-    for run <- runs, job <- live_jobs(run), do: Oban.cancel_job(job.id)
+
+    for run <- runs do
+      for job <- live_jobs(run), do: Oban.cancel_job(job.id)
+      stands_for_an_hour!(run)
+    end
 
     sweep!()
 
@@ -227,13 +318,9 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
 
   describe "beside the trigger sweep, which holds the tenant's audit lock and locks the instance" do
     setup %{run: run} do
-      [start] = live_jobs(run)
-      Faults.arm(:process_invocation_settled, :kill)
-      Oban.resume_queue(queue: :bpmn)
-      await_job(start.id, :success)
-      [job] = live_jobs(run)
-      await_job(job.id, :failure)
+      job = at_the_check!(run, :kill)
       Oban.pause_queue(queue: :bpmn)
+      Oban.cancel_job(job.id)
       claim_lapses!(run)
 
       # What an event that ends the instance does in that sweep's transaction.
@@ -258,33 +345,6 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
     end
   end
 
-  describe "why the sweep is not scheduled: it reports as recovered, and runs again," do
-    test "a step whose job is still queued", %{run: run} do
-      assert [_queued] = live_jobs(run)
-      for _tick <- 1..3, do: sweep!()
-      assert {length(reports(run)), length(live_jobs(run))} == {3, 4}
-    end
-
-    test "a step waiting for its retry, whose attempts it then spends early", %{run: run} do
-      [start] = live_jobs(run)
-      Faults.arm(:process_invocation_settled, :raise, times: :infinity)
-      Oban.resume_queue(queue: :bpmn)
-      await_job(start.id, :success)
-      [job] = live_jobs(run)
-      await_job(job.id, :failure)
-      assert %{state: "retryable", attempt: 1} = job!(job.id)
-
-      for _tick <- 1..4 do
-        sweep!()
-        await_finished(List.last(jobs(run)))
-      end
-
-      # The engine's five attempts are gone before the job's own second one is due.
-      assert status(run) == :failed
-      assert %{state: "retryable", attempt: 1} = job!(job.id)
-    end
-  end
-
   # ── helpers ──────────────────────────────────────────────────────────────
 
   defp started!(wait) do
@@ -295,6 +355,34 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
   end
 
   defp sweep!, do: assert({:ok, :swept} = SweepWorker.perform(%Oban.Job{args: %{}}))
+
+  # Old enough to be looked at, and swept as often as a quarter of an hour would.
+  defp assert_left_alone(run) do
+    stands_for_an_hour!(run)
+    before = {token_rows(run), jobs(run)}
+    for _tick <- 1..3, do: sweep!()
+    assert {reports(run), {token_rows(run), jobs(run)}} == {[], before}
+  end
+
+  # The run's check, once its first attempt has ended in `fault`; returns its job.
+  defp at_the_check!(run, fault) do
+    [start] = live_jobs(run)
+    Faults.arm(:process_invocation_settled, fault)
+    Oban.resume_queue(queue: :bpmn)
+    await_job(start.id, :success)
+    [job] = live_jobs(run)
+    await_job(job.id, :failure)
+    job
+  end
+
+  # The run's check with its job queued, the start having been run here.
+  defp at_the_check_by_hand!(run) do
+    [start] = live_jobs(run)
+    assert {:ok, :advanced} = AdvanceWorker.perform(start)
+    Oban.cancel_job(start.id)
+    [job] = live_jobs(run)
+    job
+  end
 
   defp status(run), do: instance!(run.clinic, run.definition).status
 
@@ -337,8 +425,6 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
     end
   end
 
-  defp await_finished(%{id: id}), do: assert_receive({:oban_job, ^id, _state, _meta}, 10_000)
-
   defp kill_on_start(%{id: id}) do
     handler = {__MODULE__, :kill, id}
 
@@ -350,14 +436,28 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
   def kill_job(_event, _measurements, %{job: %{id: id}}, id), do: Process.exit(self(), :kill)
   def kill_job(_event, _measurements, _meta, _id), do: :ok
 
-  defp claim_lapses!(run) do
-    past = DateTime.add(DateTime.utc_now(), -AshBpmn.Config.claim_timeout() - 60, :second)
+  defp claim_lapses!(run),
+    do: backdate!(run, ["executing"], AshBpmn.Config.claim_timeout() + 60)
 
+  defp stands_for_an_hour!(run), do: backdate!(run, ["active", "executing"], 3_600)
+
+  # When the token entered its status, which is what the sweep goes by.
+  defp backdate!(run, statuses, seconds) do
     Repo.update_all(
       from(t in "bpmn_tokens",
-        where: t.instance_id == type(^run.instance.id, Ecto.UUID) and t.status == "executing"
+        where: t.instance_id == type(^run.instance.id, Ecto.UUID) and t.status in ^statuses
       ),
-      set: [updated_at: past]
+      set: [updated_at: DateTime.add(DateTime.utc_now(), -seconds, :second)]
+    )
+  end
+
+  defp token_rows(run) do
+    Repo.all(
+      from(t in "bpmn_tokens",
+        where: t.instance_id == type(^run.instance.id, Ecto.UUID),
+        order_by: t.id,
+        select: {t.id, t.status, t.attempts, t.updated_at}
+      )
     )
   end
 
@@ -368,22 +468,27 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
     )
   end
 
-  # Holds the run's token rows on a connection of its own while `fun` runs.
-  defp holding_tokens(run, fun) do
+  # The run's token rows, for `holding/2`.
+  defp lock_tokens!(run) do
+    rows =
+      from(t in "bpmn_tokens",
+        where: t.instance_id == type(^run.instance.id, Ecto.UUID),
+        select: t.status,
+        lock: "FOR UPDATE"
+      )
+
+    ["active"] = Repo.all(rows)
+  end
+
+  # Holds what `take` locks, on a connection of its own, while `fun` runs.
+  defp holding(take, fun) do
     test = self()
 
     holder =
       Task.async(fn ->
         Repo.transaction(fn ->
-          rows =
-            from(t in "bpmn_tokens",
-              where: t.instance_id == type(^run.instance.id, Ecto.UUID),
-              select: t.status,
-              lock: "FOR UPDATE"
-            )
-
-          ["active"] = Repo.all(rows)
-          send(test, :holding_tokens)
+          take.()
+          send(test, :holding)
 
           receive do
             :release -> :ok
@@ -391,7 +496,7 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
         end)
       end)
 
-    assert_receive :holding_tokens, 10_000
+    assert_receive :holding, 10_000
     fun.()
     send(holder.pid, :release)
     Task.await(holder)

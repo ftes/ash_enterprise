@@ -31,7 +31,7 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "3b9f065aedadd17b9964332243f9d43dc2439da9"
+      "lock": "02b61e55d0ef6f156c3dd468bab6c667fc6a236b"
     },
     {
       "dep": "ash_oban",

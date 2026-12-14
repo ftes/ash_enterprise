@@ -111,13 +111,16 @@ config :ash_enterprise, Oban,
          # rather than by calling it: this file is evaluated before dependencies are compiled,
          # so a function call into a dep would break the cold `mix setup` path.
          {"* * * * *", AshBpmn.Triggers.CronSweep, queue: :bpmn, max_attempts: 1},
-         # The engine's other sweep, `AshBpmn.Runtime.SweepWorker`, hands back a step whose job
-         # is gone, and is not scheduled. It does not ask whether the job is gone: a step waiting
-         # to retry is run again at once and spends its attempts early, so the sweep could fail
-         # an instance that was about to recover. It also reads the token table once per running
-         # instance, with no index on the instance. Until the package changes that, the
-         # instance of a step whose job is spent or lost stays `running` until someone cancels
-         # it (test/ash_enterprise/durability/stranded_step_test.exs).
+         # The engine's other sweep is a safety net: it hands on a step whose job is gone
+         # (cancelled, or spent before the step was claimed), and leaves alone every step that
+         # still has one and every parked wait
+         # (test/ash_enterprise/durability/stranded_step_test.exs). Every five minutes, because
+         # that is how long a dead worker's claim lasts and how long the Lifeline above waits,
+         # so a shorter tick would mostly find work those two are about to give back. On the
+         # engine's own queue: it takes one of ten slots for well under a second, and when that
+         # queue is stopped nothing it handed on would run either. One that could not hand
+         # everything on ends as a failed job, and the next tick tries again.
+         {"*/5 * * * *", AshBpmn.Runtime.SweepWorker, queue: :bpmn, max_attempts: 1},
          # MDM-7: noncompliant findings open their stewardship tasks on the
          # drain cadence (idempotent; a golden already running an instance is
          # skipped).
