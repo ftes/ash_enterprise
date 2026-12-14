@@ -292,6 +292,7 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
     "ont_model_map" => "The model map at /app/ontology, which tests turn on (ADR 0081).",
     "ont_why" => "The Why page and explain's value form, which tests turn on (ADR 0078).",
     "ont_steward_why" => "The steward's Why links, which tests turn on (ADR 0078).",
+    "ont_explore" => "Explore at /app/explore, which tests turn on.",
     "test.alpha" => "A synthetic flag the flag tests turn on and off.",
     "test.beta" => "A second synthetic flag, for isolation between keys."
   }

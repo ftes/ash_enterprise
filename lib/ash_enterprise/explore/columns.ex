@@ -1,0 +1,187 @@
+defmodule AshEnterprise.Explore.Columns do
+  @moduledoc """
+  Which of a type's fields the Explore page draws, and what a reader may ask of each.
+
+  Nothing here is declared per type: a type gets its columns from its own public
+  attributes, so a resource added tomorrow is explorable with no edit.
+
+    * **Shown.** Public attributes with one plain value (text, a choice, a date, a number,
+      yes or no). A map, a list, an id, a fingerprint, a whole document and the columns the
+      platform keeps for itself are left out. What names the record comes first, then its
+      choices, its dates and the rest: eight at most, the date it was created last. A type
+      none of whose attributes names it is named by its public `title`, `label` or `name`
+      calculation, when it has one.
+    * **Asked of.** A filter needs a closed set of values, a range a date or a number, a
+      search text. A sort takes any attribute shown.
+
+  ## A field a reader may not see
+
+  A field with a policy of its own is drawn, for the policy to withhold row by row. It is
+  offered to no filter, range, sort or search unless it is a secured column
+  (`AshPlatform.Resource`'s `secured_fields`) that the reader holds on every row: the check
+  is the one `AshPlatform.Security.Preparations.SecuredFieldRefs` makes before it lets a
+  read sort by the column. Any other field policy is not asked about, and so not offered.
+  The page's query refuses what is not offered, whatever the address or the message says.
+  """
+
+  alias Ash.Resource.Info
+  alias AshPlatform.Security.Checks.RoleGrant
+
+  @max 8
+
+  # What names a record, the best name first.
+  @names ~w(name title label subject display_name full_name first_name last_name email key
+            code ref unique_name purpose question package currency_name standard_name
+            principal)a
+  @naming_calculations ~w(title label name)a
+
+  @text [Ash.Type.String, Ash.Type.CiString]
+  @dates [Ash.Type.Date, Ash.Type.UtcDatetime, Ash.Type.UtcDatetimeUsec]
+  @numbers [Ash.Type.Integer, Ash.Type.Decimal]
+
+  # The platform's own columns (`AshPlatform.SystemAttributes`), bar the two dates
+  # and the lifecycle a person does ask about.
+  @bookkeeping ~w(overridden_created_on version_number owner_type)a
+  @machine ~r/_(id|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock)\z/
+  @machine_names ~w(traceparent digest fingerprint sha sha256 external_uid specversion
+                    datacontenttype page_cursor backfill_page_token)a
+
+  # Columns people know by another word than their name.
+  @labels %{risk_tier: "Risk level"}
+
+  # Text that is a whole document: a page of its own, not a cell.
+  @documents ~w(xml spec licence_text instructions prompt command_input)a
+
+  @typedoc """
+  One column: its field, what kind of value it holds, and whether the reader may filter,
+  range, sort or search by it.
+  """
+  @type t :: %{name: atom(), kind: kind(), open?: boolean()}
+  @type kind :: :text | :choice | :date | :number | :flag | :calculation
+
+  @doc "The columns of `resource` for `actor`, in the order they are drawn."
+  @spec for_reader(Ash.Resource.t(), term()) :: [t()]
+  def for_reader(resource, actor) do
+    for column <- all(resource),
+        do:
+          Map.put(
+            column,
+            :open?,
+            column.kind != :calculation and open?(resource, column.name, actor)
+          )
+  end
+
+  @doc "The columns of `resource`, whoever reads it: their names and kinds."
+  @spec all(Ash.Resource.t()) :: [%{name: atom(), kind: kind()}]
+  def all(resource) do
+    attributes =
+      for attribute <- Info.public_attributes(resource),
+          not attribute.primary_key?,
+          kind = kind(attribute),
+          attribute.name != :created_on,
+          nameable?(attribute.name) and not machine?(attribute.name),
+          do: %{name: attribute.name, kind: kind}
+
+    named = name(attributes)
+    first = if named, do: [named], else: List.wrap(naming_calculation(resource))
+
+    rest =
+      attributes
+      |> List.delete(named)
+      |> Enum.with_index()
+      |> Enum.sort_by(fn {column, at} -> {rank(column), at} end)
+      |> Enum.map(&elem(&1, 0))
+
+    Enum.take(first ++ rest, @max - 1) ++ created(resource)
+  end
+
+  @doc "The columns of `columns` of one of `kinds` that the reader may ask about."
+  @spec open([t()], [kind()]) :: [atom()]
+  def open(columns, kinds), do: for(%{open?: true} = c <- columns, c.kind in kinds, do: c.name)
+
+  defp created(resource) do
+    case Info.public_attribute(resource, :created_on) do
+      nil -> []
+      _attribute -> [%{name: :created_on, kind: :date}]
+    end
+  end
+
+  defp name(columns),
+    do: Enum.find_value(@names, fn name -> Enum.find(columns, &(&1.name == name)) end)
+
+  defp naming_calculation(resource) do
+    Enum.find_value(@naming_calculations, fn name ->
+      case Info.public_calculation(resource, name) do
+        %{arguments: [], type: type} when type in @text -> %{name: name, kind: :calculation}
+        _none -> nil
+      end
+    end)
+  end
+
+  defp rank(%{name: name}) when name in @names, do: 0
+  defp rank(%{kind: :choice}), do: 1
+  defp rank(%{name: :modified_on}), do: 6
+  defp rank(%{kind: :date}), do: 2
+  defp rank(%{kind: :text}), do: 3
+  defp rank(%{kind: :number}), do: 4
+  defp rank(%{kind: :flag}), do: 5
+
+  # GAP: a spec cannot name a field that ends in "?" (lukegalea/ash_a2ui#298): left out.
+  defp nameable?(name), do: not String.ends_with?(Atom.to_string(name), "?")
+
+  defp machine?(name),
+    do:
+      name in @bookkeeping or name in @machine_names or name in @documents or
+        Regex.match?(@machine, Atom.to_string(name))
+
+  @doc "What people read for the column `name`."
+  @spec label(atom()) :: String.t()
+  def label(name), do: Map.get(@labels, name) || AshA2ui.Label.humanize(name)
+
+  defp kind(%{type: type, constraints: constraints}) do
+    cond do
+      AshA2ui.TypeMapper.type_choices(type, constraints) != [] -> :choice
+      type == Ash.Type.Boolean -> :flag
+      type in @text -> :text
+      type in @dates -> :date
+      type in @numbers -> :number
+      true -> nil
+    end
+  end
+
+  # --- what the reader may ask of it ----------------------------------------------------
+
+  @doc """
+  Whether `actor` may ask about the attribute `name`: see it on every row they read, under
+  no field policy of its own.
+  """
+  @spec open?(Ash.Resource.t(), atom(), term()) :: boolean()
+  def open?(resource, name, actor) do
+    cond do
+      name in secured(resource) -> everywhere?(resource, name, actor)
+      own_policy?(resource, name) -> false
+      true -> true
+    end
+  end
+
+  defp secured(resource),
+    do: Spark.Dsl.Extension.get_opt(resource, [:platform], :secured_fields, [])
+
+  defp everywhere?(resource, name, actor) do
+    read = Info.primary_action!(resource, :read)
+    RoleGrant.filter(actor, %{resource: resource, action: read}, field: name) == true
+  end
+
+  # A field policy that does not simply show the field to everyone.
+  defp own_policy?(resource, name) do
+    resource
+    |> Ash.Policy.Info.field_policies()
+    |> Enum.filter(&(name in List.wrap(&1.fields) or List.wrap(&1.fields) == [:*]))
+    |> Enum.any?(fn policy -> not Enum.all?(policy.policies, &always?/1) end)
+  end
+
+  defp always?(%{type: :authorize_if, check_module: Ash.Policy.Check.Static, check_opts: opts}),
+    do: opts[:result] == true
+
+  defp always?(_check), do: false
+end

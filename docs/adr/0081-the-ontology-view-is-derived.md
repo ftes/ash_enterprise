@@ -236,6 +236,25 @@ under the resource's policies and ADR 0073 grants. No policy check reads the ove
 - The overlay describes the code, not a deployment: it cannot say which tenant holds rows of a type, and a host's
   overlay differs from this repository's.
 
+## What is built on it: Explore
+
+*Added 2026-12-14.* `/app/explore` (`AshEnterprise.Explore`, flag `ont_explore`, off) finds records of any type a
+person may read. The types come from the overlay; what a person may see and ask comes from the platform base.
+
+- **A type is offered when its policies leave the reader any row.** `Ash.can?/3` allows a read that a policy filters,
+  whatever the filter, so the policies are asked for the filter itself. It comes from the precomputed grants and
+  queries nothing. A type that is not offered is absent, and its address answers as one that names nothing.
+- **A field is asked about only where the reader sees it on every row.** A secured column granted at a narrower depth
+  ([ADR 0073](0073-secured-columns-are-grants.md)) is shown on the rows it is granted on, and can be neither filtered,
+  ranged, sorted nor searched by: an answer would cover the rows where it is withheld. The same holds for a field with
+  a field policy of its own. The default order is the creation date, which no resource secures.
+- **The page is composed again for every message**, from the grants held then, and an address holds only what its
+  reader chose. Opening somebody else's address asks again as oneself.
+- **A resource outside the platform base is not offered.** Nothing hides its columns or its deleted rows.
+- **A resource whose read is not kept to one tenant is not offered**, to an administrator either. A few hold every
+  organization's rows and are safe only because nothing leads to them (an API key, a model call). Ash has to keep the read
+  to the tenant itself (`multitenancy`), so a policy that happens to do it does not count, and `Accounts.User` is left out.
+
 ## Reversal
 
 The overlay is a generated file and a generator. Dropping it means deleting `docs/ontology.json`, its mix task and

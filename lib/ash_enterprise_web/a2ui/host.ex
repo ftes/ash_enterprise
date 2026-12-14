@@ -186,10 +186,12 @@ defmodule AshEnterpriseWeb.A2ui.Host do
   A static page, whose `ui` is not a DSL module (a guide's is its journey,
   `AshEnterpriseWeb.GuideLive`), declares no actions: the renderer's errors and
   function responses are handled as on any page, and anything else is refused with
-  no messages.
+  no messages. A composed page's `ui` is the DSL state it resolved to
+  (`AshEnterprise.Explore.Page`), and it acts as a declared one does.
   """
   @spec act(module() | term(), map(), keyword()) :: {:ok | :error, [map()]}
-  def act(ui, message, opts) when not is_atom(ui) do
+  def act(ui, message, opts)
+      when not is_atom(ui) and not (is_map(ui) and is_map_key(ui, [:a2ui])) do
     case message do
       %{"error" => _error} ->
         AshA2ui.ActionHandler.handle(ui, message, opts)

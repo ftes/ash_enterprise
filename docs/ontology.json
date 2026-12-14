@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:7c2909c2a63c94cafc17d9ca90e68dc12f3e7aaca25b9f6e37246fd5a8aeb4a1",
-  "digest": "sha256:8eb246e61a93b9a7abef60cb268d3cb9c66d320a8527a345548347edc2248df2",
+  "manifest_digest": "sha256:8615c59b7839ae6dddcdaf7126d77ae63ef5d968484a3b98934ee9a8e2e49a10",
+  "digest": "sha256:d9df9e39171fb7dff1351b43eecee7acc67c28b762c0e0f5f06cef46476b085f",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6851,6 +6851,23 @@
           "destination": "AshEnterprise.Execution.Run"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Explore.Type",
+      "domain": "AshEnterprise.Explore",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Exports.Export",

@@ -48,6 +48,7 @@ defmodule AshEnterprise.Security.TenantReadsTest do
        AshA2ui.Receipt.Address,
        AshEnterprise.Attention.Item,
        AshEnterprise.Documents.PaperQuestion,
+       AshEnterprise.Explore.Type,
        AshEnterprise.Lineage.Window,
        AshEnterprise.SystemOne.FactLineage
      ]},
@@ -159,11 +160,26 @@ defmodule AshEnterprise.Security.TenantReadsTest do
     assert open == [], message(open)
   end
 
+  # Explore composes a page for any of its types, so each is as reachable as a surface's.
+  test "every type Explore can offer is kept to the reader's tenant", %{calls: [call | _]} do
+    types = AshEnterprise.Explore.all()
+    assert length(types) > 100
+
+    open =
+      for %{resource: resource} <- types,
+          action = primary(resource),
+          not tenanted?(resource, Ash.Resource.Info.action(resource, action), call),
+          do: {resource, action}
+
+    assert open == [], message(open)
+  end
+
   test "what is open because nothing reaches it has no page, tool or API" do
     domains = Application.fetch_env!(:ash_enterprise, :ash_domains)
 
     reached =
       for(surface <- Surfaces.all(), {resource, _read} <- reads(surface), do: resource) ++
+        for(%{resource: resource} <- AshEnterprise.Explore.all(), do: resource) ++
         for(domain <- domains, tool <- AshAi.Info.tools(domain), do: tool.resource) ++
         for domain <- domains,
             resource <- Ash.Domain.Info.resources(domain),

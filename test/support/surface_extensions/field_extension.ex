@@ -74,6 +74,7 @@ defmodule AshEnterprise.Test.FieldExtension do
         door: :field_lead,
         acp: %{command: "field findings"}
       },
+      # Over a resource no page of this application shows.
       %Surface{
         key: :field_vault,
         audience: [:operator],
@@ -84,6 +85,7 @@ defmodule AshEnterprise.Test.FieldExtension do
         path: "/field/vault",
         live: FieldLive,
         live_action: :vault,
+        resource: AshEnterprise.Accounts.Position,
         door: :field_vault,
         acp: %{command: "field vault"}
       }

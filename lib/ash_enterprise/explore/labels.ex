@@ -1,0 +1,154 @@
+defmodule AshEnterprise.Explore.Labels do
+  @moduledoc """
+  The words of the Explore page, in the reader's language.
+
+  A type's page is composed from the resource, so no surface module declares its labels and
+  `mix ash_a2ui.gettext.extract_metadata` does not see them. They have a Gettext domain of
+  their own, `explore`, whose template `mix ash_enterprise.explore.labels` writes from the
+  build (`messages/0`): the types, their areas, their columns and their choices. A label
+  another surface already shows is looked up where that surface has it, in `a2ui_metadata`,
+  so one word has one translation.
+
+  A label with no translation reads in English.
+  """
+
+  alias AshA2ui.{Label, TypeMapper}
+  alias AshEnterprise.Explore
+  alias AshEnterprise.Explore.{Columns, Page}
+  alias AshEnterpriseWeb.Gettext, as: Backend
+
+  @domain "explore"
+  @metadata "a2ui_metadata"
+
+  # Names the module does not spell the way a person reads them.
+  @areas %{
+    "AI" => "AI",
+    "Bpmn" => "Processes",
+    "Mdm" => "Master data",
+    "Process" => "Process operations",
+    "SystemOne" => "Judgments"
+  }
+
+  @doc "The Gettext domain of the labels only this page shows."
+  @spec domain() :: String.t()
+  def domain, do: @domain
+
+  @doc """
+  `actor` with the language its page is read in, for a read that answers with words
+  (`AshEnterprise.Explore.Type`): the page is built in a task, which has no Gettext locale
+  of its own.
+  """
+  @spec put_locale(Ash.Resource.record() | nil, String.t() | nil) :: Ash.Resource.record() | nil
+  def put_locale(%{__metadata__: _} = actor, locale) when is_binary(locale),
+    do: Ash.Resource.put_metadata(actor, :explore_locale, locale)
+
+  def put_locale(actor, _locale), do: actor
+
+  @doc "The language `actor` reads in: the one given by `put_locale/2`, else the process's."
+  @spec locale(term()) :: String.t()
+  def locale(%{__metadata__: %{explore_locale: locale}}) when is_binary(locale), do: locale
+  def locale(_actor), do: Gettext.get_locale(Backend)
+
+  @doc "What a person calls `resource`, in `locale`."
+  @spec type(Ash.Resource.t(), String.t()) :: String.t()
+  def type(resource, locale), do: say(Label.resource_name(resource), nil, locale)
+
+  @doc "What a person calls the part of the application `domain` is, in `locale`."
+  @spec area(module(), String.t()) :: String.t()
+  def area(domain, locale), do: domain |> area_name() |> say(nil, locale)
+
+  defp area_name(domain) do
+    last = domain |> Module.split() |> List.last()
+    Map.get_lazy(@areas, last, fn -> last |> Macro.underscore() |> Label.humanize() end)
+  end
+
+  @doc """
+  The page's `:gettext_fn` (`AshA2ui.L10n`): a library string in its own domain, a label in
+  `a2ui_metadata` and then in `explore`.
+  """
+  @spec translate(String.t(), keyword(), String.t() | nil, keyword()) :: String.t() | nil
+  def translate(msgid, bindings, locale, meta) do
+    locale = locale || Gettext.get_locale(Backend)
+    bindings = Map.new(bindings)
+
+    case meta[:plural] do
+      nil ->
+        meta[:domain]
+        |> domains()
+        |> first(msgid, &Backend.lgettext(locale, &1, meta[:context], msgid, bindings))
+
+      plural ->
+        {_found, text} =
+          Backend.lngettext(
+            locale,
+            meta[:domain],
+            meta[:context],
+            msgid,
+            plural,
+            meta[:count],
+            Map.put(bindings, :count, meta[:count])
+          )
+
+        text
+    end
+  end
+
+  @doc """
+  Every label only this page shows, as `{msgctxt, msgid}` keys with what shows it: what
+  `mix ash_enterprise.explore.labels` writes to `priv/gettext/explore.pot`.
+  """
+  @spec messages() :: %{AshA2ui.Gettext.Metadata.key() => [String.t()]}
+  def messages do
+    elsewhere = declared_elsewhere()
+    of_the_page = for label <- Page.labels(), do: {{nil, label}, inspect(Page)}
+
+    of_the_types =
+      for %{resource: resource, domain: domain} <- Explore.all(),
+          key <- [{nil, area_name(domain)} | labels(resource)],
+          do: {key, inspect(resource)}
+
+    (of_the_page ++ of_the_types)
+    |> Enum.reject(fn {key, _shown_by} -> key in elsewhere end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Map.new(fn {key, shown_by} -> {key, Enum.uniq(shown_by)} end)
+  end
+
+  defp labels(resource) do
+    columns = Columns.all(resource)
+    choices = for %{kind: :choice, name: name} <- columns, do: name
+
+    [{nil, Label.resource_name(resource)}] ++
+      for(%{name: name} <- columns, do: {nil, Columns.label(name)}) ++
+      for name <- choices,
+          {_value, label} <- TypeMapper.choices(resource, name),
+          do: {TypeMapper.choice_context(resource, name), label}
+  end
+
+  defp declared_elsewhere do
+    {:ok, modules} = :application.get_key(:ash_enterprise, :modules)
+    _loaded = Enum.each(modules, &Code.ensure_loaded/1)
+
+    :ash_enterprise
+    |> AshA2ui.Gettext.Metadata.surfaces()
+    |> AshA2ui.Gettext.Metadata.messages()
+    |> Map.keys()
+    |> MapSet.new()
+  end
+
+  defp domains(@metadata), do: [@metadata, @domain]
+  defp domains(domain), do: [domain]
+
+  defp say(msgid, context, locale),
+    do: translate(msgid, [], locale, domain: @metadata, context: context)
+
+  # `{:ok, text}` is a translation; `{:default, text}` is the msgid, or what the backend
+  # makes of a missing one.
+  defp first(domains, msgid, lookup) do
+    Enum.reduce_while(domains, msgid, fn domain, _text ->
+      case lookup.(domain) do
+        {:ok, text} -> {:halt, text}
+        {_missing, text} -> {:cont, text}
+      end
+    end)
+  end
+end

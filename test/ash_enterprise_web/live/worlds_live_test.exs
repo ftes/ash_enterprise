@@ -94,17 +94,18 @@ defmodule AshEnterpriseWeb.WorldsLiveTest do
   test "a page reads worlds only when all it shows has rows of one", ctx do
     readable = Enum.map(Worlds.resources(), &elem(&1, 0))
     pages = Enum.filter(Surfaces.all(), & &1.worlds)
-    assert Enum.map(pages, & &1.key) == [:planning]
+    assert pages |> Enum.map(& &1.key) |> Enum.sort() == [:explore, :planning]
 
     for surface <- pages do
       assert surface.live.__ash_a2ui_config__().worlds
-      assert surface.resource in readable
 
+      # A component that says `world :live` shows the same in every world. Explore's one list
+      # is of types; a type with no rows of a world does not open in one (ExploreLiveTest).
       shown =
         for component <- Info.components(surface.ui),
-            resource = component.resource,
+            Map.get(component, :world) != :live,
             uniq: true,
-            do: resource
+            do: component.resource || surface.resource
 
       assert shown -- readable == []
     end
@@ -113,13 +114,13 @@ defmodule AshEnterpriseWeb.WorldsLiveTest do
   end
 
   test "every other address refuses a world, with no record of it or of the live ones", ctx do
-    planning = AshEnterpriseWeb.SurfaceLive.Planning
+    shows_worlds = [AshEnterpriseWeb.SurfaceLive.Planning, AshEnterpriseWeb.ExploreLive]
 
     routes =
       for %{verb: :get, path: "/" <> _ = path} = route <- Router.__routes__(),
           browser?(path),
           view = route.metadata[:phoenix_live_view],
-          is_nil(view) or elem(view, 0) != planning,
+          is_nil(view) or elem(view, 0) not in shows_worlds,
           do: String.replace(path, ~r{[:*][a-z_0-9]+}, "x")
 
     assert length(routes) > 80

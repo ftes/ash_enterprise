@@ -334,6 +334,11 @@ msgstr "Événement archivé"
 msgid "Archived evidence"
 msgstr "Preuve archivée"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Area"
+msgstr "Domaine"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Ash Enterprise"
 msgstr "Ash Enterprise"
@@ -1523,6 +1528,11 @@ msgstr "Expiré"
 msgid "Expires"
 msgstr "Expire le"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Explore"
+msgstr "Explorer"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Export"
 msgstr "Exporter"
@@ -2444,6 +2454,11 @@ msgctxt "one_of:optimality"
 msgid "None"
 msgstr "Aucune"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "None of your roles lets you read records yet."
+msgstr "Aucun de vos rôles ne vous permet encore de lire des enregistrements."
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not applicable"
@@ -2482,6 +2497,11 @@ msgstr "Aucun verdict en attente"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing is set aside"
 msgstr "Rien n’est mis de côté"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Nothing to explore"
+msgstr "Rien à explorer"
 
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
@@ -2549,6 +2569,7 @@ msgstr "Une seule applicable"
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
 msgstr "Ouvrir"
@@ -4230,6 +4251,11 @@ msgstr "Modifiées entre"
 msgid "Twins"
 msgstr "Jumeaux"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Type"
+msgstr "Type"
+
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "URL"
 msgstr "URL"
@@ -4735,6 +4761,11 @@ msgstr "tâche"
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "team"
 msgstr "équipe"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "type"
+msgstr "type"
 
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "user"

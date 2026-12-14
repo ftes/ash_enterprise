@@ -245,6 +245,33 @@ defmodule AshEnterprise.Surfaces do
       resource: AshEnterprise.Attention.Item,
       acp: %{command: "attention"}
     },
+    # Records of any type the reader may read (`AshEnterprise.Explore`), behind the
+    # `ont_explore` flag. The front lists the types; a type's page is composed for the
+    # reader, so the LiveView is written by hand.
+    %Surface{
+      key: :explore,
+      audience: [:member, :reviewer, :operator],
+      label: dgettext_noop("default", "Explore"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Records of any type you may read, found by the fields you may see."
+        ),
+      description:
+        "Records of any type the reader may read, one type at a time: filter, sort and search " <>
+          "by the fields they may see. Ask for this to look for records no other page lists.",
+      group: :day,
+      order: 90,
+      icon: "hero-magnifying-glass",
+      path: "/app/explore",
+      live: AshEnterpriseWeb.ExploreLive,
+      renderer: :specialist,
+      ui: A2ui.ExploreUI,
+      resource: AshEnterprise.Explore.Type,
+      flag: "ont_explore",
+      query_in_url: true,
+      worlds: true
+    },
     %Surface{
       key: :agent,
       audience: [:member],

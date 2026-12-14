@@ -1,0 +1,3614 @@
+## This file is a PO Template file.
+##
+## `msgid`s here are the display labels of this application's A2UI
+## surfaces, collected by resolving each surface.
+##
+## Run `mix ash_a2ui.gettext.extract_metadata` to refresh this file.
+## Run `mix gettext.merge priv/gettext --locale LOCALE` to merge into a .po file.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Domain: explore\n"
+
+#: AshEnterprise.Forecast.ForecastRun
+msgid "Abstention"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgid "Abstention reason"
+msgstr ""
+
+#: AshEnterprise.Canonical.EventAttendee
+msgctxt "one_of:response_status"
+msgid "Accepted"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:purpose"
+msgid "Acknowledge"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
+msgid "Acknowledged at"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:origin"
+msgid "Acp"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgid "Act"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Action failed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Action invoked"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Action simulated"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Action type"
+msgstr ""
+
+#: AshEnterprise.SystemOne.DmnTableProposal
+msgid "Activated by"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Activity interrupted"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Actor display"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Actor type"
+msgstr ""
+
+#: AshEnterprise.Quality.SuiteRun
+msgctxt "one_of:mode"
+msgid "Adhoc"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentMessage
+msgctxt "one_of:role"
+msgid "Agent"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.Security.AgentStartGrant
+msgid "Agent key"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentMessage
+msgid "Agent message"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentRun
+msgid "Agent run"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentSession
+msgid "Agent session"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+msgid "Agent version"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentMessage
+#: AshEnterprise.Agents.AgentRun
+#: AshEnterprise.Agents.AgentSession
+#: AshEnterprise.Agents.MorningBrief
+msgid "Agents"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgid "Aggregation rule version"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgctxt "one_of:closed_reason"
+msgid "Alert resolved"
+msgstr ""
+
+#: AshEnterprise.Explore.Page
+msgid "All types"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:table_decision"
+msgid "Allow"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Already dispatched"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Redrive
+msgctxt "one_of:outcome"
+msgid "Already started"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgid "Answer kind"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+msgid "Api keys revoked"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Approval basis"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Approval expires at"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Approval mode"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:settled"
+msgid "Approved"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Approved at"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgid "As known at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:table_decision"
+msgid "Ask"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
+msgid "Assignee type"
+msgstr ""
+
+#: AshEnterprise.Assistant.PinnedApp
+#: AshEnterprise.Assistant.ReplyDraft
+#: AshEnterprise.Assistant.Thread
+#: AshEnterprise.Assistant.Turn
+msgid "Assistant"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:origin"
+msgid "Assistant"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+#: AshEnterprise.Execution.Step
+msgctxt "one_of:role"
+msgid "Assistant"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgid "Attribute"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgid "Attribute assertion"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgctxt "one_of:basis"
+msgid "Audit sample"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+msgctxt "one_of:source"
+msgid "Authored"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgid "Authority"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+#: AshEnterprise.Automation.Occurrence
+msgid "Automation"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Awaiting approval"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgctxt "one_of:phase"
+msgid "Backfill"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Backfill landed"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgctxt "one_of:last_reset_reason"
+msgid "Backfill stale"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Backfill started at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.BandTableCertification
+msgid "Band table certification"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Banding
+msgid "Banded at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Banding
+msgid "Banding"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgctxt "one_of:outcome"
+msgid "Baselined"
+msgstr ""
+
+#: AshEnterprise.Security.RolePrivilege
+msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
+msgid "Basic"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Basis"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgid "Begun at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:model_digest_kind"
+msgid "Behavioural"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Blocked on"
+msgstr ""
+
+#: AshEnterprise.Assistant.PinnedApp
+msgctxt "one_of:display"
+msgid "Board"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgctxt "one_of:phase"
+msgid "Bootstrap"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgid "Bound at"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgid "Bound version"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:kind"
+msgid "Boundary"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:origin"
+msgid "Bpmn"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Branch completed"
+msgstr ""
+
+#: AshEnterprise.Agents.MorningBrief
+msgid "Brief date"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Budget"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Budget"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Business"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Business events"
+msgstr ""
+
+#: AshEnterprise.Assistant.PinnedApp
+msgctxt "one_of:display"
+msgid "Calendar"
+msgstr ""
+
+#: AshEnterprise.Canonical.CalendarEvent
+msgid "Calendar event"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:mode"
+msgid "Calibration"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
+msgid "Calibration run"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationSample
+msgid "Calibration sample"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgctxt "one_of:act"
+msgid "Cancel"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgid "Cancel reason"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Cancellation reason"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgid "Cancelled at"
+msgstr ""
+
+#: AshEnterprise.Induction.Rederivation
+#: AshEnterprise.Induction.Verdict
+msgid "Candidate key"
+msgstr ""
+
+#: AshEnterprise.Canonical.Account
+#: AshEnterprise.Canonical.CalendarEvent
+#: AshEnterprise.Canonical.CommitmentScan
+#: AshEnterprise.Canonical.Conversation
+#: AshEnterprise.Canonical.ConversationParticipant
+#: AshEnterprise.Canonical.EventAttendee
+#: AshEnterprise.Canonical.Message
+#: AshEnterprise.Canonical.Person
+#: AshEnterprise.Canonical.Project
+#: AshEnterprise.Canonical.Task
+msgid "Canonical"
+msgstr ""
+
+#: AshEnterprise.SystemOne.InductionRefutation
+msgid "Canonical key"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgid "Case result"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:kind"
+msgid "Catch"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:authority"
+msgid "Causing person"
+msgstr ""
+
+#: AshEnterprise.Credentialing.LicenceDocument
+msgctxt "one_of:kind"
+msgid "Certificate"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+msgid "Certification candidate"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationReviewItem
+msgid "Certification review item"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationSignature
+msgid "Certification signature"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationWaiver
+msgid "Certification waiver"
+msgstr ""
+
+#: AshEnterprise.SystemOne.BandTableCertification
+msgid "Certified at"
+msgstr ""
+
+#: AshEnterprise.Signatures.Completion
+msgid "Chain head"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Changes requested"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgid "Check result"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperDraft
+#: AshEnterprise.Planning.Candidate
+msgid "Check status"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgctxt "one_of:checker_status"
+msgid "Checker failed"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgid "Checker reason"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgid "Checker status"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Child completed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Child started"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:answer_kind"
+msgid "Choice"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Claimed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
+msgid "Claimed at"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Clinic
+msgid "Clinic"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgid "Closed at"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgid "Closed reason"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+msgctxt "one_of:source"
+msgid "Code"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleSet
+msgid "Combine"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgid "Commit"
+msgstr ""
+
+#: AshEnterprise.Canonical.CommitmentScan
+msgid "Commitment scan"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:repo_kind"
+msgid "Community fork"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgctxt "one_of:last_state"
+msgid "Complete"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+msgctxt "one_of:status"
+msgid "Complete"
+msgstr ""
+
+#: AshEnterprise.Erasure.PersonErasure
+#: AshEnterprise.Signatures.Completion
+msgid "Completed at"
+msgstr ""
+
+#: AshEnterprise.Signatures.Completion
+msgid "Completion"
+msgstr ""
+
+#: AshEnterprise.Compliance.Policy
+#: AshEnterprise.Compliance.RuleTrial
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
+#: AshEnterprise.Compliance.RuleTrialFlip
+#: AshEnterprise.Journeys.OperatedRun
+msgid "Compliance"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:after"
+msgid "Compliant"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:before"
+msgid "Compliant"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Condition met"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Condition null"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_basis"
+msgid "Confirm"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_mode"
+msgid "Confirm"
+msgstr ""
+
+#: AshEnterprise.Induction.Verdict
+msgctxt "one_of:verdict"
+msgid "Confirm"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.LawProposal
+msgid "Confirmed by"
+msgstr ""
+
+#: AshEnterprise.Integration.Outbound.Endpoint
+msgid "Consecutive dead"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Consented"
+msgstr ""
+
+#: AshEnterprise.Signatures.Signer
+msgid "Consented at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+msgctxt "one_of:status"
+msgid "Consumed"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgctxt "one_of:disposition"
+msgid "Contradicts"
+msgstr ""
+
+#: AshEnterprise.Canonical.ConversationParticipant
+msgid "Conversation participant"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgctxt "one_of:checker_status"
+msgid "Correct"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgctxt "one_of:validator_status"
+msgid "Correct"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+msgid "Correlation key"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:match_action_type"
+msgid "Create"
+msgstr ""
+
+#: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.Accounts.Offboarding
+#: AshEnterprise.Accounts.Position
+#: AshEnterprise.Accounts.ProjectedUser
+#: AshEnterprise.Accounts.Team
+#: AshEnterprise.Accounts.TeamMembership
+#: AshEnterprise.Agents.AgentMessage
+#: AshEnterprise.Agents.AgentRun
+#: AshEnterprise.Agents.AgentSession
+#: AshEnterprise.Agents.MorningBrief
+#: AshEnterprise.Assistant.PinnedApp
+#: AshEnterprise.Assistant.ReplyDraft
+#: AshEnterprise.Assistant.Thread
+#: AshEnterprise.Assistant.Turn
+#: AshEnterprise.Automation.Incident
+#: AshEnterprise.Automation.Occurrence
+#: AshEnterprise.Bpmn.Cursor
+#: AshEnterprise.Bpmn.Definition
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.HumanTask
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Bpmn.ProcessEvent
+#: AshEnterprise.Bpmn.Redrive
+#: AshEnterprise.Bpmn.Subscription
+#: AshEnterprise.Bpmn.TaskCandidate
+#: AshEnterprise.Bpmn.TimerJob
+#: AshEnterprise.Bpmn.Token
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#: AshEnterprise.Canonical.Account
+#: AshEnterprise.Canonical.CalendarEvent
+#: AshEnterprise.Canonical.CommitmentScan
+#: AshEnterprise.Canonical.Conversation
+#: AshEnterprise.Canonical.ConversationParticipant
+#: AshEnterprise.Canonical.EventAttendee
+#: AshEnterprise.Canonical.Message
+#: AshEnterprise.Canonical.Person
+#: AshEnterprise.Canonical.Project
+#: AshEnterprise.Canonical.Task
+#: AshEnterprise.Compliance.Policy
+#: AshEnterprise.Compliance.RuleTrial
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
+#: AshEnterprise.Compliance.RuleTrialFlip
+#: AshEnterprise.Credentialing.Clinic
+#: AshEnterprise.Credentialing.Clinician
+#: AshEnterprise.Credentialing.Credential
+#: AshEnterprise.Credentialing.DocumentEvent
+#: AshEnterprise.Credentialing.LicenceDocument
+#: AshEnterprise.Decisions.Definition
+#: AshEnterprise.Decisions.Evaluation
+#: AshEnterprise.Documents.PaperAnswer
+#: AshEnterprise.Documents.PaperBinding
+#: AshEnterprise.Documents.PaperClause
+#: AshEnterprise.Documents.PaperDraft
+#: AshEnterprise.Documents.PaperRun
+#: AshEnterprise.Erasure.PersonErasure
+#: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.Intervention
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.ReleaseManifest
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.Execution.RunFinished
+#: AshEnterprise.Execution.Step
+#: AshEnterprise.Flags.Flag
+#: AshEnterprise.Forecast.ForecastReview
+#: AshEnterprise.Forecast.ForecastRun
+#: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Induction.Rederivation
+#: AshEnterprise.Induction.Verdict
+#: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Gmail.SyncState
+#: AshEnterprise.Integration.LinkedAccount
+#: AshEnterprise.Integration.Outbound.Delivery
+#: AshEnterprise.Integration.Outbound.Endpoint
+#: AshEnterprise.Journeys.OperatedRun
+#: AshEnterprise.Legacy.User
+#: AshEnterprise.Licences.Dependency
+#: AshEnterprise.Lineage.Job
+#: AshEnterprise.Lineage.JobRun
+#: AshEnterprise.Lineage.Run
+#: AshEnterprise.Mdm.AttributeAssertion
+#: AshEnterprise.Mdm.ImportBatch
+#: AshEnterprise.Mdm.ImportRowRefusal
+#: AshEnterprise.Mdm.Mapping
+#: AshEnterprise.Mdm.MappingProposal
+#: AshEnterprise.Mdm.MatchCandidate
+#: AshEnterprise.Mdm.MatchRuleProposal
+#: AshEnterprise.Mdm.MatchRuleSet
+#: AshEnterprise.Mdm.SourceIdentity
+#: AshEnterprise.Mdm.StagedRecord
+#: AshEnterprise.Planning.Binding
+#: AshEnterprise.Planning.Candidate
+#: AshEnterprise.Planning.CheckResult
+#: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.Planning.Run
+#: AshEnterprise.Process.Binding
+#: AshEnterprise.Process.TaskNotice
+#: AshEnterprise.Quality.CaseResult
+#: AshEnterprise.Quality.CertificationCandidate
+#: AshEnterprise.Quality.CertificationReviewItem
+#: AshEnterprise.Quality.CertificationSignature
+#: AshEnterprise.Quality.CertificationWaiver
+#: AshEnterprise.Quality.Suite
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.Reference.Currency
+#: AshEnterprise.Security.AccessGrant
+#: AshEnterprise.Security.AccessRequest
+#: AshEnterprise.Security.AgentStartGrant
+#: AshEnterprise.Security.AutomationRole
+#: AshEnterprise.Security.Role
+#: AshEnterprise.Security.RolePrivilege
+#: AshEnterprise.Security.TeamRole
+#: AshEnterprise.Security.UserRole
+#: AshEnterprise.Signatures.Completion
+#: AshEnterprise.Signatures.Request
+#: AshEnterprise.Signatures.RequestDocument
+#: AshEnterprise.Signatures.Signer
+#: AshEnterprise.Signatures.SignerEvent
+#: AshEnterprise.SystemOne.BandTableCertification
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.CalibrationRun
+#: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.DmnTableProposal
+#: AshEnterprise.SystemOne.EvidenceAssertion
+#: AshEnterprise.SystemOne.FilterExecution
+#: AshEnterprise.SystemOne.FilterProposal
+#: AshEnterprise.SystemOne.GateCallOutcome
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.HumanVerdict
+#: AshEnterprise.SystemOne.InductionCheckpoint
+#: AshEnterprise.SystemOne.InductionRefutation
+#: AshEnterprise.SystemOne.Judgment
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+#: AshEnterprise.SystemOne.LawProposal
+#: AshEnterprise.SystemOne.QuestionProposal
+msgid "Created on"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Clinic
+#: AshEnterprise.Credentialing.Clinician
+#: AshEnterprise.Credentialing.Credential
+#: AshEnterprise.Credentialing.DocumentEvent
+#: AshEnterprise.Credentialing.LicenceDocument
+msgid "Credentialing"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationReviewItem
+msgid "Criterion version"
+msgstr ""
+
+#: AshEnterprise.Reference.Currency
+msgid "Currency name"
+msgstr ""
+
+#: AshEnterprise.Reference.Currency
+msgid "Currency precision"
+msgstr ""
+
+#: AshEnterprise.Reference.Currency
+msgid "Currency symbol"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+msgctxt "one_of:status"
+msgid "Dead"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Deadline at"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationReviewItem
+msgid "Decided at"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgctxt "one_of:kind"
+msgid "Decision"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:route_kind"
+msgid "Decision"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Decision error"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Decision evaluated"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.SystemOne.DmnTableProposal
+msgid "Decision key"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgid "Decision outcome"
+msgstr ""
+
+#: AshEnterprise.Canonical.EventAttendee
+msgctxt "one_of:response_status"
+msgid "Declined"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Declined"
+msgstr ""
+
+#: AshEnterprise.Security.RolePrivilege
+msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
+msgid "Deep"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:table_decision"
+msgid "Defer"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgctxt "one_of:tier"
+msgid "Definite"
+msgstr ""
+
+#: AshEnterprise.Decisions.Evaluation
+#: AshEnterprise.SystemOne.BandTableCertification
+msgid "Definition version"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:status"
+msgid "Delivered"
+msgstr ""
+
+#: AshEnterprise.Integration.Outbound.Delivery
+msgid "Delivered at"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Denied"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:table_decision"
+msgid "Deny"
+msgstr ""
+
+#: AshEnterprise.Licences.Dependency
+msgid "Dependency"
+msgstr ""
+
+#: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.Security.RolePrivilege
+msgid "Depth"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Depth exceeded"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:match_action_type"
+msgid "Destroy"
+msgstr ""
+
+#: AshEnterprise.Mdm.MappingProposal
+msgctxt "one_of:stage"
+msgid "Deterministic only"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:kind"
+msgid "Direct"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:origin"
+msgid "Direct"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Disabled"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Dispatched"
+msgstr ""
+
+#: AshEnterprise.Assistant.PinnedApp
+msgid "Display"
+msgstr ""
+
+#: AshEnterprise.Canonical.Account
+msgid "Display name"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperDraft
+#: AshEnterprise.Planning.Candidate
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgid "Disposition"
+msgstr ""
+
+#: AshEnterprise.Canonical.Conversation
+msgctxt "one_of:kind"
+msgid "Dm"
+msgstr ""
+
+#: AshEnterprise.SystemOne.DmnTableProposal
+msgid "Dmn table proposal"
+msgstr ""
+
+#: AshEnterprise.Credentialing.DocumentEvent
+msgid "Document event"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperAnswer
+#: AshEnterprise.Documents.PaperRun
+msgid "Document kind"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperAnswer
+#: AshEnterprise.Documents.PaperBinding
+#: AshEnterprise.Documents.PaperClause
+#: AshEnterprise.Documents.PaperDraft
+#: AshEnterprise.Documents.PaperRun
+msgid "Documents"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+msgctxt "one_of:status"
+msgid "Done"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:stage"
+msgid "Draft"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
+#: AshEnterprise.Bpmn.TimerJob
+#: AshEnterprise.Canonical.Task
+#: AshEnterprise.Process.TaskNotice
+msgid "Due at"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+msgid "Duration ms"
+msgstr ""
+
+#: AshEnterprise.Decisions.Evaluation
+msgid "Duration us"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Effect refused"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:requested_role_tier"
+msgid "Elevated"
+msgstr ""
+
+#: AshEnterprise.Lineage.JobRun
+#: AshEnterprise.Signatures.Request
+#: AshEnterprise.Signatures.Signer
+msgid "Ended at"
+msgstr ""
+
+#: AshEnterprise.Canonical.CalendarEvent
+msgid "Ends at"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Enrichment"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgid "Epoch"
+msgstr ""
+
+#: AshEnterprise.Erasure.PersonErasure
+msgid "Erasure"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+msgid "Error class"
+msgstr ""
+
+#: AshEnterprise.Lineage.JobRun
+msgid "Error message"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgctxt "one_of:outcome"
+msgid "Errored"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:status"
+msgid "Errored"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:kind"
+msgid "Escalate"
+msgstr ""
+
+#: AshEnterprise.Process.TaskNotice
+msgctxt "one_of:kind"
+msgid "Escalated"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Escalation failed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Escalation reached nobody"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:mode"
+msgid "Eval"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:origin"
+msgid "Eval"
+msgstr ""
+
+#: AshEnterprise.Quality.SuiteRun
+msgid "Eval log version"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
+msgctxt "one_of:source"
+msgid "Eval set"
+msgstr ""
+
+#: AshEnterprise.Security.AutomationRole
+msgctxt "one_of:principal"
+msgid "Evaluator"
+msgstr ""
+
+#: AshEnterprise.Canonical.EventAttendee
+msgid "Event attendee"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgid "Event occurred at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Redrive
+#: AshEnterprise.Integration.Outbound.Delivery
+msgid "Event sequence"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:answer_kind"
+msgid "Evidence"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Evidence"
+msgstr ""
+
+#: AshEnterprise.Security.AutomationRole
+msgctxt "one_of:principal"
+msgid "Evidence admitter"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgid "Evidence assertion"
+msgstr ""
+
+#: AshEnterprise.Reference.Currency
+msgid "Exchange rate"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:purpose"
+msgid "Execute"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Executing"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.Intervention
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.ReleaseManifest
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.Execution.RunFinished
+#: AshEnterprise.Execution.Step
+msgid "Execution"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Lineage.Run
+msgid "Execution context"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:kind"
+msgid "Expire"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:decision_outcome"
+msgid "Expired"
+msgstr ""
+
+#: AshEnterprise.Process.TaskNotice
+msgctxt "one_of:kind"
+msgid "Expired"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:status"
+msgid "Expired"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+#: AshEnterprise.Signatures.Request
+msgid "Expires at"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Credential
+msgid "Expires on"
+msgstr ""
+
+#: AshEnterprise.Canonical.CalendarEvent
+#: AshEnterprise.Canonical.Conversation
+#: AshEnterprise.Canonical.Message
+#: AshEnterprise.Canonical.Project
+msgid "External system"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:kind"
+msgid "External worker"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:answer_kind"
+msgid "Extraction"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:kind"
+msgid "Fail to pass"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:check"
+msgid "Failed"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:kind"
+msgid "Failed"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgctxt "one_of:last_state"
+msgid "Failed"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:read_back_status"
+msgid "Failed"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:render_status"
+msgid "Failed"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgctxt "one_of:resolution"
+msgid "Failed"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgid "Failure class"
+msgstr ""
+
+#: AshEnterprise.Mdm.ImportBatch
+msgid "Failure reason"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Fan out exceeded"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgctxt "one_of:abstention"
+msgid "Feature unavailable"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgid "File"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgid "Filter execution"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterProposal
+msgid "Filter proposal"
+msgstr ""
+
+#: AshEnterprise.Quality.SuiteRun
+msgctxt "one_of:status"
+msgid "Finished"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentRun
+#: AshEnterprise.Journeys.OperatedRun
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.SystemOne.CalibrationRun
+msgid "Finished at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:status"
+msgid "Fired"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgid "Fired at"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgid "First alert at"
+msgstr ""
+
+#: AshEnterprise.Lineage.Run
+msgid "First event at"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Clinician
+msgid "First name"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:repo_kind"
+msgid "First party"
+msgstr ""
+
+#: AshEnterprise.Flags.Flag
+msgid "Flag"
+msgstr ""
+
+#: AshEnterprise.Flags.Flag
+msgid "Flags"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Flips"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
+msgid "Follow up at"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastReview
+#: AshEnterprise.Forecast.ForecastRun
+#: AshEnterprise.Forecast.ForecastSpec
+msgid "Forecast"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastReview
+msgid "Forecast review"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgid "Forecast run"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastSpec
+msgid "Forecast spec"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgid "Forked from version"
+msgstr ""
+
+#: AshEnterprise.Canonical.CommitmentScan
+msgid "Found"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_basis"
+msgid "Four eyes"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_mode"
+msgid "Four eyes"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Funnel error"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Gate call outcome"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateProposal
+msgid "Gate proposal"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Gateway branch taken"
+msgstr ""
+
+#: AshEnterprise.SystemOne.InductionCheckpoint
+msgid "Generation"
+msgstr ""
+
+#: AshEnterprise.Security.RolePrivilege
+msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
+msgid "Global"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Goal item"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Goal version"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+#: AshEnterprise.Mdm.MatchCandidate
+#: AshEnterprise.Mdm.MatchRuleProposal
+#: AshEnterprise.Mdm.MatchRuleSet
+#: AshEnterprise.Mdm.SourceIdentity
+msgid "Golden resource"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgctxt "one_of:min_grade"
+msgid "Grant"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:decision_outcome"
+msgid "Granted"
+msgstr ""
+
+#: AshEnterprise.Canonical.Conversation
+msgctxt "one_of:kind"
+msgid "Group dm"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Guard error"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Guard false"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Guard null"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Held out evidence"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Held out n"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:risk_tier"
+msgid "High"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgctxt "one_of:last_reset_reason"
+msgid "History expired"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgctxt "one_of:outcome"
+msgid "Hit"
+msgstr ""
+
+#: AshEnterprise.Decisions.Evaluation
+msgid "Hit policy"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastSpec
+msgid "Horizon days"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Host request"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Human"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Human"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:authority"
+msgid "Human tasks only"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Human value"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Human verdict"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_basis"
+msgid "Implementation"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Import"
+msgstr ""
+
+#: AshEnterprise.Mdm.ImportBatch
+msgid "Import batch"
+msgstr ""
+
+#: AshEnterprise.Mdm.ImportRowRefusal
+msgid "Import row refusal"
+msgstr ""
+
+#: AshEnterprise.Quality.SuiteRun
+msgid "Imported"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:residency"
+msgid "In cluster"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgid "In count"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:route"
+msgid "In platform"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+msgctxt "one_of:status"
+msgid "In review"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+msgctxt "one_of:leaver_state"
+msgid "Inactive"
+msgstr ""
+
+#: AshEnterprise.Canonical.Message
+msgctxt "one_of:direction"
+msgid "Inbound"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+msgctxt "one_of:plan"
+msgid "Inbox"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgid "Incident"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:check"
+msgid "Incomplete"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgctxt "one_of:checker_status"
+msgid "Incorrect"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgctxt "one_of:validator_status"
+msgid "Incorrect"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgctxt "one_of:phase"
+msgid "Incremental"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperDraft
+#: AshEnterprise.Planning.Candidate
+msgid "Index"
+msgstr ""
+
+#: AshEnterprise.SystemOne.InductionCheckpoint
+msgid "Induction checkpoint"
+msgstr ""
+
+#: AshEnterprise.SystemOne.InductionRefutation
+msgid "Induction refutation"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Inference"
+msgstr ""
+
+#: AshEnterprise.Security.AccessGrant
+msgid "Inherited rights mask"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Instance cancelled"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance cancelled"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance completed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance errored"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance failed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "Instance not waiting"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance restarted"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance started"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Instance superseded"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance superseded"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Instance terminated"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgctxt "one_of:disposition"
+msgid "Insufficient"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgctxt "one_of:abstention"
+msgid "Insufficient history"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Gmail.SyncState
+#: AshEnterprise.Integration.LinkedAccount
+#: AshEnterprise.Integration.Outbound.Delivery
+#: AshEnterprise.Integration.Outbound.Endpoint
+msgid "Integration"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:kind"
+msgid "Integration"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgid "Intervention"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgid "Invocation"
+msgstr ""
+
+#: AshEnterprise.Security.Role
+msgid "Is system generated"
+msgstr ""
+
+#: AshEnterprise.Reference.Currency
+msgid "Iso currency code"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:stage"
+msgid "Issued"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Credential
+msgid "Issuer"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationReviewItem
+msgid "Item key"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+msgid "Iterations"
+msgstr ""
+
+#: AshEnterprise.Lineage.Run
+msgid "Job label"
+msgstr ""
+
+#: AshEnterprise.Lineage.JobRun
+msgid "Job name"
+msgstr ""
+
+#: AshEnterprise.Lineage.JobRun
+msgid "Job namespace"
+msgstr ""
+
+#: AshEnterprise.Lineage.JobRun
+msgid "Job run"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Clinician
+msgid "Job title"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgid "Journey"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Judgment"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgctxt "one_of:abstention"
+msgid "Judgment missing"
+msgstr ""
+
+#: AshEnterprise.Induction.Rederivation
+#: AshEnterprise.Induction.Verdict
+#: AshEnterprise.SystemOne.BandTableCertification
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.CalibrationRun
+#: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.DmnTableProposal
+#: AshEnterprise.SystemOne.EvidenceAssertion
+#: AshEnterprise.SystemOne.FilterExecution
+#: AshEnterprise.SystemOne.FilterProposal
+#: AshEnterprise.SystemOne.GateCallOutcome
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.HumanVerdict
+#: AshEnterprise.SystemOne.InductionCheckpoint
+#: AshEnterprise.SystemOne.InductionRefutation
+#: AshEnterprise.SystemOne.Judgment
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+#: AshEnterprise.SystemOne.LawProposal
+#: AshEnterprise.SystemOne.QuestionProposal
+msgid "Judgments"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgid "Justification"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+#: AshEnterprise.Bpmn.Definition
+#: AshEnterprise.Bpmn.Subscription
+#: AshEnterprise.Decisions.Definition
+#: AshEnterprise.Documents.PaperClause
+#: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.ReleaseManifest
+#: AshEnterprise.Flags.Flag
+#: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.Process.Binding
+#: AshEnterprise.Process.TaskNotice
+#: AshEnterprise.Quality.Suite
+msgid "Key"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:kind"
+msgid "Known to unknown"
+msgstr ""
+
+#: AshEnterprise.Integration.LinkedAccount
+#: AshEnterprise.Lineage.Job
+#: AshEnterprise.Lineage.Run
+#: AshEnterprise.Mdm.StagedRecord
+msgid "Label"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgctxt "one_of:basis"
+msgid "Labelling"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgid "Last alert at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Cursor
+msgid "Last dispatched at"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgid "Last error"
+msgstr ""
+
+#: AshEnterprise.Credentialing.Clinician
+msgid "Last name"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Last reset at"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Last reset reason"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgid "Last run at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Cursor
+msgid "Last sequence"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+msgid "Last skipped at"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgid "Last state"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Last synced at"
+msgstr ""
+
+#: AshEnterprise.Process.TaskNotice
+msgid "Late"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+msgctxt "one_of:plan"
+msgid "Later"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgid "Law detector outcome"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawProposal
+msgid "Law proposal"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Lease expires at"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+msgid "Leaver state"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+msgid "Ledger"
+msgstr ""
+
+#: AshEnterprise.Credentialing.LicenceDocument
+msgid "Licence document"
+msgstr ""
+
+#: AshEnterprise.Licences.Dependency
+msgid "Licences"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgctxt "one_of:tier"
+msgid "Likely"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Limit"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+msgid "Line"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgid "Line text"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+msgid "Listed"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:mode"
+msgid "Live"
+msgstr ""
+
+#: AshEnterprise.Mdm.MappingProposal
+msgctxt "one_of:stage"
+msgid "Llm"
+msgstr ""
+
+#: AshEnterprise.Mdm.MappingProposal
+msgctxt "one_of:stage"
+msgid "Llm invalid"
+msgstr ""
+
+#: AshEnterprise.Mdm.MappingProposal
+msgctxt "one_of:stage"
+msgid "Llm refused"
+msgstr ""
+
+#: AshEnterprise.Security.RolePrivilege
+msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
+msgid "Local"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+msgid "Lookback until"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:risk_tier"
+msgid "Low"
+msgstr ""
+
+#: AshEnterprise.Process.TaskNotice
+msgid "Mailed at"
+msgstr ""
+
+#: AshEnterprise.Mdm.MappingProposal
+msgid "Mapping proposal"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+#: AshEnterprise.Mdm.ImportBatch
+#: AshEnterprise.Mdm.ImportRowRefusal
+#: AshEnterprise.Mdm.Mapping
+#: AshEnterprise.Mdm.MappingProposal
+#: AshEnterprise.Mdm.MatchCandidate
+#: AshEnterprise.Mdm.MatchRuleProposal
+#: AshEnterprise.Mdm.MatchRuleSet
+#: AshEnterprise.Mdm.SourceIdentity
+#: AshEnterprise.Mdm.StagedRecord
+msgid "Master data"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgid "Match action type"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Match candidate"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Match rule proposal"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleSet
+msgid "Match rule set"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrial
+msgid "Measured at"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:risk_tier"
+msgid "Medium"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:kind"
+msgid "Message"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Message received"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgid "Min grade"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastSpec
+msgid "Minimum cases"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgctxt "one_of:outcome"
+msgid "Miss"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Mission"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Mission key"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.Judgment
+msgid "Mode"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgid "Model digest kind"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+#: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.SystemOne.CalibrationRun
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Model version"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+#: AshEnterprise.Accounts.Position
+#: AshEnterprise.Accounts.ProjectedUser
+#: AshEnterprise.Accounts.Team
+#: AshEnterprise.Accounts.TeamMembership
+#: AshEnterprise.Agents.AgentMessage
+#: AshEnterprise.Agents.AgentRun
+#: AshEnterprise.Agents.AgentSession
+#: AshEnterprise.Agents.MorningBrief
+#: AshEnterprise.Assistant.PinnedApp
+#: AshEnterprise.Assistant.ReplyDraft
+#: AshEnterprise.Assistant.Thread
+#: AshEnterprise.Assistant.Turn
+#: AshEnterprise.Automation.Occurrence
+#: AshEnterprise.Bpmn.Cursor
+#: AshEnterprise.Bpmn.Definition
+#: AshEnterprise.Bpmn.ProcessEvent
+#: AshEnterprise.Bpmn.Redrive
+#: AshEnterprise.Bpmn.TaskCandidate
+#: AshEnterprise.Bpmn.TimerJob
+#: AshEnterprise.Bpmn.Token
+#: AshEnterprise.Canonical.Account
+#: AshEnterprise.Canonical.CalendarEvent
+#: AshEnterprise.Canonical.CommitmentScan
+#: AshEnterprise.Canonical.Conversation
+#: AshEnterprise.Canonical.ConversationParticipant
+#: AshEnterprise.Canonical.EventAttendee
+#: AshEnterprise.Canonical.Message
+#: AshEnterprise.Canonical.Person
+#: AshEnterprise.Canonical.Project
+#: AshEnterprise.Compliance.Policy
+#: AshEnterprise.Compliance.RuleTrial
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
+#: AshEnterprise.Credentialing.Clinic
+#: AshEnterprise.Credentialing.Clinician
+#: AshEnterprise.Credentialing.DocumentEvent
+#: AshEnterprise.Credentialing.LicenceDocument
+#: AshEnterprise.Decisions.Definition
+#: AshEnterprise.Decisions.Evaluation
+#: AshEnterprise.Documents.PaperAnswer
+#: AshEnterprise.Documents.PaperBinding
+#: AshEnterprise.Documents.PaperClause
+#: AshEnterprise.Documents.PaperDraft
+#: AshEnterprise.Documents.PaperRun
+#: AshEnterprise.Erasure.PersonErasure
+#: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.Intervention
+#: AshEnterprise.Execution.ReleaseManifest
+#: AshEnterprise.Execution.RunFinished
+#: AshEnterprise.Execution.Step
+#: AshEnterprise.Flags.Flag
+#: AshEnterprise.Forecast.ForecastReview
+#: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Induction.Rederivation
+#: AshEnterprise.Induction.Verdict
+#: AshEnterprise.Integration.Calendar.SyncCursor
+#: AshEnterprise.Integration.Outbound.Endpoint
+#: AshEnterprise.Legacy.User
+#: AshEnterprise.Licences.Dependency
+#: AshEnterprise.Lineage.Run
+#: AshEnterprise.Mdm.ImportBatch
+#: AshEnterprise.Mdm.ImportRowRefusal
+#: AshEnterprise.Mdm.MappingProposal
+#: AshEnterprise.Mdm.MatchCandidate
+#: AshEnterprise.Mdm.MatchRuleProposal
+#: AshEnterprise.Mdm.MatchRuleSet
+#: AshEnterprise.Mdm.SourceIdentity
+#: AshEnterprise.Mdm.StagedRecord
+#: AshEnterprise.Planning.Binding
+#: AshEnterprise.Planning.Candidate
+#: AshEnterprise.Planning.CheckResult
+#: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.Process.Binding
+#: AshEnterprise.Process.TaskNotice
+#: AshEnterprise.Quality.CaseResult
+#: AshEnterprise.Quality.CertificationSignature
+#: AshEnterprise.Quality.CertificationWaiver
+#: AshEnterprise.Quality.Suite
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.Reference.Currency
+#: AshEnterprise.Security.AccessGrant
+#: AshEnterprise.Security.AccessRequest
+#: AshEnterprise.Security.AgentStartGrant
+#: AshEnterprise.Security.AutomationRole
+#: AshEnterprise.Security.Role
+#: AshEnterprise.Security.RolePrivilege
+#: AshEnterprise.Security.TeamRole
+#: AshEnterprise.Security.UserRole
+#: AshEnterprise.Signatures.Completion
+#: AshEnterprise.Signatures.RequestDocument
+#: AshEnterprise.Signatures.SignerEvent
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.EvidenceAssertion
+#: AshEnterprise.SystemOne.FilterExecution
+#: AshEnterprise.SystemOne.FilterProposal
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.HumanVerdict
+#: AshEnterprise.SystemOne.InductionRefutation
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+#: AshEnterprise.SystemOne.LawProposal
+#: AshEnterprise.SystemOne.QuestionProposal
+msgid "Modified on"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgid "Namespace"
+msgstr ""
+
+#: AshEnterprise.Canonical.EventAttendee
+msgctxt "one_of:response_status"
+msgid "Needs action"
+msgstr ""
+
+#: AshEnterprise.Integration.Outbound.Delivery
+msgid "Next attempt at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Redrive
+msgctxt "one_of:outcome"
+msgid "No authority"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "No definition"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "No eligible candidate"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:reason"
+msgid "No rule fired"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Node completed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Node entered"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:after"
+msgid "Noncompliant"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:before"
+msgid "Noncompliant"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_mode"
+msgid "None"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgctxt "one_of:disposition"
+msgid "Not applicable"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:read_back_status"
+msgid "Not run"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Redrive
+msgctxt "one_of:outcome"
+msgid "Not started"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Notice delivered"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Notice failed"
+msgstr ""
+
+#: AshEnterprise.Licences.Dependency
+msgid "Notice file present"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Notice undelivered"
+msgstr ""
+
+#: AshEnterprise.Signatures.Signer
+msgid "Notified at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:answer_kind"
+msgid "Noul"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#: AshEnterprise.Forecast.ForecastReview
+#: AshEnterprise.Mdm.AttributeAssertion
+msgid "Observed at"
+msgstr ""
+
+#: AshEnterprise.Automation.Occurrence
+msgid "Occurrence"
+msgstr ""
+
+#: AshEnterprise.Flags.Flag
+msgctxt "one_of:state"
+msgid "Off"
+msgstr ""
+
+#: AshEnterprise.Quality.SuiteRun
+msgctxt "one_of:mode"
+msgid "Offline"
+msgstr ""
+
+#: AshEnterprise.Flags.Flag
+msgctxt "one_of:state"
+msgid "On"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgid "Operated run"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgctxt "one_of:cancellation_reason"
+msgid "Operator"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgctxt "one_of:last_reset_reason"
+msgid "Operator"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Origin"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgid "Origin kind"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgid "Out count"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgctxt "one_of:abstention"
+msgid "Out of model"
+msgstr ""
+
+#: AshEnterprise.Canonical.Message
+msgctxt "one_of:direction"
+msgid "Outbound"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Outcome reason"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Outcome unknown"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+msgid "Output type"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgctxt "one_of:basis"
+msgid "Override"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperAnswer
+msgid "Paper answer"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperBinding
+msgid "Paper binding"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperClause
+msgid "Paper clause"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperDraft
+msgid "Paper draft"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgid "Paper run"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+msgid "Parked at"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:status"
+msgid "Partially signed"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:kind"
+msgid "Pass to fail"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:check"
+msgid "Passed"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgctxt "one_of:outcome"
+msgid "Passed"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:read_back_status"
+msgid "Passed"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:status"
+msgid "Passed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Past"
+msgstr ""
+
+#: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Path"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:render_status"
+msgid "Pending"
+msgstr ""
+
+#: AshEnterprise.Flags.Flag
+msgid "Percentage"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Permanent"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgctxt "one_of:min_grade"
+msgid "Person"
+msgstr ""
+
+#: AshEnterprise.Erasure.PersonErasure
+msgid "Person erasure"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Phase"
+msgstr ""
+
+#: AshEnterprise.Assistant.PinnedApp
+msgid "Pinned app"
+msgstr ""
+
+#: AshEnterprise.Planning.Binding
+#: AshEnterprise.Planning.Candidate
+#: AshEnterprise.Planning.CheckResult
+#: AshEnterprise.Planning.ModelVersion
+#: AshEnterprise.Planning.Run
+msgid "Planning"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgctxt "one_of:source"
+msgid "Platform"
+msgstr ""
+
+#: AshEnterprise.Compliance.Policy
+msgid "Policy"
+msgstr ""
+
+#: AshEnterprise.Compliance.Policy
+msgid "Policy key"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Preparation status"
+msgstr ""
+
+#: AshEnterprise.Quality.Suite
+msgid "Primary metric"
+msgstr ""
+
+#: AshEnterprise.Security.AutomationRole
+msgid "Principal"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TaskCandidate
+#: AshEnterprise.Security.AccessGrant
+#: AshEnterprise.Security.AgentStartGrant
+msgid "Principal type"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:repo_kind"
+msgid "Private"
+msgstr ""
+
+#: AshEnterprise.Canonical.Conversation
+msgctxt "one_of:kind"
+msgid "Private channel"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:requested_role_tier"
+msgid "Privileged"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgctxt "one_of:kind"
+msgid "Process"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.Instance
+msgid "Process key"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+#: AshEnterprise.Process.TaskNotice
+msgid "Process operations"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:kind"
+msgid "Process task"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Cursor
+#: AshEnterprise.Bpmn.Definition
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.HumanTask
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Bpmn.ProcessEvent
+#: AshEnterprise.Bpmn.Redrive
+#: AshEnterprise.Bpmn.Subscription
+#: AshEnterprise.Bpmn.TaskCandidate
+#: AshEnterprise.Bpmn.TimerJob
+#: AshEnterprise.Bpmn.Token
+msgid "Processes"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgid "Prohibited effect hit"
+msgstr ""
+
+#: AshEnterprise.Accounts.ProjectedUser
+msgid "Projected at"
+msgstr ""
+
+#: AshEnterprise.Execution.ReleaseManifest
+msgid "Promoted at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgid "Proposal version"
+msgstr ""
+
+#: AshEnterprise.Canonical.CommitmentScan
+#: AshEnterprise.Canonical.Task
+#: AshEnterprise.Mdm.MatchRuleProposal
+#: AshEnterprise.SystemOne.DmnTableProposal
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.LawProposal
+msgid "Proposer"
+msgstr ""
+
+#: AshEnterprise.Integration.LinkedAccount
+msgid "Provider config key"
+msgstr ""
+
+#: AshEnterprise.Canonical.Conversation
+msgctxt "one_of:kind"
+msgid "Public channel"
+msgstr ""
+
+#: AshEnterprise.Compliance.Policy
+#: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Quality.Suite
+msgid "Published at"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgid "Purpose"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrial
+msgid "Put into force at"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+#: AshEnterprise.Quality.CertificationCandidate
+#: AshEnterprise.Quality.CertificationReviewItem
+#: AshEnterprise.Quality.CertificationSignature
+#: AshEnterprise.Quality.CertificationWaiver
+#: AshEnterprise.Quality.Suite
+#: AshEnterprise.Quality.SuiteRun
+msgid "Quality"
+msgstr ""
+
+#: AshEnterprise.SystemOne.QuestionProposal
+msgid "Question proposal"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Question version"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:status"
+msgid "Queued"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+msgctxt "one_of:leaver_state"
+msgid "Reactivated"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgid "Read back status"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Ready"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Banding
+msgid "Reason code"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgid "Reason detail"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:status"
+msgid "Recalled"
+msgstr ""
+
+#: AshEnterprise.Security.AutomationRole
+msgctxt "one_of:principal"
+msgid "Recipe runner"
+msgstr ""
+
+#: AshEnterprise.SystemOne.BandTableCertification
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.CalibrationRun
+#: AshEnterprise.SystemOne.CalibrationSample
+#: AshEnterprise.SystemOne.EvidenceAssertion
+#: AshEnterprise.SystemOne.Judgment
+msgid "Record version"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgid "Recorded at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+#: AshEnterprise.SystemOne.InductionCheckpoint
+#: AshEnterprise.SystemOne.InductionRefutation
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgid "Recorded by"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Instance
+msgid "Recurrence key"
+msgstr ""
+
+#: AshEnterprise.Induction.Rederivation
+msgid "Rederivation"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterProposal
+#: AshEnterprise.SystemOne.QuestionProposal
+msgid "Refusal reason"
+msgstr ""
+
+#: AshEnterprise.Journeys.OperatedRun
+msgctxt "one_of:outcome"
+msgid "Refused"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgctxt "one_of:settled"
+msgid "Refused"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterProposal
+#: AshEnterprise.SystemOne.QuestionProposal
+msgctxt "one_of:status"
+msgid "Refused"
+msgstr ""
+
+#: AshEnterprise.SystemOne.InductionRefutation
+msgid "Refuting case ref"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationSample
+msgid "Region"
+msgstr ""
+
+#: AshEnterprise.Credentialing.LicenceDocument
+msgctxt "one_of:kind"
+msgid "Register extract"
+msgstr ""
+
+#: AshEnterprise.Induction.Verdict
+msgctxt "one_of:verdict"
+msgid "Reject"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:decision_outcome"
+msgid "Rejected"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Rejected"
+msgstr ""
+
+#: AshEnterprise.SystemOne.DmnTableProposal
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.LawProposal
+msgid "Rejected by"
+msgstr ""
+
+#: AshEnterprise.Execution.ReleaseManifest
+msgid "Release manifest"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+#: AshEnterprise.Process.TaskNotice
+msgctxt "one_of:kind"
+msgid "Remind"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Reminded"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgid "Render status"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:render_status"
+msgid "Rendered"
+msgstr ""
+
+#: AshEnterprise.Assistant.ReplyDraft
+msgid "Reply draft"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Repo kind"
+msgstr ""
+
+#: AshEnterprise.Licences.Dependency
+msgid "Repository"
+msgstr ""
+
+#: AshEnterprise.Signatures.RequestDocument
+msgid "Request document"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Request info"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgctxt "one_of:cancellation_reason"
+msgid "Requested"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.ReleaseManifest
+msgctxt "one_of:status"
+msgid "Requested"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgid "Requested role tier"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgctxt "one_of:act"
+msgid "Rerun"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Rescheduled"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+msgid "Reset count"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Residency tag"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgid "Resolution"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgctxt "one_of:act"
+msgid "Resolve"
+msgstr ""
+
+#: AshEnterprise.Execution.ReleaseManifest
+msgctxt "one_of:status"
+msgid "Resolved"
+msgstr ""
+
+#: AshEnterprise.Security.AccessGrant
+msgid "Resource name"
+msgstr ""
+
+#: AshEnterprise.Canonical.EventAttendee
+msgid "Response status"
+msgstr ""
+
+#: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Quality.Suite
+msgid "Retired at"
+msgstr ""
+
+#: AshEnterprise.Mdm.AttributeAssertion
+msgctxt "one_of:origin_kind"
+msgid "Retraction"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgctxt "one_of:resolution"
+msgid "Retry"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:status"
+msgid "Returned"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Review"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgctxt "one_of:tier"
+msgid "Review"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgctxt "one_of:basis"
+msgid "Review task"
+msgstr ""
+
+#: AshEnterprise.Induction.Rederivation
+msgid "Reviewed run ref"
+msgstr ""
+
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Reviewer"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrial
+msgid "Revision name"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+msgid "Revoke reason"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+#: AshEnterprise.Quality.CertificationCandidate
+msgid "Revoked at"
+msgstr ""
+
+#: AshEnterprise.Security.AccessGrant
+msgid "Rights mask"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgid "Risk level"
+msgstr ""
+
+#: AshEnterprise.Execution.ReleaseManifest
+msgctxt "one_of:status"
+msgid "Rolled back"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgid "Route"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgid "Route kind"
+msgstr ""
+
+#: AshEnterprise.Mdm.ImportRowRefusal
+msgid "Row number"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrial
+msgid "Rule trial"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialAcknowledgement
+msgid "Rule trial acknowledgement"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgid "Rule trial flip"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgid "Run count"
+msgstr ""
+
+#: AshEnterprise.Induction.Verdict
+#: AshEnterprise.SystemOne.InductionCheckpoint
+msgid "Run ref"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgid "Runner version"
+msgstr ""
+
+#: AshEnterprise.Lineage.Job
+msgctxt "one_of:last_state"
+msgid "Running"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentRun
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.SystemOne.InductionCheckpoint
+msgctxt "one_of:status"
+msgid "Running"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
+#: AshEnterprise.SystemOne.CalibrationSample
+msgid "Runtime version"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:origin"
+msgid "Schedule"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:status"
+msgid "Scheduled"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+msgid "Scheduled end at"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+msgid "Scheduled start at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:answer_kind"
+msgid "Score"
+msgstr ""
+
+#: AshEnterprise.SystemOne.DmnTableProposal
+#: AshEnterprise.SystemOne.GateProposal
+#: AshEnterprise.SystemOne.LawProposal
+msgid "Search seed"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperBinding
+#: AshEnterprise.Planning.Binding
+msgid "Selector"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:status"
+msgid "Sent"
+msgstr ""
+
+#: AshEnterprise.Canonical.Message
+#: AshEnterprise.Signatures.Request
+msgid "Sent at"
+msgstr ""
+
+#: AshEnterprise.Execution.Step
+msgid "Seq"
+msgstr ""
+
+#: AshEnterprise.Signatures.Request
+msgctxt "one_of:routing"
+msgid "Sequential"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Session ref"
+msgstr ""
+
+#: AshEnterprise.Accounts.Offboarding
+msgid "Sessions revoked"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Settled"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+#: AshEnterprise.Quality.SuiteRun
+#: AshEnterprise.SystemOne.Banding
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:mode"
+msgid "Shadow"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationRun
+msgctxt "one_of:source"
+msgid "Shadow ledger"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgctxt "one_of:cancellation_reason"
+msgid "Shutdown"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:kind"
+msgid "Signal"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Signal not delivered"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Signal received"
+msgstr ""
+
+#: AshEnterprise.Signatures.Completion
+#: AshEnterprise.Signatures.Request
+#: AshEnterprise.Signatures.RequestDocument
+#: AshEnterprise.Signatures.Signer
+#: AshEnterprise.Signatures.SignerEvent
+msgid "Signatures"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Signed"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+#: AshEnterprise.Signatures.Signer
+msgid "Signed at"
+msgstr ""
+
+#: AshEnterprise.Signatures.Signer
+msgid "Signer"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgid "Signer event"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+msgctxt "one_of:status"
+msgid "Signing"
+msgstr ""
+
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+msgid "Simulation event"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:status"
+msgid "Skipped"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:approval_basis"
+msgid "Small team"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Solve status"
+msgstr ""
+
+#: AshEnterprise.Mdm.SourceIdentity
+msgid "Source identity"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastReview
+msgid "Source ref"
+msgstr ""
+
+#: AshEnterprise.Mdm.ImportBatch
+msgid "Source slug"
+msgstr ""
+
+#: AshEnterprise.Canonical.CommitmentScan
+msgid "Source type"
+msgstr ""
+
+#: AshEnterprise.Induction.Rederivation
+#: AshEnterprise.Induction.Verdict
+#: AshEnterprise.SystemOne.InductionCheckpoint
+#: AshEnterprise.SystemOne.InductionRefutation
+msgid "Space"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastRun
+msgid "Spec key"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+#: AshEnterprise.Mdm.MappingProposal
+msgid "Stage"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Stale"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:source"
+msgid "Standalone"
+msgstr ""
+
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:requested_role_tier"
+msgid "Standard"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:authority"
+msgid "Standing grant"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:kind"
+msgid "Start"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:source"
+msgid "Start event"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Redrive
+msgctxt "one_of:outcome"
+msgid "Started"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Dispatch
+msgctxt "one_of:status"
+msgid "Started"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentRun
+#: AshEnterprise.Lineage.JobRun
+msgid "Started at"
+msgstr ""
+
+#: AshEnterprise.Canonical.CalendarEvent
+msgid "Starts at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:route_kind"
+msgid "Static"
+msgstr ""
+
+#: AshEnterprise.Integration.Outbound.Endpoint
+msgid "Status reason"
+msgstr ""
+
+#: AshEnterprise.SystemOne.InductionCheckpoint
+msgid "Stop reason"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+#: AshEnterprise.SystemOne.InductionCheckpoint
+msgctxt "one_of:status"
+msgid "Stopped"
+msgstr ""
+
+#: AshEnterprise.SystemOne.Judgment
+msgctxt "one_of:residency"
+msgid "Sub processor"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.BusinessEvents.Ledger
+#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
+#: AshEnterprise.Compliance.RuleTrialFlip
+#: AshEnterprise.Execution.Mission
+#: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Signatures.Request
+msgid "Subject type"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+msgid "Subscription signature"
+msgstr ""
+
+#: AshEnterprise.Execution.Intervention
+msgctxt "one_of:resolution"
+msgid "Succeeded"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:status"
+msgid "Succeeded"
+msgstr ""
+
+#: AshEnterprise.Quality.Suite
+msgid "Suite"
+msgstr ""
+
+#: AshEnterprise.Quality.SuiteRun
+msgid "Suite run"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Superseded"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Instance
+#: AshEnterprise.Compliance.Policy
+msgid "Superseded at"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgctxt "one_of:disposition"
+msgid "Supports"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentSession
+msgctxt "one_of:status"
+msgid "Suspended"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Sweep recovered"
+msgstr ""
+
+#: AshEnterprise.Integration.LinkedAccount
+msgid "Sync blocked at"
+msgstr ""
+
+#: AshEnterprise.Integration.LinkedAccount
+msgid "Sync blocked reason"
+msgstr ""
+
+#: AshEnterprise.Integration.Calendar.SyncCursor
+msgid "Sync cursor"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Sync requested at"
+msgstr ""
+
+#: AshEnterprise.Integration.Gmail.SyncState
+msgid "Sync state"
+msgstr ""
+
+#: AshEnterprise.Accounts.Team
+msgid "System managed"
+msgstr ""
+
+#: AshEnterprise.Assistant.PinnedApp
+msgctxt "one_of:display"
+msgid "Table"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Table decision"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgid "Tainted"
+msgstr ""
+
+#: AshEnterprise.Flags.Flag
+msgctxt "one_of:state"
+msgid "Targeted"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Task cancelled"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task cancelled"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task claimed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task completed"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task created"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Task decided"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task delegated"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task escalated"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Task expired"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task expired"
+msgstr ""
+
+#: AshEnterprise.Security.AccessGrant
+#: AshEnterprise.Security.AgentStartGrant
+msgctxt "enum:Elixir.AshPlatform.Types.OwnerType"
+msgid "Team"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
+msgctxt "one_of:assignee_type"
+msgid "Team"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TaskCandidate
+msgctxt "one_of:principal_type"
+msgid "Team"
+msgstr ""
+
+#: AshEnterprise.SystemOne.CalibrationSample
+msgid "Tenant"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgctxt "one_of:source"
+msgid "Tenant"
+msgstr ""
+
+#: AshEnterprise.SystemOne.BandTableCertification
+msgid "Tenant scope"
+msgstr ""
+
+#: AshEnterprise.Canonical.EventAttendee
+msgctxt "one_of:response_status"
+msgid "Tentative"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentMessage
+msgid "Text"
+msgstr ""
+
+#: AshEnterprise.SystemOne.LawDetectorOutcome
+msgid "Tier"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Timeout"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Timer cancelled"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Timer fired"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Timer skipped"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Timer unresolved"
+msgstr ""
+
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Timers rescheduled"
+msgstr ""
+
+#: AshEnterprise.Canonical.Task
+msgctxt "one_of:plan"
+msgid "Today"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TimerJob
+msgctxt "one_of:cancel_reason"
+msgid "Token consumed"
+msgstr ""
+
+#: AshEnterprise.SystemOne.GateCallOutcome
+msgid "Tool"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentMessage
+#: AshEnterprise.Execution.Step
+msgctxt "one_of:role"
+msgid "Tool"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "one_of:kind"
+msgid "Tool call"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Tools"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:failure_class"
+msgid "Transient"
+msgstr ""
+
+#: AshEnterprise.Quality.CertificationCandidate
+msgid "Tree commit"
+msgstr ""
+
+#: AshEnterprise.Automation.Incident
+msgctxt "one_of:closed_reason"
+msgid "Triage concluded"
+msgstr ""
+
+#: AshEnterprise.Assistant.Turn
+msgid "Turn"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:after"
+msgid "Unknown"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:before"
+msgid "Unknown"
+msgstr ""
+
+#: AshEnterprise.SystemOne.FilterExecution
+msgid "Unknown count"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:kind"
+msgid "Unknown to known"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperRun
+msgctxt "one_of:read_back_status"
+msgid "Unmeasured"
+msgstr ""
+
+#: AshEnterprise.Quality.CaseResult
+msgctxt "one_of:status"
+msgid "Unmeasured"
+msgstr ""
+
+#: AshEnterprise.Compliance.RuleTrialFlip
+msgctxt "one_of:kind"
+msgid "Unreproducible"
+msgstr ""
+
+#: AshEnterprise.Induction.Verdict
+msgctxt "one_of:verdict"
+msgid "Unsure"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Subscription
+msgctxt "one_of:match_action_type"
+msgid "Update"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:route"
+msgid "Upload"
+msgstr ""
+
+#: AshEnterprise.Integration.Outbound.Endpoint
+msgid "Url"
+msgstr ""
+
+#: AshEnterprise.Security.AccessGrant
+#: AshEnterprise.Security.AgentStartGrant
+msgctxt "enum:Elixir.AshPlatform.Types.OwnerType"
+msgid "User"
+msgstr ""
+
+#: AshEnterprise.Bpmn.HumanTask
+msgctxt "one_of:assignee_type"
+msgid "User"
+msgstr ""
+
+#: AshEnterprise.Bpmn.TaskCandidate
+msgctxt "one_of:principal_type"
+msgid "User"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentMessage
+#: AshEnterprise.Assistant.Turn
+#: AshEnterprise.Execution.Step
+msgctxt "one_of:role"
+msgid "User"
+msgstr ""
+
+#: AshEnterprise.Documents.PaperAnswer
+#: AshEnterprise.Mdm.AttributeAssertion
+#: AshEnterprise.Security.AgentStartGrant
+#: AshEnterprise.Security.TeamRole
+#: AshEnterprise.Security.UserRole
+#: AshEnterprise.SystemOne.Judgment
+msgid "Valid until"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgctxt "one_of:validator_status"
+msgid "Validator failed"
+msgstr ""
+
+#: AshEnterprise.Planning.ModelVersion
+msgid "Validator module"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgid "Validator reason"
+msgstr ""
+
+#: AshEnterprise.Planning.CheckResult
+msgid "Validator status"
+msgstr ""
+
+#: AshEnterprise.Induction.Verdict
+#: AshEnterprise.Quality.CaseResult
+msgid "Verdict"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Viewed"
+msgstr ""
+
+#: AshEnterprise.Signatures.Signer
+msgid "Viewed at"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Token
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:status"
+msgid "Waiting"
+msgstr ""
+
+#: AshEnterprise.Forecast.ForecastReview
+msgid "Window end"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Withdrawn"
+msgstr ""
+
+#: AshEnterprise.Agents.AgentSession
+msgid "Workspace path"
+msgstr ""
+
+#: AshEnterprise.SystemOne.EvidenceAssertion
+msgctxt "one_of:disposition"
+msgid "Wrong scope"
+msgstr ""

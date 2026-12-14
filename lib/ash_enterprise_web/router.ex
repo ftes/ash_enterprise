@@ -316,6 +316,7 @@ defmodule AshEnterpriseWeb.Router do
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/today", DailyLive.Today
+      live "/app/explore", ExploreLive
       live "/app/calendar", DailyLive.Calendar
       live "/app/inbox", DailyLive.Inbox
       live "/app/slack", DailyLive.Slack

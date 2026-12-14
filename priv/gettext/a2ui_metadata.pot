@@ -325,6 +325,10 @@ msgstr ""
 msgid "Archived evidence"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Area"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Ash Enterprise"
 msgstr ""
@@ -1498,6 +1502,10 @@ msgstr ""
 msgid "Expires"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Explore"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Export"
 msgstr ""
@@ -2405,6 +2413,10 @@ msgctxt "one_of:optimality"
 msgid "None"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "None of your roles lets you read records yet."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not applicable"
@@ -2439,6 +2451,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing is set aside"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Nothing to explore"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
@@ -2506,6 +2522,7 @@ msgstr ""
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
 msgstr ""
@@ -4151,6 +4168,10 @@ msgstr ""
 msgid "Twins"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Type"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "URL"
 msgstr ""
@@ -4639,6 +4660,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "team"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "type"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1

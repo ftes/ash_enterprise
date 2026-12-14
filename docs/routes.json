@@ -280,6 +280,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.ExploreLive",
+      "path": "/app/explore",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.ExplorerLive",
       "path": "/app/explorer",
       "verb": "GET"

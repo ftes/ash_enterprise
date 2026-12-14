@@ -274,6 +274,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Execution.Entry,
        AshEnterprise.Execution.HumanInput,
        AshEnterprise.Execution.StartProcess,
+       AshEnterprise.Explore.Type,
        AshEnterprise.Exports.Export,
        AshEnterprise.Forecast.CaseForecast,
        AshEnterprise.Forecast.TrackRecord,
