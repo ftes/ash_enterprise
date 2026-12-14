@@ -25,6 +25,7 @@ defmodule AshEnterprise.ExploreTest do
   alias AshEnterprise.Forecast.ForecastRun
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Security.BreakGlassSession
+  alias AshEnterprise.SystemOne.HumanVerdict
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterprise.Test.Execution.Authority
   alias AshEnterpriseWeb.A2ui.Host
@@ -299,6 +300,18 @@ defmodule AshEnterprise.ExploreTest do
       assert bulk_actions(@credential, ctx.admin) == []
     end
 
+    test "are ticked in the grid the type would have without them", ctx do
+      {messages, _rows} = opened(inspect(HumanTask), ctx.admin)
+      assert %{"bulkSelect" => %{"path" => _, "label" => _}} = grid(messages)
+
+      # All its columns, where the list named the first and wrote the rest under it.
+      names = for column <- Columns.all(HumanTask), do: Atom.to_string(column.name)
+      assert Enum.map(grid(messages)["columns"], & &1["path"]) == names
+
+      {messages, _rows} = opened(@credential, ctx.admin)
+      refute Map.has_key?(grid(messages), "bulkSelect")
+    end
+
     test "authorize each record again: what the reader may not decide is refused, the rest go",
          ctx do
       nurse = Authority.note_keeper!(ctx.admin, :basic)
@@ -326,6 +339,15 @@ defmodule AshEnterprise.ExploreTest do
   end
 
   describe "the page of a type" do
+    test "draws a column whose name ends in a question mark, and takes a question of it", ctx do
+      key = inspect(HumanVerdict)
+      {messages, _rows} = opened(key, ctx.admin)
+      assert "blind?" in Enum.map(grid(messages)["columns"], & &1["path"])
+
+      assert {:ok, _messages} = ask(key, ctx.admin, %{"filters" => %{"blind?" => "true"}})
+      assert {:error, _messages} = ask(key, ctx.admin, %{"filters" => %{"sighted?" => "true"}})
+    end
+
     test "opens for every type an administrator may read, and asks once for its rows", ctx do
       types = Explore.types(ctx.admin.actor)
       assert length(types) > 50
@@ -355,6 +377,10 @@ defmodule AshEnterprise.ExploreTest do
       assert queries(fn -> opened(inspect(Clinician), ctx.admin) end) == one
     end
   end
+
+  # The grid of records on a page as it first opens.
+  defp grid([%{"createSurface" => %{"components" => components}} | _rest]),
+    do: Enum.find(components, &(&1["component"] == "dataGrid"))
 
   defp bulk_actions(key, person),
     do: AshA2ui.ResolvedView.resolve(page(key, person), []).bulk_actions

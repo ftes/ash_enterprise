@@ -130,14 +130,14 @@ defmodule AshEnterpriseWeb.HowDoITest do
       # The team journey takes no step on users; the server reads the tour, not the line.
       assert {:ok, ^socket} =
                Shell.invoke(
-                 {:open_surface, %{"id" => "tour:create_and_rename_a_team"}, nil},
+                 {:action, "tour", %{"guide" => "create_and_rename_a_team"}},
                  context,
                  socket
                )
 
       assert {:ok, %{private: %{live_temp: %{push_events: [["a2ui:tour", _payload]]}}}} =
                Shell.invoke(
-                 {:open_surface, %{"id" => "tour:revoke_a_leavers_access"}, nil},
+                 {:action, "tour", %{"guide" => "revoke_a_leavers_access"}},
                  context,
                  socket
                )

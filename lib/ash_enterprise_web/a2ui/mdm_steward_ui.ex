@@ -53,6 +53,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     context :candidate do
       resource AshEnterprise.Mdm.MatchCandidate
+      record_name :staged_label
       picker false
     end
 
@@ -95,6 +96,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     component :detail, :pair do
       context :candidate
+      no_record_text "Choose a candidate to see the pair here."
 
       fields [
         :staged_name,
@@ -109,11 +111,13 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     component :detail, :evidence do
       context :candidate
+      no_record_text "Choose a candidate to see why it matched."
       fields [:explanation_text, :golden_label, :staged_batch_label, :review_stage]
     end
 
     component :detail, :second_opinion do
       context :candidate
+      no_record_text "Choose a candidate to see the model's second opinion."
       fields [:second_opinion_text]
     end
 

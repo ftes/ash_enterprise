@@ -17,6 +17,8 @@ defmodule AshEnterprise.Explore.Page do
   and goes through its own action, under that action's policies (`AshA2ui.Bulk`): one they
   may not act on is refused and counted, and the rest go through.
 
+  The rows are ticked in the grid itself, so a type with bulk actions is drawn as any other.
+
   GAP: a composed surface has no bulk actions (lukegalea/ash_a2ui#179), so they are put on
   the resolved surface here, and checked by the library's own verifiers again.
   """
@@ -69,10 +71,8 @@ defmodule AshEnterprise.Explore.Page do
     columns = Columns.for_reader(resource, actor)
     title = Label.resource_name(resource)
 
-    {names, _actions} = bulk = bulk(resource, actor)
-
     {:ok, surface} =
-      Dynamic.resolve(spec(type, columns, title, actor, names, opts),
+      Dynamic.resolve(spec(type, columns, title, actor, opts),
         allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
         sources: %{"provenance" => ReceiptSource},
         surface_id: "explore",
@@ -80,19 +80,23 @@ defmodule AshEnterprise.Explore.Page do
         imported?: true
       )
 
-    %{resource: resource, title: title, surface: with_bulk(surface.dsl_state, bulk)}
+    %{
+      resource: resource,
+      title: title,
+      surface: with_bulk(surface.dsl_state, bulk(resource, actor))
+    }
   end
 
-  defp spec(%{resource: resource}, columns, title, actor, bulk, opts) do
+  defp spec(%{resource: resource}, columns, title, actor, opts) do
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
 
     %{
       "resource" => "type",
       "title" => title,
-      "components" => [resource |> table(names) |> laid_out(names, bulk) | receipt(receipts)],
+      "components" => [table(resource, names) | receipt(receipts)],
       "queries" => [columns |> query(opts[:asked] || []) |> held_to(opts[:only])],
-      "fields" => fields(resource, columns, receipts, actor, bulk),
+      "fields" => fields(resource, columns, receipts, actor),
       "contexts" => if(receipts == [], do: [], else: [receipt_context()])
     }
   end
@@ -105,14 +109,6 @@ defmodule AshEnterprise.Explore.Page do
       "query" => "records",
       "footer_link" => %{"href" => @path, "label" => @every_type}
     }
-  end
-
-  # The library's grid draws no row to select, so rows that can be selected are laid out.
-  defp laid_out(table, _names, []), do: table
-
-  defp laid_out(table, [title | rest], _bulk) do
-    layout = %{"title" => Atom.to_string(title), "meta" => strings(rest), "columns" => 2}
-    Map.put(table, "row_layout", layout)
   end
 
   # One preset that is always on and draws no picker: nothing an address holds undoes it.
@@ -154,7 +150,7 @@ defmodule AshEnterprise.Explore.Page do
 
   # The first column opens the record on its own page, when the type has one that is open to
   # the reader; the link is authorized again where it leads (`/app/r`).
-  defp fields(resource, [first | rest], receipts, actor, bulk) do
+  defp fields(resource, [first | rest], receipts, actor) do
     link =
       case Surfaces.record_surface(resource) do
         nil -> %{}
@@ -162,19 +158,17 @@ defmodule AshEnterprise.Explore.Page do
       end
 
     for {column, extra} <- [{first, link} | Enum.map(rest, &{&1, %{}})],
-        extra = Map.merge(extra, shown(column, column.name in receipts, bulk)),
+        extra = Map.merge(extra, shown(column, column.name in receipts)),
         extra != %{},
         do: Map.put(extra, "name", Atom.to_string(column.name))
   end
 
-  defp shown(column, receipt?, bulk) do
+  defp shown(column, receipt?) do
     label = Columns.label(column.name)
 
     %{}
     |> then(&if label != Label.humanize(column.name), do: Map.put(&1, "label", label), else: &1)
     |> then(&if receipt?, do: Map.put(&1, "receipt", true), else: &1)
-    # The grid writes a date for people; a laid-out row is told to.
-    |> then(&if bulk != [] and column.kind == :date, do: Map.put(&1, "format", "date"), else: &1)
   end
 
   defp link(page), do: %{"link" => %{"surface" => Atom.to_string(page.key), "path" => ["id"]}}
@@ -213,8 +207,11 @@ defmodule AshEnterprise.Explore.Page do
       dsl_state
       |> Extension.get_entities([:a2ui])
       |> Enum.map(fn
-        %Component{name: :table} = table -> %{table | bulk_actions: names}
-        entity -> entity
+        %Component{name: :table} = table ->
+          %{table | bulk_actions: names, bulk_selection: :grid}
+
+        entity ->
+          entity
       end)
 
     dsl_state

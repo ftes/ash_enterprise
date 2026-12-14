@@ -23,6 +23,13 @@ defmodule AshEnterpriseWeb.Shell do
 
   The lists are read when the shell first opens on a page, not on mount.
 
+  ## Finding a record
+
+  The launcher also looks the typed text up as a reference (a licence number, a person's
+  email, a run id) in what `searchable/1` lists, reading as `search_opts/1` says: as the
+  person, in their organization. Nothing they may not read is listed or mentioned. Choosing
+  a record opens its deep link, which authorizes it again.
+
   ## How do I…
 
   On a surface, the palette leads with a "How do I…" group: the guides whose
@@ -41,6 +48,7 @@ defmodule AshEnterpriseWeb.Shell do
   | a command that names a surface (`/calendar`, `/approvals`) | that surface's page |
   | `/help` | the launcher page, which lists everything |
   | any other command, or a command with words after it (`/approve 2`, `/calendar week`) | the agent, as a prompt |
+  | a "Show me" line of the "How do I…" group | its guide's tour of the open surface (`AshEnterpriseWeb.Tour`) |
   | a typed line | the agent at `/app/agent`, as a prompt |
 
   A prompt travels as an `AshEnterpriseWeb.AssistantHandoff` token: the
@@ -50,11 +58,6 @@ defmodule AshEnterpriseWeb.Shell do
   """
 
   @behaviour AshA2ui.Shell.Host
-
-  # The id of a "Show me" line: the guide whose tour of the open surface it plays.
-  # GAP: a shell entry that runs a host action, not a surface (lukegalea/ash_a2ui#166);
-  # until then the action rides in the id and `invoke/3` answers it before the lookup.
-  @tour_prefix "tour:"
 
   use AshEnterpriseWeb, :verified_routes
 
@@ -120,8 +123,11 @@ defmodule AshEnterpriseWeb.Shell do
         shown =
           for %{surface: entry, title: title, goal: goal} <- offers,
               {:ok, _tour} <- [Guides.tour(entry.journey, surface, locale, actor)] do
+            guide = Atom.to_string(elem(entry.journey, 1))
+
             %{
-              "id" => @tour_prefix <> Atom.to_string(elem(entry.journey, 1)),
+              "id" => "show_" <> guide,
+              "action" => %{"name" => "tour", "params" => %{"guide" => guide}},
               "title" => gettext("Show me: %{title}", title: title),
               "description" => goal,
               "group" => Surfaces.translate(groups[entry.group])
@@ -164,14 +170,22 @@ defmodule AshEnterpriseWeb.Shell do
   def searchable(%{actor: actor} = context) when not is_struct(context),
     do: searchable(actor)
 
-  def searchable(actor), do: Surfaces.Search.entries(actor)
+  def searchable(actor) do
+    for %{surface: surface} = entry <- Surfaces.Search.entries(actor),
+        do: Map.put(entry, :title, Surfaces.translate(surface.label))
+  end
+
+  @doc "As whom the launcher looks records up: the person, in their organization."
+  @impl true
+  def search_opts(nil), do: nil
+
+  def search_opts(%{actor: actor} = context) when not is_struct(context),
+    do: search_opts(actor)
+
+  def search_opts(actor), do: [actor: actor, tenant: ActorContext.tenant(actor)]
 
   @impl true
-  def invoke(
-        {:open_surface, %{"id" => @tour_prefix <> id}, _target},
-        %{actor: actor, surface: surface},
-        socket
-      )
+  def invoke({:action, "tour", %{"guide" => id}}, %{actor: actor, surface: surface}, socket)
       when surface != nil,
       do: {:ok, Tour.play(socket, id, surface, actor)}
 

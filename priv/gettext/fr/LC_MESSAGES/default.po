@@ -749,7 +749,6 @@ msgid "Builders"
 msgstr "Constructeurs"
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:397
-#: lib/ash_enterprise_web/shell_component.ex:144
 #, elixir-autogen, elixir-format
 msgid "Could not search %{surfaces}. Try again, or open it and search there."
 msgstr "Impossible de rechercher dans %{surfaces}. Réessayez ou ouvrez-le pour y effectuer une recherche."
@@ -775,7 +774,6 @@ msgid "Operators"
 msgstr "Opérateurs"
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:364
-#: lib/ash_enterprise_web/shell_component.ex:154
 #, elixir-autogen, elixir-format
 msgid "Records"
 msgstr "Enregistrements"
@@ -791,7 +789,6 @@ msgid "Show the apps for"
 msgstr "Afficher les applications pour"
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:375
-#: lib/ash_enterprise_web/shell_component.ex:131
 #, elixir-autogen, elixir-format
 msgid "matched on %{field}"
 msgstr "correspondance sur %{field}"
@@ -1784,7 +1781,7 @@ msgid "or"
 msgstr "ou"
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:484
-#: lib/ash_enterprise_web/shell.ex:131
+#: lib/ash_enterprise_web/shell.ex:137
 #, elixir-autogen, elixir-format
 msgid "How do I…"
 msgstr "Comment faire…"
@@ -1804,7 +1801,7 @@ msgstr "Les réponses du modèle qu’une certification de version laisse à l�
 msgid "Show me"
 msgstr "Montrez-moi"
 
-#: lib/ash_enterprise_web/shell.ex:125
+#: lib/ash_enterprise_web/shell.ex:131
 #, elixir-autogen, elixir-format
 msgid "Show me: %{title}"
 msgstr "Montrez-moi : %{title}"
@@ -2600,12 +2597,6 @@ msgstr "mer."
 #, elixir-autogen, elixir-format
 msgid "Enter on a licence number, a person's email or a run id opens that record, here and in ctrl k."
 msgstr "Appuyer sur Entrée sur un numéro de licence, le courriel d’une personne ou un identifiant d’exécution ouvre cet enregistrement, ici et dans ctrl k."
-
-# review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/shell_component.ex:117
-#, elixir-autogen, elixir-format
-msgid "Records could not be searched. Try again."
-msgstr "Impossible de chercher dans les enregistrements. Réessayez."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise/surfaces/layers.ex:94

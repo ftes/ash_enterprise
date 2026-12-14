@@ -61,6 +61,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
 
     component :detail, :proposal_detail do
       context :proposal
+      no_record_text "Choose a proposal to see it here."
 
       fields [
         :golden_resource,

@@ -79,7 +79,7 @@ defmodule AshEnterprise.Explore.Columns do
           not attribute.primary_key?,
           kind = kind(attribute),
           attribute.name != :created_on,
-          nameable?(attribute.name) and not machine?(attribute.name),
+          not machine?(attribute.name),
           do: %{name: attribute.name, kind: kind}
 
     named = name(attributes)
@@ -125,9 +125,6 @@ defmodule AshEnterprise.Explore.Columns do
   defp rank(%{kind: :text}), do: 3
   defp rank(%{kind: :number}), do: 4
   defp rank(%{kind: :flag}), do: 5
-
-  # GAP: a spec cannot name a field that ends in "?" (lukegalea/ash_a2ui#298): left out.
-  defp nameable?(name), do: not String.ends_with?(Atom.to_string(name), "?")
 
   defp machine?(name),
     do:

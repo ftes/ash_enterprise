@@ -104,6 +104,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     component :detail, :candidate_detail do
       context :candidate
+      no_record_text "Choose a candidate plan to see it here."
 
       fields [
         :index,
@@ -121,6 +122,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     component :detail, :run_detail do
       context :run
+      no_record_text "Choose a run to see it here."
 
       fields [
         :standing,

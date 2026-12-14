@@ -35,6 +35,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     context :request do
       resource AshEnterprise.Signatures.Signer
+      record_name :policies_label
       picker false
     end
 
@@ -55,6 +56,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     component :detail, :request_detail do
       context :request
+      no_record_text "Choose a request to see it here."
 
       fields [
         :policies_label,

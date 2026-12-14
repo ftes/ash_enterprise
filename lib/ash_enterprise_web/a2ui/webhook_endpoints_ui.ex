@@ -24,6 +24,7 @@ defmodule AshEnterpriseWeb.A2ui.WebhookEndpointsUI do
 
     context :endpoint do
       resource AshEnterprise.Integration.Outbound.Endpoint
+      record_name :url
       picker false
     end
 
@@ -55,6 +56,7 @@ defmodule AshEnterpriseWeb.A2ui.WebhookEndpointsUI do
 
     component :detail, :endpoint_detail do
       context :endpoint
+      no_record_text "Choose an endpoint to see it here."
 
       fields [
         :url,

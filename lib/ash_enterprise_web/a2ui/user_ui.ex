@@ -106,6 +106,7 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
 
     component :detail, :user_detail do
       context :user
+      no_record_text "Choose a user to see them here."
       fields [:email, :lifecycle_status, :created_on, :manager, :reports]
     end
 

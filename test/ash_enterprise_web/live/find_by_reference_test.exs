@@ -1,6 +1,6 @@
 defmodule AshEnterpriseWeb.FindByReferenceTest do
   @moduledoc """
-  ctrl+k finds a record by its reference (`AshEnterpriseWeb.ShellComponent`), as the person
+  ctrl+k finds a record by its reference (`AshEnterpriseWeb.Shell`), as the person
   typing: what they may not read is neither listed nor mentioned, a column they may not see
   is not looked in, and a lookup costs at most one read for each surface that declares a
   reference the text can be. SYNTHETIC data only.
@@ -20,6 +20,7 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Security.UserRole
   alias AshEnterprise.Surfaces.Search
+  alias AshEnterpriseWeb.A2ui.CredentialUI
 
   @shell "#a2ui-shell"
   @header "#a2ui-shell-records"
@@ -45,6 +46,43 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     |> Ash.Query.filter(user_id == ^user.id and role.name == "Credential numbers")
     |> Ash.read!(authorize?: false, tenant: tenant)
     |> Enum.each(&Ash.destroy!(&1, authorize?: false, tenant: tenant))
+  end
+
+  # What the card of the chosen licence calls it, to the coordinator.
+  defp said_name(ctx) do
+    opts = [
+      actor: actor(ctx.coordinator, ctx.tenant),
+      tenant: ctx.tenant,
+      catalog: :admin_v1
+    ]
+
+    state =
+      AshA2ui.Info.context_state_for(CredentialUI, %{"credential" => ctx.credential.id}, opts)
+
+    messages = AshA2ui.Info.build_surface(CredentialUI, opts ++ [context_state: state])
+
+    Enum.find_value(
+      messages,
+      &get_in(&1, ["createSurface", "dataModel", "detail", "credential", "_record_name"])
+    )
+  end
+
+  # `count` licences of one number.
+  defp copies!(ctx, count) do
+    for _copy <- 1..count do
+      Ash.Seed.seed!(
+        AshEnterprise.Credentialing.Credential,
+        %{
+          kind: :licence,
+          number: "SYN-SAME",
+          clinician_id: ctx.credential.clinician_id,
+          organization_id: ctx.tenant,
+          owner_id: ctx.admin.user.id,
+          owning_business_unit_id: ctx.admin.user.owning_business_unit_id
+        },
+        tenant: ctx.tenant
+      )
+    end
   end
 
   defp open_launcher!(user, opts \\ []) do
@@ -151,10 +189,23 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
       refute has_element?(view, @header)
     end
 
+    test "lists five records of a surface at most, and says that there are more", ctx do
+      copies!(ctx, 7)
+      view = ctx.coordinator |> open_launcher!() |> find("SYN-SAME")
+
+      for n <- 0..4, do: assert(has_element?(view, "#a2ui-shell-item-#{n}", "Credentials"))
+      refute has_element?(view, "#a2ui-shell-item-5")
+      assert has_element?(view, "#a2ui-shell-status", "There are more records.")
+    end
+
     test "reads in French", ctx do
       view = ctx.coordinator |> open_launcher!(locale: "fr") |> find(ctx.credential.number)
       assert has_element?(view, @header, "Enregistrements")
       assert has_element?(view, "#a2ui-shell-item-0", "correspondance sur Numéro")
+
+      assert has_element?(view, @shell, "Ouvrir une surface")
+      find(view, "NO-SUCH-LICENCE")
+      assert has_element?(view, "#a2ui-shell-empty", "Aucune surface ne correspond.")
     end
   end
 
@@ -167,6 +218,8 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
         find(view, text)
         refute has_element?(view, @header)
         assert has_element?(view, "#a2ui-shell-empty")
+        assert has_element?(view, "#a2ui-shell-status", "No record found.")
+        refute has_element?(view, "#a2ui-shell-failed")
       end
 
       assert Search.find(ctx.credential.number, other.actor) == %{hits: [], failed: []}
@@ -189,6 +242,13 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
       view = ctx.coordinator |> open_launcher!() |> find(ctx.credential.number)
       refute has_element?(view, @header)
       assert has_element?(view, "#a2ui-shell-empty")
+    end
+
+    test "a chosen licence is said by its number only to whoever may see it", ctx do
+      assert said_name(ctx) == ctx.credential.number
+
+      hide_numbers!(ctx.coordinator, ctx.tenant)
+      assert said_name(ctx) == ""
     end
 
     test "a person is found by their email by whoever may read them", ctx do
@@ -220,20 +280,7 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
   test "each surface gives at most as many records as asked for", ctx do
     actor = ctx.admin.actor
 
-    for _copy <- 1..3 do
-      Ash.Seed.seed!(
-        AshEnterprise.Credentialing.Credential,
-        %{
-          kind: :licence,
-          number: "SYN-SAME",
-          clinician_id: ctx.credential.clinician_id,
-          organization_id: ctx.tenant,
-          owner_id: ctx.admin.user.id,
-          owning_business_unit_id: ctx.admin.user.owning_business_unit_id
-        },
-        tenant: ctx.tenant
-      )
-    end
+    copies!(ctx, 3)
 
     assert %{hits: [_, _], failed: []} = Search.find("SYN-SAME", actor, limit: 2)
   end

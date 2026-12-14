@@ -68,6 +68,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
 
     component :detail, :person_detail do
       context(:person)
+      no_record_text("Choose a person to see them here.")
       fields([:name, :email, :absorbed_by])
     end
 

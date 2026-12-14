@@ -56,6 +56,7 @@ defmodule AshEnterpriseWeb.A2ui.AuditUI do
 
     component :detail, :entry_detail do
       context :entry
+      no_record_text "Choose an entry to see it here."
 
       fields [
         :occurred_at,

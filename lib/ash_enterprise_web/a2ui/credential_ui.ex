@@ -34,6 +34,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
 
     context :credential do
       resource AshEnterprise.Credentialing.Credential
+      record_name :number
       picker false
     end
 
@@ -67,6 +68,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
 
     component :detail, :credential_detail do
       context :credential
+      no_record_text "Choose a credential to see it here."
 
       fields [
         :number,

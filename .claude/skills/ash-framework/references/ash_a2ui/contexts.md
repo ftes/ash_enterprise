@@ -185,11 +185,26 @@ with `?ctx[<context>]=<id>`), its `:detail` cards and its related tables:
 - `hide_label true` on a `field` draws its value on cards and in the record
   panel without its label (admin catalog 3.68): for a lone value under a heading
   that names it. The label stays its name for a screen reader, so still give it
-  a good one. Headings of tables, inputs and the basic catalog keep it.
+  a good one. Headings of tables, inputs and the basic catalog keep it. A matrix
+  with something beside its cells leaves out that of its `row_field` (3.83).
 - A value the record does not state shows the field's `empty_text`
   ("Not stated") instead of a blank; a row that only makes sense when set
   ("Cancelled by") is listed in the card's `hide_empty` and left out while
   empty. Both are admin catalog only.
+- A card beside a list has no record until a row is chosen, and then draws
+  every label with a dash. `no_record_text "Choose a visit to see it here."`
+  (or `:default`, "Nothing is chosen.") keeps its heading with that one line
+  in place of the fields (admin catalog 3.85). The card opens when a record is
+  chosen, says its name to a screen reader and leaves the focus on the button
+  that chose. A record whose fields are empty draws them as ever.
+- The name is the context's `record_name`, a public attribute, calculation or
+  aggregate read as the viewer with the chosen record only, else its
+  `option_label`. Give a context without an `option_label` a `record_name`: an
+  id is never said, so without either the card says "What is chosen is shown.".
+  A calculation is hidden by its own field policy, not by those of the fields
+  that it is made of. Give every card of the record its `no_record_text`: the
+  choice is said once, by the first card in view.
+  Do not hide the card with CSS or a `visible` calculation for this.
 - **Hidden fields.** A field the actor's field policies forbid arrives as
   the masked text ("Hidden", translated) and the record's reason at the
   reserved `_masked/<field>` key (`AshA2ui.Masked`) — never as `null`,
@@ -251,6 +266,10 @@ end
   `cut?: true` and its `bounds`.
 - `mark` is `:admitted` (settled), `:proposed` (waiting for a decision) or
   `:unknown`. A step without one is malformed and is drawn as a failure.
+- Where the sources of a step disagree, give it all that they say:
+  `value: {:claims, [%{value:, source:, at:} | :withheld]}`. The step is then
+  `:conflicting`, and the receipt picks none. The list is the one of a field's
+  `claims` (`AshA2ui.Claims`).
 - Put the component in a `layout` column and it is a pane there; leave it out
   and the admin catalog opens it as a drawer on the right. The basic catalog
   writes the steps as nested lists.

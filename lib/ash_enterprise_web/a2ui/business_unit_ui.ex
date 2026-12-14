@@ -86,6 +86,7 @@ defmodule AshEnterpriseWeb.A2ui.BusinessUnitUI do
 
     component :detail, :business_unit_detail do
       context :business_unit
+      no_record_text "Choose a business unit to see it here."
       fields [:name, :division_name, :cost_center, :parent, :children, :is_disabled]
     end
 

@@ -45,6 +45,7 @@ defmodule AshEnterpriseWeb.A2ui.LineageUI do
 
     context :run do
       resource AshEnterprise.Lineage.Run
+      record_name :label
       picker false
     end
 
@@ -109,6 +110,7 @@ defmodule AshEnterpriseWeb.A2ui.LineageUI do
 
     component :detail, :run_detail do
       context :run
+      no_record_text "Choose a run to see it here."
 
       fields [
         :label,

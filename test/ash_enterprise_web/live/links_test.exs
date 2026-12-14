@@ -113,6 +113,19 @@ defmodule AshEnterpriseWeb.LinksTest do
   end
 
   describe "links on the surfaces" do
+    # A case-insensitive string was drawn as `#Ash.CiString<...>` on a record opened by its
+    # address, and as text when the same person was picked from the list.
+    test "an account opened by its link shows the email as text", %{conn: conn, ctx: ctx} do
+      path = redirected_to(get(conn, "/app/r/users/#{ctx.user.id}"))
+      assert path == ctx_path("/app/users", "user", ctx.user.id)
+
+      {:ok, view, _html} = live(sign_in(build_conn(), ctx.user), path)
+      messages = pushed(view)
+
+      assert data_model(messages)["detail"]["user"]["email"] == to_string(ctx.user.email)
+      refute JSON.encode!(messages) =~ "CiString"
+    end
+
     test "a person's detail carries related tables whose rows link out", %{conn: conn, ctx: ctx} do
       event = event!(ctx, "Synthetic planning", 30, 30, organizer: {"ada@example.test", "Ada"})
       thread = conversation!(ctx, "gmail", "Quarterly review", "Thursday works.")

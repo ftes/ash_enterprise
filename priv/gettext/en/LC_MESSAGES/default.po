@@ -749,7 +749,6 @@ msgid "Builders"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:397
-#: lib/ash_enterprise_web/shell_component.ex:144
 #, elixir-autogen, elixir-format
 msgid "Could not search %{surfaces}. Try again, or open it and search there."
 msgstr ""
@@ -775,7 +774,6 @@ msgid "Operators"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:364
-#: lib/ash_enterprise_web/shell_component.ex:154
 #, elixir-autogen, elixir-format
 msgid "Records"
 msgstr ""
@@ -791,7 +789,6 @@ msgid "Show the apps for"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:375
-#: lib/ash_enterprise_web/shell_component.ex:131
 #, elixir-autogen, elixir-format
 msgid "matched on %{field}"
 msgstr ""
@@ -1784,7 +1781,7 @@ msgid "or"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:484
-#: lib/ash_enterprise_web/shell.ex:131
+#: lib/ash_enterprise_web/shell.ex:137
 #, elixir-autogen, elixir-format
 msgid "How do I…"
 msgstr ""
@@ -1804,7 +1801,7 @@ msgstr ""
 msgid "Show me"
 msgstr ""
 
-#: lib/ash_enterprise_web/shell.ex:125
+#: lib/ash_enterprise_web/shell.ex:131
 #, elixir-autogen, elixir-format
 msgid "Show me: %{title}"
 msgstr ""
@@ -2486,11 +2483,6 @@ msgstr ""
 #: lib/ash_enterprise_web/live/launcher_live.ex:327
 #, elixir-autogen, elixir-format
 msgid "Enter on a licence number, a person's email or a run id opens that record, here and in ctrl k."
-msgstr ""
-
-#: lib/ash_enterprise_web/shell_component.ex:117
-#, elixir-autogen, elixir-format
-msgid "Records could not be searched. Try again."
 msgstr ""
 
 #: lib/ash_enterprise/surfaces/layers.ex:94

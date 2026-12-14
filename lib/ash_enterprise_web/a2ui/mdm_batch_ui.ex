@@ -73,6 +73,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmBatchUI do
 
     component :detail, :batch_detail do
       context(:batch)
+      no_record_text("Choose a batch to see it here.")
       fields([:source_slug, :status, :opened, :counts_summary, :failure_reason, :mapping])
     end
 

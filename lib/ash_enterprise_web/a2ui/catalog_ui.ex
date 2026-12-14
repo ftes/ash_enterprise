@@ -38,6 +38,7 @@ defmodule AshEnterpriseWeb.A2ui.CatalogUI do
 
     component :detail, :catalog_detail do
       context :catalog
+      no_record_text "Choose a catalog to see it here."
       fields [:name, :oscal_uuid, :description]
     end
 

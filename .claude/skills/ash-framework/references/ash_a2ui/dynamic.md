@@ -71,6 +71,10 @@ end
 - Link surface keys stay strings (never atoms); names in specs become
   atoms only after the identifier-format and size checks, and resources
   only ever come from the allowlist.
+- A field or an action whose name ends in `?` is named as it is (`"blind?"`),
+  in `fields`, `filters`, `sortable`, conditions and the rest. The name is
+  looked up, never made; a component, a query, a preset or a context cannot
+  be called so.
 - Validation runs the **same verifier modules** the DSL compiles with, over
   a synthetic DSL state — same checks, same messages. Every verifier runs,
   so the error list covers multiple mistakes at once.

@@ -42,6 +42,8 @@ for (const {locale, approve, waited} of [
       await task.getByText("Steward decision").first().evaluate((cell) => {
         cell.textContent = "Credential.activate_credential_for_everyone"
       })
+      // A row is measured again before the next frame is drawn, so wait until one was.
+      await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))))
       expect(await width(), "a long word widens the page").toBeLessThanOrEqual(PHONE.width)
     })
   })

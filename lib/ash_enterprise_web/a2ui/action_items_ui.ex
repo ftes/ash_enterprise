@@ -96,6 +96,7 @@ defmodule AshEnterpriseWeb.A2ui.ActionItemsUI do
 
     component :detail, :item_detail do
       context :item
+      no_record_text "Choose an action item to see it here."
 
       fields [
         :label,

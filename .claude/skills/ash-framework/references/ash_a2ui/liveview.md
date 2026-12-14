@@ -27,6 +27,12 @@ That is the entire LiveView. `use` options:
   answered and refreshed with the main one:
   `surfaces: [order_summary: [ui: MyApp.UI.OrderSummaryUI, context: &summary_context/2]]`
   (see "JS hook wiring" below for the containers).
+- `:read_errors` (optional, default `:raise`) — `:show` lets one table whose
+  read fails say so while the rest of the page stays. A refusal and an
+  invalid request still fail the page. A transport of your own passes it to
+  `build_surface/2`, `build_data_model/2` and `handle/3` alike, and must not
+  read `/records == []` as "there are none" without `/_read_failed`
+  (`AshA2ui.ReadErrors`).
 - `:pubsub` (optional) — enables live refresh:
   `pubsub: [module: MyApp.PubSub, topics: ["tickets:created", ...]]`.
   Topics are explicit configuration — list the topics your resource's

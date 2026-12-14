@@ -28,6 +28,7 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
     # The brief opens in detail: its events and its approval, as links.
     context :brief do
       resource AshEnterprise.Agents.MorningBrief
+      record_name :headline
       picker false
     end
 
@@ -52,6 +53,7 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
 
     component :detail, :brief_detail do
       context :brief
+      no_record_text "Choose a brief to see it here."
       fields [:headline, :status, :summary, :brief_events, :approval, :process_stage]
     end
 
@@ -180,6 +182,7 @@ defmodule AshEnterpriseWeb.A2ui.CalendarUI do
 
     context :event do
       resource AshEnterprise.Canonical.CalendarEvent
+      record_name :title
       picker false
     end
 
@@ -232,6 +235,7 @@ defmodule AshEnterpriseWeb.A2ui.CalendarUI do
 
     component :detail, :event_detail do
       context :event
+      no_record_text "Choose an event to see it here."
       fields [:title, :status, :when, :location, :organizer_label, :attendee_count]
     end
 
@@ -300,6 +304,7 @@ defmodule AshEnterpriseWeb.A2ui.PeopleUI do
     # View button. Either fills the detail beside the directory.
     context :person do
       resource AshEnterprise.Canonical.Person
+      record_name :label
       label "Open a person"
       option_label :name
       # Addresses are sealed (Person, "Erasure"): the database searches and
@@ -345,6 +350,7 @@ defmodule AshEnterpriseWeb.A2ui.PeopleUI do
 
     component :detail, :person_detail do
       context :person
+      no_record_text "Choose a person to see them here."
 
       fields [
         :label,
@@ -492,6 +498,7 @@ defmodule AshEnterpriseWeb.A2ui.InboxUI do
 
     context :thread do
       resource AshEnterprise.Canonical.Conversation
+      record_name :subject
       picker false
     end
 
@@ -525,6 +532,7 @@ defmodule AshEnterpriseWeb.A2ui.InboxUI do
 
     component :detail, :thread_detail do
       context :thread
+      no_record_text "Choose a thread to see it here."
       fields [:subject, :last_activity, :message_count, :people]
     end
 
@@ -596,6 +604,7 @@ defmodule AshEnterpriseWeb.A2ui.SlackUI do
 
     context :conversation do
       resource AshEnterprise.Canonical.Conversation
+      record_name :subject
       picker false
     end
 
@@ -630,6 +639,7 @@ defmodule AshEnterpriseWeb.A2ui.SlackUI do
 
     component :detail, :conversation_detail do
       context :conversation
+      no_record_text "Choose a conversation to see it here."
       fields [:subject, :kind_label, :last_activity, :message_count, :people]
     end
 
@@ -720,6 +730,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     context :task do
       resource AshEnterprise.Bpmn.HumanTask
+      record_name :subject_label
       picker false
     end
 
@@ -784,6 +795,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     component :detail, :task_detail do
       context :task
+      no_record_text "Choose a task to see it here."
 
       fields [
         :subject_label,

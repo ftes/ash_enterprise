@@ -18,7 +18,7 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   search/sort/filter/pagination.
 - `ash_a2ui:relationships` — `belongs_to` form selects (inference,
   `option_*` defaults, `/options/<field>`) and `source` table columns.
-- `ash_a2ui:layout` — `layout` work surfaces (two or three columns of existing components side by side), `group` form sections (labeled N-column grids),
+- `ash_a2ui:layout` — `layout` work surfaces (two or three columns of existing components side by side), `page_flow` (a page that scrolls, or one that fits its window), `pinned_acts` (the acts of a page that stay in view), `group` form sections (labeled N-column grids),
   `step` wizard pages on forms (Back/Next with server-side per-step
   validation, optional review step), `flow_progress` (a page's place in
   a flow of several pages), `row_layout` card-style table rows
@@ -26,7 +26,8 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   suggestion or not known, `AshA2ui.Mark`) or `evidence` (what decides that,
   `AshA2ui.Evidence`), `assurance` and `disagreement` (how far it was tested
   and how far its sources disagree, `AshA2ui.Gauge`), `meter` (a number
-  against its limit, `AshA2ui.Meter`), `display :board` boards (lanes
+  against its limit, `AshA2ui.Meter`), `claims` (what each source says of a
+  value they disagree about, `AshA2ui.Claims`), `display :board` boards (lanes
   over an attribute's values, optionally split into swimlanes), and
   `display :calendar` calendars (a month/week/day window over a queried
   table), `display :timeline` timelines (a table in time order, each row

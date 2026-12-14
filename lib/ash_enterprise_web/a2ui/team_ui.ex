@@ -65,6 +65,7 @@ defmodule AshEnterpriseWeb.A2ui.TeamUI do
 
     component :detail, :team_detail do
       context :team
+      no_record_text "Choose a team to see it here."
       fields [:name, :team_type, :description, :administrator, :members]
     end
 

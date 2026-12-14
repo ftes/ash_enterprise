@@ -293,6 +293,10 @@ msgctxt "one_of:model_digest_kind"
 msgid "Behavioural"
 msgstr ""
 
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Blind?"
+msgstr ""
+
 #: AshEnterprise.Execution.Run
 msgid "Blocked on"
 msgstr ""
@@ -2163,7 +2167,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateProposal
-#: AshEnterprise.SystemOne.HumanVerdict
 #: AshEnterprise.SystemOne.InductionRefutation
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal

@@ -355,6 +355,11 @@ msgid "Behavioural"
 msgstr "Comportemental"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.SystemOne.HumanVerdict
+msgid "Blind?"
+msgstr "À l’aveugle ?"
+
+# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Run
 msgid "Blocked on"
 msgstr "Bloqué par"
@@ -2562,7 +2567,6 @@ msgstr "Version du modèle"
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateProposal
-#: AshEnterprise.SystemOne.HumanVerdict
 #: AshEnterprise.SystemOne.InductionRefutation
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
