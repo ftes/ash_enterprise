@@ -10,7 +10,9 @@ defmodule AshEnterprise.Audit.LockOrderTest do
 
   use ExUnit.Case, async: true
 
+  alias AshEnterprise.Audit.Changes.AuditLockBeforeCreate
   alias AshEnterprise.Planning.Candidate
+  alias AshEnterprise.Platform.Changes.StampCorrelation
 
   # `LockOrder` is the one place. The other two claim rows with `SKIP LOCKED`, which never
   # waits for a row, and no audited write touches those tables: the outbox the legacy
@@ -54,6 +56,32 @@ defmodule AshEnterprise.Audit.LockOrderTest do
     first = Enum.find_index(changes, &(&1 == AshEnterprise.Audit.Changes.AuditLockFirst))
     apply = Enum.find_index(changes, &(&1 == AshPlanning.Changes.ApplyCandidate))
     assert first < apply
+  end
+
+  test "every audited create takes the event's lock before its row" do
+    creates =
+      for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
+          resource <- Ash.Domain.Info.resources(domain),
+          %{type: :create, manual: {AshEvents.CreateActionWrapper, _}} = action <-
+            Ash.Resource.Info.actions(resource),
+          do: {resource, action.name}
+
+    assert {AshEnterprise.Security.RolePrivilege, :create} in creates
+
+    out_of_order =
+      for {resource, name} <- creates,
+          hooks =
+            for(
+              %{change: {module, _opts}, on: on} <- Ash.Resource.Info.changes(resource),
+              :create in on,
+              module in [StampCorrelation, AuditLockBeforeCreate],
+              do: module
+            ),
+          # The stamp gives the lock its key, so it comes first.
+          hooks != [StampCorrelation, AuditLockBeforeCreate],
+          do: {resource, name}
+
+    assert out_of_order == []
   end
 
   defp locks_rows?(source) do

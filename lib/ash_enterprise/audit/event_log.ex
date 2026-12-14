@@ -156,6 +156,10 @@ defmodule AshEnterprise.Audit.EventLog do
     * A package that opens a transaction of its own and locks a row in it is given
       `AshEnterprise.Audit.LockOrder.audit_lock!/1` to call first (`host_lock` in `ash_bpmn`'s
       and `ash_decisions`' configuration).
+    * An audited create takes the lock before its row is written
+      (`AshEnterprise.Audit.Changes.AuditLockBeforeCreate`, on every audited resource).
+      AshEvents writes the row first and takes the lock with the event, and by then an upsert
+      holds the row it updates, and an insert the key another transaction is inserting.
     * A transaction that needs another advisory lock takes
       `AshEnterprise.Audit.LockOrder.audit_lock!/1` before it.
     * A transaction that writes in no tenant and in a tenant's chain (a shred that releases
