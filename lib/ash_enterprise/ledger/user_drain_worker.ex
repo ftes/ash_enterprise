@@ -28,6 +28,27 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   Wire the wake up beside it:
 
       config :ash_strangler, ledger_drain: {AshEnterprise.Ledger.UserDrainWorker, :nudge}
+
+  ## A batch is ten events, not the generated two hundred
+
+  The connection limit (Postgrex's `:timeout`, 15 seconds) covers a whole transaction, so a batch
+  has to be ingested and committed inside it. One that is not is rolled back, and the next
+  attempt claims the same rows and runs out of time again: the backlog never gets shorter.
+
+  An event costs more the later it comes in its batch. Ash keeps a transaction's notifications in
+  the process dictionary until the commit, and `opentelemetry_process_propagator` 0.3.0 copies
+  that dictionary on every query. Measured on one development host with 300 events waiting,
+  about seventeen queries each:
+
+  | batch | per event | per batch |
+  |---|---|---|
+  | 10 | 39 ms | 0.4 s |
+  | 25 | 74 ms | 1.9 s |
+  | 50 | 122 ms | 6.1 s |
+  | 200 | does not finish | cut off at 15 s, at the 83rd event |
+
+  A small batch also holds the tenant's audit lock for less time, and when an event cannot be
+  ingested, the batches before its own have already committed.
   """
 
   use Oban.Worker, queue: :ash_strangler_ledger, max_attempts: 10, unique: [period: 30]
@@ -42,7 +63,8 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   alias AshEnterprise.Compliance.EventLog
   alias AshEnterprise.Repo
 
-  @batch_size 200
+  # See "A batch is ten events" above before raising it.
+  @batch_size 10
   @events_table AshStrangler.Sql.Ledger.events_table()
 
   @impl Oban.Worker

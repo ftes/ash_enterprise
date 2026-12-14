@@ -67,9 +67,8 @@ defmodule AshEnterprise.Compliance.KycComplianceTest do
       )
 
       # 2. The ledger trigger wrote a durable row, transactionally with the
-      #    legacy write. The seeded estate's own rows are legacy writes too
-      #    (the trigger fires on every INSERT), so the backlog is the estate
-      #    plus this one — asserted relative, drained whole.
+      #    legacy write. A test database can hold events from before this run,
+      #    so the backlog is asserted relative and drained whole.
       assert {:ok, backlog} = ledger_backlog()
       assert backlog >= 1
 
@@ -90,8 +89,8 @@ defmodule AshEnterprise.Compliance.KycComplianceTest do
 
       # 4. One event per control the ACTIVE bundle declares, for this
       #    subject. The seeded waiver excludes `kyc.review_required`, so its
-      #    gap files no event at all. (The estate's other rows also appended
-      #    their own reviews during the drain — tests scope by subject.)
+      #    gap files no event at all. (Any other event drained also appended
+      #    its own reviews — tests scope by subject.)
       events =
         events_since_marker(0)
         |> Enum.filter(&(&1.metadata["subject_id"] == subject_id))

@@ -6,6 +6,7 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
 
       mix ash_enterprise.legacy.setup
       mix ash_enterprise.legacy.setup --schema-only
+      mix ash_enterprise.legacy.setup --no-ledger
 
   Plain SQL applied with `psql`, **not** an Ecto migration and **not** an Ash
   resource. That is the point rather than an implementation detail: the whole
@@ -23,6 +24,18 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
   Idempotent. `schema.sql` uses `IF NOT EXISTS` throughout and `seed.sql`
   truncates before inserting, so re-running resets the legacy estate to its
   seeded state without accumulating rows.
+
+  ## `--no-ledger`
+
+  Once the migrations have run, `legacy.users` carries the change ledger's trigger, so seeding
+  writes one `legacy_change_events` row per user. That is right for development and demo data:
+  the drain picks the rows up and `projected_users` follows the reset. `--no-ledger` seeds with
+  the trigger off, for a database whose ledger nothing drains. The `test` alias uses it: the seed
+  commits before the suite starts, outside the sandbox, so every run would otherwise leave nine
+  more events waiting.
+
+  The trigger is switched off and on again in the transaction that seeds, so no other session's
+  write goes unrecorded and a failed seed leaves the trigger as it was.
   """
 
   use Mix.Task
@@ -31,21 +44,18 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [schema_only: :boolean])
+    {opts, _rest} = OptionParser.parse!(argv, strict: [schema_only: :boolean, ledger: :boolean])
 
-    files =
-      if opts[:schema_only] do
-        ["schema.sql"]
-      else
-        ["schema.sql", "seed.sql"]
-      end
+    apply_file("schema.sql")
 
-    Enum.each(files, &apply_file/1)
+    unless opts[:schema_only] do
+      apply_file("seed.sql", ledger?: Keyword.get(opts, :ledger, true))
+    end
 
     Mix.shell().info([:green, "legacy schema ready", :reset, " (schema `legacy`)"])
   end
 
-  defp apply_file(name) do
+  defp apply_file(name, opts \\ []) do
     path = Application.app_dir(:ash_enterprise, ["priv", "legacy", name])
     path = if File.exists?(path), do: path, else: Path.join(["priv", "legacy", name])
 
@@ -53,7 +63,7 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
 
     {output, status} =
       try do
-        System.cmd("psql", psql_args() ++ ["--file", path],
+        System.cmd("psql", psql_args() ++ file_args(path, opts),
           stderr_to_stdout: true,
           env: psql_env()
         )
@@ -75,6 +85,24 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
 
       #{output}
       """)
+    end
+  end
+
+  # `legacy.users` is the one relation with a ledger trigger. `USER` leaves the foreign keys'
+  # own triggers on. The setup created the table, so its role owns it and may do this.
+  defp file_args(path, opts) do
+    if Keyword.get(opts, :ledger?, true) do
+      ["--file", path]
+    else
+      [
+        "--single-transaction",
+        "--command",
+        "ALTER TABLE legacy.users DISABLE TRIGGER USER",
+        "--file",
+        path,
+        "--command",
+        "ALTER TABLE legacy.users ENABLE TRIGGER USER"
+      ]
     end
   end
 

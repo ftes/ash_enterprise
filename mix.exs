@@ -742,7 +742,14 @@ defmodule AshEnterprise.MixProject do
         "run priv/repo/seeds.exs"
       ],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      test: ["ecto.create --quiet", "ash_enterprise.legacy.setup", "ash.setup --quiet", "test"],
+      # `--no-ledger`: this seed commits outside the sandbox on every run, and nothing would ever
+      # drain the change events it leaves.
+      test: [
+        "ecto.create --quiet",
+        "ash_enterprise.legacy.setup --no-ledger",
+        "ash.setup --quiet",
+        "test"
+      ],
       # The durability tier (docs/DURABILITY-TESTS.md): switch the run off the SQL sandbox onto
       # a database of its own, drop whatever a killed earlier run left of it, then run `test`,
       # which creates and migrates it. The suite drops it again when it ends.
