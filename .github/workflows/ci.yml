@@ -1363,6 +1363,12 @@ jobs:
         working-directory: telemetry
         run: mix deps.get
 
+      # Its lock is its own, so the main job's check does not read it.
+      - name: "Telemetry: retired and insecure Hex packages"
+        if: ${{ !cancelled() && steps.telemetry-deps.outcome == 'success' }}
+        working-directory: telemetry
+        run: mix hex.audit
+
       # Dependencies first, so a dependency's warning never fails the gate below.
       - name: "Telemetry: compile dependencies"
         id: telemetry-setup
@@ -1412,6 +1418,12 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: ash_browser_tests
         run: mix deps.get
+
+      # Its lock is its own, so the main job's check does not read it.
+      - name: "Browser tests: retired and insecure Hex packages"
+        if: ${{ !cancelled() && steps.browser-tests-deps.outcome == 'success' }}
+        working-directory: ash_browser_tests
+        run: mix hex.audit
 
       # Dependencies first, so a dependency's warning never fails the gate below.
       - name: "Browser tests: compile dependencies"
