@@ -7,6 +7,13 @@ updates:
       day: monday
       time: "06:00"
     open-pull-requests-limit: 5
+    ignore:
+      # assent 0.4 is a breaking release under a 0.x minor: HTTPResponse carries `request`
+      # (an HTTPRequest) instead of `request_url`, and the exceptions moved
+      # (`Assent.CallbackError` to `Assent.Strategy.CallbackError`, `Assent.RequestError` to
+      # `Assent.HTTPAdapter.RequestError`, and so on). `AshEnterprise.Accounts.OidcHttp` and
+      # `Security.AuthenticationAudit` change with it, so it moves by hand.
+      - dependency-name: assent
     groups:
       hex-safe:
         update-types:
