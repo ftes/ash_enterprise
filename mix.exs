@@ -397,7 +397,7 @@ defmodule AshEnterprise.MixProject do
       # bump.
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
        override: true},
       # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
       # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`

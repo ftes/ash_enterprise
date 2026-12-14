@@ -803,8 +803,13 @@ msgstr ""
 msgid "Choose a credential to see it here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Choose a delivery to see it here."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
+msgid "Choose a judgment to see it here."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1

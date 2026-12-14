@@ -1605,13 +1605,13 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
 | `ash_events_projections` | transitive | git @ 61dc02c1 | [Compliance](#compliance) | The projector engine behind compliance findings. |
 | `ash_strangler` | first-party | git @ d8da22db | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
-| `ash_operations` | first-party | git @ db6a3e59 | [Integration](#integration) | Declared provider operations + webhook ingress. |
+| `ash_operations` | first-party | git @ 11e18d70 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_operations_github` | first-party | git @ 8f9430ac | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ e753b562 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ eb197b7d | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ 72df5420 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ 3901fa90 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_judgments` | first-party | git @ b1b6624d | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 26685bc0 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |

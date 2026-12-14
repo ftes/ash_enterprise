@@ -9,21 +9,21 @@ defmodule AshEnterpriseWeb.A2ui.NoRecordTextTest do
 
   # People know these records by no single name: an audit entry, a proposed rule set, a plan
   # and the run that made it. A chosen one is "What is chosen is shown." to a screen reader.
+  # The deliveries and the verdicts are declared in the packages (`ash_operations`,
+  # `ash_judgments`), which name no `record_name` for them yet.
   @without_a_name [
     {A2ui.AuditUI, :entry},
+    {A2ui.DeliveriesUI, :delivery},
+    {A2ui.Judgments.VerdictsUI, :judgment},
     {A2ui.MdmMatchRuleProposalUI, :proposal},
     {A2ui.PlanningUI, :candidate},
     {A2ui.PlanningUI, :run}
   ]
 
-  # These surfaces are declared in the packages (`ash_operations`, `ash_judgments`), which do
-  # not set the line. They leave this list when the packages do.
-  @declared_upstream [A2ui.DeliveriesUI, A2ui.Judgments.VerdictsUI]
-
   test "every card of a chosen record has a line for when there is none" do
     without = for {ui, %{alert: nil, no_record_text: nil}} <- details(), do: ui
 
-    assert Enum.sort(without) == Enum.sort(@declared_upstream)
+    assert without == []
   end
 
   test "each line has a French" do

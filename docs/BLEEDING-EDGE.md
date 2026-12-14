@@ -131,7 +131,7 @@ confined so that removing one is a deletion, not a refactor.
 |---|---|---|---|
 | `ash_strangler` | strangler-fig read model over `legacy.*` (ADR 0009), and facades over canonical resources with their explain hop (ADR 0083) | `ash_provenance` (optional) | after `ash_provenance` |
 | `ash_greenmask` | the generated greenmask config for pseudonymised copies (ADR 0032, `greenmask.yml`) | none | yes |
-| `ash_operations` | declared provider operations: the credential registry connector and webhook ingress (ADR 0063); pinned by ref `db6a3e5` (the tuple `spec` for a spec vendored in another application's `priv` dir) | none | yes: publish to Hex, then bump |
+| `ash_operations` | declared provider operations: the credential registry connector and webhook ingress (ADR 0063); pinned by ref `11e18d7` (the tuple `spec` for a spec vendored in another application's `priv` dir) | none | yes: publish to Hex, then bump |
 | `ash_open_lineage` | OpenLineage emission (ADR 0012) | none | yes |
 | `ash_acp` | Agent Client Protocol adapter | none | yes |
 | `ash_rules` | rule IR, fact schemas, evaluator; pinned in `mix.lock` at `26685bc` (upstream [lukegalea/ash_rules](https://github.com/lukegalea/ash_rules) `main`), which removes the standings dispatcher and makes `Standings.run/4` return the events, and whose replay answers by gap as well as overall ([#23](https://github.com/lukegalea/ash_rules/pull/23)) | none | yes |

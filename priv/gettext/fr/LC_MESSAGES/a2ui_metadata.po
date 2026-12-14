@@ -837,9 +837,15 @@ msgid "Choose a credential to see it here."
 msgstr "Choisissez un justificatif pour le voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Choose a delivery to see it here."
 msgstr "Choisissez une livraison pour la voir ici."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
+msgid "Choose a judgment to see it here."
+msgstr "Choisissez un jugement pour le voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
