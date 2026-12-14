@@ -39,7 +39,7 @@ defmodule AshEnterpriseWeb.DailyLive do
       charts = Keyword.get(opts, :charts, [])
       inbox = Keyword.get(opts, :inbox)
       compose_brief? = Keyword.get(opts, :compose_brief?, false)
-      # A second surface under the first, for whoever its flag is on for.
+      # A second surface above the first, for whoever its flag is on for.
       {extra_flag, extra_ui} = Keyword.get(opts, :extra, {nil, nil})
       surfaces = if extra_ui, do: [extra: [ui: extra_ui]], else: []
 
@@ -67,7 +67,7 @@ defmodule AshEnterpriseWeb.DailyLive do
         @daily_compose_brief unquote(compose_brief?)
         @daily_extra unquote(extra_flag)
 
-        def actor(socket), do: DailyLive.actor(socket)
+        def actor(socket), do: socket.assigns[:current_user]
         def tenant(socket), do: ActorContext.tenant(socket.assigns[:current_user])
 
         @impl true
@@ -169,12 +169,11 @@ defmodule AshEnterpriseWeb.DailyLive do
   alias AshEnterprise.Agents.Actions.ComposeToday
   alias AshEnterprise.Agents.MorningBrief
   alias AshEnterprise.Canonical.{Admission, Conversation}
-  alias AshEnterprise.Explore.Labels
   alias AshEnterprise.Flags
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Platform.LocalTime
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterpriseWeb.{Layouts, Locale}
+  alias AshEnterpriseWeb.Layouts
 
   @doc false
   def page(assigns) do
@@ -197,21 +196,15 @@ defmodule AshEnterpriseWeb.DailyLive do
           </.button>
         </div>
       </.status_message>
-      {AshA2ui.LiveRenderer.surface_container(assigns)}
-      <div :if={@daily_extra} class="mt-8">
+      <%!-- Before the main surface, which ends in a detail panel that is empty until a
+            row is chosen. --%>
+      <div :if={@daily_extra} class="mb-8">
         <AshA2ui.LiveRenderer.surface_container id="daily-extra" surface={@daily_extra} />
       </div>
+      {AshA2ui.LiveRenderer.surface_container(assigns)}
     </Layouts.app>
     """
   end
-
-  @doc false
-  # The signed-in person. With a second surface also the language they read in: its rows are
-  # sentences, made in a task that has no locale of its own.
-  def actor(%{assigns: %{daily_extra: id}} = socket) when is_binary(id),
-    do: Labels.put_locale(socket.assigns[:current_user], Locale.live_locale(socket))
-
-  def actor(socket), do: socket.assigns[:current_user]
 
   @doc false
   # The id of the page's second surface when its flag is on for the person, else nil. Asked

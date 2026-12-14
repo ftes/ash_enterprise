@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.A2ui.ProposalsUI do
   page of its own that the reader may open. Colour marks only what is out of date or not
   known, and is drawn with its word.
 
-  Under the tasks on `/app/approvals`, behind the `ont_proposals` flag.
+  Above the tasks on `/app/approvals`, which are among them, behind the `ont_proposals` flag.
   """
 
   use AshA2ui.Standalone
@@ -22,7 +22,7 @@ defmodule AshEnterpriseWeb.A2ui.ProposalsUI do
       filters [:kind, :standing, :decide]
       sortable [:position]
       default_sort position: :asc
-      page_size 25
+      page_size 5
       max_page_size 100
 
       empty_state title: "No proposals wait",
@@ -47,7 +47,7 @@ defmodule AshEnterpriseWeb.A2ui.ProposalsUI do
                    unknown: "Not known",
                    on_decision: "Checked when decided"
 
-        badge_tones current: :neutral, stale: :warning, unknown: :danger, on_decision: :neutral
+        badge_tones current: :neutral, stale: :warning, unknown: :warning, on_decision: :neutral
         meta [:kind, :decide, :posture, :basis, :at]
         columns 3
       end

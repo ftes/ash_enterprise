@@ -61,8 +61,7 @@ defmodule AshEnterpriseWeb.ExploreLive do
   alias AshEnterpriseWeb.{Layouts, LiveUserAuth, Locale}
 
   @doc "The renderer's `actor_fn`: the signed-in person, and the language they read in."
-  def actor(socket),
-    do: Labels.put_locale(socket.assigns[:current_user], Locale.live_locale(socket))
+  def actor(socket), do: socket.assigns[:current_user]
 
   @doc """
   What the save form keeps, from the address of the page: the browser sends a name and a

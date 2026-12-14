@@ -1,6 +1,6 @@
 defmodule AshEnterpriseWeb.ProposalsLiveTest do
   @moduledoc """
-  The proposals under the tasks on `/app/approvals`
+  The proposals above the tasks on `/app/approvals`
   (`AshEnterpriseWeb.A2ui.ProposalsUI`): there with the flag, and nothing of them without it.
   SYNTHETIC data only.
   """
@@ -57,11 +57,16 @@ defmodule AshEnterpriseWeb.ProposalsLiveTest do
     end) || surface(view, id)
   end
 
-  test "with the flag, the page lists them under its tasks", ctx do
+  test "with the flag, the page lists them above its tasks", ctx do
     flag!(ctx.admin, :on)
     {:ok, view, _html} = live(sign_in(ctx.admin), @path)
     assert has_element?(view, "#ash-a2ui-surface")
-    assert has_element?(view, "#daily-extra")
+    # First: the tasks' own surface ends in a panel that is empty until one is chosen.
+    assert has_element?(
+             view,
+             "div:has(#daily-extra) ~ div:has(#ash-a2ui-surface), div:has(#daily-extra) ~ #ash-a2ui-surface"
+           )
+
     surface = surface(view, "proposals")
     assert [%{"title" => title}] = surface["dataModel"]["records"]
     assert title =~ "synthetic-7"

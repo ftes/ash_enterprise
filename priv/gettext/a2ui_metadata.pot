@@ -3315,6 +3315,10 @@ msgstr ""
 msgid "Replay over past verdicts"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
+msgid "Reply"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Reproject"
 msgstr ""

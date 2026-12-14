@@ -72,7 +72,7 @@ context band on every page carries the badge.
 items, the badge of everybody who may read one would be on for as long as one waits, and a badge that is always on
 says nothing. So `AshEnterprise.Attention.Proposal` is a second read beside the items, in the same domain and by the
 same rules: computed and never stored, read as the reader, silent where they are refused, a row that says so where a
-place cannot be read, and a stated bound. `/app/approvals` shows it under the tasks, behind the `ont_proposals` flag.
+place cannot be read, and a stated bound. `/app/approvals` shows it above the tasks, behind the `ont_proposals` flag.
 
 - **It decides nothing.** A row links to the page where its record is decided. Who may decide is read from the grants
   the reader came with, and the record's own policy has the last word.

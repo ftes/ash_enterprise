@@ -2155,7 +2155,7 @@ msgstr "L'adresse ne désigne pas de scénario."
 msgid "The plans proposed for your week, what applying one would write, and your what-if scenarios."
 msgstr "Les plans proposés pour votre semaine, ce que l'application de l'un d'eux écrirait, et vos scénarios hypothétiques."
 
-#: lib/ash_enterprise_web/live/explore_live.ex:239
+#: lib/ash_enterprise_web/live/explore_live.ex:238
 #: lib/ash_enterprise_web/world_address.ex:22
 #, elixir-autogen, elixir-format
 msgid "This page only shows the live records, and its address asks for those of a scenario."
@@ -2226,7 +2226,7 @@ msgstr "Vous n'êtes pas autorisé à la lire."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise/surfaces.ex:254
-#: lib/ash_enterprise_web/live/explore_live.ex:249
+#: lib/ash_enterprise_web/live/explore_live.ex:248
 #, elixir-autogen, elixir-format
 msgid "Explore"
 msgstr "Explorer"
@@ -2238,73 +2238,73 @@ msgid "Records of any type you may read, found by the fields you may see."
 msgstr "Les enregistrements de tout type que vous pouvez lire, trouvés par les champs que vous pouvez voir."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:285
+#: lib/ash_enterprise_web/live/explore_live.ex:284
 #, elixir-autogen, elixir-format
 msgid "Return to now"
 msgstr "Revenir à maintenant"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:247
+#: lib/ash_enterprise_web/live/explore_live.ex:246
 #, elixir-autogen, elixir-format
 msgid "There is nothing to explore at that address."
 msgstr "Il n’y a rien à explorer à cette adresse."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:274
+#: lib/ash_enterprise_web/live/explore_live.ex:273
 #, elixir-autogen, elixir-format
 msgid "These records as they were at %{time}. Nothing here can be changed."
 msgstr "Ces enregistrements tels qu’ils étaient le %{time}. Rien ici ne peut être modifié."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:279
+#: lib/ash_enterprise_web/live/explore_live.ex:278
 #, elixir-autogen, elixir-format
 msgid "These records keep no earlier versions: they are shown as they are today, not as they were at %{time}. Nothing here can be changed."
 msgstr "Ces enregistrements ne gardent pas leurs versions antérieures : ils sont affichés tels qu’ils sont aujourd’hui, et non tels qu’ils étaient le %{time}. Rien ici ne peut être modifié."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:307
+#: lib/ash_enterprise_web/live/explore_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "Forget this saved set? The records stay as they are."
 msgstr "Oublier cet ensemble enregistré? Les enregistrements restent tels quels."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:310
+#: lib/ash_enterprise_web/live/explore_live.ex:309
 #, elixir-autogen, elixir-format
 msgid "Forget this set"
 msgstr "Oublier cet ensemble"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:122
+#: lib/ash_enterprise_web/live/explore_live.ex:121
 #, elixir-autogen, elixir-format
 msgid "Forgotten."
 msgstr "Oublié."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:124
+#: lib/ash_enterprise_web/live/explore_live.ex:123
 #, elixir-autogen, elixir-format
 msgid "It could not be forgotten."
 msgstr "Il n’a pas pu être oublié."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:292
+#: lib/ash_enterprise_web/live/explore_live.ex:291
 #, elixir-autogen, elixir-format
 msgid "Opened from the saved set “%{title}”. Its question was asked again, as you."
 msgstr "Ouvert à partir de l’ensemble enregistré « %{title} ». Sa question a été posée de nouveau, en votre nom."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:79
+#: lib/ash_enterprise_web/live/explore_live.ex:78
 #, elixir-autogen, elixir-format
 msgid "Saved."
 msgstr "Enregistré."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:245
+#: lib/ash_enterprise_web/live/explore_live.ex:244
 #, elixir-autogen, elixir-format
 msgid "That saved set asks about something you may not see, so it was not opened."
 msgstr "Cet ensemble enregistré porte sur quelque chose que vous ne pouvez pas voir; il n’a donc pas été ouvert."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:297
+#: lib/ash_enterprise_web/live/explore_live.ex:296
 #, elixir-autogen, elixir-format
 msgid "The saved set “%{title}”: of the records found when it was saved, the ones you may read."
 msgstr "L’ensemble enregistré « %{title} » : parmi les enregistrements trouvés au moment de l’enregistrer, ceux que vous pouvez lire."
@@ -2432,3 +2432,166 @@ msgid "one counterexample recorded"
 msgid_plural "%{count} counterexamples recorded"
 msgstr[0] "un contre-exemple enregistré"
 msgstr[1] "%{count} contre-exemples enregistrés"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:146
+#, elixir-autogen, elixir-format
+msgid "%{days} d ago"
+msgstr "il y a %{days} j"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:145
+#, elixir-autogen, elixir-format
+msgid "%{hours} h ago"
+msgstr "il y a %{hours} h"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:144
+#, elixir-autogen, elixir-format
+msgid "%{minutes} min ago"
+msgstr "il y a %{minutes} min"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:143
+#, elixir-autogen, elixir-format
+msgid "just now"
+msgstr "à l’instant"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:151
+#, elixir-autogen, elixir-format
+msgid "never"
+msgstr "jamais"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:164
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Apr"
+msgstr "avr."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:168
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Aug"
+msgstr "août"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:172
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Dec"
+msgstr "déc."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:162
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Feb"
+msgstr "févr."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:161
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Jan"
+msgstr "janv."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:167
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Jul"
+msgstr "juil."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:166
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Jun"
+msgstr "juin"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:163
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Mar"
+msgstr "mars"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:165
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "May"
+msgstr "mai"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:171
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Nov"
+msgstr "nov."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:170
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Oct"
+msgstr "oct."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:169
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "Sep"
+msgstr "sept."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:157
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Fri"
+msgstr "ven."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:153
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Mon"
+msgstr "lun."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:158
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Sat"
+msgstr "sam."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:159
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Sun"
+msgstr "dim."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:156
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Thu"
+msgstr "jeu."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:154
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Tue"
+msgstr "mar."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/platform/local_time.ex:155
+#, elixir-autogen, elixir-format
+msgctxt "weekday"
+msgid "Wed"
+msgstr "mer."

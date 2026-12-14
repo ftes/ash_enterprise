@@ -845,7 +845,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     # A question you were asked, an agent's or an approver's; and an invocation whose
     # outcome is unknown, settled. `DecideTask` refuses each on any other task.
     action :answer do
-      label "Answer"
+      label "Reply"
       prompt_fields [:answer]
       prompt_title "Answer the question"
     end

@@ -401,3 +401,13 @@
   list-style: disc;
   padding-inline-start: 1.5em;
 }
+
+/* A row of an A2UI table drawn from basic components (one with bulk actions, a
+ * board's card) wraps when it does not fit, so its buttons stay on a phone's
+ * screen; a word longer than its column breaks. A board's lanes keep one line: they have a scroll frame of their own.
+ * GAP: the basic Row never wraps (lukegalea/ash_a2ui#308; docs/BLEEDING-EDGE.md,
+ * section 3). */
+ash-a2ui-row:not(.board-lanes > *, .board-stages > *) {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}

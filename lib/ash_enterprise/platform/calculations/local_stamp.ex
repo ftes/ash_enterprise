@@ -3,11 +3,13 @@ defmodule AshEnterprise.Platform.Calculations.LocalStamp do
   A timestamp attribute written on the operator's wall clock
   (`AshEnterprise.Platform.LocalTime`): `Mon 12 Oct 09:30`, or `never` when
   nil. `field:` names the attribute; `relative?: true` appends `· 12 min ago`.
+  In the language the reader's page is in (`AshEnterprise.Explore.Labels.locale/1`).
   Display-only — sort and filter on the attribute itself.
   """
 
   use Ash.Resource.Calculation
 
+  alias AshEnterprise.Explore.Labels
   alias AshEnterprise.Platform.LocalTime
 
   @impl true
@@ -21,12 +23,16 @@ defmodule AshEnterprise.Platform.Calculations.LocalStamp do
   def load(_query, opts, _context), do: [opts[:field]]
 
   @impl true
-  def calculate(records, opts, _context) do
-    {:ok, Enum.map(records, &stamp(Map.get(&1, opts[:field]), opts[:relative?]))}
+  def calculate(records, opts, context) do
+    locale = Labels.locale(context.actor)
+    {:ok, Enum.map(records, &stamp(Map.get(&1, opts[:field]), opts[:relative?], locale))}
   end
 
-  defp stamp(nil, _relative?), do: "never"
-  defp stamp(%Date{} = date, _relative?), do: LocalTime.day(date)
-  defp stamp(at, true), do: "#{LocalTime.stamp(at)} · #{LocalTime.ago(at)}"
-  defp stamp(at, _relative?), do: LocalTime.stamp(at)
+  defp stamp(%Date{} = date, _relative?, locale), do: LocalTime.day(date, locale)
+  defp stamp(nil, _relative?, locale), do: LocalTime.stamp(nil, locale)
+
+  defp stamp(at, true, locale),
+    do: "#{LocalTime.stamp(at, locale)} · #{LocalTime.ago(at, locale)}"
+
+  defp stamp(at, _relative?, locale), do: LocalTime.stamp(at, locale)
 end

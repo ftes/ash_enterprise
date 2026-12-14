@@ -2828,10 +2828,11 @@ msgstr "Livraisons de webhooks sortants"
 msgid "Outcome"
 msgstr "Résultat"
 
+# review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 msgid "Outline"
-msgstr "Plan"
+msgstr "Aperçu"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Overdue"
@@ -3401,6 +3402,11 @@ msgstr "Rejouer"
 msgid "Replay over past verdicts"
 msgstr "Rejeu sur les verdicts passés"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
+msgid "Reply"
+msgstr "Répondre"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Reproject"
 msgstr "Reprojeter"
@@ -3610,11 +3616,12 @@ msgstr "Poids des règles"
 msgid "Rules for"
 msgstr "Règles pour"
 
+# review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Run"
-msgstr "Exécuter"
+msgstr "Exécution"
 
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
