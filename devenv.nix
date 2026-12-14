@@ -379,6 +379,7 @@ in
       mix ash_greenmask.gen.config --check
       mix gettext.extract --check-up-to-date
       mix ash_a2ui.gettext.extract_metadata --check-up-to-date
+      mix ash_enterprise.explore.labels --check
       mix ash_journeys.gettext.extract --check-up-to-date
       mix ash_journeys.gettext.extract --check-translated
       mix ash_journeys.lock --check

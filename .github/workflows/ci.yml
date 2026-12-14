@@ -258,6 +258,13 @@ jobs:
       - name: Check the A2UI catalogs are extracted
         run: mix ash_a2ui.gettext.extract_metadata --check-up-to-date
 
+      # priv/gettext/explore.pot holds the labels only the Explore page shows: the
+      # names of types, areas, columns and choices no declared surface has. They
+      # come from the resources, so a new resource, column or choice would read in
+      # English there, silently, until the file is written again.
+      - name: Check the Explore labels are extracted
+        run: mix ash_enterprise.explore.labels --check
+
       # The journeys' titles and narration are msgids in the `journeys` domain,
       # derived from the declarations like the catalogs above. And a journey's
       # published pages may show only what an approved run of the same
