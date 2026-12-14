@@ -172,7 +172,13 @@ defmodule AshEnterprise.Execution.Explorer do
 
   defp detail("process_event", id, opts) do
     with {:ok, event} <- get(ProcessEvent, id, opts) do
-      {:ok, %{type: :process_event, id: event.id, kind: event.kind, node_id: event.node_id}}
+      {:ok,
+       %{
+         type: :process_event,
+         id: event.id,
+         kind: ExecutionSources.ProcessEvent.label(event),
+         node_id: event.node_id
+       }}
     end
   end
 

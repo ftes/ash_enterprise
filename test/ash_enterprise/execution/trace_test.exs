@@ -531,6 +531,30 @@ defmodule AshEnterprise.Execution.TraceTest do
       assert S.CaseResult.status(nil) == :uncertain
     end
 
+    test "a step the recovery sweep could only report was not recovered" do
+      entry = fn data ->
+        event = %{
+          id: Ash.UUID.generate(),
+          instance_id: Ash.UUID.generate(),
+          kind: :sweep_recovered,
+          node_id: "Wait",
+          data: data,
+          created_on: DateTime.utc_now()
+        }
+
+        [entry] = S.ProcessEvent.to_entries([event])
+        {entry.status, entry.summary}
+      end
+
+      for data <- [nil, %{}, %{"problem" => "lost_job"}, %{"problem" => "stale_claim"}] do
+        assert entry.(data) == {:succeeded, "sweep_recovered Wait"}
+      end
+
+      for problem <- ["orphaned_wait", "outcome_unknown", "a_problem_added_later"] do
+        assert entry.(%{"problem" => problem}) == {:failed, "sweep_not_recovered Wait"}
+      end
+    end
+
     test "an invocation's approval or resolution task reads by its answer, never a bare success" do
       approval = %{status: :completed, node_id: Approval.key(), outcome: nil}
 
