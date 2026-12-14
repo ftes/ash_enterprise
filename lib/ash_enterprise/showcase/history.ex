@@ -20,9 +20,10 @@ defmodule AshEnterprise.Showcase.History do
   F2 and F1 arm fault points (`AshEnterprise.Faults`), which live in this node only, and
   disarm them when the beat ends, also when it fails. Their jobs, and every beat's, are held
   (`AshEnterprise.Showcase.History.HeldJobs`): no other node on the database runs them, and
-  this process drains them itself. The F1 run is left waiting on its lease; the platform's
-  own recover sweep finishes it when the lease runs out, on whichever node sweeps. F2 is the
-  "answer lost" variant: the "worker killed" one is settled by the reconcile sweep asking
+  this process drains them itself. A decision is made and applied in one transaction, so no
+  other node's sweep finds one to apply. The F1 run is left waiting on its lease; the
+  platform's own recover sweep finishes it when the lease runs out, on whichever node sweeps.
+  F2 is the "answer lost" variant: the "worker killed" one is settled by the reconcile sweep asking
   the demo registry, whose memory is the node that took the activation, so its outcome would
   depend on which node swept. That variant stays the demo build's.
 
@@ -53,7 +54,7 @@ defmodule AshEnterprise.Showcase.History do
   }
 
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.Approval
+  alias AshEnterprise.Execution.{Approval, Invocation}
   alias AshEnterprise.Faults
   alias AshEnterprise.Platform.{DemoTenant, SystemActor}
   alias AshEnterprise.Security.ActorContext
@@ -208,20 +209,34 @@ defmodule AshEnterprise.Showcase.History do
 
   # A committee member approves on the request's approval task, the decision is applied as
   # its job applies it, and the jobs that follow (the `:execute` job, a reconcile) run here.
+  #
+  # Approved and applied in one transaction, so no other node ever sees a decision that is
+  # made and not applied. A server's `:apply_decision` sweep looks for exactly that, every
+  # minute: it would apply the decision first, and enqueue the `:execute` job outside this
+  # process's hold, to run where no fault point is armed. Once this commits, the row is
+  # decided and its job is in the table, held; a trigger has one job per row while one is
+  # incomplete, so the `:execute` sweep adds none.
+  #
+  # The engine takes the tenant's audit lock before it writes the task, and the transaction
+  # keeps it, so the row's update comes after it (`AshEnterprise.Audit.LockOrder`).
   defp approve_and_run!(ctx, row) do
     task =
       HumanTask
       |> Ash.Query.filter(subject_id == ^row.id and node_id == ^Approval.key())
       |> Ash.read_one!(authorize?: false, tenant: ctx.tenant)
 
-    HumanTask
-    |> Ash.ActionInput.for_action(:approve, %{record_id: task.id},
-      actor: as(ctx.member, ctx.tenant),
-      tenant: ctx.tenant
-    )
-    |> Ash.run_action!()
+    approve =
+      Ash.ActionInput.for_action(HumanTask, :approve, %{record_id: task.id},
+        actor: as(ctx.member, ctx.tenant),
+        tenant: ctx.tenant
+      )
 
-    Execution.apply_invocation_decision!(row, ctx.oban)
+    {:ok, _applied} =
+      Ash.transact([HumanTask, Invocation], fn ->
+        Ash.run_action!(approve)
+        Execution.apply_invocation_decision!(row, ctx.oban)
+      end)
+
     HeldJobs.drain!()
     Execution.get_invocation!(row.id, authorize?: false, tenant: ctx.tenant)
   end
@@ -349,11 +364,12 @@ defmodule AshEnterprise.Showcase.History do
     end
   end
 
-  # AshOban's minute sweeps on another node enqueue an `:execute` job for any `ready`
-  # invocation and a `:step` job for any queued run. The row's own claim lets one node run
-  # it, but if the other node's job won the claim the fault would not fire there. So a
-  # faulted beat starts clear of a minute boundary: its critical section is well under a
-  # second. The outcome is checked afterwards all the same.
+  # A sweep on another node can enqueue a second `:step` job for a run whose own job has
+  # started and not claimed it yet: a `:step` job is the run's only one until it starts, not
+  # until it ends. The run's claim lets one node take the step, but if the other node won it
+  # the fault would not fire there. The sweeps run at the minute, so a faulted beat starts
+  # clear of a minute boundary: its critical section is well under a second. The outcome is
+  # checked afterwards all the same.
   defp quiet_window! do
     second = DateTime.utc_now().second
     if second >= 50 or second < 5, do: Process.sleep(:timer.seconds(rem(65 - second, 60)))

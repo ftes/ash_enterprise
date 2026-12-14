@@ -11,6 +11,9 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
       untouched by the run.
     * Every beat still ends in its failure while the server's queues run beside it, so the
       faulted beats' jobs ran in the seed, armed, and not in the server.
+    * The seed is stopped at the moments where a sweep of the server's could take its work (a
+      task just approved, a job just started, a webhook just recorded), and the server sweeps
+      there: the seed still applies each decision and runs what follows.
     * Nothing stays armed in the seed and no job stays held.
 
   SYNTHETIC data only.
@@ -24,7 +27,11 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
 
   import Ecto.Query, only: [from: 2]
 
-  alias AshEnterprise.Credentialing.DemoData
+  alias AshBpmn.Triggers.SweepWorker
+  alias AshEnterprise.Bpmn.HumanTask
+  alias AshEnterprise.Credentialing.{DemoData, DocumentEvent}
+  alias AshEnterprise.Durability.Gate
+  alias AshEnterprise.Execution.Invocation
   alias AshEnterprise.Platform.DemoTenant
   alias AshEnterprise.Showcase.Credentialing, as: Tour
   alias AshEnterprise.Showcase.History
@@ -121,7 +128,7 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
     assert Faults.point(:credential_registry_accepted) == :ok
   end
 
-  test "every beat ends in its failure while the server runs its queues, and the seed takes no job of the server's",
+  test "every beat ends in its failure while the server runs its queues and sweeps at the worst moments, and neither takes the other's work",
        %{organization: organization, seed: seed} do
     # A job of the server's, in a queue nobody runs: the seed must leave it as it is.
     {:ok, waiting} =
@@ -129,10 +136,17 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
       |> Oban.Job.new(worker: "AshEnterprise.Showcase.NoSuchWorker", queue: "history_sentinel")
       |> Oban.insert()
 
-    report = seed_call(seed, History, :run!, [organization])
+    {report, moments} = run_while_sweeping(seed, organization)
 
+    assert Enum.sort(Enum.uniq(moments)) == [:apply_decision, :events, :execute, :reconcile]
     assert Enum.map(report, & &1.beat) == History.beats()
     assert Map.new(report, &{&1.beat, &1.status}) == Map.new(History.beats(), &{&1, :produced})
+
+    # Beats 3, 4, 5 and 19 are requests a person approved: the server swept at each decision,
+    # and the seed applied it and ran what followed.
+    requests = for %{ref: "invocation:" <> id} <- report, do: id
+    assert length(requests) == 4
+    assert ran_by(requests) == [@seed_node]
 
     # The seed ran the held jobs, and only those.
     assert jobs_attempted_by(@seed_node) != []
@@ -157,6 +171,87 @@ defmodule AshEnterprise.Showcase.HistoryTwoNodeTest do
     # A second run, beside the server, finds every beat.
     again = seed_call(seed, History, :run!, [organization])
     assert Map.new(again, &{&1.beat, &1.status}) == Map.new(History.beats(), &{&1, :already})
+  end
+
+  # The moments the seed is stopped at, each named by the sweep of the server's that looks for
+  # the state the seed is then in: a task just approved, a job that has started and has not
+  # claimed its row yet, a webhook's document just recorded.
+  defp moments do
+    started = [:oban, :job, :start]
+
+    [
+      {:apply_decision, stop(AshEnterprise.Bpmn, :action),
+       %{resource: HumanTask, action: :approve}},
+      {:execute, started, %{worker: inspect(Invocation.ExecuteWorker)}},
+      {:reconcile, started, %{worker: inspect(Invocation.ReconcileWorker)}},
+      {:events, stop(AshEnterprise.Credentialing, :create),
+       %{resource: DocumentEvent, action: :receive}}
+    ]
+  end
+
+  defp stop(domain, type), do: [:ash, Ash.Domain.Info.short_name(domain), type, :stop]
+
+  # Runs the history in the seed, stops it at each moment and runs the server's sweep to its
+  # end there. Returns the report, and the moments it was stopped at.
+  defp run_while_sweeping(seed, organization) do
+    subscribe_jobs()
+    :ok = seed_call(seed, Gate, :open, [moments()])
+
+    run =
+      Task.async(fn ->
+        try do
+          seed_call(seed, History, :run!, [organization])
+        after
+          seed_call(seed, Gate, :close, [])
+        end
+      end)
+
+    moments = sweep_at_moments(seed, organization.id, [])
+    {Task.await(run, :infinity), moments}
+  end
+
+  defp sweep_at_moments(seed, tenant, moments) do
+    case seed_call(seed, Gate, :next, []) do
+      :closed ->
+        moments
+
+      moment ->
+        sweep!(moment, tenant)
+        :ok = seed_call(seed, Gate, :release, [])
+        sweep_at_moments(seed, tenant, [moment | moments])
+    end
+  end
+
+  # What the server's cron does every minute, and the jobs that makes: the process engine's
+  # sweep of the tenant's events, or an invocation trigger's.
+  defp sweep!(:events, tenant),
+    do: :ok = SweepWorker.perform(%Oban.Job{args: %{"tenant" => tenant}})
+
+  defp sweep!(trigger, _tenant) do
+    %{scheduler: scheduler, worker: worker} = AshOban.Info.oban_trigger(Invocation, trigger)
+    before = invocation_jobs(worker)
+    :ok = scheduler.perform(%Oban.Job{args: %{}})
+    for id <- invocation_jobs(worker) -- before, do: await_job(id, :success)
+  end
+
+  defp invocation_jobs(worker) do
+    Repo.all(
+      from(j in "oban_jobs", where: j.worker == ^inspect(worker), select: j.id),
+      prefix: Oban.config().prefix
+    )
+  end
+
+  # The nodes that ran a job of one of these invocations.
+  defp ran_by(invocation_ids) do
+    Repo.all(
+      from(j in "oban_jobs",
+        where: fragment("?->'primary_key'->>'id'", j.args) in ^invocation_ids,
+        where: not is_nil(j.attempted_by),
+        distinct: true,
+        select: fragment("?[1]", j.attempted_by)
+      ),
+      prefix: Oban.config().prefix
+    )
   end
 
   # Hits `point` in the seed and says whether it fired there.
