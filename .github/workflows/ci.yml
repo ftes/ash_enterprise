@@ -628,7 +628,7 @@ jobs:
       # uploads no list and fails the last step, so this runs when all passed.
       - name: The shards' lists of the files they ran
         if: needs.test-shards.result == 'success' && needs.durability-shards.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ran-*
           path: ran
