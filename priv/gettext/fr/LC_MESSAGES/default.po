@@ -2155,7 +2155,7 @@ msgstr "L'adresse ne désigne pas de scénario."
 msgid "The plans proposed for your week, what applying one would write, and your what-if scenarios."
 msgstr "Les plans proposés pour votre semaine, ce que l'application de l'un d'eux écrirait, et vos scénarios hypothétiques."
 
-#: lib/ash_enterprise_web/live/explore_live.ex:155
+#: lib/ash_enterprise_web/live/explore_live.ex:239
 #: lib/ash_enterprise_web/world_address.ex:22
 #, elixir-autogen, elixir-format
 msgid "This page only shows the live records, and its address asks for those of a scenario."
@@ -2226,7 +2226,7 @@ msgstr "Vous n'êtes pas autorisé à la lire."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise/surfaces.ex:254
-#: lib/ash_enterprise_web/live/explore_live.ex:162
+#: lib/ash_enterprise_web/live/explore_live.ex:249
 #, elixir-autogen, elixir-format
 msgid "Explore"
 msgstr "Explorer"
@@ -2238,25 +2238,73 @@ msgid "Records of any type you may read, found by the fields you may see."
 msgstr "Les enregistrements de tout type que vous pouvez lire, trouvés par les champs que vous pouvez voir."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:190
+#: lib/ash_enterprise_web/live/explore_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Return to now"
 msgstr "Revenir à maintenant"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:160
+#: lib/ash_enterprise_web/live/explore_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "There is nothing to explore at that address."
 msgstr "Il n’y a rien à explorer à cette adresse."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:179
+#: lib/ash_enterprise_web/live/explore_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "These records as they were at %{time}. Nothing here can be changed."
 msgstr "Ces enregistrements tels qu’ils étaient le %{time}. Rien ici ne peut être modifié."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:184
+#: lib/ash_enterprise_web/live/explore_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "These records keep no earlier versions: they are shown as they are today, not as they were at %{time}. Nothing here can be changed."
 msgstr "Ces enregistrements ne gardent pas leurs versions antérieures : ils sont affichés tels qu’ils sont aujourd’hui, et non tels qu’ils étaient le %{time}. Rien ici ne peut être modifié."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:307
+#, elixir-autogen, elixir-format
+msgid "Forget this saved set? The records stay as they are."
+msgstr "Oublier cet ensemble enregistré? Les enregistrements restent tels quels."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:310
+#, elixir-autogen, elixir-format
+msgid "Forget this set"
+msgstr "Oublier cet ensemble"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:122
+#, elixir-autogen, elixir-format
+msgid "Forgotten."
+msgstr "Oublié."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:124
+#, elixir-autogen, elixir-format
+msgid "It could not be forgotten."
+msgstr "Il n’a pas pu être oublié."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:292
+#, elixir-autogen, elixir-format
+msgid "Opened from the saved set “%{title}”. Its question was asked again, as you."
+msgstr "Ouvert à partir de l’ensemble enregistré « %{title} ». Sa question a été posée de nouveau, en votre nom."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:79
+#, elixir-autogen, elixir-format
+msgid "Saved."
+msgstr "Enregistré."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:245
+#, elixir-autogen, elixir-format
+msgid "That saved set asks about something you may not see, so it was not opened."
+msgstr "Cet ensemble enregistré porte sur quelque chose que vous ne pouvez pas voir; il n’a donc pas été ouvert."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/live/explore_live.ex:297
+#, elixir-autogen, elixir-format
+msgid "The saved set “%{title}”: of the records found when it was saved, the ones you may read."
+msgstr "L’ensemble enregistré « %{title} » : parmi les enregistrements trouvés au moment de l’enregistrer, ceux que vous pouvez lire."

@@ -2008,6 +2008,16 @@ msgstr "Les jugements que la table de bandes envoie en revue apparaissent ici. C
 msgid "KYC status"
 msgstr "Statut KYC"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "Keep"
+msgstr "Conserver"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Keeps"
+msgstr "Conserve"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Kill"
 msgstr "Arrêter"
@@ -2351,6 +2361,7 @@ msgstr "Mes tâches"
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Name"
 msgstr "Nom"
@@ -2428,6 +2439,16 @@ msgstr "Pas de prlimit sur ce serveur"
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
 msgstr "Aucune question n’attend de confirmation"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "No saved sets"
+msgstr "Aucun ensemble enregistré"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "No saved sets of this type"
+msgstr "Aucun ensemble enregistré de ce type"
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgctxt "one_of:result"
@@ -2570,6 +2591,7 @@ msgstr "Une seule applicable"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
 msgstr "Ouvrir"
@@ -2595,6 +2617,11 @@ msgstr "Ouvrir un lot"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:279
 msgid "Open a person"
 msgstr "Ouvrir une personne"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Open a type, ask for what you need, and save it there."
+msgstr "Ouvrez un type, demandez ce qu’il vous faut, puis enregistrez-le là."
 
 # review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
@@ -3511,9 +3538,31 @@ msgstr "Exécutions"
 msgid "Runtime"
 msgstr "Durée d’exécution"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "Save what you asked above to open it again later."
+msgstr "Enregistrez ce que vous avez demandé ci-dessus pour le rouvrir plus tard."
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Save xml"
 msgstr "Enregistrer le XML"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "Saved on"
+msgstr "Enregistré le"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Saved set"
+msgstr "Ensemble enregistré"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "Saved sets"
+msgstr "Ensembles enregistrés"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Scenario"
@@ -4071,6 +4120,7 @@ msgstr "Synthétique"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:279
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:470
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:573
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Table"
@@ -4160,9 +4210,23 @@ msgstr "Le modèle"
 msgid "The pair"
 msgstr "La paire"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgctxt "enum:Elixir.AshEnterprise.Explore.SetKind"
+msgid "The question, asked again each time"
+msgstr "La question, posée de nouveau chaque fois"
+
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "The questions in full"
 msgstr "Les questions en entier"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgctxt "enum:Elixir.AshEnterprise.Explore.SetKind"
+msgid "The records found now"
+msgstr "Les enregistrements trouvés maintenant"
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 msgid "The run's process, with a marker on each step it is on now."
@@ -4749,6 +4813,11 @@ msgstr "élément à vérifier"
 msgid "role"
 msgstr "rôle"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "saved set"
+msgstr "ensemble enregistré"
+
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 msgid "steward review"
 msgstr "revue du gardien"
@@ -4761,11 +4830,6 @@ msgstr "tâche"
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "team"
 msgstr "équipe"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
-msgid "type"
-msgstr "type"
 
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "user"

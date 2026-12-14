@@ -71,13 +71,19 @@ defmodule AshEnterpriseWeb.ExploreLiveTest do
     {view, sent(view)}
   end
 
+  # What the page's own surface was sent: the form that saves an exploration is another.
   defp sent(view) do
     assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
-    messages
+    if Enum.any?(messages, &of_the_form?/1), do: sent(view), else: messages
   end
+
+  defp of_the_form?(message),
+    do: Enum.any?(Map.values(message), &(is_map(&1) and &1["surfaceId"] == "explore_save"))
 
   defp rows(messages) do
     Enum.find_value(messages, fn
+      # The front has two lists, each under its own name.
+      %{"createSurface" => %{"dataModel" => %{"records" => %{"table" => types}}}} -> types
       %{"createSurface" => %{"dataModel" => model}} -> model["records"]
       %{"updateDataModel" => %{"path" => "/records", "value" => rows}} -> rows
       _other -> nil

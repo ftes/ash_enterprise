@@ -65,6 +65,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"assistant_thread", AshEnterprise.Assistant.Thread},
     {"assistant_turn", AshEnterprise.Assistant.Turn},
     {"archived_event", AshEnterprise.Audit.ArchivedEvent},
+    {"saved_set", AshEnterprise.Explore.SavedSet},
     {"incident", AshEnterprise.Automation.Incident},
     {"occurrence", AshEnterprise.Automation.Occurrence},
     {"process_cursor", AshEnterprise.Bpmn.Cursor},

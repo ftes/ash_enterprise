@@ -1423,6 +1423,10 @@
         {
           "term": "exploration",
           "definition": "A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed."
+        },
+        {
+          "term": "saved set",
+          "definition": "An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found."
         }
       ],
       "edges": []

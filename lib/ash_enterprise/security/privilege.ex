@@ -249,6 +249,8 @@ defmodule AshEnterprise.Security.Privilege do
     "AshEnterprise.Canonical.Message",
     "AshEnterprise.Canonical.Person",
     "AshEnterprise.Canonical.Task",
+    # What a person kept of an exploration: a search holds what they typed.
+    "AshEnterprise.Explore.SavedSet",
     # Who was nudged about which process task.
     "AshEnterprise.Process.TaskNotice"
   ]

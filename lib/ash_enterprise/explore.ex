@@ -39,7 +39,7 @@ defmodule AshEnterprise.Explore do
   use Ash.Domain, otp_app: :ash_enterprise
 
   alias Ash.Resource.Info
-  alias AshEnterprise.Explore.Type
+  alias AshEnterprise.Explore.{Page, Question, SavedSet, Type}
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshOntology.Overlay
@@ -48,6 +48,13 @@ defmodule AshEnterprise.Explore do
     # No table: the types a person may read are computed for them from the overlay.
     resource Type do
       define :list_types, action: :read
+    end
+
+    resource SavedSet do
+      define :save_set, action: :save
+      define :list_sets, action: :read
+      define :get_set, action: :read, get_by: [:id]
+      define :forget_set, action: :forget, args: [:set_id]
     end
   end
 
@@ -69,6 +76,28 @@ defmodule AshEnterprise.Explore do
   end
 
   def fetch(_key, _actor), do: :error
+
+  @doc """
+  The address that opens `set` for `actor`: its type and, for a dynamic set, its question as
+  they may ask it. `{:error, :withheld}` when it asks about something they may not, and
+  `:error` when they may not explore its type.
+  """
+  @spec address(SavedSet.t(), term()) :: {:ok, String.t()} | {:error, :withheld} | :error
+  def address(%SavedSet{} = set, actor) do
+    with {:ok, type} <- fetch(set.type, actor),
+         {:ok, question} <- askable(set, type, actor) do
+      held = %{"set" => set.id, "type" => set.type}
+      held = if question == %{}, do: held, else: Map.put(held, "q", question)
+      {:ok, Page.path() <> "?" <> Plug.Conn.Query.encode(held)}
+    end
+  end
+
+  defp askable(%{kind: :static}, _type, _actor), do: {:ok, %{}}
+
+  defp askable(%{question: question}, type, actor) do
+    %{surface: surface} = Page.build!(type, actor, asked: Question.asked(question))
+    with :error <- Question.ask(surface, question), do: {:error, :withheld}
+  end
 
   @doc "Every type of this build that could be explored, whoever asks."
   @spec all() :: [explorable()]

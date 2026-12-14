@@ -2,14 +2,14 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 234,
+    "resources": 235,
     "global_tables": 46,
     "egress_paths": 24,
-    "tenant_scoped": 139,
+    "tenant_scoped": 140,
     "unclassified_personal_attributes": 0,
     "with_sealed_attributes": 21,
     "with_secured_attributes": 1,
-    "with_sensitive_attributes": 42
+    "with_sensitive_attributes": 43
   },
   "resources": [
     {
@@ -2605,6 +2605,28 @@
           "sealing": "erasure_scope"
         }
       ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Explore.SavedSet",
+      "domain": "AshEnterprise.Explore",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "explore_saved_sets",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "member_ids",
+        "question"
+      ],
+      "sealed_attributes": [],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },

@@ -2108,7 +2108,7 @@ msgstr ""
 msgid "The plans proposed for your week, what applying one would write, and your what-if scenarios."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:155
+#: lib/ash_enterprise_web/live/explore_live.ex:239
 #: lib/ash_enterprise_web/world_address.ex:22
 #, elixir-autogen, elixir-format
 msgid "This page only shows the live records, and its address asks for those of a scenario."
@@ -2170,7 +2170,7 @@ msgid "You may not read it."
 msgstr ""
 
 #: lib/ash_enterprise/surfaces.ex:254
-#: lib/ash_enterprise_web/live/explore_live.ex:162
+#: lib/ash_enterprise_web/live/explore_live.ex:249
 #, elixir-autogen, elixir-format
 msgid "Explore"
 msgstr ""
@@ -2180,22 +2180,62 @@ msgstr ""
 msgid "Records of any type you may read, found by the fields you may see."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:190
+#: lib/ash_enterprise_web/live/explore_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Return to now"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:160
+#: lib/ash_enterprise_web/live/explore_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "There is nothing to explore at that address."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:179
+#: lib/ash_enterprise_web/live/explore_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "These records as they were at %{time}. Nothing here can be changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:184
+#: lib/ash_enterprise_web/live/explore_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "These records keep no earlier versions: they are shown as they are today, not as they were at %{time}. Nothing here can be changed."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:307
+#, elixir-autogen, elixir-format
+msgid "Forget this saved set? The records stay as they are."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:310
+#, elixir-autogen, elixir-format
+msgid "Forget this set"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:122
+#, elixir-autogen, elixir-format
+msgid "Forgotten."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:124
+#, elixir-autogen, elixir-format
+msgid "It could not be forgotten."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:292
+#, elixir-autogen, elixir-format
+msgid "Opened from the saved set “%{title}”. Its question was asked again, as you."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:79
+#, elixir-autogen, elixir-format
+msgid "Saved."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:245
+#, elixir-autogen, elixir-format
+msgid "That saved set asks about something you may not see, so it was not opened."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explore_live.ex:297
+#, elixir-autogen, elixir-format
+msgid "The saved set “%{title}”: of the records found when it was saved, the ones you may read."
 msgstr ""

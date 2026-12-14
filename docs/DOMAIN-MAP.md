@@ -96,7 +96,7 @@ flowchart LR
   end
   subgraph experience["Surfaces"]
     ctx_attention["Attention<br/>1 resources"]
-    ctx_explore["Explore<br/>1 resources"]
+    ctx_explore["Explore<br/>2 resources"]
     ctx_surfaces["Surfaces"]
     ctx_canvas["Canvas"]
     ctx_showcase["Showcase"]
@@ -1426,11 +1426,13 @@ Finding records of any type a person may read, asking only about the fields they
 | **explorable type** | A platform resource with a table and a primary read that Ash keeps to one tenant and that asks its caller for nothing. A person is offered the ones their grants leave them any row of. |
 | **open column** | A column the reader may filter, range, sort and search by: not secured, or granted to them on every row, and under no field policy of its own. |
 | **exploration** | A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed. |
+| **saved set** | An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found. |
 
-**Resources** — 1 introspected
+**Resources** — 2 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
+| `AshEnterprise.Explore.SavedSet` | — | 0 | 2 |
 | `AshEnterprise.Explore.Type` | — | 0 | 0 |
 
 

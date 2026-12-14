@@ -254,6 +254,10 @@ person may read. The types come from the overlay; what a person may see and ask 
 - **A resource whose read is not kept to one tenant is not offered**, to an administrator either. A few hold every
   organization's rows and are safe only because nothing leads to them (an API key, a model call). Ash has to keep the read
   to the tenant itself (`multitenancy`), so a policy that happens to do it does not count, and `Accounts.User` is left out.
+- **An exploration can be kept** (`AshEnterprise.Explore.SavedSet`): its question, asked again each time, or the ids of
+  up to 200 records it found. It is read as whoever opens it, so sharing a set shares nothing it found. One that asks
+  about a column its reader may not see is refused whole: without that condition it would show more than it means. Sets
+  are owner-only; another person opens one through an explicit share.
 
 ## Reversal
 

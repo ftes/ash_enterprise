@@ -416,3 +416,19 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "must be you: a person issues an API key only for themselves"
 msgstr ""
+
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:45
+#, elixir-autogen, elixir-format
+msgid "there are no records here to keep"
+msgstr ""
+
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:32
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:59
+#, elixir-autogen, elixir-format
+msgid "this exploration cannot be saved"
+msgstr ""
+
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:51
+#, elixir-autogen, elixir-format
+msgid "this finds more than %{bound} records: narrow it, or keep the question"
+msgstr ""

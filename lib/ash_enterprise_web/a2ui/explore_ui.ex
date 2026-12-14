@@ -8,6 +8,9 @@ defmodule AshEnterpriseWeb.A2ui.ExploreUI do
   A type the reader may not read is not here, and nothing says so: no count and no greyed
   row (`AshEnterprise.Explore`).
 
+  Under them, the sets the reader saved from a type's page and any shared with them
+  (`AshEnterprise.Explore.SavedSet`).
+
   Served at `/app/explore`, behind the `ont_explore` flag.
   """
 
@@ -30,6 +33,16 @@ defmodule AshEnterpriseWeb.A2ui.ExploreUI do
                   message: "None of your roles lets you read records yet."
     end
 
+    query :saved do
+      search_fields [:title]
+      sortable [:title, :kind, :created_on]
+      default_sort created_on: :desc
+      page_size 10
+
+      empty_state title: "No saved sets",
+                  message: "Open a type, ask for what you need, and save it there."
+    end
+
     component :table do
       fields [:name, :area]
       read_action :read
@@ -41,6 +54,37 @@ defmodule AshEnterpriseWeb.A2ui.ExploreUI do
         label "Open"
         href :href
       end
+    end
+
+    # The sets the reader kept, and any shared with them.
+    component :table, :saved_sets do
+      resource AshEnterprise.Explore.SavedSet
+      section "Saved sets"
+      fields [:title, :type_name, :kind, :created_on]
+      read_action :read
+      query :saved
+      world :live
+
+      row_link do
+        label "Open"
+        href :href
+      end
+    end
+
+    field :title do
+      label "Saved set"
+    end
+
+    field :type_name do
+      label "Type"
+    end
+
+    field :kind do
+      label "Keeps"
+    end
+
+    field :created_on do
+      label "Saved on"
     end
 
     field :name do

@@ -410,3 +410,22 @@ msgstr "une clé d'API ne peut pas être émise pendant que vous agissez au nom 
 #, elixir-autogen, elixir-format
 msgid "must be you: a person issues an API key only for themselves"
 msgstr "doit être vous : une personne n'émet une clé d'API que pour elle-même"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:45
+#, elixir-autogen, elixir-format
+msgid "there are no records here to keep"
+msgstr "il n’y a ici aucun enregistrement à conserver"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:32
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:59
+#, elixir-autogen, elixir-format
+msgid "this exploration cannot be saved"
+msgstr "cette exploration ne peut pas être enregistrée"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/explore/changes/keep_exploration.ex:51
+#, elixir-autogen, elixir-format
+msgid "this finds more than %{bound} records: narrow it, or keep the question"
+msgstr "plus de %{bound} enregistrements sont trouvés : précisez la recherche, ou conservez la question"

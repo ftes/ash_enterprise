@@ -57,16 +57,22 @@ defmodule AshEnterprise.Explore.Page do
   @doc """
   The surface of `type` for `actor`: the DSL state `AshA2ui.LiveRenderer` draws. Raises when
   the type cannot be drawn, which is a fault in this module and not in the reader's request.
+
+  `asked:` names columns an address filters or ranges by (`AshEnterprise.Explore.Question`):
+  they get their pickers beside the first few, when the reader may ask about them. Another
+  reader's page may draw others first, and an address means the same on both.
+
+  `only:` is a list of record ids the page is held to, whatever else is asked.
   """
-  @spec build!(AshEnterprise.Explore.explorable(), term()) :: t()
-  def build!(%{resource: resource} = type, actor) do
+  @spec build!(AshEnterprise.Explore.explorable(), term(), keyword()) :: t()
+  def build!(%{resource: resource} = type, actor, opts \\ []) do
     columns = Columns.for_reader(resource, actor)
     title = Label.resource_name(resource)
 
     {names, _actions} = bulk = bulk(resource, actor)
 
     {:ok, surface} =
-      Dynamic.resolve(spec(type, columns, title, actor, names),
+      Dynamic.resolve(spec(type, columns, title, actor, names, opts),
         allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
         sources: %{"provenance" => ReceiptSource},
         surface_id: "explore",
@@ -77,7 +83,7 @@ defmodule AshEnterprise.Explore.Page do
     %{resource: resource, title: title, surface: with_bulk(surface.dsl_state, bulk)}
   end
 
-  defp spec(%{resource: resource}, columns, title, actor, bulk) do
+  defp spec(%{resource: resource}, columns, title, actor, bulk, opts) do
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
 
@@ -85,7 +91,7 @@ defmodule AshEnterprise.Explore.Page do
       "resource" => "type",
       "title" => title,
       "components" => [resource |> table(names) |> laid_out(names, bulk) | receipt(receipts)],
-      "queries" => [query(columns)],
+      "queries" => [columns |> query(opts[:asked] || []) |> held_to(opts[:only])],
       "fields" => fields(resource, columns, receipts, actor, bulk),
       "contexts" => if(receipts == [], do: [], else: [receipt_context()])
     }
@@ -109,8 +115,19 @@ defmodule AshEnterprise.Explore.Page do
     Map.put(table, "row_layout", layout)
   end
 
-  defp query(columns) do
-    filters = columns |> Columns.open([:choice, :flag]) |> Enum.take(@max_filters)
+  # One preset that is always on and draws no picker: nothing an address holds undoes it.
+  defp held_to(query, nil), do: query
+
+  defp held_to(query, ids) do
+    Map.merge(query, %{
+      "presets" => [%{"name" => "members", "filter" => %{"id" => ids}}],
+      "default_preset" => "members",
+      "preset_picker" => false
+    })
+  end
+
+  defp query(columns, asked) do
+    filters = columns |> Columns.open([:choice, :flag]) |> first(@max_filters, asked)
     # Two boxes each, so the first only, and the date the rows are in order of.
     {created, ranges} =
       columns |> Columns.open([:date, :number]) |> Enum.split_with(&(&1 == :created_on))
@@ -124,7 +141,12 @@ defmodule AshEnterprise.Explore.Page do
     }
     |> put_names("search_fields", Columns.open(columns, [:text]))
     |> put_names("filters", filters)
-    |> put_names("range_filters", Enum.take(ranges, 1) ++ created)
+    |> put_names("range_filters", first(ranges, 1, asked) ++ created)
+  end
+
+  defp first(names, count, asked) do
+    {shown, rest} = Enum.split(names, count)
+    shown ++ Enum.filter(rest, &(Atom.to_string(&1) in asked))
   end
 
   defp put_names(query, _key, []), do: query

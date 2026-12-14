@@ -724,6 +724,7 @@ msgstr ""
 #: AshEnterprise.Execution.Run
 #: AshEnterprise.Execution.RunFinished
 #: AshEnterprise.Execution.Step
+#: AshEnterprise.Explore.SavedSet
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastReview
 #: AshEnterprise.Forecast.ForecastRun
@@ -2114,6 +2115,7 @@ msgstr ""
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Execution.RunFinished
 #: AshEnterprise.Execution.Step
+#: AshEnterprise.Explore.SavedSet
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastReview
 #: AshEnterprise.Forecast.ForecastSpec
