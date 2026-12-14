@@ -6,7 +6,7 @@ defmodule AshEnterprise.Durability.EngineLockOrderTest do
   given that lock to take first (`host_lock` in `config/config.exs`,
   `AshEnterprise.Audit.LockOrder`), so one waits for the other and both finish.
 
-  Every interleaving is forced (`AshEnterprise.Durability.in_turn/3`): without the lock the
+  Every interleaving is forced (`AshEnterprise.Durability.in_turn/3`, `before_commit/2`): without the lock the
   second writer holds its row when it starts waiting, the first wants that row, and Postgres
   ends one of the two with `40P01`.
   """
@@ -101,6 +101,21 @@ defmodule AshEnterprise.Durability.EngineLockOrderTest do
       assert status(ctx.task) == :completed
       # The process goes on after the answer is committed, or is cancelled before it can.
       assert status(ctx.instance) in [:completed, :cancelled]
+    end
+
+    # A worker claims a token under no lock but the token's own row, and the row carries a
+    # version: the cancel has to read it as the claim left it.
+    test "superseded while a worker claims one of its tokens: the review is cancelled", ctx do
+      token =
+        Bpmn.Token.create!(
+          %{instance_id: ctx.instance.id, node_id: ctx.task.node_id, status: :active},
+          ctx.opts
+        )
+
+      superseded = before_commit(fn -> Bpmn.Token.claim(token, ctx.opts) end, ctx.supersede)
+
+      assert {:ok, %{status: :superseded}} = superseded
+      assert {:cancelled, :dead} = {status(ctx.instance), status(token)}
     end
   end
 
