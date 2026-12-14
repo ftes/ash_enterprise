@@ -28,14 +28,23 @@ defmodule AshEnterpriseWeb.ActionItemsLiveTest do
     messages
   end
 
+  # What the action answered: the push that ends in the response to this call. The page also
+  # refreshes itself shortly after any task is written, and that push can come first.
   defp action(view, name, context) do
-    render_hook(
-      view,
-      "a2ui:message",
+    call =
       AshEnterprise.A2uiMessage.ash_action("action_items", name, context, source: "action_items")
-    )
 
-    pushed(view)
+    render_hook(view, "a2ui:message", call)
+    answer(view, call["callAgentFunction"]["functionCallId"])
+  end
+
+  defp answer(view, call_id) do
+    messages = pushed(view)
+
+    case List.last(messages) do
+      %{"agentFunctionResponse" => %{"functionCallId" => ^call_id}} -> messages
+      _a_refresh -> answer(view, call_id)
+    end
   end
 
   defp invoke(view, action_name, task, lane) do
