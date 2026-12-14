@@ -121,7 +121,8 @@ manager.
 
 Our answer is `AshEnterprise.Security.ActorContext`: all of it is computed **once per request**, in a plug, and carried
 on the actor. Policy checks read precomputed sets and never issue queries. This is a hard architectural rule — a policy
-check that queries is a bug.
+check that queries is a bug. When the context cannot be read, the request ends with an error: nobody is authorized, or
+refused, on part of what they hold.
 
 **Comprehension.** This model is genuinely more intricate than `if user.admin?`. A developer must understand depth
 semantics before writing a role.

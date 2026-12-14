@@ -56,6 +56,19 @@ point: a template can make an alert into an assigned, audited task, but it canno
 - Its triage finished: the next alert for the same key closes it as `triage_concluded` and opens a new incident with
   a new task. Until that next alert, the row still reads `open`; the triage run's status is what says it was handled.
 
+## While the database does not answer
+
+Who a person is and what they hold is read for every request. When that read fails, the request ends; it does not go on
+with less. Nobody is signed out by it, and there is nothing to repair afterwards.
+
+- **A page** answers 503 with "This is a problem on our side" and a button to try again. A page that is already open does
+  not handle the click, says so, and stays as it is.
+- **The API, GraphQL and MCP** answer 503 in JSON. Treat it as retryable.
+- **A job** fails and Oban retries it. An agent's act or run keeps its row, and the sweep takes it up when the lease runs
+  out. A sync that is out of attempts is discarded, and the next scheduled one does its work.
+- **The log** says what could not be read: look for `to build an actor context`. Feature flags are the exception: they
+  count as off, the request goes on, and the log says `feature flags count as off`.
+
 ## What this does not cover
 
 - **A node that answers nothing.** `/health` is measured where the application answers. The absent-probes rule fires

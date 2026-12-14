@@ -1614,7 +1614,7 @@ msgstr "Vous ne pouvez pas modifier cette recette."
 msgid "This identity provider account is not linked to a confirmed account here."
 msgstr "Ce compte du fournisseur d’identité n’est lié à aucun compte confirmé ici."
 
-#: lib/ash_enterprise_web/live_user_auth.ex:174
+#: lib/ash_enterprise_web/live_user_auth.ex:182
 #, elixir-autogen, elixir-format
 msgid "Your session has expired. Sign in again."
 msgstr "Votre session a expiré. Reconnectez-vous."
@@ -1624,7 +1624,7 @@ msgstr "Votre session a expiré. Reconnectez-vous."
 msgid "hidden"
 msgstr "masqué"
 
-#: lib/ash_enterprise_web/live_user_auth.ex:221
+#: lib/ash_enterprise_web/live_user_auth.ex:241
 #, elixir-autogen, elixir-format
 msgid "Your session has ended. Sign in again."
 msgstr "Votre session a pris fin. Reconnectez-vous."
@@ -2675,3 +2675,28 @@ msgstr "Ce qui a été observé sur un enregistrement, avec quelle certitude, et
 #, elixir-autogen, elixir-format
 msgid "Who may do what, and the record of what was done: people, teams, roles, the audit trail, erasure."
 msgstr "Qui peut faire quoi, et la trace de ce qui a été fait : personnes, équipes, rôles, piste d’audit, effacement."
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:24
+#, elixir-autogen, elixir-format
+msgid "A problem on our side"
+msgstr "Un problème de notre côté"
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:39
+#, elixir-autogen, elixir-format
+msgid "This is a problem on our side"
+msgstr "Le problème est de notre côté"
+
+#: lib/ash_enterprise_web/live_user_auth.ex:221
+#, elixir-autogen, elixir-format
+msgid "This is a problem on our side, so nothing was done. Wait a moment, then try again."
+msgstr "Le problème est de notre côté, donc rien n’a été fait. Attendez un instant, puis réessayez."
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:46
+#, elixir-autogen, elixir-format
+msgid "Try again"
+msgstr "Réessayer"
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:41
+#, elixir-autogen, elixir-format
+msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
+msgstr "Nous n’avons pas pu ouvrir cette page pour le moment. Cela ne vient pas de vous. Attendez un instant, puis réessayez."

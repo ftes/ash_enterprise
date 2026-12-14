@@ -17,6 +17,10 @@ defmodule AshEnterpriseWeb.Plugs.RecordEndedSession do
   request's correlation id) records the refusal when no user was signed in from it. The
   session cookie is signed, so its token is one this deployment issued; only its subject is
   read here. A token that names no user is recorded by nobody, as before.
+
+  `:load_from_session` also signs in nobody when the token could not be checked. That is no
+  refusal, and it must not sign the person out: the request ends with 503, nothing is
+  recorded, and the session cookie is left as it was (`AshEnterpriseWeb.SessionToken`).
   """
 
   @behaviour Plug
@@ -24,6 +28,8 @@ defmodule AshEnterpriseWeb.Plugs.RecordEndedSession do
   import Plug.Conn
 
   alias AshEnterprise.Security.AuthenticationAudit
+  alias AshEnterpriseWeb.SessionToken
+  alias AshPlatform.Security.ActorContext.Unavailable
 
   @session_key "user_token"
 
@@ -36,11 +42,17 @@ defmodule AshEnterpriseWeb.Plugs.RecordEndedSession do
   def call(conn, :record) do
     with nil <- conn.assigns[:current_user],
          token when is_binary(token) <- conn.private[:session_token],
+         :ok <- SessionToken.ended!(token),
          {:ok, user_id} <- subject_id(token) do
       AuthenticationAudit.session_ended(user_id)
     end
 
     conn
+  rescue
+    error in Unavailable ->
+      conn
+      |> configure_session(ignore: true)
+      |> Plug.Conn.WrapperError.reraise(:error, error, __STACKTRACE__)
   end
 
   # The id of the user the token's subject (`user?id=<uuid>`) names.

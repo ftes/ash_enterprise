@@ -1614,7 +1614,7 @@ msgstr ""
 msgid "This identity provider account is not linked to a confirmed account here."
 msgstr ""
 
-#: lib/ash_enterprise_web/live_user_auth.ex:174
+#: lib/ash_enterprise_web/live_user_auth.ex:182
 #, elixir-autogen, elixir-format
 msgid "Your session has expired. Sign in again."
 msgstr ""
@@ -1624,7 +1624,7 @@ msgstr ""
 msgid "hidden"
 msgstr ""
 
-#: lib/ash_enterprise_web/live_user_auth.ex:221
+#: lib/ash_enterprise_web/live_user_auth.ex:241
 #, elixir-autogen, elixir-format
 msgid "Your session has ended. Sign in again."
 msgstr ""
@@ -2548,4 +2548,29 @@ msgstr ""
 #: lib/ash_enterprise/surfaces/layers.ex:122
 #, elixir-autogen, elixir-format
 msgid "Who may do what, and the record of what was done: people, teams, roles, the audit trail, erasure."
+msgstr ""
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:24
+#, elixir-autogen, elixir-format
+msgid "A problem on our side"
+msgstr ""
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:39
+#, elixir-autogen, elixir-format
+msgid "This is a problem on our side"
+msgstr ""
+
+#: lib/ash_enterprise_web/live_user_auth.ex:221
+#, elixir-autogen, elixir-format
+msgid "This is a problem on our side, so nothing was done. Wait a moment, then try again."
+msgstr ""
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:46
+#, elixir-autogen, elixir-format
+msgid "Try again"
+msgstr ""
+
+#: lib/ash_enterprise_web/controllers/error_html.ex:41
+#, elixir-autogen, elixir-format
+msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr ""

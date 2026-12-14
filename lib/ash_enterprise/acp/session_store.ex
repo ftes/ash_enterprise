@@ -12,12 +12,17 @@ defmodule AshEnterprise.Acp.SessionStore do
   The session actor carries its precomputed `ActorContext`, attached at
   `session/new` as the web's `LoadActorContext` plug attaches it per request,
   so policy checks read it rather than query for it. A session outlives a
-  request, so the context is rebuilt for each prompt turn: `ash_acp` runs the
-  turn's action with the session `append_message/3` returns for the person's
-  prompt, and that session's actor carries a context built then. Roles,
+  request, so the context is rebuilt for each prompt turn: `resolve/3`, which opens
+  the turn, builds it, and `ash_acp` runs the turn's action with the session
+  `append_message/3` returns for the person's prompt, whose actor carries it. Roles,
   shares and live tasks (`task_ids`) are as they are at that turn, not as they
   were when the session opened; the stored session keeps the actor it was
   created with, so ownership checks still compare like with like.
+
+  When that context cannot be read (`AshPlatform.Security.ActorContext.Unavailable`),
+  the turn ends with an error that says to try again, and runs nothing. A session that
+  cannot be opened for it answers an error as well. Neither names what failed: that is
+  in the log.
   """
 
   @behaviour AshAcp.SessionStore
@@ -26,6 +31,9 @@ defmodule AshEnterprise.Acp.SessionStore do
   alias AshEnterprise.Acp
   alias AshEnterprise.Acp.{Commands, Session}
   alias AshEnterprise.Security.ActorContext
+  alias AshPlatform.Security.ActorContext.Unavailable
+
+  require Logger
 
   @impl true
   def create(init) do
@@ -40,7 +48,14 @@ defmodule AshEnterprise.Acp.SessionStore do
 
     :ets.insert(Acp.tables().sessions, {id, session})
     {:ok, session}
+  rescue
+    error in Unavailable ->
+      log(error)
+      {:error, :try_again}
   end
+
+  defp log(error),
+    do: Logger.error("AshEnterprise.Acp: " <> Exception.message(error))
 
   defp with_context(%{__ash_platform_context__: %ActorContext{}} = actor), do: actor
 
@@ -71,17 +86,33 @@ defmodule AshEnterprise.Acp.SessionStore do
     {:ok, for_turn(session, role)}
   end
 
-  # The person's prompt opens a turn, and the turn runs with the session this
-  # returns: its actor's context is built now (see the moduledoc).
-  defp for_turn(%Session{actor: %AshEnterprise.Accounts.User{} = user} = session, :user),
-    do: %{session | actor: ActorContext.attach(user, ActorContext.build(user))}
+  # The person's prompt opens a turn, and the turn runs with the session this returns: its
+  # actor is the one `resolve/3` built for the turn (see the moduledoc).
+  defp for_turn(%Session{session_id: id, actor: actor} = session, :user) do
+    case :ets.take(Acp.tables().sessions, {:turn, id}) do
+      [{_key, actor}] -> %{session | actor: actor}
+      [] -> %{session | actor: fresh(actor)}
+    end
+  rescue
+    # `ash_acp` goes on with the session it had when this raises, and with it the roles of
+    # when the session opened. Nobody is what a turn without a context runs as.
+    error in Unavailable ->
+      log(error)
+      %{session | actor: nil}
+  end
 
   defp for_turn(session, _role), do: session
+
+  defp fresh(%AshEnterprise.Accounts.User{} = user),
+    do: ActorContext.attach(user, ActorContext.build(user))
+
+  defp fresh(actor), do: actor
 
   @impl true
   def close(session_id) do
     :ets.delete(Acp.tables().sessions, session_id)
     :ets.delete(Acp.tables().sessions, {:surface, session_id})
+    :ets.delete(Acp.tables().sessions, {:turn, session_id})
     :ok
   end
 
@@ -134,14 +165,27 @@ defmodule AshEnterprise.Acp.SessionStore do
 
   @impl true
   def resolve(session_id, prompt_text, ctx) do
-    case Commands.route(prompt_text, ctx["session"].actor) do
+    actor = turn_actor!(ctx["session"].actor)
+
+    case Commands.route(prompt_text, actor) do
       {:ok, %{spec: spec, surface: surface}} ->
         put_surface(session_id, surface)
+        :ets.insert(Acp.tables().sessions, {{:turn, session_id}, actor})
         {:ok, spec}
 
       {:error, reason} ->
         {:error, reason}
     end
+  end
+
+  # Raised rather than returned: an `{:error, reason}` here tells the client that its prompt
+  # was not understood. `ash_acp` answers a raise with an error, and its message.
+  defp turn_actor!(actor) do
+    fresh(actor)
+  rescue
+    error in Unavailable ->
+      log(error)
+      reraise AshEnterprise.Acp.TryAgain, [], __STACKTRACE__
   end
 
   @doc false

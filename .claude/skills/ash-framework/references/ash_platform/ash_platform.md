@@ -8,6 +8,10 @@
 - A policy check never queries. Everything it needs is in the actor context
   (`AshPlatform.Security.ActorContext`), built once per request and attached to the actor.
   A check that queries is a bug.
+- Building a context raises `AshPlatform.Security.ActorContext.Unavailable` when a read
+  fails. Do not rescue it into an empty context: no grants and unknown grants are different
+  answers. In `extend/3`, read with `AshPlatform.Security.ActorContext.read_all/2`, and
+  rescue it only for a field that decides no access, such as a feature flag.
 - Narrow an action with the base's options, not with a hand-written policy:
   `human_only:`, `machinery_only:`, `engine_only:`, `self_service:`,
   `changes_authority:`. The verifiers refuse a misspelt or contradictory declaration at

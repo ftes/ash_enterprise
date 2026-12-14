@@ -86,8 +86,14 @@ defmodule AshEnterprise.Integration.Slack.SyncWorker do
       # An offboarded person's syncs stop with them (SyncBlock).
       {:ok, %{lifecycle_status: status}} when status != :active -> {:error, :user_inactive}
       {:ok, user} -> {:ok, ActorContext.attach(user, ActorContext.build(user))}
-      {:error, _} -> :error
+      {:error, error} -> unknown(error)
     end
+  end
+
+  # A user who could not be read is not one who is unknown: the job fails and is retried.
+  defp unknown(error) do
+    ActorContext.ensure_readable!(error, AshEnterprise.Accounts.User)
+    :error
   end
 
   defp continue_after_seconds, do: Keyword.get(config(), :continue_after_seconds, 5)

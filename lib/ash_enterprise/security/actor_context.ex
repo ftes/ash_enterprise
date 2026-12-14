@@ -44,6 +44,23 @@ defmodule AshEnterprise.Security.ActorContext do
   policy check, since a flag says whether a code path is offered and not who may
   use it.
 
+  ## When it cannot be read
+
+  Building raises `AshPlatform.Security.ActorContext.Unavailable` when a read fails:
+  nobody is authorized, or refused, on part of what they hold. What each caller does:
+
+    * a page or an API request ends with 503 (`AshEnterpriseWeb.Plugs.LoadActorContext`,
+      `AshEnterpriseWeb.ErrorHTML`);
+    * an open page does not handle the event, says so and stays as it is
+      (`AshEnterpriseWeb.LiveUserAuth`);
+    * an ACP turn ends with an error and runs nothing (`AshEnterprise.Acp.SessionStore`);
+    * a job fails and is retried.
+
+  The flags are the exception, because they decide no access: flags that cannot be read are
+  logged and count as off. `ensure_readable!/2` is for the reads around a context that an
+  actor also comes from (the user, their session token, their start grant): it keeps a read
+  that failed from passing for one that found nobody.
+
   ## Usage
 
   Built by `AshEnterpriseWeb.Plugs.LoadActorContext` for web requests, and by
@@ -68,6 +85,8 @@ defmodule AshEnterprise.Security.ActorContext do
     carried: [:flags]
 
   require Ash.Query
+
+  alias AshPlatform.Security.ActorContext.Unavailable
 
   # The most candidate tasks a context carries (see "Candidacy").
   @max_task_ids 1_000
@@ -98,6 +117,17 @@ defmodule AshEnterprise.Security.ActorContext do
 
   defp reachable?(%AshPlatform.Security.ActorContext.Grant{} = grant) do
     grant.global? or grant.basic? or MapSet.size(grant.business_unit_ids) > 0
+  end
+
+  @doc """
+  `:ok` when `error` is an answer from reading `resource` (nobody has that id, or the input
+  was not valid), and `Unavailable` raised when the read itself did not work.
+  """
+  @spec ensure_readable!(Exception.t(), module()) :: :ok
+  def ensure_readable!(error, resource) do
+    if Ash.Error.to_error_class(error).class in [:unknown, :framework],
+      do: raise(Unavailable, resource: resource, error: error),
+      else: :ok
   end
 
   def extend(context, _user, _opts) do
@@ -180,7 +210,7 @@ defmodule AshEnterprise.Security.ActorContext do
       AshEnterprise.Flags.Flag
       |> Ash.Query.filter(state != :off)
       |> Ash.Query.select([:key, :state, :team_ids, :business_unit_ids, :user_ids, :percentage])
-      |> AshPlatform.Security.ActorContext.read_all(tenant)
+      |> read_for_flags(tenant)
 
     unit_ids =
       if Enum.any?(rows, &AshEnterprise.Flags.Targeting.needs_units?/1),
@@ -201,10 +231,20 @@ defmodule AshEnterprise.Security.ActorContext do
     AshEnterprise.Accounts.BusinessUnit
     |> Ash.Query.filter(id == ^business_unit_id)
     |> Ash.Query.select([:id, :path])
-    |> AshPlatform.Security.ActorContext.read_all(tenant)
+    |> read_for_flags(tenant)
     |> case do
       [%{path: path}] -> AshEnterprise.Flags.Targeting.units_on_path(path)
       _none -> MapSet.new()
     end
+  end
+
+  # A flag decides no access, so one that cannot be read is off and the context is built.
+  defp read_for_flags(query, tenant) do
+    AshPlatform.Security.ActorContext.read_all(query, tenant)
+  rescue
+    error in Unavailable ->
+      require Logger
+      Logger.error("ActorContext: feature flags count as off: " <> Exception.message(error))
+      []
   end
 end

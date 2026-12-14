@@ -31,6 +31,8 @@ defmodule AshEnterpriseWeb.Router do
   #
   # `AshGraphql.Plug` must run last; it reads the actor these plugs installed.
   pipeline :graphql do
+    # What an error that ends the request is answered in, whatever the client accepts.
+    plug :put_format, "json"
     plug :put_api_headers
     plug AshEnterpriseWeb.Plugs.ApiDeprecation
     plug AshEnterpriseWeb.Plugs.LoadFromBearer

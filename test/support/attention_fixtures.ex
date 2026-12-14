@@ -104,4 +104,14 @@ defmodule AshEnterprise.Test.AttentionFixtures do
 
     :ok
   end
+
+  @doc "Makes `table` readable again after `break!/1`, as it is when the source is back."
+  def repair!(table) do
+    Ecto.Adapters.SQL.query!(
+      AshEnterprise.Repo,
+      ~s|ALTER TABLE "#{table}_gone" RENAME TO "#{table}"|
+    )
+
+    :ok
+  end
 end

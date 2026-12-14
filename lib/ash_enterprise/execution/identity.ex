@@ -74,6 +74,13 @@ defmodule AshEnterprise.Execution.Identity do
   tool call it asks for is answered from the run's fixtures without running
   (`AshEnterprise.Execution.Invocation`).
 
+  ## A read that fails
+
+  An error here refuses the work for good, so it is only ever an answer. When the person,
+  their tenant, the start grant or their context could not be read, this raises
+  `AshPlatform.Security.ActorContext.Unavailable`: the job fails, and the work is taken up
+  again later as the same person.
+
   ## Not a principal
 
   System actors are not principals: the job runner claims and completes invocations but
@@ -304,7 +311,7 @@ defmodule AshEnterprise.Execution.Identity do
     |> case do
       {:ok, %Run{agent_key: agent}} -> {:ok, agent}
       {:ok, nil} -> {:error, :no_such_run}
-      {:error, error} -> {:error, error}
+      {:error, error} -> refused(error, Run)
     end
   end
 
@@ -348,7 +355,7 @@ defmodule AshEnterprise.Execution.Identity do
         {:error, :no_such_person}
 
       {:error, error} ->
-        {:error, error}
+        refused(error, User)
     end
   end
 
@@ -359,9 +366,22 @@ defmodule AshEnterprise.Execution.Identity do
 
   defp home_tenant(%User{owning_business_unit_id: unit_id}) do
     case Ash.get(BusinessUnit, unit_id, authorize?: false, not_found_error?: false) do
-      {:ok, %{organization_id: organization_id}} -> organization_id
-      _missing -> nil
+      {:ok, %{organization_id: organization_id}} ->
+        organization_id
+
+      {:ok, nil} ->
+        nil
+
+      {:error, error} ->
+        ActorContext.ensure_readable!(error, BusinessUnit)
+        nil
     end
+  end
+
+  # `error` as the refusal it is, unless the read itself did not work (see the moduledoc).
+  defp refused(error, resource) do
+    ActorContext.ensure_readable!(error, resource)
+    {:error, error}
   end
 
   defp principal(name) do
@@ -394,7 +414,7 @@ defmodule AshEnterprise.Execution.Identity do
     |> case do
       {:ok, true} -> :ok
       {:ok, false} -> {:error, :no_start_grant}
-      {:error, error} -> {:error, error}
+      {:error, error} -> refused(error, AgentStartGrant)
     end
   end
 end

@@ -17,7 +17,8 @@ defmodule AshEnterpriseWeb.Plugs.LoadFromBearer do
       read as "your key is wrong", to the client or in the audit chain.
     * anything else is a session token, handled by
       `AshAuthentication.Plug.Helpers.retrieve_from_bearer/3`, which authenticates
-      nobody when the token is unusable and leaves the policies to refuse.
+      nobody when the token is unusable and leaves the policies to refuse. A token that
+      could not be checked ends the request with 503 too (`AshEnterpriseWeb.SessionToken`).
 
   No header at all is an anonymous request, as before.
   """
@@ -30,6 +31,8 @@ defmodule AshEnterpriseWeb.Plugs.LoadFromBearer do
 
   alias AshAuthentication.Errors.AuthenticationFailed
   alias AshEnterprise.Security.AuthenticationAudit
+  alias AshEnterpriseWeb.SessionToken
+  alias AshPlatform.Security.ActorContext.Unavailable
 
   @key_prefix "aek_"
 
@@ -42,9 +45,23 @@ defmodule AshEnterpriseWeb.Plugs.LoadFromBearer do
       @key_prefix <> _ ->
         api_key_plug().call(conn, api_key_config())
 
-      _ ->
-        AshAuthentication.Plug.Helpers.retrieve_from_bearer(conn, :ash_enterprise, opts)
+      nil ->
+        conn
+
+      token ->
+        conn
+        |> AshAuthentication.Plug.Helpers.retrieve_from_bearer(:ash_enterprise, opts)
+        |> checked!(token)
     end
+  end
+
+  defp checked!(%{assigns: %{current_user: %{}}} = conn, _token), do: conn
+
+  defp checked!(conn, token) do
+    SessionToken.ended!(token)
+    conn
+  rescue
+    error in Unavailable -> Plug.Conn.WrapperError.reraise(conn, :error, error, __STACKTRACE__)
   end
 
   defp bearer(conn) do
