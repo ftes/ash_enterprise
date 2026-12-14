@@ -1539,6 +1539,13 @@ jobs:
         working-directory: battery
         run: mix compile --warnings-as-errors
 
+      # A pin bump can bring a package that declares a new column or index, and no
+      # scenario fails for want of an index.
+      - name: "Battery: check generated migrations are up to date"
+        if: ${{ !cancelled() && steps.battery-setup.outcome == 'success' }}
+        working-directory: battery
+        run: mix ash.codegen --check
+
       # Creates and migrates platform_battery_test, runs the scenarios in
       # test/base_integration, exits non-zero on any failure.
       - name: "Battery: platform battery"
