@@ -390,7 +390,7 @@ jobs:
       # export, and nothing noticed until a downstream workspace built assets.
       # Placed after the MIX_ENV=dev steps so it reuses their compile, which
       # also writes the colocated hooks that esbuild resolves from _build.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -1100,7 +1100,7 @@ jobs:
       - run: mix deps.get
       - run: mix deps.compile
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -1247,7 +1247,7 @@ jobs:
       - id: beam
         uses: ./.github/actions/setup-beam
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
