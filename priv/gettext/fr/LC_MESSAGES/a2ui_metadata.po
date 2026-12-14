@@ -4487,11 +4487,6 @@ msgstr "Type"
 msgid "URL"
 msgstr "URL"
 
-# review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
-msgid "Unacked"
-msgstr "Non pris en charge"
-
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Unbind"
 msgstr "Délier"
@@ -4638,6 +4633,7 @@ msgid "Viewed"
 msgstr "Ouvert"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Waiting"
 msgstr "En attente"
 

@@ -118,6 +118,14 @@ defmodule AshEnterprise.Attention.Item do
     end
   end
 
+  calculations do
+    calculate :since, :string, {AshEnterprise.Platform.Calculations.LocalStamp, field: :at} do
+      public? true
+
+      description "When it came to this state, on the reader's wall clock, as the badge shows its time."
+    end
+  end
+
   actions do
     read :unacked do
       description "What nobody has taken, and what cannot be told."

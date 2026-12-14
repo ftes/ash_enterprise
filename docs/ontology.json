@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:e1f92eb01782f8e55ebfe45b1dd9aef613698de299ada453506398e451681d3d",
-  "digest": "sha256:3ca9ba38148b527556967aa071f24ab1632520a0cf77fe049437f551eb174f0b",
+  "manifest_digest": "sha256:87fc1617d6a382082d35eb9fe003615abc0183350594756be4a185fcce2d2b6f",
+  "digest": "sha256:7396079a05bd8fc49d123edcaccc533fc62359c7467c24b40273edfd4d248384",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",

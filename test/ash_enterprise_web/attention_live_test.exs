@@ -13,6 +13,7 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
   import Phoenix.LiveViewTest
 
   alias AshEnterprise.Execution.{Approval, Resolution}
+  alias AshEnterprise.Platform.LocalTime
   alias AshEnterpriseWeb.AttentionBadge
 
   @event [:ash_enterprise, :repo, :query]
@@ -215,7 +216,7 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
             {"all", [outcome, approval, paused]},
             {"blocked", [outcome]},
             {"rectified", []},
-            {"unacked", [outcome, approval]}
+            {"waiting", [outcome, approval]}
           ] do
         # What the page sends: the state it was given, sort and all, with one thing changed.
         assert {%{"preset" => ^preset}, rows} = query!(view, %{state | "preset" => preset})
@@ -223,6 +224,26 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
       end
 
       assert {%{"page" => 2}, []} = query!(view, %{state | "page" => 2})
+    end
+
+    test "says its first view and when, in the reader's words and on their clock", %{
+      conn: conn,
+      admin: admin
+    } do
+      task = task!(admin, Approval.key())
+
+      for {locale, waiting} <- [{"en", "Waiting"}, {"fr", "En attente"}] do
+        conn = put_req_header(conn, "accept-language", locale)
+        {:ok, view, _html} = live(sign_in(conn, admin), "/app/attention")
+        render_async(view, 5_000)
+        assert_push_event(view, "a2ui:messages", %{messages: messages})
+
+        assert %{"components" => components, "dataModel" => %{"records" => [row]}} =
+                 Enum.find_value(messages, & &1["createSurface"])
+
+        assert %{"label" => ^waiting} = option(components, "waiting")
+        assert row["since"] == LocalTime.stamp(task.inserted_at, locale)
+      end
     end
 
     test "every task links to a page that opens", %{conn: conn, admin: admin} do
@@ -247,13 +268,19 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
       break!("ash_compliance_findings")
 
       capture_log(fn ->
-        for preset <- ~w(unacked all blocked rectified) do
+        for preset <- ~w(waiting all blocked rectified) do
           assert [%{"id" => "unread:finding"}] =
                    rows(conn, admin, "/app/attention?q[preset]=#{preset}")
         end
       end)
     end
   end
+
+  # The option a picker of the surface gives `value`, wherever the picker is.
+  defp option(%{"value" => value, "label" => _} = option, value), do: option
+  defp option(%{} = node, value), do: node |> Map.values() |> option(value)
+  defp option([_ | _] = nodes, value), do: Enum.find_value(nodes, &option(&1, value))
+  defp option(_leaf, _value), do: nil
 
   defp query!(view, state) do
     render_hook(

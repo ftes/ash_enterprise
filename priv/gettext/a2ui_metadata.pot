@@ -4362,10 +4362,6 @@ msgstr ""
 msgid "URL"
 msgstr ""
 
-#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
-msgid "Unacked"
-msgstr ""
-
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Unbind"
 msgstr ""
@@ -4507,6 +4503,7 @@ msgid "Viewed"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Waiting"
 msgstr ""
 

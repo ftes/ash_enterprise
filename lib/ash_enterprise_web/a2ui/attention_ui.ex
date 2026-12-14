@@ -24,7 +24,7 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
     query :modes do
       page_size 25
       max_page_size 100
-      default_preset :unacked
+      default_preset :waiting
       # The read's own order, which is total (`AshEnterprise.Attention.Scale.sort/1`). It has
       # to be sortable too: the page sends the sort back with every change of view.
       sortable [:position]
@@ -34,7 +34,9 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
       empty_state title: "Nothing waits here",
                   message: "Everything you may read was read."
 
-      preset :unacked do
+      # ADR 0092's `unacked` mode. A view is labelled by its preset's name, so the name is the
+      # word for a person.
+      preset :waiting do
         read_action :unacked
       end
 
@@ -59,7 +61,7 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
     end
 
     component :table do
-      fields [:title, :severity, :state, :source, :at]
+      fields [:title, :severity, :state, :source, :since]
       read_action :unacked
       query :modes
 
@@ -68,7 +70,7 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
         badge :severity
         badge_text critical: "Critical", warning: "Warning", caution: "Caution"
         badge_tones critical: :danger, warning: :warning, caution: :info
-        meta [:state, :source, :at]
+        meta [:state, :source, :since]
         columns 3
       end
 
@@ -94,7 +96,7 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
       label "From"
     end
 
-    field :at do
+    field :since do
       label "Since"
     end
   end

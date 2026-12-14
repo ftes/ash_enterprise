@@ -1407,7 +1407,7 @@ What needs someone, and what waits for a decision, read as them from the records
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
-| `AshEnterprise.Attention.Item` | — | 0 | 0 |
+| `AshEnterprise.Attention.Item` | — | 0 | 1 |
 | `AshEnterprise.Attention.Proposal` | — | 0 | 0 |
 
 
