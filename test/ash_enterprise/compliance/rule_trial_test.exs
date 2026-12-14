@@ -558,10 +558,7 @@ defmodule AshEnterprise.Compliance.RuleTrialTest do
           if self() == test and action == :validate do
             :telemetry.detach({__MODULE__, test})
 
-            other
-            |> AshCompliance.Domain.validate_rule_set_revision!(authorize?: false)
-            |> AshCompliance.Domain.approve_rule_set_revision!(authorize?: false)
-            |> AshCompliance.Domain.activate_rule_set_revision!(authorize?: false)
+            activate!(other)
           end
         end,
         nil

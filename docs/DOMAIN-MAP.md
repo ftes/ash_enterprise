@@ -903,7 +903,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | **finding** | The current compliance state of one subject against one control. |
 | **policy override** | An approval-bearing exception: a replacement of a rule, or a waiver of one, with the accountability the framework requires. |
 | **evaluation** | The append-only record of one evaluation: what the engine decided and why. |
-| **rule trial** | What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it. |
+| **rule trial** | What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it, put there by somebody who did not write it. |
 
 **Resources** — 24 introspected
 
@@ -1614,7 +1614,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 26685bc0 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ f8ea3ee5 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_compliance` | first-party | git @ 0283a47e | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |

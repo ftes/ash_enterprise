@@ -115,7 +115,8 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
     assert before["kyc.migration"].severity == :low
 
     # The lifecycle is the control plane's own: validate → approve → activate,
-    # and the outgoing revision retires. Revision 2 was seeded as a draft.
+    # and the outgoing revision retires. Revision 2 was seeded as a draft, so the officer,
+    # who did not write it, may put it into force.
     v2 =
       RuleSetRevision
       |> Ash.Query.filter(organization_id == ^org and name == "kyc-baseline" and revision == "2")
@@ -132,7 +133,7 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
       |> Ash.update!(authorize?: false)
       |> Ash.Changeset.for_update(:approve, %{}, authorize?: false)
       |> Ash.update!(authorize?: false)
-      |> Ash.Changeset.for_update(:activate, %{}, authorize?: false)
+      |> Ash.Changeset.for_update(:activate, %{}, actor: officer, authorize?: false)
       |> Ash.update!(authorize?: false)
 
     _activated_v2 = v2

@@ -113,6 +113,11 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    with no actor is refused, so seeds and jobs pass `authorize?: false`. Without
    it, check the organization before you call a write for an actor, and never
    leave `organization_id` out of a tenant's row, which shares it with all.
+   `authorship:` (an `AshCompliance.Authorship`) has `activate` refused to
+   everybody who wrote the revision, `authorize?: false` or not: pass
+   `based_on_id` when you draft from another revision, give seeds and jobs an
+   actor the module answers `:system` for, and show
+   `AshCompliance.Authorship.refusal/2` before the button.
    `ApprovalAttempt` and `PolicyOverride` stand as an approval on record, so
    they refuse every write from an actor. Write them through
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action

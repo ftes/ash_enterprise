@@ -16,8 +16,14 @@ defmodule AshEnterprise.Compliance.RuleTrial.Gate do
 
   Whatever cannot be read here refuses too. Evaluations recorded after the measurement do not
   make a report stale: they arrive all the time, and the report says when it was measured.
+
+  Putting the draft into force asks one question more, `other_hands/2`: whether the person
+  acting is one of its authors. Acknowledging a flip does not ask it.
   """
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
+  alias AshCompliance.Authorship
   alias AshCompliance.Resources.RuleSetRevision
   alias AshCompliance.RuleSet.Trial
   alias AshEnterprise.Compliance.{RuleTrial, RuleTrialFlip}
@@ -35,6 +41,7 @@ defmodule AshEnterprise.Compliance.RuleTrial.Gate do
           | :superseded
           | :stale
           | {:spent, atom()}
+          | Authorship.refusal()
 
   @doc "Whether a revision has yet to go into force, and so can be measured."
   defguard is_open(status) when status in @open
@@ -135,26 +142,67 @@ defmodule AshEnterprise.Compliance.RuleTrial.Gate do
     |> Ash.count!(authorize?: false, tenant: trial.organization_id)
   end
 
-  @doc "A refusal in words, for the person acting."
+  @doc """
+  Whether `actor` may put `revision` into force, going by who wrote it
+  (`AshEnterprise.Compliance.Authorship`).
+  """
+  @spec other_hands(struct(), term()) :: :ok | {:error, Authorship.refusal()}
+  def other_hands(revision, actor) do
+    case Authorship.refusal(revision, actor) do
+      nil -> :ok
+      refusal -> {:error, refusal}
+    end
+  end
+
+  @doc """
+  A refusal in words, for the person acting, in the language of the process. What it says of
+  the authors is about the reader alone: it names nobody.
+  """
   @spec message(refusal() | {:unacknowledged, pos_integer()}) :: String.t()
   def message(:missing),
-    do: "no rule trial: measure what this draft would change first"
+    do: dgettext("errors", "no rule trial: measure what this draft would change first")
 
-  def message({:errored, error}), do: "the rule trial errored (#{error}): measure it again"
+  def message({:errored, error}),
+    do: dgettext("errors", "the rule trial errored (%{error}): measure it again", error: error)
 
   def message({:failed, n}),
-    do: "the draft could not answer #{n} recorded case(s)"
+    do: dgettext("errors", "the draft could not answer %{n} recorded case(s)", n: n)
 
-  def message(:malformed), do: "the rule trial is incomplete: measure it again"
+  def message(:malformed),
+    do: dgettext("errors", "the rule trial is incomplete: measure it again")
 
   def message(:superseded),
-    do: "the draft was measured again since: use the newest rule trial"
+    do: dgettext("errors", "the draft was measured again since: use the newest rule trial")
 
   def message(:stale),
-    do: "the rules are no longer the ones this trial measured: measure again"
+    do: dgettext("errors", "the rules are no longer the ones this trial measured: measure again")
 
-  def message({:spent, status}), do: "the revision is #{status}, not a draft"
+  def message({:spent, :active}),
+    do: dgettext("errors", "the revision is active, not a draft")
+
+  def message({:spent, :retired}),
+    do: dgettext("errors", "the revision is retired, not a draft")
+
+  def message({:spent, _revoked}),
+    do: dgettext("errors", "the revision is revoked, not a draft")
 
   def message({:unacknowledged, n}),
-    do: "#{n} flip(s) are not acknowledged"
+    do: dgettext("errors", "%{n} flip(s) are not acknowledged", n: n)
+
+  def message(:author) do
+    dgettext(
+      "errors",
+      "you wrote these rules or worked on them: another person with the right to do it must put them into force"
+    )
+  end
+
+  def message(:author_unknown) do
+    dgettext(
+      "errors",
+      "it is not on record who wrote this draft: copy it to a new draft, and ask another person to put that one into force"
+    )
+  end
+
+  def message(:not_a_person),
+    do: dgettext("errors", "only a person with an active account can put rules into force")
 end

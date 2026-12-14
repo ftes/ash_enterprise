@@ -1,6 +1,6 @@
 # ADR 0077 — A candidate is judged against recorded history
 
-- **Status:** accepted, built in part (2026-11-18): the kernel is built (`AshPaper` with `mix paper.impact`, `AshDecisions.Replay`, the impact resources and validations); the clinic-letter end-to-end path is not; amended 2026-12-13 with the third kind of candidate, a rule set (built)
+- **Status:** accepted, built in part (2026-11-18): the kernel is built (`AshPaper` with `mix paper.impact`, `AshDecisions.Replay`, the impact resources and validations); the clinic-letter end-to-end path is not; amended 2026-12-13 with the third kind of candidate, a rule set (built), and 2026-12-14 with who may put one into force (built)
 - **Date:** 2026-11-18
 - **Related:** [ADR 0067](0067-a-document-is-a-pure-function-of-recorded-inputs.md) (a document is a pure function of
   recorded inputs), [ADR 0068](0068-paper-separates-schema-layout-theme-and-wording.md) (the four axes, block
@@ -116,14 +116,55 @@ evaluations. Decisions 1 to 3, 5 and 6 hold for it as written. What differs:
     has to be acknowledged like any flip: a person should have seen what could not be compared.
 15. **The package's `activate` still asks for no trial.** The seeds and other code call it, and no page, API or tool
     offers it. Requiring a trial there would break them, so the trial is required where the caller asks for it, by
-    calling `put_into_force`.
+    calling `put_into_force`. Since 2026-12-14 it does refuse the draft's authors (decision 18).
 
-What this does not do. Nobody is kept from acknowledging and putting into force a draft of their own: a revision does not
-record who wrote it. Findings are not rewritten when a rule set goes into force; each takes the new answer with the next
+What this does not do. Findings are not rewritten when a rule set goes into force; each takes the new answer with the next
 event about its subject. Writes serialise on the tenant's audit lock, which a direct call to the package's `activate` does
 not take; `put_into_force` compares the compiled bundle with the measured one for that reason. A revision shared by every
 organization is not measured, because no person of one organization may put it into force. The sample is 500 evaluations by
 default and 2,000 at most: replaying one evaluates rules, where a document renders.
+
+## Amendment 2026-12-14: somebody else puts it into force
+
+A draft rule set goes into force only by a person who did not write it. A clause and a decision table already have their
+second person; a revision did not record who wrote it, so nothing could hold a rule set to that.
+
+16. **A revision records its authors, when it is drafted.** No action changes the rules of a revision, so a changed draft
+    is always another revision. Its authors are everybody behind the actor who drafted it, the authors of the draft it was
+    made from (`based_on_id`), and the authors of any draft of the same organization that holds the same rules. The last
+    two are why a colleague pressing "create", or an edit to a colleague's draft, does not make anybody free to put it into
+    force. The audit trail could not answer this: these resources are the package's and are not in it, and a recorded field
+    is one that a person can be shown.
+17. **A version that has been in force passes no author on.** Somebody who did not write it put it there. Otherwise
+    everybody who ever worked on a rule set would be its author for good, and a small organization would run out of people.
+18. **The rule is on the act, in the package, and opt-in.** `AshCompliance.Authorship` refuses `activate` itself, so it
+    holds for the trial, for an editor and for a direct call, with or without `authorize?`. The host names one module that
+    says who an actor is (`AshEnterprise.Compliance.Authorship`). An application that names none keeps what it had. It is a
+    separation of duties and not row access, so it is neither a policy nor a `forbid_if`
+    ([thesis 3](../manifesto/03-authorization-is-data.md)): the grants say who may put rule sets into force, and this says
+    who of them may do it for this one.
+19. **The act asks under its lock, and the page asks the same question.** `put_into_force` reads the stored authors and the
+    person's account in its own transaction, and the activation inside it asks again. `RuleTrial.refusal` gives a page the
+    same answer for its reader before anybody presses the button. The words are about the reader and name nobody.
+20. **An author nobody knows refuses a person.** That is every draft made before this change, and every draft made by a
+    call that names no actor. The way on is a copy, whose author is whoever copies it. Nobody is stuck: the rules in force
+    stay in force, and an active revision needs no author.
+21. **The system is named, never inferred.** The seeds write as `SystemActor.seed/0`. What they draft has an empty list of
+    authors, which says that no person wrote it, so anybody with the right may put it into force. They may also activate.
+    A call without an actor may not, even with `authorize?: false`.
+22. **One administrator alone cannot put their own draft into force.** There is no exception and no posture that lifts it,
+    unlike an approval's ([ADR 0055](0055-consequential-acts-are-governed-invocations.md#amendment-2026-11-12--approval-postures)). It takes a second person with Write
+    on `RuleTrial`, which is a grant the administrator can give. A draft the system wrote is theirs to put into force.
+23. **Acting as somebody else is being both.** Under a break-glass session the operator and the person they act as are both
+    authors of what is drafted, and neither may have written what is put into force. An automation principal writes as the
+    person it works for and puts nothing into force. A person whose account is no longer active is nobody, whatever session
+    they hold.
+
+What this does not do. Rules that one person dictates and another types in have one author on record, and so does a
+colleague's draft that is retyped with changes by a caller who does not say what it was based on. Two accounts of one
+person are two people. An author may still measure their draft and acknowledge its flips. Tailoring (`ProfileRevision`), the
+policy set's lists and waivers also change what an organization decides by, and are not covered. No page here drafts or
+copies a rule set yet, so both are done in code.
 
 ## Does it consume ActorContext?
 

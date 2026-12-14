@@ -432,3 +432,68 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "this finds more than %{bound} records: narrow it, or keep the question"
 msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:190
+#, elixir-autogen, elixir-format
+msgid "%{n} flip(s) are not acknowledged"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:200
+#, elixir-autogen, elixir-format
+msgid "it is not on record who wrote this draft: copy it to a new draft, and ask another person to put that one into force"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:163
+#, elixir-autogen, elixir-format
+msgid "no rule trial: measure what this draft would change first"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:207
+#, elixir-autogen, elixir-format
+msgid "only a person with an active account can put rules into force"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:169
+#, elixir-autogen, elixir-format
+msgid "the draft could not answer %{n} recorded case(s)"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:175
+#, elixir-autogen, elixir-format
+msgid "the draft was measured again since: use the newest rule trial"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:181
+#, elixir-autogen, elixir-format
+msgid "the revision is active, not a draft"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:184
+#, elixir-autogen, elixir-format
+msgid "the revision is retired, not a draft"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:187
+#, elixir-autogen, elixir-format
+msgid "the revision is revoked, not a draft"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:166
+#, elixir-autogen, elixir-format
+msgid "the rule trial errored (%{error}): measure it again"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:172
+#, elixir-autogen, elixir-format
+msgid "the rule trial is incomplete: measure it again"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:178
+#, elixir-autogen, elixir-format
+msgid "the rules are no longer the ones this trial measured: measure again"
+msgstr ""
+
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:193
+#, elixir-autogen, elixir-format
+msgid "you wrote these rules or worked on them: another person with the right to do it must put them into force"
+msgstr ""

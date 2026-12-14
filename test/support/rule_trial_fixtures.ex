@@ -11,6 +11,7 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
   alias AshCompliance.Resources.{ComplianceEvaluation, PolicyBundle, RuleSetRevision}
   alias AshEnterprise.Compliance
   alias AshEnterprise.Compliance.{EventLog, Kyc, Projector}
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Test.DailyFixtures
   alias AshRules.Ir.Bundle
 
@@ -57,11 +58,7 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
     admin = DailyFixtures.tenant!()
     org = admin.tenant
 
-    "1"
-    |> draft!(org, Rules.__bundle__())
-    |> Domain.validate_rule_set_revision!(authorize?: false)
-    |> Domain.approve_rule_set_revision!(authorize?: false)
-    |> Domain.activate_rule_set_revision!(authorize?: false)
+    "1" |> draft!(org, Rules.__bundle__()) |> activate!()
 
     %{organization_id: org}
     |> Domain.compile_policy_bundle!(authorize?: false)
@@ -102,7 +99,21 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
     end
   end
 
-  @doc "A draft revision of `\"trial-rules\"` (or `:name`) holding `bundle`."
+  @doc "Takes `draft` through the package's lifecycle as the seed does, with no trial."
+  def activate!(draft) do
+    as = [actor: SystemActor.seed(), authorize?: false]
+
+    draft
+    |> Domain.validate_rule_set_revision!(as)
+    |> Domain.approve_rule_set_revision!(as)
+    |> Domain.activate_rule_set_revision!(as)
+  end
+
+  @doc """
+  A draft revision of `"trial-rules"` (or `:name`) holding `bundle`. The seed drafts it, so
+  that anybody may put it into force, unless `:author` names an actor; `nil` is a draft that
+  nobody is on record for.
+  """
   def draft!(revision, org, %Bundle{} = bundle, opts \\ []) do
     Ash.create!(
       RuleSetRevision,
@@ -113,8 +124,10 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
         layer: :global_mandatory,
         combining: :deny_overrides,
         rules_json: AshRules.Ir.encode!(bundle),
-        content_hash: bundle.content_hash
+        content_hash: bundle.content_hash,
+        based_on_id: opts[:based_on_id]
       },
+      actor: Keyword.get(opts, :author, SystemActor.seed()),
       authorize?: false
     )
   end

@@ -7,15 +7,18 @@ defmodule AshEnterprise.Compliance.RuleTrial.Changes.PutIntoForce do
   the other, and everything below reads what the earlier one left. Then:
 
     1. the report is checked again as it is now (`AshEnterprise.Compliance.RuleTrial.Gate`);
-    2. every flip has its acknowledgement, or the act says how many have none;
-    3. the draft goes through the package's own lifecycle to `active`, which retires the
+    2. the person acting is not one of the draft's authors, and the draft says who they are
+       (`AshEnterprise.Compliance.Authorship`). The activation in step 4 asks again, as it does
+       for any other caller;
+    3. every flip has its acknowledgement, or the act says how many have none;
+    4. the draft goes through the package's own lifecycle to `active`, which retires the
        revision it replaces, and the organization's bundle is compiled and activated. All of it
        as the person acting, so the package's write scope holds: a revision that belongs to
        every organization is refused;
-    4. the bundle that came out decides by the rules that were measured. It is compiled from
+    5. the bundle that came out decides by the rules that were measured. It is compiled from
        what is active, not from the draft, so this is where a rule set put into force at the
        same moment by other code is seen;
-    5. the bundles it replaces are retired.
+    6. the bundles it replaces are retired.
 
   Any refusal leaves everything as it was.
   """
@@ -39,6 +42,7 @@ defmodule AshEnterprise.Compliance.RuleTrial.Changes.PutIntoForce do
 
       with %RuleTrial{} = trial <- fresh(changeset),
            {:ok, revision} <- Gate.check(trial),
+           :ok <- Gate.other_hands(revision, context.actor),
            :ok <- acknowledged(trial),
            {:ok, _active} <- activate(revision, as),
            {:ok, bundle} <- compile(trial, as),

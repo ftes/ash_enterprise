@@ -11,7 +11,16 @@ defmodule AshEnterprise.Durability.RuleTrialTest do
 
   import AshEnterprise.Test.RuleTrialFixtures
 
+  alias AshCompliance.Domain
   alias AshEnterprise.Compliance
+  alias AshEnterprise.Compliance.{RuleTrial, RuleTrialFlip}
+  alias AshEnterprise.Test.DailyFixtures
+
+  @officer [
+    {RuleTrial, :read, :global},
+    {RuleTrial, :write, :global},
+    {RuleTrialFlip, :read, :global}
+  ]
 
   setup do
     world!()
@@ -42,6 +51,36 @@ defmodule AshEnterprise.Durability.RuleTrialTest do
     assert {:ok, %{policy_bundle_id: bundle_id}} = first
     assert message(second) =~ "the revision is active"
     assert [%{id: ^bundle_id}] = active_bundles(ctx.org)
+  end
+
+  test "its author and a colleague put it into force at once: only the colleague does", ctx do
+    author = DailyFixtures.member!(ctx, "Author", @officer)
+
+    for {name, author_first?} <- [{"one", true}, {"two", false}] do
+      {draft, trial} =
+        measured!(ctx, :extra, name: name, revision: "1", author: author.actor)
+
+      acknowledge_all!(trial, ctx)
+      by_author = put(trial, %{opts: [actor: author.actor, tenant: ctx.org]})
+      by_colleague = put(trial, ctx)
+
+      {refused, done} =
+        if author_first? do
+          in_turn(ctx.org, by_author, by_colleague)
+        else
+          {done, refused} = in_turn(ctx.org, by_colleague, by_author)
+          {refused, done}
+        end
+
+      assert {:ok, %{put_into_force_by_id: id}} = done
+      assert id == ctx.user.id
+
+      assert message(refused) =~
+               if(author_first?, do: "you wrote these rules", else: "the revision is active")
+
+      assert revision!(draft.id).status == :active
+      Domain.retire_rule_set_revision!(draft.id, authorize?: false)
+    end
   end
 
   test "two drafts put into force at once: the second was measured without the first", ctx do

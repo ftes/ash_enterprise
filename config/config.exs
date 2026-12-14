@@ -300,7 +300,10 @@ config :ash_compliance,
   read_scope: AshEnterprise.Compliance.ReadScope,
   # And whose rows an actor writes: their own organization's, never another's or a shared one.
   # Seeds, projectors and workers write with `authorize?: false`.
-  write_scope: AshEnterprise.Compliance.ReadScope
+  write_scope: AshEnterprise.Compliance.ReadScope,
+  # Who wrote a rule set, and that somebody else puts it into force, whoever calls
+  # `activate` and however. Seeds name their system actor.
+  authorship: AshEnterprise.Compliance.Authorship
 
 # The projector engine: one config for the repo it drains against, the PubSub
 # server wake-ups broadcast on, the event log it scans, and the projectors it

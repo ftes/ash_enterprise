@@ -429,3 +429,81 @@ msgstr "cette exploration ne peut pas être enregistrée"
 #, elixir-autogen, elixir-format
 msgid "this finds more than %{bound} records: narrow it, or keep the question"
 msgstr "plus de %{bound} enregistrements sont trouvés : précisez la recherche, ou conservez la question"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:190
+#, elixir-autogen, elixir-format
+msgid "%{n} flip(s) are not acknowledged"
+msgstr "%{n} bascule(s) sans confirmation"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:200
+#, elixir-autogen, elixir-format
+msgid "it is not on record who wrote this draft: copy it to a new draft, and ask another person to put that one into force"
+msgstr "l’auteur de ce brouillon n’est pas enregistré : copiez-le dans un nouveau brouillon et demandez à une autre personne de mettre celui-ci en vigueur"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:163
+#, elixir-autogen, elixir-format
+msgid "no rule trial: measure what this draft would change first"
+msgstr "aucun essai de règle : mesurez d’abord ce que ce brouillon changerait"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:207
+#, elixir-autogen, elixir-format
+msgid "only a person with an active account can put rules into force"
+msgstr "seule une personne dont le compte est actif peut mettre des règles en vigueur"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:169
+#, elixir-autogen, elixir-format
+msgid "the draft could not answer %{n} recorded case(s)"
+msgstr "le brouillon n’a pas pu répondre à %{n} cas enregistré(s)"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:175
+#, elixir-autogen, elixir-format
+msgid "the draft was measured again since: use the newest rule trial"
+msgstr "le brouillon a été mesuré de nouveau depuis : utilisez l’essai de règle le plus récent"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:181
+#, elixir-autogen, elixir-format
+msgid "the revision is active, not a draft"
+msgstr "la révision est en vigueur, ce n’est pas un brouillon"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:184
+#, elixir-autogen, elixir-format
+msgid "the revision is retired, not a draft"
+msgstr "la révision est retirée, ce n’est pas un brouillon"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:187
+#, elixir-autogen, elixir-format
+msgid "the revision is revoked, not a draft"
+msgstr "la révision est révoquée, ce n’est pas un brouillon"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:166
+#, elixir-autogen, elixir-format
+msgid "the rule trial errored (%{error}): measure it again"
+msgstr "l’essai de règle a échoué (%{error}) : mesurez de nouveau"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:172
+#, elixir-autogen, elixir-format
+msgid "the rule trial is incomplete: measure it again"
+msgstr "l’essai de règle est incomplet : mesurez de nouveau"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:178
+#, elixir-autogen, elixir-format
+msgid "the rules are no longer the ones this trial measured: measure again"
+msgstr "les règles ne sont plus celles que cet essai a mesurées : mesurez de nouveau"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/compliance/rule_trial/gate.ex:193
+#, elixir-autogen, elixir-format
+msgid "you wrote these rules or worked on them: another person with the right to do it must put them into force"
+msgstr "vous avez écrit ces règles ou y avez travaillé : une autre personne qui en a le droit doit les mettre en vigueur"

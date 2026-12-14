@@ -18,13 +18,15 @@ defmodule AshEnterprise.Compliance.RuleTrial do
 
     * the report is missing, errored, failed, malformed or not current
       (`AshEnterprise.Compliance.RuleTrial.Gate`);
+    * the person acting wrote the draft, alone or with others, or nobody is on record as its
+      author (`AshEnterprise.Compliance.Authorship`);
     * a flip has no acknowledgement, and says how many have none;
     * the bundle that comes out does not decide by the rules that were measured.
 
   It is a person's act, and so are measuring and acknowledging. The package's own
-  `AshCompliance.Resources.RuleSetRevision.activate` is unchanged: the seeds and other code
-  call it without a trial, and no page, API or tool offers it. A caller who wants the trial
-  to be required calls `put_into_force`.
+  `AshCompliance.Resources.RuleSetRevision.activate` asks for no trial: the seeds and other
+  code call it without one, and no page, API or tool offers it. A caller who wants the trial
+  to be required calls `put_into_force`. It does refuse the draft's authors, as this act does.
 
   Findings are not rewritten. They are projected from events, so each one takes the new
   answer with the next event about its subject.
@@ -188,7 +190,7 @@ defmodule AshEnterprise.Compliance.RuleTrial do
     calculate :refusal, :string, Calculations.Refusal do
       public? true
 
-      description "Why the draft cannot be put into force on this report, or nil when it can. It compiles the rules, so load it for one report and not for a list."
+      description "Why the reader cannot put the draft into force on this report, or nil when they can. It compiles the rules, so load it for one report and not for a list."
     end
   end
 

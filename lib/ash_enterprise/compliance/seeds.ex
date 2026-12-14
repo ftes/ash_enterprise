@@ -26,6 +26,9 @@ defmodule AshEnterprise.Compliance.Seeds do
 
   No person is behind a seed, so every write says `authorize?: false`: the
   organization is the argument, and `AshCompliance.WriteScope` holds the rest.
+  The rule sets are written as `SystemActor.seed/0` as well, because who wrote a
+  rule set decides who may put it into force and a write that names nobody has
+  no author (`AshEnterprise.Compliance.Authorship`).
 
   Called by `mix ash_enterprise.compliance.seed` and by the compliance test
   suite's setup; that dual use is why the logic lives in the domain rather
@@ -48,6 +51,8 @@ defmodule AshEnterprise.Compliance.Seeds do
     RuleSetRevision,
     TenantPolicySet
   }
+
+  alias AshEnterprise.Platform.SystemActor
 
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -259,6 +264,7 @@ defmodule AshEnterprise.Compliance.Seeds do
               rules_json: AshRules.Ir.encode!(bundle),
               content_hash: bundle.content_hash
             },
+            actor: SystemActor.seed(),
             authorize?: false
           )
 
@@ -415,13 +421,12 @@ defmodule AshEnterprise.Compliance.Seeds do
   end
 
   defp activate(revision) do
+    as = [actor: SystemActor.seed(), authorize?: false]
+
     revision
-    |> Ash.Changeset.for_update(:validate)
-    |> Ash.update!(authorize?: false)
-    |> Ash.Changeset.for_update(:approve)
-    |> Ash.update!(authorize?: false)
-    |> Ash.Changeset.for_update(:activate)
-    |> Ash.update!(authorize?: false)
+    |> AshCompliance.Domain.validate_rule_set_revision!(as)
+    |> AshCompliance.Domain.approve_rule_set_revision!(as)
+    |> AshCompliance.Domain.activate_rule_set_revision!(as)
   end
 
   defp content_hash(term) do
