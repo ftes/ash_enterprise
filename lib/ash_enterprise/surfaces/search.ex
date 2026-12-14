@@ -9,7 +9,13 @@ defmodule AshEnterprise.Surfaces.Search do
   some, as the actor: an authorized read of the surface's resource on its
   primary read action, so a record they may not read is not found. A value
   is only compared with an attribute it casts to, so a licence number never
-  reaches a UUID column and a UUID is never compared with a name.
+  reaches a UUID column and a UUID is never compared with a name. An attribute
+  the actor sees on no row (`AshEnterprise.Explore.Columns.somewhere?/3`) is not
+  looked in at all, and one they see on some rows matches only on those.
+
+  So a lookup is at most one read for each surface that declares a reference the
+  text can be, whatever the number of types in the application, and `limit`
+  bounds what each returns.
 
   A hit is a deep link (`/app/r/<surface>/<id>`), which re-authorizes when it
   is opened (`AshEnterprise.Surfaces.Records`), so a list read a moment ago is
@@ -24,6 +30,7 @@ defmodule AshEnterprise.Surfaces.Search do
   """
 
   alias AshA2ui.Shell.Search, as: ShellSearch
+  alias AshEnterprise.Explore.Columns
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Surface
@@ -37,15 +44,16 @@ defmodule AshEnterprise.Surfaces.Search do
   The records `term` identifies, for `actor`, across `surfaces` (by default
   every surface the actor may open that declares `searchable`). A blank term
   reads nothing.
+
+  `opts`: `surfaces`, and `limit`, the most records of one surface (10 by default).
   """
-  @spec find(String.t() | nil, term(), [Surface.t()] | nil) :: result()
-  def find(term, actor, surfaces \\ nil) do
+  @spec find(String.t() | nil, term(), keyword()) :: result()
+  def find(term, actor, opts \\ []) do
     %{hits: hits, failed: failed} =
       ShellSearch.find(
         term,
-        Enum.map(surfaces || searchable(actor), &entry/1),
-        actor: actor,
-        tenant: ActorContext.tenant(actor)
+        entries(actor, Keyword.get_lazy(opts, :surfaces, fn -> searchable(actor) end)),
+        [actor: actor, tenant: ActorContext.tenant(actor)] ++ Keyword.take(opts, [:limit])
       )
 
     %{
@@ -57,22 +65,31 @@ defmodule AshEnterprise.Surfaces.Search do
 
   @doc "The surfaces `actor` may open that declare something to search."
   @spec searchable(term()) :: [Surface.t()]
-  def searchable(actor), do: Enum.filter(Surfaces.openable(actor), &(&1.searchable != []))
+  def searchable(actor) do
+    # The surfaces that declare something first: asking each door and policy is most of
+    # what a lookup costs, and the others are not asked.
+    for %Surface{searchable: [_ | _]} = surface <- Surfaces.all(),
+        Surfaces.open?(surface, actor) and Surfaces.readable?(surface, actor),
+        do: surface
+  end
 
   @doc """
   `searchable/1` as `AshA2ui.Shell.Search` entries, each carrying its
   surface: what `AshEnterpriseWeb.Shell.searchable/1` hands the shell.
   """
   @spec entries(term()) :: [ShellSearch.entry()]
-  def entries(actor), do: Enum.map(searchable(actor), &entry/1)
+  def entries(actor), do: entries(actor, searchable(actor))
 
-  defp entry(%Surface{key: key} = surface) do
-    %{
-      key: key,
-      resource: surface.resource,
-      fields: surface.searchable,
-      path: &"/app/r/#{key}/#{&1}",
-      surface: surface
-    }
+  defp entries(actor, surfaces) do
+    for %Surface{key: key, resource: resource} = surface <- surfaces,
+        fields = Enum.filter(surface.searchable, &Columns.somewhere?(resource, &1, actor)),
+        fields != [],
+        do: %{
+          key: key,
+          resource: resource,
+          fields: fields,
+          path: &"/app/r/#{key}/#{&1}",
+          surface: surface
+        }
   end
 end

@@ -1131,6 +1131,7 @@ defmodule AshEnterprise.Surfaces do
     %Surface{
       key: :users,
       audience: [:operator],
+      searchable: [:email],
       label: dgettext_noop("default", "Users"),
       blurb: dgettext_noop("default", "People with accounts in this application."),
       description:

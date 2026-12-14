@@ -19,6 +19,12 @@
  },
  {
   "law": "11",
+  "file": "lib/ash_enterprise_web/shell_component.ex",
+  "text": "def handle_event(\"shell:run\", params, socket) do",
+  "reason": "Authorized through policies: every event goes to AshA2ui.Shell.Component, whose invocations AshEnterpriseWeb.Shell.invoke/3 checks against the surface's door and policies as the signed-in user. What this module adds is a read, Surfaces.Search.find/3, which passes that user as actor and tenant to each resource's primary read; opening a record it found goes through the deep link, which authorizes it again. The detector only looks for Ash.can? in the file."
+ },
+ {
+  "law": "11",
   "file": "lib/ash_enterprise_web/live/time_travel_live.ex",
   "text": "def handle_event(\"as_of_scrub\", params, socket) do",
   "reason": "No handler reads or writes: each one only push_patches a URL. Every read runs in handle_params as the signed-in user (actor and tenant from current_user), through Person, SourceIdentity, MatchCandidate, the ledger and Fact under their own policies. The detector only looks for Ash.can? in the file."

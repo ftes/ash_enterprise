@@ -53,6 +53,10 @@ defmodule AshEnterprise.Explore.Labels do
   @spec type(Ash.Resource.t(), String.t()) :: String.t()
   def type(resource, locale), do: say(Label.resource_name(resource), nil, locale)
 
+  @doc "What a person calls the field `name`, in `locale`."
+  @spec field(atom(), String.t()) :: String.t()
+  def field(name, locale), do: name |> Columns.label() |> say(nil, locale)
+
   @doc "What a person calls the part of the application `domain` is, in `locale`."
   @spec area(module(), String.t()) :: String.t()
   def area(domain, locale), do: domain |> area_name() |> say(nil, locale)

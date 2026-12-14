@@ -193,11 +193,13 @@ defmodule AshEnterprise.Surfaces.FacetsTest do
       broken = %{Surfaces.fetch!(:credentials) | searchable: [:no_such_attribute]}
 
       assert %{hits: [], failed: [%Surface{key: :credentials}]} =
-               Search.find(credential.number, coordinator, [broken])
+               Search.find(credential.number, coordinator, surfaces: [broken])
 
       # The others still answer beside it.
       assert %{hits: [_], failed: [_]} =
-               Search.find(credential.number, coordinator, [broken, Surfaces.fetch!(:credentials)])
+               Search.find(credential.number, coordinator,
+                 surfaces: [broken, Surfaces.fetch!(:credentials)]
+               )
     end
 
     test "Enter on the launcher opens the case found by its reference or its run",

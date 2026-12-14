@@ -35,6 +35,22 @@ test("ctrl+k opens the launcher, filters, and enter opens the surface", async ({
   await page.waitForURL(/\/app\/time-travel/, {timeout: 15_000})
 })
 
+test("ctrl+k finds a record by its reference, and enter opens it", async ({page}) => {
+  await signIn(page)
+  await connected(page, "/app/today")
+
+  await page.keyboard.press("Control+k")
+  await expect(page.locator("#a2ui-shell-input")).toBeFocused()
+  // No surface has this in its name: the one row is the person whose email it is.
+  await page.keyboard.type("admin@example.com")
+  await expect(page.locator("#a2ui-shell-records")).toBeVisible()
+  await expect(page.locator("#a2ui-shell-item-0")).toContainText("admin@example.com")
+  await expect(page.locator("#a2ui-shell-item-1")).toHaveCount(0)
+  await page.screenshot({path: shot("shell_records")})
+  await page.keyboard.press("Enter")
+  await page.waitForURL(/\/app\/users/, {timeout: 15_000})
+})
+
 test("ctrl+p opens the palette; the arrows move; escape closes", async ({page}) => {
   await signIn(page)
   await connected(page, "/app/calendar")

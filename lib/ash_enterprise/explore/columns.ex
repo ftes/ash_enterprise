@@ -164,12 +164,28 @@ defmodule AshEnterprise.Explore.Columns do
     end
   end
 
+  @doc """
+  Whether `actor` may see the attribute `name` on some row they read: what a lookup by a
+  reference needs, since a read matches a secured column only on the rows where they see it
+  (`AshPlatform.Security.Preparations.SecuredFieldRefs`). It reads the grants the actor
+  carries and queries nothing.
+  """
+  @spec somewhere?(Ash.Resource.t(), atom(), term()) :: boolean()
+  def somewhere?(resource, name, actor) do
+    if name in secured(resource),
+      do: visible(resource, name, actor) != false,
+      else: not own_policy?(resource, name)
+  end
+
   defp secured(resource),
     do: Spark.Dsl.Extension.get_opt(resource, [:platform], :secured_fields, [])
 
-  defp everywhere?(resource, name, actor) do
+  defp everywhere?(resource, name, actor), do: visible(resource, name, actor) == true
+
+  # The rows on which the column's grant shows it: `true`, `false` or a filter.
+  defp visible(resource, name, actor) do
     read = Info.primary_action!(resource, :read)
-    RoleGrant.filter(actor, %{resource: resource, action: read}, field: name) == true
+    RoleGrant.filter(actor, %{resource: resource, action: read}, field: name)
   end
 
   # A field policy that does not simply show the field to everyone.

@@ -188,11 +188,12 @@ defmodule AshEnterpriseWeb.Layouts do
 
     <%!-- The command palette (ctrl+p) and surface launcher (ctrl+k), on every
           page: AshA2ui.Shell.Component, fed by AshEnterpriseWeb.Shell from the
-          same lists ACP serves. Signed-in pages only; it reads nothing until
+          same lists ACP serves, with the records a reference names
+          (AshEnterpriseWeb.ShellComponent). Signed-in pages only; it reads nothing until
           it opens. --%>
     <.live_component
       :if={@shell_actor}
-      module={AshA2ui.Shell.Component}
+      module={AshEnterpriseWeb.ShellComponent}
       id="a2ui-shell"
       host={AshEnterpriseWeb.Shell}
       context={AshEnterpriseWeb.Shell.context(@shell_actor, @surface)}

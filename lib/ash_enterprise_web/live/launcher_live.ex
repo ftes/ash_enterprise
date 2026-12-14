@@ -65,6 +65,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   alias AshEnterprise.Assistant.PinnedApp
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Explore.Labels
   alias AshEnterprise.Guides
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
@@ -322,7 +323,9 @@ defmodule AshEnterpriseWeb.LauncherLive do
             {gettext(
               "From any page, ctrl k opens this list and ctrl p runs a command or asks the agent."
             )}
-            {gettext("Enter on a licence number or a run id opens that record.")}
+            {gettext(
+              "Enter on a licence number, a person's email or a run id opens that record, here and in ctrl k."
+            )}
           </p>
           <nav id="launch-audience" aria-label={gettext("Show the apps for")} class="pt-2">
             <ul class="flex flex-wrap gap-2">
@@ -368,7 +371,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
                   {Surfaces.translate(hit.surface.label)}
                 </.link>
                 <span class="text-sm text-foreground/70">
-                  {gettext("matched on %{field}", field: Phoenix.Naming.humanize(hit.field))}
+                  {gettext("matched on %{field}", field: Labels.field(hit.field, @locale))}
                 </span>
               </li>
             </ul>
