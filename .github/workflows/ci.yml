@@ -730,6 +730,7 @@ jobs:
           - test/ash_enterprise/durability/mdm_refold_lock_order_test.exs
           - test/ash_enterprise/durability/person_seal_concurrency_test.exs
           - test/ash_enterprise/durability/row_lock_order_test.exs
+          - test/ash_enterprise/durability/rule_trial_test.exs
           - test/ash_enterprise/durability/run_delegation_test.exs
           - test/ash_enterprise/durability/run_pause_test.exs
           - test/ash_enterprise/durability/trigger_lock_order_test.exs

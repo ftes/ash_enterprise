@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:a1a9e79179b1caa16daaae2ec644d6e6d98ad2bcc384058366ee2d3392a67421",
-  "digest": "sha256:1ce52e311668670ab5a6cb58ed7b85673566997b909c3388016a9af0e84f3c55",
+  "manifest_digest": "sha256:9c8f5e1eb448eb8c8dfb572e3977595a45a5ad3b7579a92c4f47f4d996523e1b",
+  "digest": "sha256:fd10095af54e194c3ca1cf4133ee2dd8470bc857e2627add1c25fb3ea0f65e23",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -4894,6 +4894,142 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Compliance.RuleTrial",
+      "domain": "AshEnterprise.Compliance",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "compliance_rule_trials"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_revision",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "measure",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "put_into_force",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "flips",
+          "type": "has_many",
+          "destination": "AshEnterprise.Compliance.RuleTrialFlip"
+        },
+        {
+          "name": "measured_by",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Accounts.User"
+        },
+        {
+          "name": "put_into_force_by",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Accounts.User"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Compliance.RuleTrialAcknowledgement",
+      "domain": "AshEnterprise.Compliance",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "compliance_rule_trial_acknowledgements"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "acknowledge",
+          "action_type": "create",
+          "primary": true,
+          "consequence": "mutation"
+        },
+        {
+          "name": "acknowledge_batch",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "acknowledged_by",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Accounts.User"
+        },
+        {
+          "name": "rule_trial_flip",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Compliance.RuleTrialFlip"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Compliance.RuleTrialFlip",
+      "domain": "AshEnterprise.Compliance",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "compliance_rule_trial_flips"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "acknowledgement",
+          "type": "has_one",
+          "destination": "AshEnterprise.Compliance.RuleTrialAcknowledgement"
+        },
+        {
+          "name": "rule_trial",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Compliance.RuleTrial"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Credentialing.Clinic",

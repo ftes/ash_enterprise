@@ -266,7 +266,8 @@ defmodule AshEnterprise.Compliance.Seeds do
           revision
       end
 
-    if opts[:activate?] && revision.status != :active do
+    # Only one that is still a draft: a revision a later one has replaced stays retired.
+    if opts[:activate?] && revision.status == :draft do
       activate(revision)
     end
 

@@ -473,6 +473,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     ],
     "the action reads the row it names in the write's own tenant, and refuses without it" => [
       {AshEnterprise.Accounts.Offboarding, [:occurrence_id]},
+      {AshEnterprise.Compliance.RuleTrial, [:rule_set_revision_id]},
       {AshEnterprise.Execution.Invocation, [:of]},
       {AshEnterprise.Execution.Run, [:mission_id]},
       {AshEnterprise.Induction.Verdict, [:case_ref]},

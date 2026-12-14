@@ -18,6 +18,9 @@
 #   - AshEnterprise.Forecast.ForecastReview: :outcomes — instance references by subject; no record values
 #   - AshEnterprise.Decisions.Definition: :xml — a tenant's decision tables, not personal data; sensitive? keeps them out of log lines, and the stored bytes are what content_hash names
 #   - AshEnterprise.Compliance.EventLog: rows not copied (exclude_data) — the compliance event log: its data and metadata carry the reviewed records' values inside JSON no column transform reaches, and findings are projected from it
+#   - AshEnterprise.Compliance.RuleTrial: :counts — how many cases of each kind; no record values
+#   - AshEnterprise.Compliance.RuleTrial: :sample — how many evaluations were read; no record values
+#   - AshEnterprise.Compliance.RuleTrialFlip: :changed_rules — rule ids with their outcomes; no record values
 #   - AshEnterprise.SystemOne.DmnTableProposal: :scores — error, complexity and per-case scores; no record values
 #   - AshEnterprise.SystemOne.DmnTableProposal: :search_stats — search counts and stop reason; no record values
 #   - AshEnterprise.SystemOne.DmnTableProposal: :split_manifest — split hashes and counts; no record values
@@ -195,6 +198,12 @@ dump:
       schema: "public"
       transformers: []
     - name: "dmn_definitions"
+      schema: "public"
+      transformers: []
+    - name: "compliance_rule_trials"
+      schema: "public"
+      transformers: []
+    - name: "compliance_rule_trial_flips"
       schema: "public"
       transformers: []
     - name: "system_one_dmn_table_proposals"

@@ -456,12 +456,12 @@ defmodule AshEnterprise.MixProject do
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Pinned by ref — publish to Hex, then bump. The ref is the merge of
-      # lukegalea/ash_compliance#65: the ruleset editor takes its organization from the
-      # host, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
-      # whose rows a read gets.
+      # lukegalea/ash_compliance#67: `AshCompliance.RuleSet.Trial`, which
+      # `AshEnterprise.Compliance.RuleTrial` runs. `AshCompliance.ReadScope` asks
+      # `AshEnterprise.Compliance.ReadScope` whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "6e20cb9537f0f673b7b024e3f2724867a2006476",
+       ref: "f8ea3ee516973207fa6aba94b2bb79d6e7fd7329",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------

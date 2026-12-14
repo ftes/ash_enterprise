@@ -1,6 +1,6 @@
 # ADR 0077 — A candidate is judged against recorded history
 
-- **Status:** accepted, built in part (2026-11-18): the kernel is built (`AshPaper` with `mix paper.impact`, `AshDecisions.Replay`, the impact resources and validations); the clinic-letter end-to-end path is not
+- **Status:** accepted, built in part (2026-11-18): the kernel is built (`AshPaper` with `mix paper.impact`, `AshDecisions.Replay`, the impact resources and validations); the clinic-letter end-to-end path is not; amended 2026-12-13 with the third kind of candidate, a rule set (built)
 - **Date:** 2026-11-18
 - **Related:** [ADR 0067](0067-a-document-is-a-pure-function-of-recorded-inputs.md) (a document is a pure function of
   recorded inputs), [ADR 0068](0068-paper-separates-schema-layout-theme-and-wording.md) (the four axes, block
@@ -84,12 +84,57 @@ and it is refused unless that report is complete and has no failed case.**
    ([ADR 0024](0024-audit-retention-and-erasure.md)). Shredding a person's scope removes their text from every report,
    and the counts and outcomes stay.
 
+## Amendment 2026-12-13: the third kind
+
+Wording and decision tables were the two candidates a tenant changes. A compliance rule set is a third: a draft
+`RuleSetRevision` ([ADR 0035](0035-compliance-is-projected-from-events.md)) decides which subjects read compliant, and a
+diff of rules does not say whose answer changes. `AshEnterprise.Compliance.RuleTrial` measures one against the recorded
+evaluations. Decisions 1 to 3, 5 and 6 hold for it as written. What differs:
+
+10. **The candidate is the bundle, not the revision.** The draft is compiled as if it were active, with the other rule
+    sets, the profile and the waivers in force, because that is what would decide. Each recorded evaluation is answered
+    again with the bundle it was made under, which must give the recorded answer, and then with the candidate
+    (`AshRules.Replay`, `AshCompliance.RuleSet.Trial`). The answer compared is the evaluation's own control's, as a
+    finding reads it. The kinds that are a flip: `pass_to_fail`, `fail_to_pass`, `known_to_unknown`,
+    `unknown_to_known`, `unreproducible`, `failed`.
+11. **The report is a record of its own, and so is each flip.** A measurement is a new `RuleTrial` with its
+    `RuleTrialFlip`s, never an edit. Two hashes say whether it is current: the draft's rules, and what the organization
+    would decide by with the draft in force. The second moves without the draft (another rule set, a waiver approved or
+    run out), and the report is then stale. A draft measured again makes the earlier report unusable. Evaluations
+    recorded since do not: they arrive all the time, and the report says when it was measured.
+12. **A person acknowledges each flip.** `RuleTrialAcknowledgement` records who and when, once. It belongs to the flip
+    and so to one report: a new measurement starts with none. Several flips of one report can be acknowledged together,
+    all or none, except a flip of high severity, which is acknowledged alone. The refusal is in the acknowledgement's own
+    action, so a bulk write by code meets it too.
+13. **High severity is declared, never graded here.** It is the severity on the rules themselves, after the profile's
+    refinements: the highest one among the rules whose outcome changed, or among every rule of the control when none can
+    be named, as they stand in the recorded or the candidate bundle. `critical` and `high` are high. So is a flip with
+    none, where neither bundle files a rule under the control, because nobody said that it is harmless. The control catalog has no severity to read.
+14. **`put_into_force` refuses** whatever decision 4 refuses, and while a flip has no acknowledgement, saying how many. It
+    then takes the draft through the package's own lifecycle, compiles and activates the bundle, and checks that what
+    came out decides by the rules that were measured, all in one transaction. Unlike decision 4, an `unreproducible` case
+    has to be acknowledged like any flip: a person should have seen what could not be compared.
+15. **The package's `activate` still asks for no trial.** The seeds and other code call it, and no page, API or tool
+    offers it. Requiring a trial there would break them, so the trial is required where the caller asks for it, by
+    calling `put_into_force`.
+
+What this does not do. Nobody is kept from acknowledging and putting into force a draft of their own: a revision does not
+record who wrote it. Findings are not rewritten when a rule set goes into force; each takes the new answer with the next
+event about its subject. Writes serialise on the tenant's audit lock, which a direct call to the package's `activate` does
+not take; `put_into_force` compares the compiled bundle with the measured one for that reason. A revision shared by every
+organization is not measured, because no person of one organization may put it into force. The sample is 500 evaluations by
+default and 2,000 at most: replaying one evaluates rules, where a document renders.
+
 ## Does it consume ActorContext?
 
 Yes, through ordinary actions. Measuring is an update on the candidate. Admitting and publishing are a second
 person's acts: the person who drafted a version may not admit it. All three are authorized by the usual grants on the
 candidate's resource. A decision replay reads evaluations and versions as the measuring person, through the host's
 read policies, so someone who may not read a decision's evaluations measures nothing, and the measurement errors.
+
+A rule trial reads evaluations, their events and their bundles as the measuring person too, and errors when that
+person can read fewer than exist. Measuring, acknowledging and putting into force are each a person's act: the system
+actor, and a call made from inside an agent's work, are refused.
 
 Re-rendering is wider. A person measuring wording usually holds no grant on the tenant's other documents, so the issued
 documents are read inside the tenant by the measurement itself, bounded to documents that carry the candidate's clause.

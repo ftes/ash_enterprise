@@ -73,7 +73,7 @@ flowchart LR
     ctx_signatures["Signatures<br/>5 resources"]
   end
   subgraph decision["Deterministic authority"]
-    ctx_compliance["Compliance<br/>21 resources"]
+    ctx_compliance["Compliance<br/>24 resources"]
     ctx_decisions["Decisions<br/>2 resources"]
     ctx_planning["Planning<br/>5 resources"]
   end
@@ -123,33 +123,6 @@ flowchart LR
   ctx_surfaces -->|"conformist"| ctx_platform
   ctx_system-one -->|"conformist"| ctx_canonical
   ctx_system-one -->|"partnership"| ctx_compliance
-  ctx_agents -->|"2 rels"| ctx_bpmn
-  ctx_agents -->|"1 rel"| ctx_canonical
-  ctx_assistant -->|"1 rel"| ctx_canonical
-  ctx_assistant -->|"3 rels"| ctx_erasure
-  ctx_audit -->|"1 rel"| ctx_lineage
-  ctx_bpmn -->|"1 rel"| ctx_accounts
-  ctx_bpmn -->|"1 rel"| ctx_execution
-  ctx_canonical -->|"5 rels"| ctx_erasure
-  ctx_credentialing -->|"1 rel"| ctx_erasure
-  ctx_documents -->|"2 rels"| ctx_erasure
-  ctx_erasure -->|"3 rels"| ctx_canonical
-  ctx_erasure -->|"1 rel"| ctx_integration
-  ctx_execution -->|"5 rels"| ctx_bpmn
-  ctx_execution -->|"4 rels"| ctx_erasure
-  ctx_ingestion -->|"1 rel"| ctx_erasure
-  ctx_integration -->|"1 rel"| ctx_canonical
-  ctx_integration -->|"2 rels"| ctx_erasure
-  ctx_integration -->|"1 rel"| ctx_lineage
-  ctx_lineage -->|"1 rel"| ctx_audit
-  ctx_lineage -->|"1 rel"| ctx_integration
-  ctx_mdm -->|"1 rel"| ctx_bpmn
-  ctx_mdm -->|"1 rel"| ctx_canonical
-  ctx_planning -->|"3 rels"| ctx_erasure
-  ctx_security -->|"9 rels"| ctx_accounts
-  ctx_signatures -->|"1 rel"| ctx_accounts
-  ctx_signatures -->|"2 rels"| ctx_erasure
-  ctx_system-one -->|"1 rel"| ctx_erasure
 ```
 
 <!-- domain-map:graph:end -->
@@ -915,7 +888,7 @@ Signature and acknowledgement requests: the five fragments on the platform base.
 
 <!-- domain-map:context:compliance:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Compliance` · Packages: `ash_rules`, `ash_compliance` · ADRs: [ADR 21](adr/0021-control-mapping-is-generated.md) (accepted), [ADR 35](adr/0035-compliance-is-projected-from-events.md) (accepted)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Compliance` · Packages: `ash_rules`, `ash_compliance` · ADRs: [ADR 21](adr/0021-control-mapping-is-generated.md) (accepted), [ADR 35](adr/0035-compliance-is-projected-from-events.md) (accepted), [ADR 77](adr/0077-a-candidate-is-judged-against-recorded-history.md) (accepted)
 
 Findings projected from the event log under immutable, content-hashed rule bundles; missing evidence is unknown, never compliant.
 
@@ -928,8 +901,9 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | **finding** | The current compliance state of one subject against one control. |
 | **policy override** | An approval-bearing exception: a replacement of a rule, or a waiver of one, with the accountability the framework requires. |
 | **evaluation** | The append-only record of one evaluation: what the engine decided and why. |
+| **rule trial** | What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it. |
 
-**Resources** — 21 introspected
+**Resources** — 24 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -950,6 +924,9 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | `AshEnterprise.Compliance.EventLog` | — | 0 | 0 |
 | `AshEnterprise.Compliance.GithubApi` | — | 0 | 0 |
 | `AshEnterprise.Compliance.Policy` | — | 0 | 0 |
+| `AshEnterprise.Compliance.RuleTrial` | — | 3 | 1 |
+| `AshEnterprise.Compliance.RuleTrialAcknowledgement` | — | 0 | 0 |
+| `AshEnterprise.Compliance.RuleTrialFlip` | — | 0 | 2 |
 | `AshEnterprise.Journeys.OperatedRun` | — | 0 | 0 |
 | `AshEvents.Projections.Checkpoint` | — | 0 | 0 |
 | `AshEvents.Projections.DeadLetter` | — | 0 | 0 |
@@ -1605,8 +1582,8 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_judgments` | first-party | git @ 3901fa90 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
-| `ash_rules` | first-party | git @ 35b06359 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ 6e20cb95 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_rules` | first-party | git @ 26685bc0 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
+| `ash_compliance` | first-party | git @ f8ea3ee5 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 5e79eabe | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
@@ -1687,6 +1664,58 @@ table the day one does.
 | [Agents](#agents) | conformist | [Platform](#platform) | Same action layer and policies as every other actor (thesis 5). |
 | [Quality](#quality) | customer–supplier | [Agents](#agents) | Suites gate attested releases (ADR 0058). |
 | [Surfaces](#surfaces) | conformist | [Platform](#platform) | Renders declared actions; no parallel authorization (ADR 0033). |
+**Relationship counts**
+
+| From \ To | Platform | Accounts | Security | Flags | Audit | Erasure | Standards | Faults | Reference | Ingestion | Integration | Legacy estate | Legacy twins | Change ledger | Canonical store | Business events | Master data | Lineage | Provenance | Exports | System One | Credentialing | Licences | Signatures | Compliance | Decisions | Planning | Processes | Process instances | Automation | Execution | Execution sources | Agents | AI | Residency zones | Assistant | Legacy agent | Quality | Agent protocol | Attention | Surfaces | Canvas | Showcase | Localization | Telemetry | Artifacts | Documents | Forecast |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [Platform](#platform) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Accounts](#accounts) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Security](#security) |   | 9 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Flags](#flags) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Audit](#audit) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Erasure](#erasure) |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   | 3 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Standards](#standards) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Faults](#faults) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Reference](#reference) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Ingestion](#ingestion) |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Integration](#integration) |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   | 1 |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Legacy estate](#legacy) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Legacy twins](#legacy-twins) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Change ledger](#ledger) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Canonical store](#canonical) |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Business events](#business-events) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Master data](#mdm) |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Lineage](#lineage) |   |   |   |   | 1 |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Provenance](#provenance) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Exports](#exports) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [System One](#system-one) |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Credentialing](#credentialing) |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Licences](#licences) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Signatures](#signatures) |   | 1 |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Compliance](#compliance) |   | 3 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Decisions](#decisions) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Planning](#planning) |   |   |   |   |   | 3 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Processes](#bpmn) |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Process instances](#process) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Automation](#automation) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Execution](#execution) |   |   |   |   |   | 4 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Execution sources](#execution-sources) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Agents](#agents) |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [AI](#ai) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Residency zones](#zones) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Assistant](#assistant) |   |   |   |   |   | 3 |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Legacy agent](#legacy-agent) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Quality](#quality) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Agent protocol](#acp) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Attention](#attention) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Surfaces](#surfaces) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Canvas](#canvas) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Showcase](#showcase) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Localization](#l10n) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Telemetry](#telemetry) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Artifacts](#artifacts) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Documents](#documents) |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Forecast](#forecast) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 
 <!-- domain-map:signals:end -->
 

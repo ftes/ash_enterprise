@@ -881,7 +881,8 @@
       ],
       "adrs": [
         21,
-        35
+        35,
+        77
       ],
       "terms": [
         {
@@ -903,6 +904,10 @@
         {
           "term": "evaluation",
           "definition": "The append-only record of one evaluation: what the engine decided and why."
+        },
+        {
+          "term": "rule trial",
+          "definition": "What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it."
         }
       ],
       "edges": []

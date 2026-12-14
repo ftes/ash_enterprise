@@ -163,8 +163,12 @@ should have supplied the fact.
     reading a predicate the recorded bundle did not declare makes the case
     `:unreproducible`; so does anything missing from the recording. A release
     gate treats `:unreproducible` as not replayed, never as a pass, and a pass
-    that becomes `:unknown` is `:now_fails`. Replay reads only its arguments:
-    load the facts and bundles before calling it.
+    that becomes `:unknown` is `:now_fails`. To judge one control, read the
+    case's `gaps`, not its overall outcome: a subject that fails one control
+    and now fails a second is `:noncompliant` before and after. `nil` in a gap
+    means no rule is filed there, or (`unrecorded`) a rule that reads a fact
+    nobody recorded; neither is a pass. Replay reads only its arguments: load
+    the facts and bundles before calling it.
 
 ## Guarding a host action (the reference pattern)
 

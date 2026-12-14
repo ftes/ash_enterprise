@@ -241,6 +241,26 @@ bundle does not decode returns `{:error, :unreadable_bundle}`: show that as a
 failure, never as "no changes". An empty list is not identity either: compare
 `content_hash` for that.
 
+## Trying a draft against recorded evaluations
+
+`AshCompliance.RuleSet.Trial.run(candidate, evaluations, events:, bundles:)`
+answers recorded evaluations again under `candidate` and gives one case per
+control whose answer it compared, with a `kind`:
+
+- **Compile the candidate with `:candidate`.** `AshCompliance.Compiler.compile(
+  organization_id: org, candidate: draft)` is the bundle the organization would
+  have with the draft active. Never compare with the draft's own rules alone:
+  profile refinements and waivers decide too.
+- **Read the control, not `outcome`.** An evaluation's `outcome` is the whole
+  bundle's. A subject that fails one control hides a second failure there.
+- **Only `:unchanged` means unchanged.** `:unreproducible` and `:failed` are in
+  `flips/0` because nobody can say the answer stays. A `nil` `severity`
+  means that no rule is filed under the control: unknown, not low.
+- **Load everything it asks for.** An event or a bundle you do not pass makes
+  its evaluations `:unreproducible`. State a cap on what you read.
+- **Compare bundles with `rules_hash/1`.** `content_hash` covers the manifest
+  revision too, so the same rules compiled at two moments can differ in it.
+
 ## Agent integration
 
 `ash_agent_tools` has **no compliance-specific tool**: its optional
