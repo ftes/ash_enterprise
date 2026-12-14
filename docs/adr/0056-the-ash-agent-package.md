@@ -521,3 +521,32 @@ Two details differ from the amendment of 2026-12-03. A child's budget is held on
 child under a mission carries no criteria of its own: the mission's done-condition judges its parent, with the child's
 report as one of its tool results and the child's calls, writes and model calls counted with the parent's, so what a
 criterion forbids or limits holds for the whole tree.
+
+## Amendment, 2026-12-13 — a run says how it is doing
+
+A run's status says what it is waiting for and not whether anything is still happening. A run whose worker has died is
+`running`, a run whose sweep is not coming is `queued`, and a parent that waits for a stuck child is `waiting` like any
+other. `AshAgent.Run.Reading` (package) reads a run from what is recorded, and `AshEnterprise.Execution.RunReadings`
+gathers the facts here, for a run and for every run under it:
+
+- **What is said.** The last sign of progress, how long it has been silent, and one reading with its reasons: `moving`,
+  `thinking`, `waiting_on_person`, `stalled`, `paused`, `not_known`, or how the run ended. The status is said beside it
+  and not replaced.
+- **What is progress.** A turn of the model that was recorded, or a call that succeeded by itself. A claim, a recovery,
+  a resume, a raised budget, an approval and a call a person settled or answered are not.
+- **What a stall rests on.** A lease that ran out and was not taken back, claims that came to nothing
+  (`claims_since_turn`, a new column of the run), or work that was due and was not picked up, each against a limit
+  declared here: 120 seconds for the last progress of a run that is moving, 300 for a pick-up, 180 for a lease, 3 claims.
+  Every trigger sweeps once a minute, so one missed sweep is not a stall, and neither is silence alone.
+- **What is not known is said.** A fact that is missing, or that the reader may not read, gives `not_known` with its
+  name. It never gives `moving`, and it does not hide a stall that is known.
+- **A child that is stuck is seen from above.** A run that waits for it reads `stalled` and names it, and `stuck` names
+  every stalled run below, however well the run itself does.
+- **An approved call that has not run is `approved_not_run`.** Only a call that ran is `done`.
+- **Who may.** Runs, journals and calls are read as the person asking, in their tenant. A run they may not read has no
+  reading. A call made for them counts as theirs to read without a grant, as in the assistant. Where they may read the
+  run and not all that is under it, that part is not known.
+
+Nothing acts on a reading: no trigger, policy or notice asks for one. The attention list
+([ADR 0092](0092-attention-is-state-and-advice-is-not-command.md)) does not use it either. It leaves out a run that waits
+on its own calls, and a stalled one would be an item it does not have today.
