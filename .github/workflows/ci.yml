@@ -145,7 +145,7 @@ jobs:
     steps:
       # Full history: the iron-laws step judges the lines added since the merge
       # base with the PR's target (or with the commit a push started from).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -470,7 +470,7 @@ jobs:
       MIX_TEST_PARTITION: ${{ matrix.partition }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam
@@ -555,7 +555,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: contains(fromJSON('["success","failure"]'), needs.test-shards.result)
         continue-on-error: true
 
@@ -656,7 +656,7 @@ jobs:
           --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # OTP and Elixir are pinned once, in .github/actions/setup-beam.
       - id: beam
@@ -770,7 +770,7 @@ jobs:
       BULK_IMPORT_ROWS: ${{ github.event_name == 'pull_request' && '20000' || '50000' }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam
@@ -838,7 +838,7 @@ jobs:
       MIX_TEST_PARTITION: _durshard${{ matrix.partition }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam
@@ -919,7 +919,7 @@ jobs:
           --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam
@@ -1079,7 +1079,7 @@ jobs:
       E2E_SERVER_COMMAND: mix phx.server
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam
@@ -1240,7 +1240,7 @@ jobs:
     steps:
       # No token for the whole job, which the cold clone needs and nothing else
       # here misses.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -1521,7 +1521,7 @@ jobs:
       JOURNEYS_RUN_ATTEMPT: ${{ github.run_attempt }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/browser-tier
 
@@ -1568,7 +1568,7 @@ jobs:
       E2E_CHROMIUM: bundled
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/browser-tier
 
@@ -1594,7 +1594,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam

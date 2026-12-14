@@ -64,7 +64,7 @@ jobs:
       journeys_run_id: ${{ steps.checks.outputs.journeys_run_id }}
       tree_id: ${{ steps.checks.outputs.tree_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: beam
         uses: ./.github/actions/setup-beam
@@ -98,7 +98,7 @@ jobs:
       id-token: write
     steps:
       # The commit's own criteria and journeys are what is certified.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.commit }}
 
