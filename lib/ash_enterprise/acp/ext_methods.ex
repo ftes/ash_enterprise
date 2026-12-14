@@ -28,6 +28,7 @@ defmodule AshEnterprise.Acp.ExtMethods do
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.ClientCatalog
+  alias AshEnterprise.Surfaces.Layers
   alias AshEnterprise.Surfaces.Records
 
   @list "_ash/surfaces/list"
@@ -107,26 +108,40 @@ defmodule AshEnterprise.Acp.ExtMethods do
   without a browser can draw. `:web` keeps them all: the web also serves
   the hand-written pages (the agent, flights, time travel). Both come from
   the one list, so a surface either transport refuses is in neither.
+
+  A client gets the registry's groups. The web's list is ctrl+k's, so it is
+  in the launcher's groups (`AshEnterprise.Surfaces.Layers`), as `/app` is.
   """
   @spec entries(term(), :acp | :web) :: [map()]
   def entries(actor, transport \\ :acp)
   def entries(nil, _transport), do: []
 
   def entries(actor, transport) do
-    groups = Map.new(Surfaces.groups(), &{&1.key, &1.label})
-
-    for surface <- Surfaces.openable(actor),
-        transport == :web or Surfaces.acp_ui(surface) do
+    for {group, surface} <- listed(Surfaces.openable(actor), transport) do
       %{
         "id" => Atom.to_string(surface.key),
         "title" => surface.label,
         "description" => surface.blurb,
-        "group" => Map.fetch!(groups, surface.group),
+        "group" => group,
         # Every surface opens as a list; these also open one record.
         "recordScoped" => false,
         "records" => not is_nil(surface.context)
       }
     end
+  end
+
+  defp listed(surfaces, :web) do
+    for %{label: group, surfaces: surfaces} <- Layers.group(surfaces),
+        surface <- surfaces,
+        do: {group, surface}
+  end
+
+  defp listed(surfaces, :acp) do
+    groups = Map.new(Surfaces.groups(), &{&1.key, &1.label})
+
+    for surface <- surfaces,
+        Surfaces.acp_ui(surface),
+        do: {Map.fetch!(groups, surface.group), surface}
   end
 
   # -- _ash/surface/open --------------------------------------------------------

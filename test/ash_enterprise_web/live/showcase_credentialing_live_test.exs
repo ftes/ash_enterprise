@@ -108,9 +108,8 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
   test "the launcher offers the credentialing workspace and its tour", %{clinic: clinic} do
     {:ok, view, _html} = live(sign_in(clinic.coordinator), "/app")
 
-    assert has_element?(view, "#launch-group-credentialing")
-    assert has_element?(view, "#launch-credentials")
-    assert has_element?(view, "#launch-credentialing_tour")
+    assert has_element?(view, "#launch-group-knowledge #launch-credentials")
+    assert has_element?(view, "#launch-group-knowledge #launch-credentialing_tour")
   end
 
   test "the workspace's own button asks to activate, as the person clicking", ctx do

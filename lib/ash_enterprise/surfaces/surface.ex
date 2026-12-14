@@ -22,6 +22,7 @@ defmodule AshEnterprise.Surfaces.Surface do
   | `flag` | The feature flag (`AshEnterprise.Flags`) that must be on for the person, beside the door, or `nil`. An extension's flag that the catalogue does not declare does not compile |
   | `audience` | Who the surface is for, one or more of `:member` (anyone signed in, about their own day), `:reviewer` (decides or checks what others did), `:builder` (shapes processes, rules and mappings) and `:operator` (runs the platform). The launcher's views filter by it. Not a door: it never refuses anybody |
   | `searchable` | Attributes of `resource` that identify one record to a person, a business reference such as a licence number, or `:id` for a run id. `AshEnterprise.Surfaces.Search` looks a typed value up in them; `[]` keeps the surface out of search. Needs a `context`, since a hit opens in detail |
+  | `layer` | The layer the launcher lists the surface in (`AshEnterprise.Surfaces.Layers`), when it is not the one its resource's domain is in. `nil` for nearly every surface |
   | `acp` | `nil` or the ACP command spec, see below |
   | `query_in_url` | For a `:generated` page, whether its address keeps its table's query state (`AshA2ui.LiveRenderer`'s `query_in_url`): the URL's `q` params follow the preset, filters, search, sort and page, so going back to the page restores them. Defaults to `false` |
   | `worlds` | For a `:generated` page, whether it can be read in a scenario (`?world=<ref>`, `AshEnterprise.Worlds`). Every resource it shows must be in `:world_resources`. Defaults to `false`: the page shows no records when it is given one |
@@ -83,6 +84,7 @@ defmodule AshEnterprise.Surfaces.Surface do
     :renderer,
     :journey,
     :flag,
+    :layer,
     record_match: [],
     audience: [],
     searchable: [],
@@ -137,6 +139,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           record_match: keyword(),
           door: door(),
           flag: String.t() | nil,
+          layer: atom() | nil,
           audience: [audience(), ...],
           searchable: [atom()],
           query_in_url: boolean(),

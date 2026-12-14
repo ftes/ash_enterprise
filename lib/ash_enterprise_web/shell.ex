@@ -142,9 +142,20 @@ defmodule AshEnterpriseWeb.Shell do
     )
   end
 
-  @doc "The launcher's surfaces for `actor`: `_ash/surfaces/list`'s, with the web's own pages."
+  @doc """
+  The launcher's surfaces for `actor`: `_ash/surfaces/list`'s, with the web's own pages, in
+  the person's locale as `/app` is.
+  """
   @spec surfaces(term()) :: [map()]
-  def surfaces(actor), do: ExtMethods.entries(actor, :web)
+  def surfaces(actor) do
+    for entry <- ExtMethods.entries(actor, :web),
+        do: Map.new(entry, &translated/1)
+  end
+
+  defp translated({key, text}) when key in ["title", "description", "group"],
+    do: {key, Surfaces.translate(text)}
+
+  defp translated(field), do: field
 
   @doc "What `actor` may search by a business reference or a run id (`AshEnterprise.Surfaces.Search`)."
   @impl true

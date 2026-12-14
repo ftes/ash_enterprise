@@ -616,8 +616,11 @@ defmodule AshEnterprise.Surfaces do
       context: :delivery,
       door: :operator
     },
+    # What is sent out, and where to, is set up as the platform is: `layer` says so, for these
+    # two only. What providers send (`:deliveries`, above) stays with the records it brings in.
     %Surface{
       key: :webhook_endpoints,
+      layer: :platform,
       audience: [:operator],
       searchable: [:url],
       label: dgettext_noop("default", "Webhook endpoints"),
@@ -641,6 +644,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :webhook_deliveries,
+      layer: :platform,
       audience: [:operator],
       searchable: [:subject_id],
       label: dgettext_noop("default", "Outbound deliveries"),
@@ -810,6 +814,7 @@ defmodule AshEnterprise.Surfaces do
     # opens in detail here.
     %Surface{
       key: :why,
+      layer: :knowledge,
       audience: [:reviewer, :operator],
       label: dgettext_noop("default", "Where a value came from"),
       blurb:
@@ -835,6 +840,7 @@ defmodule AshEnterprise.Surfaces do
     # UI resolves over the resource it names.
     %Surface{
       key: :ontology,
+      layer: :experience,
       audience: [:builder],
       resource: AshOntology.Type,
       label: dgettext_noop("default", "Model map"),
@@ -970,6 +976,7 @@ defmodule AshEnterprise.Surfaces do
     # its live_session and this entry.
     %Surface{
       key: :artifacts,
+      layer: :experience,
       audience: [:builder, :reviewer],
       label: dgettext_noop("default", "Artifacts"),
       blurb:
@@ -1017,6 +1024,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :paper_table_review,
+      layer: :experience,
       audience: [:reviewer],
       label: dgettext_noop("default", "Clause tables"),
       blurb:
@@ -1035,6 +1043,7 @@ defmodule AshEnterprise.Surfaces do
     # --- Compliance (ADR 0035) -----------------------------------------------
     %Surface{
       key: :findings,
+      layer: :decision,
       audience: [:reviewer],
       label: dgettext_noop("default", "Findings"),
       blurb: dgettext_noop("default", "Who is breaching which control, and why."),
@@ -1049,6 +1058,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :evaluations,
+      layer: :decision,
       audience: [:reviewer],
       label: dgettext_noop("default", "Evaluations"),
       blurb:
@@ -1067,6 +1077,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :rule_sets,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Rule sets"),
       blurb:
@@ -1082,6 +1093,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :bundles,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Policy bundles"),
       blurb:
@@ -1097,6 +1109,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :catalogs,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Catalogs"),
       blurb:
@@ -1113,6 +1126,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :profiles,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Profiles"),
       blurb:
@@ -1194,6 +1208,7 @@ defmodule AshEnterprise.Surfaces do
     # --- Projections -----------------------------------------------------------
     %Surface{
       key: :directory,
+      layer: :canonical,
       audience: [:member],
       label: dgettext_noop("default", "Directory"),
       blurb:
@@ -1916,13 +1931,12 @@ defmodule AshEnterprise.Surfaces do
 
   @doc """
   The groups with the surfaces `actor` may open, empty groups dropped:
-  `[%{key, label, menu, blurb, surfaces: [Surface.t()]}]`. `surfaces` picks
-  which: `visible/1` (doors only, what the nav lists) by default, or
-  `openable/1`.
+  `[%{key, label, menu, blurb, surfaces: [Surface.t()]}]`, what the nav lists
+  (`visible/1`). The launcher groups by layer: `AshEnterprise.Surfaces.Layers`.
   """
-  @spec grouped(term(), (term() -> [Surface.t()])) :: [map()]
-  def grouped(actor, surfaces \\ &visible/1) do
-    visible = surfaces.(actor)
+  @spec grouped(term()) :: [map()]
+  def grouped(actor) do
+    visible = visible(actor)
 
     @groups
     |> Enum.map(fn group ->

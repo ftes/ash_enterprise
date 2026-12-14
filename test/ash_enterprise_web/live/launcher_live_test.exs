@@ -13,6 +13,7 @@ defmodule AshEnterpriseWeb.LauncherLiveTest do
   import AshEnterprise.Test.DailyFixtures
 
   alias AshEnterprise.Surfaces
+  alias AshEnterprise.Surfaces.Layers
 
   defp sign_in(conn, user) do
     {:ok, token, _claims} = AshAuthentication.Jwt.token_for_user(user)
@@ -31,7 +32,7 @@ defmodule AshEnterpriseWeb.LauncherLiveTest do
     assert {:error, {:redirect, %{to: "/sign-in"}}} = live(build_conn(), ~p"/app")
   end
 
-  test "every surface the viewer may open is a card, grouped as the registry groups it",
+  test "every surface the viewer may open is a card, in the layer it works on",
        %{conn: conn, ctx: ctx} do
     {:ok, view, html} = live(conn, ~p"/app")
 
@@ -39,7 +40,7 @@ defmodule AshEnterpriseWeb.LauncherLiveTest do
     assert has_element?(view, "#launch-today[href='/app/today']")
 
     for surface <- Surfaces.openable(ctx.actor), surface.key != :today do
-      assert has_element?(view, "#launch-group-#{surface.group} #launch-#{surface.key}"),
+      assert has_element?(view, "#launch-group-#{Layers.of(surface)} #launch-#{surface.key}"),
              "#{surface.key} is missing from the launcher"
     end
 
@@ -75,7 +76,7 @@ defmodule AshEnterpriseWeb.LauncherLiveTest do
     operator = tenant!(operator?: true)
     {:ok, view, _html} = live(sign_in(build_conn(), operator.user), ~p"/app")
 
-    assert has_element?(view, "#launch-group-operator #launch-erasure")
+    assert has_element?(view, "#launch-group-platform #launch-erasure")
   end
 
   test "the header, the tab and the launcher carry the configured product name",

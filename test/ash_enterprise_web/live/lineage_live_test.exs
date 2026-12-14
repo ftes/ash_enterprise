@@ -51,8 +51,8 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
 
   test "Lineage and the Audit trail are in the launcher", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/app")
-    assert has_element?(view, "#launch-group-operator #launch-lineage")
-    assert has_element?(view, "#launch-group-operator #launch-audit")
+    assert has_element?(view, "#launch-group-canonical #launch-lineage")
+    assert has_element?(view, "#launch-group-platform #launch-audit")
   end
 
   test "Lineage pushes its diagram, and a failed run arrives red without a reload", %{

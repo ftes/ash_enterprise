@@ -144,7 +144,7 @@ defmodule AshEnterpriseWeb.BuilderRecipeLiveTest do
       refute has_element?(view, "#launch-processes")
       refute has_element?(view, "#launch-decisions")
       refute has_element?(view, "#launch-triggers")
-      refute has_element?(view, "#launch-group-processes")
+      refute has_element?(view, "#launch-group-process #launch-processes")
     end
 
     test "the builder door is a grant, so the surface is not open without it" do

@@ -3,9 +3,10 @@ defmodule AshEnterpriseWeb.LauncherLive do
   The launcher at `/app`: the front door, where sign-in lands.
 
   A grid of the key interfaces, rendered from the surface registry
-  (`AshEnterprise.Surfaces`) — grouped as the registry groups them, and only
-  the surfaces the viewer may open (`Surfaces.openable/1`: an open door, over
-  a resource they may read). Nothing on this page names a surface by hand, so
+  (`AshEnterprise.Surfaces`): my day first, then each layer of the application
+  from the records up (`AshEnterprise.Surfaces.Layers`), with only the
+  surfaces the viewer may open (`Surfaces.openable/1`: an open door, over a
+  resource they may read). Nothing on this page names a surface by hand, so
   a surface added to the registry appears here (and in the nav, and over ACP)
   without anybody remembering to link it.
 
@@ -32,7 +33,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   card. The line sits under the card, not in it, because the card is
   itself a link.
 
-  Under the registry's groups, the viewer's own pinned apps ("My apps"):
+  Under those groups, the viewer's own pinned apps ("My apps"):
   surfaces they composed in the agent chat and pinned
   (`AshEnterprise.Assistant.PinnedApp`, owner-only), read as them once the
   socket connects. Nobody else's launcher lists them.
@@ -69,7 +70,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   alias AshEnterprise.Guides
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
-  alias AshEnterprise.Surfaces.Search
+  alias AshEnterprise.Surfaces.{Layers, Search}
   alias AshEnterpriseWeb.Layouts
   alias AshEnterpriseWeb.Shell
 
@@ -85,7 +86,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   @impl true
   def mount(_params, _session, socket) do
     actor = socket.assigns[:current_user]
-    groups = Surfaces.grouped(actor, &Surfaces.openable/1)
+    groups = actor |> Surfaces.openable() |> Layers.group()
 
     socket =
       assign(socket,
@@ -572,11 +573,11 @@ defmodule AshEnterpriseWeb.LauncherLive do
 
   # One accent per group, so a group reads as a group across the grid.
   defp accent(:day), do: "main"
-  defp accent(:operator), do: "orange"
-  defp accent(:processes), do: "violet"
-  defp accent(:compliance), do: "red"
-  defp accent(:org), do: "green"
-  defp accent(:data), do: "cyan"
-  defp accent(:legacy), do: "pink"
+  defp accent(:canonical), do: "cyan"
+  defp accent(:knowledge), do: "violet"
+  defp accent(:decision), do: "red"
+  defp accent(:process), do: "orange"
+  defp accent(:agency), do: "pink"
+  defp accent(:platform), do: "green"
   defp accent(_group), do: nil
 end
