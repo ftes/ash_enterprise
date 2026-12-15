@@ -72,6 +72,15 @@ defmodule AshEnterprise.FaultsTest do
     assert Faults.point(:faults_test_skip) == :ok
   end
 
+  test "a point armed for one subject passes every other hit without using itself up" do
+    Faults.arm(:faults_test_subject, :raise, for: "mine")
+
+    assert Faults.point(:faults_test_subject) == :ok
+    assert Faults.point(:faults_test_subject, "another") == :ok
+    assert_raise Fault, fn -> Faults.point(:faults_test_subject, "mine") end
+    assert Faults.point(:faults_test_subject, "mine") == :ok
+  end
+
   test "a disarmed point does nothing" do
     Faults.arm(:faults_test_disarmed, :raise, times: :infinity)
     Faults.disarm(:faults_test_disarmed)

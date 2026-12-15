@@ -101,7 +101,7 @@ defmodule AshEnterprise.Process.ServiceInvocation do
          {:ok, row} <- settle(row, tenant) do
       # The invocation is final and the engine has not yet recorded the advance: a worker
       # dying here leaves a redelivery to find the recorded answer.
-      Faults.point(:process_invocation_settled)
+      Faults.point(:process_invocation_settled, instance_id(ctx))
       answer(row)
     end
   end
@@ -202,6 +202,9 @@ defmodule AshEnterprise.Process.ServiceInvocation do
   # in the instance's tenant; otherwise it is the instance's starter.
   defp tenant(_ctx, %{authority: :standing_grant, tenant: tenant}), do: tenant
   defp tenant(ctx, _authority), do: EngineContext.tenant(ctx)
+
+  defp instance_id(%{instance: %{id: id}}), do: id
+  defp instance_id(_ctx), do: nil
 
   defp requester(_instance, _tenant, %{authority: :standing_grant, requester: requester}),
     do: {:ok, requester}

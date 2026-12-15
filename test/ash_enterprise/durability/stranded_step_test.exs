@@ -115,7 +115,7 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
       run: run
     } do
       [start] = live_jobs(run)
-      Faults.arm(:process_invocation_settled, :kill, times: :infinity)
+      Faults.arm(:process_invocation_settled, :kill, times: :infinity, for: run.instance.id)
       Oban.resume_queue(queue: :bpmn)
       await_job(start.id, :success)
       [job] = live_jobs(run)
@@ -364,10 +364,11 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
     assert {reports(run), {token_rows(run), jobs(run)}} == {[], before}
   end
 
-  # The run's check, once its first attempt has ended in `fault`; returns its job.
+  # The run's check, once its first attempt has ended in `fault`; returns its job. The fault
+  # is armed for this run only: a job an earlier test left behind may reach the point first.
   defp at_the_check!(run, fault) do
     [start] = live_jobs(run)
-    Faults.arm(:process_invocation_settled, fault)
+    Faults.arm(:process_invocation_settled, fault, for: run.instance.id)
     Oban.resume_queue(queue: :bpmn)
     await_job(start.id, :success)
     [job] = live_jobs(run)

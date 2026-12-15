@@ -41,13 +41,30 @@ defmodule AshEnterprise.Faults do
   a retry after the fault runs the real path without the test racing to disarm it. `skip: n`
   lets the first `n` hits through before it fires: "the second model call fails".
 
+  ## A point for one subject
+
+  A point is global, so a job left over from an earlier test that reaches it uses it up as
+  surely as the job the test is about. A point that knows what it is working on says so:
+
+      AshEnterprise.Faults.point(:after_claim, visit.id)
+
+  and a test arms it for that subject only:
+
+      Faults.arm(:after_claim, :kill, for: visit.id)
+
+  A point armed `for:` a subject fires only when reached with that subject. Every other hit
+  passes, and counts neither as a firing nor as a skip.
+
   Armed points live in the application environment, so they are global to the node: tests that
   arm them must be `async: false`.
   """
 
   @type action :: :raise | :exit | :kill
   @type arm_opt ::
-          {:times, pos_integer() | :infinity} | {:skip, non_neg_integer()} | {:notify, pid()}
+          {:times, pos_integer() | :infinity}
+          | {:skip, non_neg_integer()}
+          | {:notify, pid()}
+          | {:for, term()}
 
   @enabled? Application.compile_env(:ash_enterprise, [__MODULE__, :enabled?], false) or
               Application.compile_env(
@@ -66,12 +83,14 @@ defmodule AshEnterprise.Faults do
     @armed_key :__armed_faults__
 
     @doc """
-    A named fault point. Does nothing unless a test armed `name`; then raises, exits or kills
-    the calling process as armed.
+    A named fault point, reached for `subject` (default `nil`). Does nothing unless a test
+    armed `name`, for this subject or for any; then raises, exits or kills the calling process
+    as armed.
     """
-    @spec point(atom()) :: :ok
-    def point(name) when is_atom(name) do
+    @spec point(atom(), term()) :: :ok
+    def point(name, subject \\ nil) when is_atom(name) do
       case Map.fetch(armed(), name) do
+        {:ok, %{for: {:only, other}}} when other !== subject -> :ok
         {:ok, fault} -> maybe_fire(name, fault)
         :error -> :ok
       end
@@ -95,7 +114,8 @@ defmodule AshEnterprise.Faults do
         action: action,
         skip: skips(Keyword.get(opts, :skip, 0)),
         remaining: counter(Keyword.get(opts, :times, 1)),
-        notify: opts[:notify]
+        notify: opts[:notify],
+        for: if(Keyword.has_key?(opts, :for), do: {:only, opts[:for]}, else: :any)
       }
 
       Application.put_env(:ash_enterprise, @armed_key, Map.put(armed(), name, fault))
@@ -150,8 +170,8 @@ defmodule AshEnterprise.Faults do
     end
   else
     @doc "A named fault point. Compiled out: fault points fire only under the test configuration or the showcase's demo flag."
-    @spec point(atom()) :: :ok
-    def point(name) when is_atom(name), do: :ok
+    @spec point(atom(), term()) :: :ok
+    def point(name, _subject \\ nil) when is_atom(name), do: :ok
 
     @doc false
     def arm(_name, _action, _opts \\ []), do: raise(ArgumentError, compiled_out())
