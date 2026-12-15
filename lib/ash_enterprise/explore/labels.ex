@@ -88,6 +88,18 @@ defmodule AshEnterprise.Explore.Labels do
   @spec field(atom(), String.t()) :: String.t()
   def field(name, locale), do: name |> Columns.label() |> say(nil, locale)
 
+  @doc """
+  The parts of a name that there are, joined by `between`: one that is empty, missing or
+  hidden from the reader (`Ash.ForbiddenField`) is left out, and with none there is no name.
+  """
+  @spec joined([term()], String.t()) :: String.t() | nil
+  def joined(parts, between) do
+    case for(part when is_binary(part) <- parts, part = String.trim(part), part != "", do: part) do
+      [] -> nil
+      parts -> Enum.join(parts, between)
+    end
+  end
+
   @doc "What a person calls one of a column's choices: its `label`, in its own context."
   @spec choice(String.t(), String.t() | nil, String.t()) :: String.t()
   def choice(label, context, locale), do: say(label, context, locale)

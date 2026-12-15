@@ -95,8 +95,13 @@ defmodule AshEnterprise.Explore.Columns do
           not machine?(attribute),
           do: %{name: attribute.name, kind: kind}
 
-    named = name(attributes)
-    first = if named, do: [named], else: List.wrap(naming_calculation(resource))
+    # A title the type declares comes before a name guessed from its columns.
+    {named, first} =
+      case {title(resource), name(attributes)} do
+        {%{} = title, _named} -> {nil, [title]}
+        {nil, nil} -> {nil, List.wrap(naming_calculation(resource))}
+        {nil, named} -> {named, [named]}
+      end
 
     rest =
       attributes
@@ -140,6 +145,13 @@ defmodule AshEnterprise.Explore.Columns do
 
   defp name(columns),
     do: Enum.find_value(@names, fn name -> Enum.find(columns, &(&1.name == name)) end)
+
+  defp title(resource) do
+    case Info.public_calculation(resource, :title) do
+      %{arguments: [], type: type} when type in @text -> %{name: :title, kind: :calculation}
+      _none -> nil
+    end
+  end
 
   defp naming_calculation(resource) do
     Enum.find_value(@naming_calculations, fn name ->

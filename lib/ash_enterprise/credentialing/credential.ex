@@ -209,6 +209,12 @@ defmodule AshEnterprise.Credentialing.Credential do
   end
 
   calculations do
+    calculate :title, :string, AshEnterprise.Credentialing.Calculations.CredentialTitle do
+      public? true
+
+      description "Its kind and whose it is, such as Licence, Imogen Hale: what tells it from another."
+    end
+
     calculate :document_findings,
               :string,
               AshEnterprise.Credentialing.Calculations.DocumentFindings do

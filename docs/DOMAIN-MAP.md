@@ -820,8 +820,8 @@ The credentialing vertical slice composing evidence, judgment and process end to
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Credentialing.Clinic` | — | 0 | 2 |
-| `AshEnterprise.Credentialing.Clinician` | — | 0 | 2 |
-| `AshEnterprise.Credentialing.Credential` | — | 0 | 1 |
+| `AshEnterprise.Credentialing.Clinician` | — | 0 | 3 |
+| `AshEnterprise.Credentialing.Credential` | — | 0 | 2 |
 | `AshEnterprise.Credentialing.DocumentEvent` | — | 0 | 0 |
 | `AshEnterprise.Credentialing.LicenceDocument` | — | 0 | 0 |
 | `AshEnterprise.Credentialing.RegistryApi` | — | 0 | 0 |

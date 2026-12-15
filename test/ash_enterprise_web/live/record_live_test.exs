@@ -503,6 +503,40 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     end
   end
 
+  describe "names" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      :ok
+    end
+
+    test "a record is called by what tells it from others of its type, everywhere", ctx do
+      {view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      assert page_title(view) =~ "Licence, Synthia Person"
+      # The clinician's link says the full name.
+      assert text(sent["record"]) =~ "Synthia Person"
+
+      {view, sent} = opened(ctx.admin, at(Clinician, ctx.clinician.id))
+      assert page_title(view) =~ "Synthia Person"
+      assert [%{"title" => "Licence, Synthia Person"}] = records(sent["record_credentials"])
+    end
+
+    test "in French, the name is the same name", ctx do
+      {view, _sent} = opened(ctx.admin, at("credentials", ctx.credential.id), "fr")
+      assert page_title(view) =~ "Licence, Synthia Person · Justificatif"
+    end
+
+    test "a part of a name the reader may not read is in no name, title or link", ctx do
+      blind =
+        DailyFixtures.member!(ctx.admin, "Credentials only", [{Credential, :read, :global}])
+
+      {view, sent} = opened(blind, at("credentials", ctx.credential.id))
+      assert page_title(view) =~ "Licence"
+      refute page_title(view) =~ "Synthia"
+      refute text(sent) =~ "Synthia"
+      refute render(view) =~ "Synthia"
+    end
+  end
+
   describe "the sources" do
     setup ctx do
       turn_on!(ctx.admin)

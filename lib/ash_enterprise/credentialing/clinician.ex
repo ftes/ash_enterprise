@@ -52,6 +52,13 @@ defmodule AshEnterprise.Credentialing.Clinician do
     end
   end
 
+  calculations do
+    calculate :title, :string, AshEnterprise.Credentialing.Calculations.FullName do
+      public? true
+      description "The clinician's full name: what tells one from another."
+    end
+  end
+
   relationships do
     belongs_to :clinic, AshEnterprise.Credentialing.Clinic do
       allow_nil? false
