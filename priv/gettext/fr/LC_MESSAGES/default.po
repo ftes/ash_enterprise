@@ -2701,12 +2701,80 @@ msgstr "Réessayer"
 msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr "Nous n’avons pas pu ouvrir cette page pour le moment. Cela ne vient pas de vous. Attendez un instant, puis réessayez."
 
-#: lib/ash_enterprise/record_page/page.ex:292
+#: lib/ash_enterprise/record_page/page.ex:349
 #, elixir-autogen, elixir-format
 msgid "Open in %{page}"
 msgstr "Ouvrir dans %{page}"
 
-#: lib/ash_enterprise/record_page/page.ex:163
+#: lib/ash_enterprise/record_page/page.ex:220
 #, elixir-autogen, elixir-format
 msgid "%{list}, the newest %{count}"
 msgstr "%{list}, les %{count} plus récents"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:210
+#: lib/ash_enterprise/record_page/history.ex:217
+#: lib/ash_enterprise/record_page/history.ex:218
+#, elixir-autogen, elixir-format
+msgid "%{field} changed"
+msgstr "%{field} modifié"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:92
+#, elixir-autogen, elixir-format
+msgid "%{operator}, in the name of %{person}"
+msgstr "%{operator}, au nom de %{person}"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:84
+#, elixir-autogen, elixir-format
+msgid "Changed"
+msgstr "Modifié"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:82
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr "Créé"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:277
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr "Non"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:98
+#, elixir-autogen, elixir-format
+msgid "Not recorded"
+msgstr "Non enregistré"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:83
+#, elixir-autogen, elixir-format
+msgid "Recorded again"
+msgstr "Enregistré à nouveau"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:85
+#, elixir-autogen, elixir-format
+msgid "Removed"
+msgstr "Supprimé"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/record_page/history.ex:276
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr "Oui"
+
+# review: machine claude-opus-5-5 2026-12-15
+#: lib/ash_enterprise/record_page/history.ex:219
+#, elixir-autogen, elixir-format
+msgid "%{field}: %{new}"
+msgstr "%{field} : %{new}"
+
+# review: machine claude-opus-5-5 2026-12-15
+#: lib/ash_enterprise/record_page/history.ex:220
+#, elixir-autogen, elixir-format
+msgid "%{field}: %{old} → %{new}"
+msgstr "%{field} : %{old} → %{new}"

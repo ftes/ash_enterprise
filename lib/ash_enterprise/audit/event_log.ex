@@ -534,4 +534,29 @@ defmodule AshEnterprise.Audit.EventLog do
       domain AshEnterprise.Lineage
     end
   end
+
+  # What an entry says to the person reading it, as far as they may read the record it is
+  # about: never `data` or `changed_attributes` themselves. A record's page lists them.
+  calculations do
+    calculate :told, :map, AshEnterprise.RecordPage.Told do
+      public? false
+      description "The three below, worked out once."
+    end
+
+    calculate :act, :string, {AshEnterprise.RecordPage.Told, part: :act} do
+      public? true
+      description "Created, Changed, Removed or Recorded again."
+    end
+
+    calculate :by, :string, {AshEnterprise.RecordPage.Told, part: :by} do
+      public? true
+      description "Who did it, named only to a reader who may read that person."
+    end
+
+    calculate :change, :string, {AshEnterprise.RecordPage.Told, part: :change} do
+      public? true
+
+      description "What it changed, from what to what, as far as the reader may see the record."
+    end
+  end
 end

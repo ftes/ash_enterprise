@@ -329,7 +329,7 @@ The tamper-evident, tenant-scoped event ledger every projection reads from.
 | `AshEnterprise.Audit.ArchiveRun` | — | 0 | 0 |
 | `AshEnterprise.Audit.ArchivedEvent` | — | 0 | 0 |
 | `AshEnterprise.Audit.ArchivedEvidence` | — | 0 | 0 |
-| `AshEnterprise.Audit.EventLog` | — | 0 | 0 |
+| `AshEnterprise.Audit.EventLog` | — | 0 | 4 |
 | `AshEnterprise.Audit.ExportCursor` | — | 0 | 0 |
 | `AshEnterprise.Audit.Package` | — | 0 | 0 |
 

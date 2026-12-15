@@ -175,9 +175,11 @@ defmodule AshEnterprise.Explore.Page do
   end
 
   # One preset that is always on and draws no picker: nothing an address holds undoes it.
-  defp held_to(query, nil), do: query
+  @doc "`query`, held to the rows that have the values of `filter`, whatever an address asks."
+  @spec held_to(map(), map() | nil) :: map()
+  def held_to(query, nil), do: query
 
-  defp held_to(query, filter) do
+  def held_to(query, filter) do
     Map.merge(query, %{
       "presets" => [%{"name" => "members", "filter" => filter}],
       "default_preset" => "members",

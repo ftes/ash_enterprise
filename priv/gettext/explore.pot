@@ -46,6 +46,7 @@ msgctxt "one_of:origin"
 msgid "Acp"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
 #: AshEnterprise.Execution.Intervention
 msgid "Act"
 msgstr ""
@@ -520,6 +521,10 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Certified at"
+msgstr ""
+
+#: AshEnterprise.RecordPage.Page
+msgid "Change"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent
@@ -1650,6 +1655,10 @@ msgstr ""
 #: AshEnterprise.Integration.Gmail.SyncState
 msgctxt "one_of:last_reset_reason"
 msgid "History expired"
+msgstr ""
+
+#: AshEnterprise.RecordPage.Page
+msgid "History, the last 90 days"
 msgstr ""
 
 #: AshEnterprise.SystemOne.LawDetectorOutcome

@@ -2575,12 +2575,69 @@ msgstr ""
 msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr ""
 
-#: lib/ash_enterprise/record_page/page.ex:292
+#: lib/ash_enterprise/record_page/page.ex:349
 #, elixir-autogen, elixir-format
 msgid "Open in %{page}"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/page.ex:163
+#: lib/ash_enterprise/record_page/page.ex:220
 #, elixir-autogen, elixir-format
 msgid "%{list}, the newest %{count}"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:210
+#: lib/ash_enterprise/record_page/history.ex:217
+#: lib/ash_enterprise/record_page/history.ex:218
+#, elixir-autogen, elixir-format
+msgid "%{field} changed"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:92
+#, elixir-autogen, elixir-format
+msgid "%{operator}, in the name of %{person}"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:84
+#, elixir-autogen, elixir-format
+msgid "Changed"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:82
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:277
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:98
+#, elixir-autogen, elixir-format
+msgid "Not recorded"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:83
+#, elixir-autogen, elixir-format
+msgid "Recorded again"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:85
+#, elixir-autogen, elixir-format
+msgid "Removed"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:276
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:219
+#, elixir-autogen, elixir-format
+msgid "%{field}: %{new}"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/history.ex:220
+#, elixir-autogen, elixir-format
+msgid "%{field}: %{old} → %{new}"
 msgstr ""

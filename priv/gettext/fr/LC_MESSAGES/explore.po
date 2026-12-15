@@ -57,6 +57,7 @@ msgid "Acp"
 msgstr "ACP"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.RecordPage.Page
 #: AshEnterprise.Execution.Intervention
 msgid "Act"
 msgstr "Action"
@@ -632,6 +633,11 @@ msgstr "Dérogation de certification"
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Certified at"
 msgstr "Certifié le"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.RecordPage.Page
+msgid "Change"
+msgstr "Modification"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
@@ -1974,6 +1980,11 @@ msgstr "Élevé"
 msgctxt "one_of:last_reset_reason"
 msgid "History expired"
 msgstr "Historique expiré"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.RecordPage.Page
+msgid "History, the last 90 days"
+msgstr "Historique, les 90 derniers jours"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.LawDetectorOutcome

@@ -37,20 +37,25 @@ defmodule AshEnterprise.RecordPage.Page do
   require Ash.Query
 
   alias Ash.Resource.Info
+  alias AshEnterprise.Audit.{EventLog, EventSource}
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Columns, Labels}
   alias AshEnterprise.RecordPage
-  alias AshEnterprise.RecordPage.Acts
+  alias AshEnterprise.RecordPage.{Acts, History}
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
 
   @details "Details"
   @most 500
+  # No relationship of a type has this name (`AshEnterpriseWeb.RecordLiveTest`).
+  @history :history
+  @all_history "History"
+  @hot_history "History, the last 90 days"
   @written ~w(modified_on created_on)a
 
   @doc "The words every record's page shows, for `AshEnterprise.Explore.Labels.messages/0`."
   @spec labels() :: [String.t()]
-  def labels, do: [@details]
+  def labels, do: [@details, @all_history, @hot_history, "When", "Act", "Change", "By"]
 
   @doc """
   What a page shows of a record of `resource`, whoever reads it: its attributes with one
@@ -117,7 +122,10 @@ defmodule AshEnterprise.RecordPage.Page do
   with a record the reader may read.
   """
   @spec related!(RecordPage.opened(), term(), [atom()] | nil) :: [{atom(), map()}]
-  def related!(%{resource: resource, record: record}, actor, only \\ nil) do
+  def related!(opened, actor, only \\ nil),
+    do: lists(opened, actor, only) ++ history(opened, actor, only)
+
+  defp lists(%{resource: resource, record: record}, actor, only) do
     for %{name: name} = relationship <- relationships(resource).many,
         is_nil(only) or name in only,
         not is_nil(RecordPage.key_for(relationship.destination, actor)),
@@ -144,6 +152,55 @@ defmodule AshEnterprise.RecordPage.Page do
             links(resource, actor),
           do: link(relationship)
         )
+  end
+
+  # What happened to the record, newest first: the audit log's entries, for a reader who holds
+  # the log's own grant, in the words of `AshEnterprise.RecordPage.History`. A table and not a
+  # timeline: a timeline is drawn under a second heading, the log's name.
+  defp history(%{resource: resource, id: id}, actor, only) do
+    reader = [actor: actor, tenant: ActorContext.tenant(actor)]
+    of = %{"resource" => to_string(resource), "record_id" => id}
+
+    if (is_nil(only) or @history in only) and EventSource.audited?(resource) and
+         (not is_nil(only) or History.any?(resource, id, reader)),
+       do: [{@history, history_list(of, History.archived?(resource, id, reader), actor)}],
+       else: []
+  end
+
+  defp history_list(of, archived?, actor) do
+    entry =
+      case RecordPage.key_for(EventLog, actor) do
+        nil -> %{"name" => "act"}
+        key -> %{"name" => "act", "link" => %{"surface" => key, "path" => ["id"]}}
+      end
+
+    Explore.Page.resolve!(
+      %{
+        "resource" => "type",
+        "components" => [
+          %{
+            "kind" => "table",
+            "heading" => if(archived?, do: @hot_history, else: @all_history),
+            "fields" => ["occurred_at", "act", "change", "by"],
+            "read_action" => "read",
+            "query" => "records"
+          }
+        ],
+        "queries" => [
+          Explore.Page.held_to(
+            %{
+              "name" => "records",
+              "default_sort" => [%{"field" => "occurred_at", "direction" => "desc"}],
+              "page_size" => 10
+            },
+            of
+          )
+        ],
+        "fields" => [%{"name" => "occurred_at", "label" => "When"}, entry]
+      },
+      EventLog,
+      "record_#{@history}"
+    )
   end
 
   # What a list is called, and the column and value (or values) its rows have.

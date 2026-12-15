@@ -88,6 +88,10 @@ defmodule AshEnterprise.Explore.Labels do
   @spec field(atom(), String.t()) :: String.t()
   def field(name, locale), do: name |> Columns.label() |> say(nil, locale)
 
+  @doc "What a person calls one of a column's choices: its `label`, in its own context."
+  @spec choice(String.t(), String.t() | nil, String.t()) :: String.t()
+  def choice(label, context, locale), do: say(label, context, locale)
+
   @doc "What a person calls the part of the application `domain` is, in `locale`."
   @spec area(module(), String.t()) :: String.t()
   def area(domain, locale), do: domain |> area_name() |> say(nil, locale)
