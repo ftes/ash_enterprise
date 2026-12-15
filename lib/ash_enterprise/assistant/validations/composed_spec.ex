@@ -2,8 +2,8 @@ defmodule AshEnterprise.Assistant.Validations.ComposedSpec do
   @moduledoc """
   A pinned app's `spec` must be one the composer can show
   (`AshEnterprise.Assistant.Composer.reload/2`): it resolves against the
-  allowlist as it is now, and `Composer.approved/1` finds nothing in it that
-  could act. Checked when it is pinned and again every time it is opened, so
+  allowlist as it is now, and `Composer.approved/1` finds in it only the parts
+  a composed view may have, none of which can act. Checked when it is pinned and again every time it is opened, so
   nothing stored can name an operation a composed view does not declare.
   """
 

@@ -326,6 +326,29 @@ defmodule AshEnterprise.Surfaces.SavedSurfaceTest do
       refute_push_event(view, "a2ui:messages", %{}, 200)
     end
 
+    test "a stored view with a button on a field says it cannot be shown, and the page still works",
+         %{conn: conn, member: member} do
+      spec =
+        edit_spec(people_spec(), fn decoded ->
+          Map.put(decoded, "fields", [%{"name" => "label", "field_action" => "mdm_unmerge"}])
+        end)
+
+      refused?(spec, member)
+
+      app = stored!(member, spec)
+      view = open!(conn, app)
+      assert has_element?(view, "#pinned-validity[data-validity=invalid]")
+      assert has_element?(view, "#pinned-refused", "it has a button on a field")
+      assert has_element?(view, "#pinned-title", "People")
+      refute_push_event(view, "a2ui:messages", %{}, 200)
+
+      # The rest of the page still answers: the stored view can be unpinned.
+      assert {:error, {:live_redirect, %{to: "/app"}}} =
+               view |> element("#unpin") |> render_click()
+
+      assert PinnedApp.mine!(actor: member.actor, tenant: member.tenant) == []
+    end
+
     test "an action the resource does not declare is refused", %{member: member} do
       table(people_spec(), &Map.put(&1, "row_actions", ["prescribe"])) |> refused?(member)
     end

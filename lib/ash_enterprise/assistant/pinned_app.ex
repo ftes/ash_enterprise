@@ -19,8 +19,9 @@ defmodule AshEnterprise.Assistant.PinnedApp do
   A stored spec is a claim about resources that may have changed since it was
   pinned. Pinning one and opening one both deserialize it through
   `AshA2ui.Dynamic.deserialize/2` against the composer's allowlist, which
-  re-runs every verifier, and hold it to `Composer.approved/1`: rows only,
-  read through the catalogue's read actions, nothing that could act. A spec
+  re-runs every verifier, and hold it to `Composer.approved/1`: only the
+  parts a composed view may have, rows read through the catalogue's read
+  actions, so nothing that could act. A spec
   that no longer resolves is shown as invalid, with its reasons, never
   rendered from the stored text. The rows are read as the person, under the
   grants they hold when it opens (not the ones they held when they pinned
