@@ -1637,6 +1637,11 @@ msgstr "Expire le"
 msgid "Expires on"
 msgstr "Expire le"
 
+# review: machine claude-opus-5-5 2026-12-15
+#: AshEnterprise.RecordPage.Page
+msgid "External id"
+msgstr "Identifiant externe"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.CalendarEvent
 #: AshEnterprise.Canonical.Conversation
@@ -4297,6 +4302,11 @@ msgstr "Identifiant de la source"
 #: AshEnterprise.Canonical.CommitmentScan
 msgid "Source type"
 msgstr "Type de source"
+
+# review: machine claude-opus-5-5 2026-12-15
+#: AshEnterprise.RecordPage.Page
+msgid "Sources"
+msgstr "Sources"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Induction.Rederivation

@@ -494,10 +494,107 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute text(rows) =~ "Park"
     end
 
-    test "no relationship of a type is called what the history is" do
+    test "no relationship of a type is called what the history or the sources are" do
+      ours = [:history, :sources]
+
       for %{resource: resource} <- Explore.all(),
           %{name: name} <- Page.relationships(resource).many,
-          do: refute(name == :history, inspect(resource))
+          do: refute(name in ours, inspect(resource))
+    end
+  end
+
+  describe "the sources" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      ada = DailyFixtures.person!(ctx.admin, "ada@example.test", "Ada Park")
+      other = DailyFixtures.person!(ctx.admin, "bo@example.test", "Bo Lind")
+
+      for {golden, external_id} <- [{ada, "U-ada"}, {other, "U-bo"}] do
+        AshEnterprise.Mdm.SourceIdentity
+        |> Ash.Changeset.for_create(
+          :open,
+          %{
+            source: :slack,
+            stream: :users,
+            external_id: external_id,
+            golden_resource: "AshEnterprise.Canonical.Person",
+            golden_id: golden.id,
+            asserted_by: :mapping
+          },
+          tenant: ctx.admin.tenant,
+          authorize?: false
+        )
+        |> Ash.create!()
+      end
+
+      Map.put(ctx, :ada, ada)
+    end
+
+    test "a golden record lists the identity in each source that points at it, and no other",
+         ctx do
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      assert [row] = records(sent["record_sources"])
+      assert row["external_id"] == "U-ada"
+      assert row["source"] == "slack"
+      refute Map.has_key?(row, "golden_id")
+      refute text(sent["record_sources"]) =~ "U-bo"
+    end
+
+    test "a reader who may not read the identities is not told of them", ctx do
+      person_only =
+        DailyFixtures.member!(ctx.admin, "People only", [
+          {"AshEnterprise.Canonical.Person", :read, :basic}
+        ])
+
+      ada = DailyFixtures.person!(person_only, "ada.own@example.test", "Ada Own")
+
+      AshEnterprise.Mdm.SourceIdentity
+      |> Ash.Changeset.for_create(
+        :open,
+        %{
+          source: :slack,
+          stream: :users,
+          external_id: "U-own",
+          golden_resource: "AshEnterprise.Canonical.Person",
+          golden_id: ada.id,
+          asserted_by: :mapping
+        },
+        tenant: ctx.admin.tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+      {_view, sent} = opened(person_only, at("people", ada.id))
+      assert sent["record"]
+      refute sent["record_sources"]
+    end
+
+    test "another organization's identity of the same id is not a source", ctx do
+      stranger = DailyFixtures.tenant!()
+
+      AshEnterprise.Mdm.SourceIdentity
+      |> Ash.Changeset.for_create(
+        :open,
+        %{
+          source: :slack,
+          stream: :users,
+          external_id: "U-stranger",
+          golden_resource: "AshEnterprise.Canonical.Person",
+          golden_id: ctx.ada.id,
+          asserted_by: :mapping
+        },
+        tenant: stranger.tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      refute text(sent["record_sources"]) =~ "U-stranger"
+    end
+
+    test "a record no source points at has no sources", ctx do
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      refute sent["record_sources"]
     end
   end
 

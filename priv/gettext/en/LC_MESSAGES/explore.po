@@ -1394,6 +1394,11 @@ msgstr ""
 msgid "Expires on"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
+#, fuzzy
+msgid "External id"
+msgstr ""
+
 #: AshEnterprise.Canonical.CalendarEvent
 #: AshEnterprise.Canonical.Conversation
 #: AshEnterprise.Canonical.Message
@@ -3645,6 +3650,11 @@ msgstr ""
 
 #: AshEnterprise.Canonical.CommitmentScan
 msgid "Source type"
+msgstr ""
+
+#: AshEnterprise.RecordPage.Page
+#, fuzzy
+msgid "Sources"
 msgstr ""
 
 #: AshEnterprise.Induction.Rederivation

@@ -79,21 +79,36 @@ defmodule AshEnterprise.Explore.Page do
   @doc """
   The records of `resource` that belong to one other record, as a list on that record's page
   (`AshEnterprise.RecordPage`): the same columns and links, `only:` the rows that have one
-  value, or one of some values, in one column (`{column, value}`), newest first, a few at a
-  time, with nothing to ask.
+  value, or one of some values, in one column (`{column, value}`), or one value in each of
+  some columns (a map), newest first, a few at a time, with nothing to ask. The columns it is
+  held to are the same in every row, so they are not drawn.
   `name:` tells the lists of one page apart and `label:` heads this one. `links:` are fields,
-  each of which leads to another record, drawn before the columns.
+  each of which leads to another record, drawn before the columns. `also:` are columns the list
+  is about that a list of the type leaves out, such as a key another system gives a row or a
+  name kept as a word with no list of choices: they come first.
 
   When a record was last changed is its own page's to say, and so is when it was made, where
   a row has another date.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
-    columns = resource |> Columns.for_reader(actor) |> brief()
+    # What the list is about, which a list of the type would leave out: it comes first.
+    also = for name <- Keyword.get(opts, :also, []), do: %{name: name, kind: :text, open?: false}
+
+    columns =
+      also ++
+        Enum.reject(
+          brief(Columns.for_reader(resource, actor)),
+          &(&1.name in Keyword.get(opts, :also, []))
+        )
+
+    # A column every row holds the same value in says nothing a row's neighbour does not.
+    held_names = opts |> Keyword.fetch!(:only) |> held() |> Map.keys()
+    columns = Enum.reject(columns, &(Atom.to_string(&1.name) in held_names))
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
     links = Keyword.get(opts, :links, [])
-    {column, value} = Keyword.fetch!(opts, :only)
+    held = held(Keyword.fetch!(opts, :only))
 
     table =
       resource
@@ -109,7 +124,7 @@ defmodule AshEnterprise.Explore.Page do
           "default_sort" => newest(Columns.began(resource)),
           "page_size" => @related_page_size
         },
-        %{Atom.to_string(column) => value}
+        held
       )
 
     resolve!(
@@ -125,6 +140,9 @@ defmodule AshEnterprise.Explore.Page do
       "record_#{Keyword.fetch!(opts, :name)}"
     )
   end
+
+  defp held({column, value}), do: %{Atom.to_string(column) => value}
+  defp held(by), do: Map.new(by, fn {column, value} -> {Atom.to_string(column), value} end)
 
   defp brief(columns) do
     columns = Enum.reject(columns, &(&1.name == :modified_on))
