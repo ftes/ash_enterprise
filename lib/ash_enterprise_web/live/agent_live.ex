@@ -178,7 +178,11 @@ defmodule AshEnterpriseWeb.AgentLive do
         socket =
           socket
           |> assign(error: nil, role_request: nil, request: "")
-          |> present(Host.declared(surface), socket.assigns.current_user, tenant(socket))
+          |> present(
+            Host.declared(surface, tenant(socket)),
+            socket.assigns.current_user,
+            tenant(socket)
+          )
 
         {:noreply, socket}
     end
@@ -272,11 +276,11 @@ defmodule AshEnterpriseWeb.AgentLive do
   # resource's own read action with this user as the actor -- the rows a person
   # sees are the rows their policies allow, decided before anything renders.
   defp carry_out({:surface, surface}, socket, actor, tenant) do
-    present(socket, Host.declared(surface), actor, tenant)
+    present(socket, Host.declared(surface, tenant), actor, tenant)
   end
 
   defp carry_out({:designed, surface, title}, socket, actor, tenant) do
-    present(socket, Host.dynamic(surface, title), actor, tenant)
+    present(socket, Host.dynamic(surface, title, tenant), actor, tenant)
   end
 
   # A question about the person's own calendar, mail or tasks: the assistant

@@ -78,14 +78,14 @@ defmodule AshEnterprise.Agents.MorningBrief do
 
   # What keeps Today live: a brief composed by the scheduler, the compose step
   # landing its events, and the decision landing its status each refresh the
-  # open page (`AshEnterprise.Surfaces.topics/1` reads these). The
+  # open page (`AshEnterprise.Surfaces.topics/2` reads these). The
   # broadcast carries no row; every page re-reads as its own actor.
   pub_sub do
     module AshEnterpriseWeb.Endpoint
     prefix "morning_briefs"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
   end
 
   attributes do

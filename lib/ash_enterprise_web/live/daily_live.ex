@@ -53,10 +53,7 @@ defmodule AshEnterpriseWeb.DailyLive do
           deep_link: true,
           actor_fn: &__MODULE__.actor/1,
           tenant_fn: &__MODULE__.tenant/1,
-          pubsub: [
-            module: AshEnterprise.PubSub,
-            topics: AshEnterprise.Surfaces.topics(unquote(ui))
-          ]
+          pubsub: [module: AshEnterprise.PubSub]
 
         alias AshEnterprise.Security.ActorContext
         alias AshEnterpriseWeb.DailyLive
@@ -74,8 +71,8 @@ defmodule AshEnterpriseWeb.DailyLive do
         def mount(params, session, socket) do
           socket = DailyLive.mount_extra(socket, @daily_extra)
 
-          {:ok, socket} =
-            AshA2ui.LiveRenderer.mount(config(socket), params, session, socket)
+          config = AshEnterprise.Surfaces.listen(config(socket), tenant(socket))
+          {:ok, socket} = AshA2ui.LiveRenderer.mount(config, params, session, socket)
 
           {:ok,
            socket

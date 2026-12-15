@@ -11,8 +11,7 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       on. A mistake here is *invisible*: nothing raises, nothing is logged, the
       page simply stops updating. Every link in that chain is opt-in and
       independently breakable, which is why the last two tests assert the joint
-      between the resource's publications and the surface's subscriptions rather
-      than trusting that two lists of strings stay in step.
+      between the resource's publications and the surface's subscriptions.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -193,33 +192,26 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       assert notification.action.type == :create
     end
 
-    test "every topic the surface subscribes to is one the resource publishes" do
-      # The one genuinely fragile joint in the chain. `AshA2ui.LiveRenderer` does
-      # not introspect publications -- it cannot -- so the topic list on the
-      # LiveView and the `pub_sub` block on the resource are two independent
-      # spellings of the same strings. A typo in either produces a surface that
-      # silently never updates, with nothing logged anywhere.
-      prefix = Ash.Notifier.PubSub.Info.prefix(AshEnterprise.Legacy.User)
+    test "each kind of write reaches a topic the surface subscribes to", ctx do
+      # The one genuinely fragile joint in the chain. A topic the page listens on and the
+      # resource never sends produces a surface that silently never updates, with nothing
+      # logged anywhere, so every kind of write is sent and has to arrive here.
+      config = AshEnterpriseWeb.A2uiLive.LegacyUsers.__ash_a2ui_config__()
 
-      published =
-        AshEnterprise.Legacy.User
-        |> Ash.Notifier.PubSub.Info.publications()
-        |> Enum.flat_map(fn publication ->
-          Enum.map(List.wrap(publication.topic), &"#{prefix}:#{&1}")
-        end)
-        |> MapSet.new()
+      for topic <- AshEnterprise.Surfaces.listen(config, ctx.tenant).pubsub.topics,
+          do: Phoenix.PubSub.subscribe(AshEnterprise.PubSub, topic)
 
-      subscribed =
-        AshEnterpriseWeb.A2uiLive.LegacyUsers.__ash_a2ui_config__().pubsub.topics
-        |> MapSet.new()
+      legacy_id = insert_legacy_user!(first_name: "Every", last_name: "Kind")
 
-      assert MapSet.equal?(subscribed, published),
-             """
-             The surface's topics and the resource's publications have drifted.
+      for {op, type} <- [insert: :create, update: :update, delete: :destroy] do
+        AshStrangler.Listener.notify(
+          %{resource: AshEnterprise.Legacy.User, legacy_id: legacy_id, op: op},
+          authorize?: false,
+          tenant: ctx.tenant
+        )
 
-               subscribed only: #{inspect(MapSet.to_list(MapSet.difference(subscribed, published)))}
-               published only:  #{inspect(MapSet.to_list(MapSet.difference(published, subscribed)))}
-             """
+        assert_receive %Phoenix.Socket.Broadcast{payload: %{action: %{type: ^type}}}, 2_000
+      end
     end
 
     test "the surface subscribes on the server the endpoint broadcasts through" do

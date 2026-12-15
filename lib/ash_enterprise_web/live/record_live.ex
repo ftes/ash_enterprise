@@ -34,6 +34,7 @@ defmodule AshEnterpriseWeb.RecordLive do
   alias AshEnterprise.Explore.Labels
   alias AshEnterprise.RecordPage
   alias AshEnterprise.RecordPage.Page
+  alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Records
   alias AshEnterpriseWeb.{Layouts, LiveUserAuth, Locale}
@@ -48,7 +49,7 @@ defmodule AshEnterpriseWeb.RecordLive do
         {:ok, page} ->
           params = Map.put(params, "ctx", %{"record" => page.id})
           socket = assign(socket, record_page: page, page_title: page_title(page, socket))
-          LiveRenderer.mount(config(page), params, session, socket)
+          LiveRenderer.mount(config(page, actor), params, session, socket)
 
         refused ->
           {:ok, turn_back(socket, refused)}
@@ -63,7 +64,12 @@ defmodule AshEnterpriseWeb.RecordLive do
     do: as_now(socket, &LiveRenderer.handle_message(&1, message, &2))
 
   def handle_event("a2ui:open_surface", args, socket),
-    do: LiveRenderer.handle_open_surface(config(socket.assigns.record_page), args, socket)
+    do:
+      LiveRenderer.handle_open_surface(
+        config(socket.assigns.record_page, socket.assigns.current_user),
+        args,
+        socket
+      )
 
   def handle_event(_other, _params, socket), do: {:noreply, socket}
 
@@ -76,11 +82,22 @@ defmodule AshEnterpriseWeb.RecordLive do
   end
 
   def handle_info(message, socket),
-    do: LiveRenderer.handle_notification(config(socket.assigns.record_page), message, socket)
+    do:
+      LiveRenderer.handle_notification(
+        config(socket.assigns.record_page, socket.assigns.current_user),
+        message,
+        socket
+      )
 
   @impl true
   def handle_async(key, result, socket),
-    do: LiveRenderer.handle_async(config(socket.assigns.record_page), key, result, socket)
+    do:
+      LiveRenderer.handle_async(
+        config(socket.assigns.record_page, socket.assigns.current_user),
+        key,
+        result,
+        socket
+      )
 
   # --- the page of the address ------------------------------------------------------------
 
@@ -103,12 +120,12 @@ defmodule AshEnterpriseWeb.RecordLive do
     end
   end
 
-  defp config(page) do
+  defp config(page, actor) do
     live =
       LiveRenderer.build_config(
         ui: page.surface,
         surfaces: for({name, surface} <- page.related, do: {name, [ui: surface]}),
-        pubsub: pubsub(Surfaces.topics(page.resource))
+        pubsub: pubsub(Surfaces.topics(page.resource, ActorContext.tenant(actor)))
       )
 
     Map.merge(__ash_a2ui_config__(), Map.take(live, [:ui, :surfaces, :pubsub]))
@@ -124,7 +141,7 @@ defmodule AshEnterpriseWeb.RecordLive do
 
     with true <- RecordPage.on?(actor),
          {:ok, page} <- compose(key, id, actor, page.lists) do
-      config(page)
+      config(page, actor)
       |> fun.(assign(socket, record_page: page, ash_a2ui_actor: actor))
       |> about(page.id)
     else

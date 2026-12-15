@@ -109,8 +109,8 @@ defmodule AshEnterpriseWeb.LauncherLive do
       )
 
     if connected?(socket) do
-      for topic <-
-            Surfaces.topics(MorningBrief) ++ Surfaces.topics(HumanTask) ++ Surfaces.topics(Task) do
+      for resource <- [MorningBrief, HumanTask, Task],
+          topic <- Surfaces.topics(resource, ActorContext.tenant(actor)) do
         Phoenix.PubSub.subscribe(AshEnterprise.PubSub, topic)
       end
 

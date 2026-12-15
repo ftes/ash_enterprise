@@ -322,7 +322,7 @@ defmodule AshEnterpriseWeb.CanvasLive do
     Host.dismiss(socket.assigns.presentation)
 
     {socket, presentation} =
-      Host.present(socket, Host.declared(surface), actor: actor, tenant: tenant)
+      Host.present(socket, Host.declared(surface, tenant), actor: actor, tenant: tenant)
 
     assign(socket, :presentation, presentation)
   end

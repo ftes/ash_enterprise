@@ -59,34 +59,34 @@ defmodule AshEnterpriseWeb.A2ui.Host do
           }
   end
 
-  @doc "A presentation of one of the declared surfaces from the registry."
-  @spec declared(map()) :: Presentation.t()
-  def declared(surface) do
+  @doc "A presentation of one of the declared surfaces from the registry, for a viewer in `tenant`."
+  @spec declared(map(), Ash.UUID.t() | nil) :: Presentation.t()
+  def declared(surface, tenant) do
     %Presentation{
       kind: :declared,
       surface: surface.ui,
       title: Surfaces.translate(surface.label),
       subtitle: Surfaces.translate(surface.blurb),
-      topics: Surfaces.topics(surface)
+      topics: Surfaces.topics(surface, tenant)
     }
   end
 
   @doc """
-  A presentation of a surface the agent composed.
+  A presentation of a surface the agent composed, for a viewer in `tenant`.
 
   Its topics come from the resource it was composed over, exactly as a declared
   surface's do — an ad-hoc table over a resource that publishes is live for the
   same reason and by the same mechanism. Nothing about being composed at runtime
   makes a surface less able to update itself.
   """
-  @spec dynamic(struct(), String.t()) :: Presentation.t()
-  def dynamic(%{} = surface, title) do
+  @spec dynamic(struct(), String.t(), Ash.UUID.t() | nil) :: Presentation.t()
+  def dynamic(%{} = surface, title, tenant) do
     %Presentation{
       kind: :dynamic,
       surface: surface,
       title: title,
       subtitle: "Composed for this request. Every name in it was checked against the schema.",
-      topics: Surfaces.topics(surface.resource)
+      topics: Surfaces.topics(surface.resource, tenant)
     }
   end
 

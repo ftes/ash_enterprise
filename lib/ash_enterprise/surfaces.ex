@@ -48,7 +48,7 @@ defmodule AshEnterprise.Surfaces do
 
   ## Topics are derived, never spelled
 
-  `topics/1` reads a surface's PubSub topics off its resource's `pub_sub`
+  `topics/2` reads a surface's PubSub topics off its resource's `pub_sub`
   publications, so a live surface's subscription has one declaration. A
   resource that publishes nothing yields `[]` and the surface is simply not
   live.
@@ -2122,16 +2122,23 @@ defmodule AshEnterprise.Surfaces do
   # -- live surfaces --------------------------------------------------------------
 
   @doc """
-  The Phoenix.PubSub topics a surface (or UI module) should subscribe to,
-  read off its resource's `Ash.Notifier.PubSub` publications. `[]` when the
-  resource publishes nothing.
-  """
-  @spec topics(Surface.t() | module() | nil) :: [String.t()]
-  def topics(%Surface{ui: nil}), do: []
-  def topics(%Surface{ui: ui}), do: topics(ui)
-  def topics(nil), do: []
+  The Phoenix.PubSub topics a surface (or UI module) should subscribe to for a
+  viewer in `tenant`, read off its resource's `Ash.Notifier.PubSub`
+  publications. `[]` when the resource publishes nothing.
 
-  def topics(module) when is_atom(module) do
+  A publication whose topic is `[[nil, :organization_id], "updated"]` sends each
+  change twice: on its organization's topic (`"tasks:<organization>:updated"`)
+  and on the shared one (`"tasks:updated"`). A viewer with a tenant hears the
+  first, so another organization's write does not refresh their page. A viewer
+  with none reads every organization's rows and hears the second. A topic that
+  names no organization is shared, whoever asks.
+  """
+  @spec topics(Surface.t() | module() | nil, Ash.UUID.t() | nil) :: [String.t()]
+  def topics(%Surface{ui: nil}, _tenant), do: []
+  def topics(%Surface{ui: ui}, tenant), do: topics(ui, tenant)
+  def topics(nil, _tenant), do: []
+
+  def topics(module, tenant) when is_atom(module) do
     resource =
       if Spark.Dsl.is?(module, Ash.Resource), do: module, else: AshA2ui.Info.resource!(module)
 
@@ -2140,9 +2147,7 @@ defmodule AshEnterprise.Surfaces do
 
       resource
       |> Ash.Notifier.PubSub.Info.publications()
-      |> Enum.flat_map(fn publication ->
-        publication.topic |> List.wrap() |> Enum.map(&topic_string(prefix, &1))
-      end)
+      |> Enum.map(&topic_string(prefix, List.wrap(&1.topic), tenant))
       |> Enum.reject(&is_nil/1)
       |> Enum.uniq()
     else
@@ -2150,17 +2155,32 @@ defmodule AshEnterprise.Surfaces do
     end
   end
 
-  # A segment carrying an interpolated field (`[:id, "updated"]`) cannot be
-  # subscribed to without knowing the value, so it is skipped rather than
-  # subscribed to under a wrong name.
-  defp topic_string(prefix, segment) when is_binary(segment),
-    do: if(prefix, do: "#{prefix}:#{segment}", else: segment)
+  # A topic carrying any other field (`[:id, "updated"]`) cannot be subscribed to
+  # without knowing the value, so it is skipped rather than subscribed to under a
+  # wrong name.
+  defp topic_string(prefix, segments, tenant) do
+    segments =
+      Enum.map([prefix | segments], fn
+        [nil, :organization_id] -> tenant
+        segment -> segment
+      end)
 
-  defp topic_string(_prefix, _segment), do: nil
+    if Enum.all?(segments, &(is_nil(&1) or is_binary(&1))),
+      do: segments |> Enum.reject(&is_nil/1) |> Enum.join(":")
+  end
+
+  @doc """
+  An `AshA2ui.LiveRenderer` config that listens for the changes of its surface a
+  viewer in `tenant` should see. A page's config is the same for everyone, so its
+  `mount/3` asks for this one, which subscribes.
+  """
+  @spec listen(map(), Ash.UUID.t() | nil) :: map()
+  def listen(%{ui: ui, pubsub: %{} = pubsub} = config, tenant),
+    do: %{config | pubsub: %{pubsub | topics: topics(ui, tenant)}}
 
   @doc "Whether a surface refreshes itself when its rows change."
   @spec live?(Surface.t() | module()) :: boolean()
-  def live?(surface), do: topics(surface) != []
+  def live?(surface), do: topics(surface, nil) != []
 
   @doc """
   The `AshA2ui.LiveRenderer` config for hosting `surface` at runtime (the
@@ -2173,7 +2193,7 @@ defmodule AshEnterprise.Surfaces do
       actor_fn: fn _socket -> opts[:actor] end,
       tenant_fn: fn _socket -> opts[:tenant] end,
       pubsub:
-        case topics(surface) do
+        case topics(surface, opts[:tenant]) do
           [] -> nil
           topics -> [module: AshEnterprise.PubSub, topics: topics]
         end

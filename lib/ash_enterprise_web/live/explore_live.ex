@@ -169,7 +169,7 @@ defmodule AshEnterpriseWeb.ExploreLive do
 
     with {:ok, type} <- Explore.fetch(key, actor) do
       page = Page.build!(type, actor, asked: asked, only: only)
-      {:ok, Map.merge(page, %{at: at, set: set})}
+      {:ok, Map.merge(page, %{at: at, set: set, tenant: ActorContext.tenant(actor)})}
     end
   end
 
@@ -197,7 +197,7 @@ defmodule AshEnterpriseWeb.ExploreLive do
     config = %{__ash_a2ui_config__() | ui: surface}
     config = %{config | surfaces: saved_sets(config.surfaces, explored)}
 
-    case Surfaces.topics(resource) do
+    case Surfaces.topics(resource, explored.tenant) do
       [] -> config
       topics -> %{config | pubsub: pubsub(topics)}
     end

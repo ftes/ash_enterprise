@@ -31,10 +31,7 @@ defmodule AshEnterpriseWeb.DailyLive.Calendar do
     time_travel: true,
     actor_fn: &__MODULE__.actor/1,
     tenant_fn: &__MODULE__.tenant/1,
-    pubsub: [
-      module: AshEnterprise.PubSub,
-      topics: AshEnterprise.Surfaces.topics(AshEnterpriseWeb.A2ui.CalendarUI)
-    ]
+    pubsub: [module: AshEnterprise.PubSub]
 
   use AshEnterpriseWeb, :verified_routes
 
@@ -58,7 +55,7 @@ defmodule AshEnterpriseWeb.DailyLive.Calendar do
 
     {:ok, socket} =
       AshA2ui.LiveRenderer.mount(
-        __ash_a2ui_config__(),
+        AshEnterprise.Surfaces.listen(__ash_a2ui_config__(), tenant(socket)),
         window_params(params, week),
         session,
         socket

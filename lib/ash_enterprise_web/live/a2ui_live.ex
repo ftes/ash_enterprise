@@ -160,7 +160,7 @@ defmodule AshEnterpriseWeb.A2uiLive do
           -> AshEnterprise.Ledger.UserAnnouncer   (one notification per drained event, via
                                                    AshStrangler.Listener.notify/2)
           -> `pub_sub` block on AshEnterprise.Legacy.User
-          -> "legacy_users:created" on AshEnterprise.PubSub
+          -> "legacy_users:<organization>:created" on AshEnterprise.PubSub
           -> here
 
     The announcer is the link that is easy to lose. A `ledger?` source never reaches the
@@ -171,13 +171,11 @@ defmodule AshEnterpriseWeb.A2uiLive do
     publications a resource declares -- so they have to come from somewhere.
     Writing them out here would make them a second spelling of the `pub_sub`
     block, and a typo in either would produce a surface that silently never
-    updates. `AshEnterprise.Surfaces.topics/1` reads them off the
+    updates. `AshEnterprise.Surfaces.topics/2` reads them off the
     publications instead, so there is one declaration and the subscription is
-    derived from it.
-
-    The `use` options look like they must be compile-time literals and are not:
-    the macro injects them into the body of `__ash_a2ui_config__/0`, so a
-    function call there is evaluated per call.
+    derived from it. Which of them this viewer should hear depends on their
+    organization, which the `use` options cannot know, so `mount/3` asks
+    (`AshEnterprise.Surfaces.listen/2`).
 
     ## What a refresh actually does
 
@@ -221,10 +219,7 @@ defmodule AshEnterpriseWeb.A2uiLive do
       deep_link: true,
       actor_fn: &__MODULE__.actor/1,
       tenant_fn: &__MODULE__.tenant/1,
-      pubsub: [
-        module: AshEnterprise.PubSub,
-        topics: AshEnterprise.Surfaces.topics(AshEnterpriseWeb.A2ui.LegacyUserUI)
-      ]
+      pubsub: [module: AshEnterprise.PubSub]
 
     alias AshEnterprise.Security.ActorContext
     alias AshEnterpriseWeb.A2uiLive.Cue
@@ -236,8 +231,8 @@ defmodule AshEnterpriseWeb.A2uiLive do
 
     @impl true
     def mount(params, session, socket) do
-      {:ok, socket} =
-        AshA2ui.LiveRenderer.mount(__ash_a2ui_config__(), params, session, socket)
+      config = AshEnterprise.Surfaces.listen(__ash_a2ui_config__(), tenant(socket))
+      {:ok, socket} = AshA2ui.LiveRenderer.mount(config, params, session, socket)
 
       {:ok, assign(socket, cue: nil, cue_ref: nil)}
     end
@@ -323,10 +318,7 @@ defmodule AshEnterpriseWeb.A2uiLive do
       deep_link: true,
       actor_fn: &__MODULE__.actor/1,
       tenant_fn: &__MODULE__.tenant/1,
-      pubsub: [
-        module: AshEnterprise.PubSub,
-        topics: AshEnterprise.Surfaces.topics(AshEnterpriseWeb.A2ui.ProjectedUserUI)
-      ]
+      pubsub: [module: AshEnterprise.PubSub]
 
     alias AshEnterprise.Security.ActorContext
     alias AshEnterpriseWeb.A2uiLive.Cue
@@ -338,8 +330,8 @@ defmodule AshEnterpriseWeb.A2uiLive do
 
     @impl true
     def mount(params, session, socket) do
-      {:ok, socket} =
-        AshA2ui.LiveRenderer.mount(__ash_a2ui_config__(), params, session, socket)
+      config = AshEnterprise.Surfaces.listen(__ash_a2ui_config__(), tenant(socket))
+      {:ok, socket} = AshA2ui.LiveRenderer.mount(config, params, session, socket)
 
       {:ok, assign(socket, cue: nil, cue_ref: nil)}
     end

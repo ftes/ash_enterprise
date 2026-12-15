@@ -123,7 +123,7 @@ defmodule AshEnterprise.Legacy.User do
   #                    AshStrangler.Listener.notify/2 per drained event: re-read through
   #                    Ash, synthesize an Ash.Notifier.Notification
   #                 -> here
-  #                 -> "legacy_users:created" on AshEnterprise.PubSub
+  #                 -> "legacy_users:<organization>:created" on AshEnterprise.PubSub
   #                 -> AshEnterpriseWeb.A2uiLive.LegacyUsers refreshes
   #
   # The listener never builds that notification for a ledger source, which is why
@@ -143,8 +143,10 @@ defmodule AshEnterprise.Legacy.User do
     module AshEnterpriseWeb.Endpoint
     prefix "legacy_users"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
+    # The shared topic only: a row deleted in the legacy database is gone, so the record
+    # announced carries its id and no organization.
     publish_all :destroy, ["destroyed"]
   end
 

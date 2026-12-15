@@ -155,13 +155,13 @@ defmodule AshEnterprise.Canonical.Task do
 
   # What keeps the Action items board and Today live: a capture over ACP, or
   # a move or a completion on another page, refreshes every open page, which
-  # re-reads as its own actor (`AshEnterprise.Surfaces.topics/1` reads these).
+  # re-reads as its own actor (`AshEnterprise.Surfaces.topics/2` reads these).
   pub_sub do
     module AshEnterpriseWeb.Endpoint
     prefix "canonical_tasks"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
   end
 
   judgments do
