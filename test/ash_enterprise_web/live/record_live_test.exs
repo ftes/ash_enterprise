@@ -269,23 +269,106 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     test "a type with one that cannot be drawn whole offers none, and leads to its own page",
          ctx do
       # `approvals` asks before it refuses, and draws it in red: a composed page has neither.
-      for %{resource: resource} = type <- Explore.types(ctx.admin.actor) do
-        opened = %{
-          key: type.key,
-          id: Ash.UUID.generate(),
-          resource: resource,
-          record: struct(resource, id: Ash.UUID.generate()),
-          name: nil,
-          own_page: nil
-        }
+      # Everybody's page of every type can be composed, and so can every list on one.
+      nobody = DailyFixtures.member!(ctx.admin, "Nothing", [])
 
-        acts = Acts.for_reader(opened, ctx.admin.actor)
-        # Every type's page can be composed, and so can every list on one.
-        assert %{} = Page.record!(opened, ctx.admin.actor)
-        lists = Enum.map(Page.relationships(resource).many, & &1.name)
-        assert Page.related!(opened, ctx.admin.actor, lists) |> is_list()
-        assert length(acts.names) == length(acts.actions)
+      for {person, at_least} <- [{ctx.admin, 100}, {ctx.sees, 3}, {nobody, 0}] do
+        types = Explore.types(person.actor)
+        assert length(types) >= at_least
+
+        for %{resource: resource} = type <- types do
+          opened = %{
+            key: type.key,
+            id: Ash.UUID.generate(),
+            resource: resource,
+            record: struct(resource, id: Ash.UUID.generate()),
+            name: nil,
+            own_page: nil
+          }
+
+          acts = Acts.for_reader(opened, person.actor)
+          assert %{} = Page.record!(opened, person.actor)
+          lists = Enum.map(Page.relationships(resource).many, & &1.name)
+          assert Page.related!(opened, person.actor, lists) |> is_list()
+          assert length(acts.names) == length(acts.actions)
+        end
       end
+    end
+  end
+
+  describe "a person's page" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      ada = DailyFixtures.person!(ctx.admin, "ada@example.test", "Ada Park")
+      event = DailyFixtures.event!(ctx.admin, "Quarterly review", 60, 30)
+      DailyFixtures.attendee!(ctx.admin, event, ada)
+
+      thread =
+        DailyFixtures.thread!(ctx.admin, "slack", "Rota for May", [ada], [
+          {:inbound, ada, "Can we move Friday?", 5}
+        ])
+
+      Map.merge(ctx, %{ada: ada, event: event, thread: thread})
+    end
+
+    test "lists the events and the conversations they are in, and nothing that is empty", ctx do
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+
+      assert Map.keys(sent) == [
+               "record",
+               "record_attendances",
+               "record_attended_events",
+               "record_conversations",
+               "record_sent_messages"
+             ]
+
+      assert [%{"id" => id}] = records(sent["record_attended_events"])
+      assert id == ctx.event.id
+      assert text(sent["record_attended_events"]) =~ "Quarterly review"
+      # An answer to an invitation says to which.
+      assert text(sent["record_attendances"]) =~ "Quarterly review"
+      assert text(sent["record_sent_messages"]) =~ "Can we move Friday?"
+      assert [%{"id" => id}] = records(sent["record_conversations"])
+      assert id == ctx.thread.id
+      assert text(sent["record_conversations"]) =~ "Rota for May"
+    end
+
+    test "a list through a join has only what the reader may read of both sides", ctx do
+      owner = DailyFixtures.member!(ctx.admin, "Other owner", [])
+
+      theirs =
+        DailyFixtures.thread!(owner, "slack", "Not for the admin", [ctx.ada], [
+          {:inbound, ctx.ada, "Between us", 5}
+        ])
+
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      refute text(sent) =~ theirs.id
+      refute text(sent) =~ "Not for the admin"
+
+      # An event they may read, with an invitation they may not: that Ada is asked is not said.
+      whist = DailyFixtures.event!(ctx.admin, "Whist drive", 90, 30)
+      DailyFixtures.attendee!(owner, whist, ctx.ada)
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      assert text(sent) =~ "Quarterly review"
+      refute text(sent) =~ "Whist drive"
+
+      # And an invitation they may read, to an event they may not.
+      secret = DailyFixtures.event!(owner, "Board dinner", 90, 30)
+      DailyFixtures.attendee!(ctx.admin, secret, ctx.ada)
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      refute text(sent) =~ "Board dinner"
+
+      # One who reads the person and no conversation sees no list of them, and no heading.
+      person =
+        DailyFixtures.member!(ctx.admin, "People", [
+          {"AshEnterprise.Canonical.Person", :read, :basic}
+        ])
+
+      mine = DailyFixtures.person!(person, "mine@example.test", "Mine Own")
+      DailyFixtures.thread!(ctx.admin, "slack", "Rota for June", [mine], [])
+      {_view, sent} = opened(person, at(AshEnterprise.Canonical.Person, mine.id))
+      assert Map.keys(sent) == ["record"]
+      refute text(sent) =~ "onversation"
     end
   end
 
@@ -326,8 +409,11 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
         |> Ash.Query.limit(1)
         |> Ash.read_one!(actor: admin.actor, tenant: seeded.organization.id)
 
-      {_view, sent} = opened(admin, at(AshEnterprise.Legacy.User, legacy.id))
+      {view, sent} = opened(admin, at(AshEnterprise.Legacy.User, legacy.id))
       assert text(sent) =~ to_string(legacy.email)
+      # It is not one of this application's own users, and its title says so. The heading
+      # does not yet: a composed page draws no title of its own (GAP: lukegalea/ash_a2ui#324).
+      assert page_title(view) =~ "User (Legacy)"
     end
 
     test "a person's name and address have their receipts for a steward, and only then", ctx do
@@ -343,6 +429,24 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert [%{"_receipt_name" => [%{"address" => address}]}] = records(sent["record"])
       assert address =~ "#{person.id}#name"
       assert text(sent) =~ "#{person.id}#email"
+    end
+
+    test "a machine's columns are not on it, whatever they are called" do
+      columns = fn resource -> Enum.map(Page.columns(resource), & &1.name) end
+
+      for {resource, names} <- [
+            {AshEnterprise.BusinessEvents.Ledger, [:hash]},
+            {AshEnterprise.Planning.Run, [:session_pid]},
+            {AshEnterprise.Signatures.Completion, [:chain_head]},
+            # By its constraint: the column takes a digest and no word.
+            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]}
+          ],
+          name <- names do
+        assert Ash.Resource.Info.public_attribute(resource, name)
+        refute name in columns.(resource)
+      end
+
+      assert :policy_key in columns.(AshEnterprise.Compliance.Policy)
     end
 
     test "a grant taken away while it is open closes it at the next message", ctx do

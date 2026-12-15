@@ -13,11 +13,13 @@ defmodule AshEnterprise.Explore.Labels do
   A label with no translation reads in English.
   """
 
+  alias Ash.Resource.Info
   alias AshA2ui.{Label, TypeMapper}
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Columns, Page}
   alias AshEnterprise.RecordPage
   alias AshEnterpriseWeb.Gettext, as: Backend
+  alias AshOntology.Overlay
 
   @domain "explore"
   @metadata "a2ui_metadata"
@@ -53,7 +55,34 @@ defmodule AshEnterprise.Explore.Labels do
 
   @doc "What a person calls `resource`, in `locale`."
   @spec type(Ash.Resource.t(), String.t()) :: String.t()
-  def type(resource, locale), do: say(Label.resource_name(resource), nil, locale)
+  def type(resource, locale), do: say(type_name(resource), nil, locale)
+
+  @doc """
+  The English name of `resource`. A façade over another system's table (`AshStrangler`)
+  that is called as a type of this application is, says which part it belongs to: "User
+  (Legacy)" beside "User".
+  """
+  @spec type_name(Ash.Resource.t()) :: String.t()
+  def type_name(resource) do
+    name = Label.resource_name(resource)
+
+    if facade?(resource) and shared?(resource),
+      do: "#{name} (#{resource |> Info.domain() |> area_name()})",
+      else: name
+  end
+
+  defp facade?(resource),
+    do:
+      Enum.any?([AshStrangler.Resource, AshStrangler.Facade], &(&1 in Spark.extensions(resource)))
+
+  defp shared?(resource) do
+    last = resource |> Module.split() |> List.last()
+
+    Enum.any?(
+      Overlay.resources(),
+      &(&1.module != inspect(resource) and String.ends_with?(&1.module, "." <> last))
+    )
+  end
 
   @doc "What a person calls the field `name`, in `locale`."
   @spec field(atom(), String.t()) :: String.t()
@@ -128,9 +157,9 @@ defmodule AshEnterprise.Explore.Labels do
     %{one: one, many: many} = RecordPage.Page.relationships(resource)
     choices = for %{kind: :choice, name: name} <- columns, do: name
 
-    [{nil, Label.resource_name(resource)}] ++
+    [{nil, type_name(resource)}] ++
       for(%{name: name} <- columns, do: {nil, Columns.label(name)}) ++
-      for(%{name: name} <- one ++ many, do: {nil, Label.humanize(name)}) ++
+      for(%{name: name} <- one ++ many, do: {nil, Columns.label(name)}) ++
       for name <- choices,
           {_value, label} <- TypeMapper.choices(resource, name),
           do: {TypeMapper.choice_context(resource, name), label}

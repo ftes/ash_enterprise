@@ -166,6 +166,10 @@ msgctxt "one_of:outcome"
 msgid "Already started"
 msgstr ""
 
+#: AshEnterprise.Accounts.BusinessUnit
+msgid "Ancestors"
+msgstr ""
+
 #: AshEnterprise.SystemOne.Judgment
 msgid "Answer kind"
 msgstr ""
@@ -523,10 +527,6 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Certified at"
-msgstr ""
-
-#: AshEnterprise.Signatures.Completion
-msgid "Chain head"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent
@@ -1211,10 +1211,6 @@ msgctxt "one_of:origin_kind"
 msgid "Enrichment"
 msgstr ""
 
-#: AshEnterprise.Quality.CaseResult
-msgid "Epoch"
-msgstr ""
-
 #: AshEnterprise.Erasure.PersonErasure
 msgid "Erasure"
 msgstr ""
@@ -1658,11 +1654,6 @@ msgstr ""
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:reason"
 msgid "Guard null"
-msgstr ""
-
-#: AshEnterprise.BusinessEvents.Ledger
-#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
-msgid "Hash"
 msgstr ""
 
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -2745,11 +2736,6 @@ msgctxt "one_of:status"
 msgid "Partially signed"
 msgstr ""
 
-#: AshEnterprise.Canonical.Conversation
-#: AshEnterprise.Canonical.Person
-msgid "Participations"
-msgstr ""
-
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Pass to fail"
@@ -2874,6 +2860,11 @@ msgstr ""
 #: AshEnterprise.Security.AccessRequest
 msgctxt "one_of:requested_role_tier"
 msgid "Privileged"
+msgstr ""
+
+#: AshEnterprise.Security.Role
+#, fuzzy
+msgid "Privileges"
 msgstr ""
 
 #: AshEnterprise.Process.Binding
@@ -3513,11 +3504,6 @@ msgstr ""
 msgid "Session"
 msgstr ""
 
-#: AshEnterprise.Planning.Run
-#, fuzzy
-msgid "Session pid"
-msgstr ""
-
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Session ref"
 msgstr ""
@@ -3771,10 +3757,6 @@ msgstr ""
 #: AshEnterprise.Signatures.Request
 #: AshEnterprise.SystemOne.Judgment
 msgid "Subject type"
-msgstr ""
-
-#: AshEnterprise.Bpmn.Token
-msgid "Subscription signature"
 msgstr ""
 
 #: AshEnterprise.Execution.Intervention
@@ -4047,10 +4029,6 @@ msgctxt "one_of:failure_class"
 msgid "Transient"
 msgstr ""
 
-#: AshEnterprise.Quality.CertificationCandidate
-msgid "Tree commit"
-msgstr ""
-
 #: AshEnterprise.Automation.Incident
 msgctxt "one_of:closed_reason"
 msgid "Triage concluded"
@@ -4143,6 +4121,10 @@ msgstr ""
 #: AshEnterprise.Execution.Step
 msgctxt "one_of:role"
 msgid "User"
+msgstr ""
+
+#: AshEnterprise.Legacy.User
+msgid "User (Legacy)"
 msgstr ""
 
 #: AshEnterprise.Security.Role

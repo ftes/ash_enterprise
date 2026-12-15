@@ -2857,10 +2857,10 @@ msgstr "Ouvrir une personne"
 msgid "Open a type, ask for what you need, and save it there."
 msgstr "Ouvrez un type, demandez ce qu’il vous faut, puis enregistrez-le là."
 
-# review: machine claude-sonnet-5-5 2026-12-03
+# review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 msgid "Open case"
-msgstr "Cas ouvert"
+msgstr "Ouvrir le dossier"
 
 #: lib/ash_enterprise_web/a2ui/projected_user_ui.ex:1
 msgid "Open gaps"

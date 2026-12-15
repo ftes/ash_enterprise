@@ -11,9 +11,20 @@ defmodule AshEnterprise.RecordPage.Page do
       read (`AshEnterprise.Explore.Page.related!/3`).
 
   A type is linked or listed only where the reader can open a page of it
-  (`AshEnterprise.RecordPage.key_for/2`); otherwise nothing says it is there. A relationship
-  with a filter of its own is left out: the list would show what the filter hides. So is one
-  through a join, whose join rows are listed instead when the type declares them.
+  (`AshEnterprise.RecordPage.key_for/2`); otherwise nothing says it is there.
+
+  ## The rows of a list
+
+  A relationship that is a column of the other type is asked by that column. One through a
+  join, or with a filter of its own, is loaded as the reader, so the policies of both types,
+  of the join and the relationship's own filter decide, and the list is held to the records
+  that came back and reads them again. A composed page cannot say "related to" itself (GAP:
+  lukegalea/ash_a2ui#326), so such a list holds the newest 500 at most, and its heading
+  says so when there are more.
+
+  The rows of a join are listed only when they say something of their own, such as a response
+  to an invitation; otherwise the records they lead to are. A relationship computed by code of
+  its own is in no list: what it means is its own page's to say.
 
   Composed again for every event, from the grants the reader holds then, and held on the
   server: what a browser sends is never read as a page.
@@ -26,15 +37,15 @@ defmodule AshEnterprise.RecordPage.Page do
   require Ash.Query
 
   alias Ash.Resource.Info
-  alias AshA2ui.Label
   alias AshEnterprise.Explore
-  alias AshEnterprise.Explore.Columns
+  alias AshEnterprise.Explore.{Columns, Labels}
   alias AshEnterprise.RecordPage
   alias AshEnterprise.RecordPage.Acts
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
 
   @details "Details"
+  @most 500
   @written ~w(modified_on created_on)a
 
   @doc "The words every record's page shows, for `AshEnterprise.Explore.Labels.messages/0`."
@@ -60,26 +71,37 @@ defmodule AshEnterprise.RecordPage.Page do
   @doc "The relationships of `resource` a page may link or list, whoever reads it."
   @spec relationships(Ash.Resource.t()) :: %{one: [map()], many: [map()]}
   def relationships(resource) do
-    plain = resource |> Info.public_relationships() |> Enum.filter(&keyed?(&1.destination))
+    {many, one} =
+      resource
+      |> Info.public_relationships()
+      |> Enum.filter(&(keyed?(&1.destination) and expressible?(&1)))
+      |> Enum.split_with(&(&1.cardinality == :many))
 
-    %{
-      one: Enum.filter(plain, &(&1.type in [:belongs_to, :has_one] and by_id?(&1))),
-      many: Enum.filter(plain, &(&1.type == :has_many and listable?(&1)))
-    }
+    passed_through =
+      for %{type: :many_to_many, join_relationship: join, through: through} <- many,
+          says_nothing?(through),
+          do: join
+
+    %{one: one, many: Enum.reject(many, &(&1.name in passed_through))}
   end
+
+  # Not one computed by code, nor a join with a filter of its own (no type has one).
+  defp expressible?(%{type: :many_to_many, filter: filter}), do: is_nil(filter)
+  defp expressible?(relationship), do: is_nil(Map.get(relationship, :manual))
 
   defp keyed?(resource), do: Info.resource?(resource) and Info.primary_key(resource) == [:id]
 
-  defp by_id?(%{type: :belongs_to}), do: true
-  defp by_id?(relationship), do: is_nil(Map.get(relationship, :manual))
+  defp says_nothing?(join), do: Enum.all?(Columns.every(join), &(&1.name in @written))
 
-  defp listable?(relationship) do
-    relationship.source_attribute == :id and is_nil(relationship.manual) and
-      is_nil(relationship.filter) and not Map.get(relationship, :no_attributes?, false) and
-      not is_nil(
-        Info.public_attribute(relationship.destination, relationship.destination_attribute)
-      )
+  # The column of the other type that is the relationship, when one is.
+  defp by_column(%{type: :has_many, source_attribute: :id, filter: nil} = relationship) do
+    %{destination: destination, destination_attribute: by} = relationship
+
+    if not relationship.no_attributes? and not is_nil(Info.public_attribute(destination, by)),
+      do: by
   end
+
+  defp by_column(_relationship), do: nil
 
   @doc """
   The surface of the record itself. Raises when the type cannot be drawn, which is a fault in
@@ -99,23 +121,112 @@ defmodule AshEnterprise.RecordPage.Page do
     for %{name: name} = relationship <- relationships(resource).many,
         is_nil(only) or name in only,
         not is_nil(RecordPage.key_for(relationship.destination, actor)),
-        not is_nil(only) or any?(relationship, record, actor),
+        {label, held_to} <- [held_to(relationship, record, actor)],
+        not is_nil(only) or any?(relationship.destination, held_to, actor),
         do:
           {name,
            Explore.Page.related!(relationship.destination, actor,
              name: name,
-             label: Label.humanize(name),
-             by: {relationship.destination_attribute, record.id}
+             label: label,
+             only: held_to,
+             links: identifying(relationship.destination, held_to, actor)
            )}
   end
 
-  defp any?(%{destination: resource, destination_attribute: by}, record, actor) do
-    resource
-    |> Ash.Query.for_read(Info.primary_action!(resource, :read).name, %{},
+  # A row with no name of its own, such as an invitation, is told from the next by the records
+  # it belongs to: all but the one this page is about.
+  defp identifying(resource, {column, _value}, actor) do
+    if Columns.naming(resource),
+      do: [],
+      else:
+        for(
+          %{type: :belongs_to, source_attribute: from} = relationship when from != column <-
+            links(resource, actor),
+          do: link(relationship)
+        )
+  end
+
+  # What a list is called, and the column and value (or values) its rows have.
+  defp held_to(%{name: name} = relationship, record, actor) do
+    case by_column(relationship) do
+      nil ->
+        ids = related_ids(relationship, record, actor)
+        {label(name, length(ids)), {:id, Enum.take(ids, @most)}}
+
+      column ->
+        {Columns.label(name), {column, record.id}}
+    end
+  end
+
+  defp label(name, count) when count > @most,
+    do:
+      gettext("%{list}, the newest %{count}",
+        list: Labels.field(name, Labels.locale(nil)),
+        count: @most
+      )
+
+  defp label(name, _count), do: Columns.label(name)
+
+  # The ids a list is held to, newest first: one more than it holds when there are more. The
+  # list reads them as the reader, so an id here is not yet a record they may see.
+  #
+  # Through a join they are what the join's rows say, of those the reader may read: an
+  # aggregate over the relationship would not ask the join's policies. Anything else is an
+  # aggregate and not a load, which would unseal columns nobody asked for.
+  defp related_ids(%{type: :many_to_many, filter: nil} = relationship, record, actor) do
+    %{through: join, source_attribute_on_join_resource: from} = relationship
+    to = relationship.destination_attribute_on_join_resource
+
+    join
+    |> as_reader(actor)
+    |> Ash.Query.filter(^ref(from) == ^record.id)
+    |> Ash.Query.select([to])
+    |> Ash.Query.sort(newest(join))
+    |> Ash.Query.limit(@most + 1)
+    |> Ash.read()
+    |> or_none(&Enum.map(&1, fn row -> Map.fetch!(row, to) end))
+  end
+
+  defp related_ids(%{type: :has_many, name: name} = relationship, record, actor) do
+    record.__struct__
+    |> as_reader(actor)
+    |> Ash.Query.select([:id])
+    |> Ash.Query.filter(id == ^record.id)
+    |> Ash.Query.aggregate(:related, :list, [name],
+      field: :id,
+      query: [sort: newest(relationship.destination)]
+    )
+    |> Ash.read()
+    |> or_none(&Enum.flat_map(&1, fn row -> row.aggregates.related end))
+  end
+
+  defp or_none({:ok, rows}, fun), do: fun.(rows)
+  defp or_none({:error, %Ash.Error.Forbidden{}}, _fun), do: []
+  defp or_none({:error, error}, _fun), do: raise(error)
+
+  defp newest(resource) do
+    case Columns.began(resource) do
+      nil -> []
+      column -> [{column, :desc}]
+    end
+  end
+
+  defp as_reader(resource, actor) do
+    Ash.Query.for_read(resource, Info.primary_action!(resource, :read).name, %{},
       actor: actor,
       tenant: ActorContext.tenant(actor)
     )
-    |> Ash.Query.filter(^ref(by) == ^record.id)
+  end
+
+  defp any?(_resource, {:id, []}, _actor), do: false
+
+  defp any?(resource, {:id, ids}, actor),
+    do: resource |> as_reader(actor) |> Ash.Query.filter(id in ^ids) |> Ash.exists?()
+
+  defp any?(resource, {by, id}, actor) do
+    resource
+    |> as_reader(actor)
+    |> Ash.Query.filter(^ref(by) == ^id)
     |> Ash.exists?()
   end
 
@@ -140,7 +251,7 @@ defmodule AshEnterprise.RecordPage.Page do
 
     %{
       "resource" => "type",
-      "title" => Label.resource_name(resource),
+      "title" => Labels.type_name(resource),
       "components" =>
         [head(opened, title, state, read, acts)] ++
           details(said ++ Enum.map(links, & &1.name) ++ written) ++ Explore.Page.receipt(receipts),

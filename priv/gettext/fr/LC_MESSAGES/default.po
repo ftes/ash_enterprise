@@ -2701,7 +2701,12 @@ msgstr "Réessayer"
 msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr "Nous n’avons pas pu ouvrir cette page pour le moment. Cela ne vient pas de vous. Attendez un instant, puis réessayez."
 
-#: lib/ash_enterprise/record_page/page.ex:181
+#: lib/ash_enterprise/record_page/page.ex:292
 #, elixir-autogen, elixir-format
 msgid "Open in %{page}"
 msgstr "Ouvrir dans %{page}"
+
+#: lib/ash_enterprise/record_page/page.ex:163
+#, elixir-autogen, elixir-format
+msgid "%{list}, the newest %{count}"
+msgstr "%{list}, les %{count} plus récents"

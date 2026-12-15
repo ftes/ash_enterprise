@@ -25,7 +25,7 @@ defmodule AshEnterprise.Explore.Page do
 
   alias Ash.Resource.Info
   alias AshA2ui.{Component, Dynamic, Label}
-  alias AshEnterprise.Explore.Columns
+  alias AshEnterprise.Explore.{Columns, Labels}
   alias AshEnterprise.Provenance.ReceiptSource
   alias AshEnterprise.{RecordPage, Surfaces}
   alias Spark.Dsl.Extension
@@ -70,7 +70,7 @@ defmodule AshEnterprise.Explore.Page do
   @spec build!(AshEnterprise.Explore.explorable(), term(), keyword()) :: t()
   def build!(%{resource: resource} = type, actor, opts \\ []) do
     columns = Columns.for_reader(resource, actor)
-    title = Label.resource_name(resource)
+    title = Labels.type_name(resource)
 
     surface = type |> spec(columns, title, actor, opts) |> resolve!(resource, "explore")
     %{resource: resource, title: title, surface: with_bulk(surface, bulk(resource, actor))}
@@ -78,20 +78,27 @@ defmodule AshEnterprise.Explore.Page do
 
   @doc """
   The records of `resource` that belong to one other record, as a list on that record's page
-  (`AshEnterprise.RecordPage`): the same columns and links, held to the rows whose `by:`
-  (`{column, value}`) is that record, newest first, a few at a time, with nothing to ask.
-  `name:` tells the lists of one page apart and `label:` heads this one.
+  (`AshEnterprise.RecordPage`): the same columns and links, `only:` the rows that have one
+  value, or one of some values, in one column (`{column, value}`), newest first, a few at a
+  time, with nothing to ask.
+  `name:` tells the lists of one page apart and `label:` heads this one. `links:` are fields,
+  each of which leads to another record, drawn before the columns.
+
+  When a record was last changed is its own page's to say, and so is when it was made, where
+  a row has another date.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
-    columns = Columns.for_reader(resource, actor)
+    columns = resource |> Columns.for_reader(actor) |> brief()
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
-    {by, value} = Keyword.fetch!(opts, :by)
+    links = Keyword.get(opts, :links, [])
+    {column, value} = Keyword.fetch!(opts, :only)
 
     table =
       resource
       |> table(names)
+      |> Map.update!("fields", &(Enum.map(links, fn link -> link["name"] end) ++ &1))
       |> Map.delete("footer_link")
       |> Map.put("heading", Keyword.fetch!(opts, :label))
 
@@ -99,10 +106,10 @@ defmodule AshEnterprise.Explore.Page do
       held_to(
         %{
           "name" => "records",
-          "default_sort" => [%{"field" => "created_on", "direction" => "desc"}],
+          "default_sort" => newest(Columns.began(resource)),
           "page_size" => @related_page_size
         },
-        %{Atom.to_string(by) => value}
+        %{Atom.to_string(column) => value}
       )
 
     resolve!(
@@ -111,13 +118,22 @@ defmodule AshEnterprise.Explore.Page do
         "title" => Keyword.fetch!(opts, :label),
         "components" => [table | receipt(receipts)],
         "queries" => [query],
-        "fields" => fields(resource, columns, receipts, actor),
+        "fields" => links ++ fields(resource, columns, receipts, actor),
         "contexts" => if(receipts == [], do: [], else: [receipt_context()])
       },
       resource,
       "record_#{Keyword.fetch!(opts, :name)}"
     )
   end
+
+  defp brief(columns) do
+    columns = Enum.reject(columns, &(&1.name == :modified_on))
+    dated? = Enum.any?(columns, &(&1.kind == :date and &1.name != :created_on))
+    if dated?, do: Enum.reject(columns, &(&1.name == :created_on)), else: columns
+  end
+
+  defp newest(nil), do: []
+  defp newest(column), do: [%{"field" => Atom.to_string(column), "direction" => "desc"}]
 
   @doc "Resolves a composed `spec` over `resource`, the one type it may name."
   @spec resolve!(map(), Ash.Resource.t(), String.t()) :: map()
