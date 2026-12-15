@@ -23,7 +23,7 @@ defmodule AshEnterpriseWeb.ArtifactComponents do
   use Phoenix.Component
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  import AshEnterpriseWeb.CoreComponents, only: [badge: 1]
+  import AshEnterpriseWeb.CoreComponents, only: [badge: 1, code_name: 1]
   import AshEnterpriseWeb.StatusComponents, only: [run_mode: 1, status_message: 1]
 
   alias AshEnterprise.Artifacts
@@ -84,7 +84,7 @@ defmodule AshEnterpriseWeb.ArtifactComponents do
         other_version_path={@other_version_path}
       />
 
-      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
         <dt>{dgettext("artifacts", "Content hash")}</dt>
         <dd id={"#{@id}-hash"} class="font-mono text-xs break-all">
           {short(@header.content_hash) || dgettext("artifacts", "none recorded")}
@@ -94,14 +94,18 @@ defmodule AshEnterpriseWeb.ArtifactComponents do
           {@header.parent}
         </dd>
         <dt>{dgettext("artifacts", "Published by")}</dt>
-        <dd id={"#{@id}-published-by"} data-published-by={published_state(@header.published_by)}>
+        <dd
+          id={"#{@id}-published-by"}
+          data-published-by={published_state(@header.published_by)}
+          class="break-words"
+        >
           {published_by(@header.published_by)}
         </dd>
         <dt :if={@header.references != []}>{dgettext("artifacts", "References")}</dt>
         <dd :if={@header.references != []}>
           <ul id={"#{@id}-references"} class="flex flex-wrap gap-1">
             <li :for={{kind, name} <- @header.references}>
-              <.badge class="font-mono">{kind}: {name}</.badge>
+              <.badge class="font-mono" wrap>{kind}: <.code_name name={to_string(name)} /></.badge>
             </li>
           </ul>
         </dd>

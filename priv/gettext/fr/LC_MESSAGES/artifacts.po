@@ -21,7 +21,7 @@ msgstr "Un brouillon : aucune exécution ne l’utilise, et aucune ne le fera ta
 msgid "Actions"
 msgstr "Actions"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:252
+#: lib/ash_enterprise_web/components/artifact_components.ex:256
 #, elixir-autogen, elixir-format
 msgid "Added"
 msgstr "Ajouté"
@@ -53,29 +53,29 @@ msgstr "Autorité"
 msgid "Cases"
 msgstr "Cas"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:268
+#: lib/ash_enterprise_web/components/artifact_components.ex:272
 #, elixir-autogen, elixir-format
 msgid "Changed"
 msgstr "Modifié"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:203
+#: lib/ash_enterprise_web/components/artifact_components.ex:207
 #, elixir-autogen, elixir-format
 msgid "Changes"
 msgstr "Modifications"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:202
+#: lib/ash_enterprise_web/components/artifact_components.ex:206
 #, elixir-autogen, elixir-format
 msgid "Changes since %{version}"
 msgstr "Modifications depuis %{version}"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:311
+#: lib/ash_enterprise_web/components/artifact_components.ex:315
 #, elixir-autogen, elixir-format
 msgid "Checked: %{count} problem."
 msgid_plural "Checked: %{count} problems."
 msgstr[0] "Vérifié : %{count} problème."
 msgstr[1] "Vérifié : %{count} problèmes."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:301
+#: lib/ash_enterprise_web/components/artifact_components.ex:305
 #, elixir-autogen, elixir-format
 msgid "Checked: no problems found."
 msgstr "Vérifié : aucun problème détecté."
@@ -90,7 +90,7 @@ msgstr "Colonnes"
 msgid "Compare with another version"
 msgstr "Comparer avec une autre version"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:206
+#: lib/ash_enterprise_web/components/artifact_components.ex:210
 #, elixir-autogen, elixir-format
 msgid "Compares: %{aspects}."
 msgstr "Compare : %{aspects}."
@@ -125,7 +125,7 @@ msgstr "Définition de décision"
 msgid "Decisions"
 msgstr "Décisions"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:423
+#: lib/ash_enterprise_web/components/artifact_components.ex:427
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr "Brouillon"
@@ -161,7 +161,7 @@ msgstr "Champs"
 msgid "Groups"
 msgstr "Groupes"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:424
+#: lib/ash_enterprise_web/components/artifact_components.ex:428
 #, elixir-autogen, elixir-format
 msgid "In use"
 msgstr "En cours d’utilisation"
@@ -196,7 +196,7 @@ msgstr "Couche"
 msgid "Lifecycle"
 msgstr "Cycle de vie"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:426
+#: lib/ash_enterprise_web/components/artifact_components.ex:430
 #, elixir-autogen, elixir-format
 msgid "Lifecycle unknown"
 msgstr "Cycle de vie inconnu"
@@ -226,27 +226,27 @@ msgstr "Nom"
 msgid "Nested forms"
 msgstr "Formulaires imbriqués"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:370
+#: lib/ash_enterprise_web/components/artifact_components.ex:374
 #, elixir-autogen, elixir-format
 msgid "No changes in anything this comparison covers."
 msgstr "Aucune modification dans les éléments couverts par cette comparaison."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:367
+#: lib/ash_enterprise_web/components/artifact_components.ex:371
 #, elixir-autogen, elixir-format
 msgid "No changes: the content is the same."
 msgstr "Aucune modification : le contenu est identique."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:425
+#: lib/ash_enterprise_web/components/artifact_components.ex:429
 #, elixir-autogen, elixir-format
 msgid "No longer used"
 msgstr "N’est plus utilisé"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:438
+#: lib/ash_enterprise_web/components/artifact_components.ex:442
 #, elixir-autogen, elixir-format
 msgid "No publish recorded"
 msgstr "Aucune publication enregistrée"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:380
+#: lib/ash_enterprise_web/components/artifact_components.ex:384
 #, elixir-autogen, elixir-format
 msgid "No semantic diff for this type. Changes cannot be shown here."
 msgstr "Aucune différence sémantique pour ce type. Les modifications ne peuvent pas être affichées ici."
@@ -261,42 +261,42 @@ msgstr "Aucune version que vous pouvez consulter ne possède cette adresse."
 msgid "None you can read."
 msgstr "Aucune que vous pouvez consulter."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:421
+#: lib/ash_enterprise_web/components/artifact_components.ex:425
 #, elixir-autogen, elixir-format
 msgid "Not checked: the check could not run."
 msgstr "Non vérifié : la vérification n’a pas pu s’exécuter."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:418
+#: lib/ash_enterprise_web/components/artifact_components.ex:422
 #, elixir-autogen, elixir-format
 msgid "Not checked: the release gate has not run on it."
 msgstr "Non vérifié : la porte de publication n’a pas été exécutée dessus."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:327
+#: lib/ash_enterprise_web/components/artifact_components.ex:331
 #, elixir-autogen, elixir-format
 msgid "Not checked: this type declares no check."
 msgstr "Non vérifié : ce type ne déclare aucune vérification."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:412
+#: lib/ash_enterprise_web/components/artifact_components.ex:416
 #, elixir-autogen, elixir-format
 msgid "Not checked: this version has not been compiled."
 msgstr "Non vérifié : cette version n’a pas été compilée."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:415
+#: lib/ash_enterprise_web/components/artifact_components.ex:419
 #, elixir-autogen, elixir-format
 msgid "Not checked: this version has not been validated yet."
 msgstr "Non vérifié : cette version n’a pas encore été validée."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:441
+#: lib/ash_enterprise_web/components/artifact_components.ex:445
 #, elixir-autogen, elixir-format
 msgid "Not shown: you may not read the audit trail"
 msgstr "Non affiché : vous ne pouvez pas consulter la piste d’audit"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:167
+#: lib/ash_enterprise_web/components/artifact_components.ex:171
 #, elixir-autogen, elixir-format
 msgid "Not the version run %{run} used."
 msgstr "Pas la version utilisée par l’exécution %{run}."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:175
+#: lib/ash_enterprise_web/components/artifact_components.ex:179
 #, elixir-autogen, elixir-format
 msgid "Open the version it used"
 msgstr "Ouvrir la version utilisée"
@@ -336,7 +336,7 @@ msgstr "Publié par"
 msgid "Queries"
 msgstr "Requêtes"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:100
+#: lib/ash_enterprise_web/components/artifact_components.ex:104
 #, elixir-autogen, elixir-format
 msgid "References"
 msgstr "Références"
@@ -346,7 +346,7 @@ msgstr "Références"
 msgid "Release manifest"
 msgstr "Manifeste de version"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:260
+#: lib/ash_enterprise_web/components/artifact_components.ex:264
 #, elixir-autogen, elixir-format
 msgid "Removed"
 msgstr "Supprimé"
@@ -404,32 +404,32 @@ msgstr "Surface"
 msgid "Target"
 msgstr "Cible"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:400
+#: lib/ash_enterprise_web/components/artifact_components.ex:404
 #, elixir-autogen, elixir-format
 msgid "The comparison failed, so no changes are shown. That is not the same as no changes."
 msgstr "La comparaison a échoué, aucune modification n’est donc affichée. Cela ne signifie pas qu’il n’y a aucune modification."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:373
+#: lib/ash_enterprise_web/components/artifact_components.ex:377
 #, elixir-autogen, elixir-format
 msgid "The content differs, but not in anything this comparison covers (an order or formatting change, say). Treat it as changed."
 msgstr "Le contenu diffère, mais pas dans ce que couvre cette comparaison (un changement d’ordre ou de formatage, par exemple). Considérez-le comme modifié."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:383
+#: lib/ash_enterprise_web/components/artifact_components.ex:387
 #, elixir-autogen, elixir-format
 msgid "The first version: there is nothing earlier to compare with."
 msgstr "La première version : il n’y a rien d’antérieur pour comparer."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:140
+#: lib/ash_enterprise_web/components/artifact_components.ex:144
 #, elixir-autogen, elixir-format
 msgid "The run this page was opened from could not be read, so it is not known whether it used this version."
 msgstr "L’exécution depuis laquelle cette page a été ouverte n’a pas pu être lue, il n’est donc pas possible de savoir si elle utilisait cette version."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:154
+#: lib/ash_enterprise_web/components/artifact_components.ex:158
 #, elixir-autogen, elixir-format
 msgid "The version run %{run} used."
 msgstr "La version utilisée par l’exécution %{run}."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:393
+#: lib/ash_enterprise_web/components/artifact_components.ex:397
 #, elixir-autogen, elixir-format
 msgid "The version to compare with could not be read, so no changes are shown. That is not the same as no changes."
 msgstr "La version à comparer n’a pas pu être lue, aucune modification n’est donc affichée. Cela ne signifie pas qu’il n’y a aucune modification."
@@ -444,7 +444,7 @@ msgstr "Les versions de ce qui est créé ici : agents, processus, décisions, m
 msgid "These could not be read."
 msgstr "Ceux-ci n’ont pas pu être lus."
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:386
+#: lib/ash_enterprise_web/components/artifact_components.ex:390
 #, elixir-autogen, elixir-format
 msgid "This type keeps no earlier versions. Choose another one to compare with."
 msgstr "Ce type ne conserve aucune version antérieure. Choisissez-en un autre pour comparer."
@@ -465,7 +465,7 @@ msgstr "Outils"
 msgid "Unnamed"
 msgstr "Sans nom"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:289
+#: lib/ash_enterprise_web/components/artifact_components.ex:293
 #, elixir-autogen, elixir-format
 msgid "Validation"
 msgstr "Validation"
@@ -475,17 +475,17 @@ msgstr "Validation"
 msgid "Version"
 msgstr "Version"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:460
+#: lib/ash_enterprise_web/components/artifact_components.ex:464
 #, elixir-autogen, elixir-format
 msgid "could not be read"
 msgstr "n’a pas pu être lu"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:463
+#: lib/ash_enterprise_web/components/artifact_components.ex:467
 #, elixir-autogen, elixir-format
 msgid "no"
 msgstr "non"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:461
+#: lib/ash_enterprise_web/components/artifact_components.ex:465
 #, elixir-autogen, elixir-format
 msgid "none"
 msgstr "aucun"
@@ -500,7 +500,7 @@ msgstr "aucun enregistré"
 msgid "the system"
 msgstr "le système"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:273
+#: lib/ash_enterprise_web/components/artifact_components.ex:277
 #, elixir-autogen, elixir-format
 msgid "to"
 msgstr "à"
@@ -512,7 +512,7 @@ msgstr "à"
 msgid "version %{version}"
 msgstr "version %{version}"
 
-#: lib/ash_enterprise_web/components/artifact_components.ex:462
+#: lib/ash_enterprise_web/components/artifact_components.ex:466
 #, elixir-autogen, elixir-format
 msgid "yes"
 msgstr "oui"

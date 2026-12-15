@@ -222,6 +222,12 @@ defmodule AshEnterpriseWeb.CoreComponents do
       "a record status (atom or string); picks the tone via `status_tone/1` unless `tone` is given"
 
   attr :sticker, :boolean, default: false
+
+  attr :wrap, :boolean,
+    default: false,
+    doc:
+      "for a long text, such as a module's name: it goes on in another line where it does not fit"
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -232,14 +238,18 @@ defmodule AshEnterpriseWeb.CoreComponents do
     ~H"""
     <span
       class={[
-        "inline-flex w-fit items-center gap-1.5 rounded-base border-2 border-border px-2 py-0.5 text-xs font-base whitespace-nowrap",
+        "inline-flex w-fit items-center gap-1.5 rounded-base border-2 border-border px-2 py-0.5 text-xs font-base",
+        if(@wrap, do: "max-w-full", else: "whitespace-nowrap"),
         badge_fill(@tone),
         @sticker && "shadow-shadow ring-4 ring-secondary-background",
         @class
       ]}
       {@rest}
     >
-      {render_slot(@inner_block)}
+      <span :if={@wrap} class="min-w-0">{render_slot(@inner_block)}</span>
+      <%= if !@wrap do %>
+        {render_slot(@inner_block)}
+      <% end %>
     </span>
     """
   end

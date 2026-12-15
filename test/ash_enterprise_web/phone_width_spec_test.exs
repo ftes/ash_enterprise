@@ -1,7 +1,8 @@
 defmodule AshEnterpriseWeb.PhoneWidthSpecTest do
   @moduledoc """
   `assets/e2e/phone_width.spec.ts` measures every page on a phone. It reads the surfaces from
-  /app, so a page that is no surface has to be named there. This fails for one that is not.
+  /app, so a page that is no surface has to be named there, and so does every page that takes
+  an id. This fails for one that is not.
   """
   use ExUnit.Case, async: true
 
@@ -26,5 +27,19 @@ defmodule AshEnterpriseWeb.PhoneWidthSpecTest do
           do: path
 
     assert unmeasured == []
+  end
+
+  test "a page of /app that takes an id is named in the phone spec" do
+    spec = File.read!(@spec_file)
+
+    with_ids =
+      for %{verb: :get, path: "/app" <> _ = path, plug: Phoenix.LiveView.Plug} <-
+            Phoenix.Router.routes(AshEnterpriseWeb.Router),
+          String.contains?(path, ":"),
+          uniq: true,
+          do: path
+
+    assert "/app/artifacts/:type/:id" in with_ids
+    assert Enum.reject(with_ids, &String.contains?(spec, inspect(&1))) == []
   end
 end

@@ -18,7 +18,7 @@ msgid_plural "%{count} linked"
 msgstr[0] "%{count} associé"
 msgstr[1] "%{count} associés"
 
-#: lib/ash_enterprise_web/components/core_components.ex:769
+#: lib/ash_enterprise_web/components/core_components.ex:779
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Actions"
@@ -1909,17 +1909,17 @@ msgstr "Vous pouvez la décider"
 msgid "Your decision would not hold: since this was asked for, the approval posture or your roles changed, and the rule in force no longer lets you decide it."
 msgstr "Votre décision ne serait pas retenue : depuis cette demande, la posture d’approbation ou vos rôles ont changé, et la règle en vigueur ne vous permet plus de la décider."
 
-#: lib/ash_enterprise_web/components/core_components.ex:355
+#: lib/ash_enterprise_web/components/core_components.ex:365
 #, elixir-autogen, elixir-format
 msgid "As of %{time}"
 msgstr "Au %{time}"
 
-#: lib/ash_enterprise_web/components/core_components.ex:348
+#: lib/ash_enterprise_web/components/core_components.ex:358
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr "En direct"
 
-#: lib/ash_enterprise_web/components/core_components.ex:342
+#: lib/ash_enterprise_web/components/core_components.ex:352
 #, elixir-autogen, elixir-format
 msgid "Refreshes itself when the rows change"
 msgstr "Se met à jour quand les lignes changent"
