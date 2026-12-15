@@ -136,17 +136,17 @@ defmodule AshEnterprise.Execution.Missions.BoardTest do
         assert %{standing: :ended_unknown} = board = board(mission, reader)
         assert why(board) == [{:unknown, :evidence_hidden}]
 
-        assert [%{mark: :unknown, met?: nil, recorded: nil, why: why}] =
+        assert [%{mark: :unknown, met?: nil, found: found}] =
                  rows(MissionCriterion, mission, reader)
 
-        assert why =~ "hidden"
+        assert found =~ "hidden"
       end
 
       # What happened in it, oldest first.
       events = rows(MissionEvent, mission, admin)
       assert [%{what: "Run of " <> _} | _] = events
       assert Enum.map(events, & &1.at) == events |> Enum.map(& &1.at) |> Enum.sort(DateTime)
-      assert Enum.any?(events, &(&1.what =~ "Turn of the model"))
+      assert Enum.any?(events, &(&1.what =~ "The model"))
     end
 
     test "a result a person accepts ends the mission and meets no criterion", ctx do

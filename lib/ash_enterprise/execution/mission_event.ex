@@ -1,9 +1,10 @@
 defmodule AshEnterprise.Execution.MissionEvent do
   @moduledoc """
   One thing that happened in a mission's newest run, as the person asking may read it. It is
-  an entry of the run's trace (`AshEnterprise.Execution.Entry`) in the reader's language,
-  computed for the mission a read is filtered on (`AshEnterprise.Execution.Missions.Rows`)
-  and never stored. A source that could not be read is an event that says so.
+  one or more entries of the run's trace (`AshEnterprise.Execution.Entry`) said in the
+  reader's language: a call with its attempts and what came of it, a turn of the model with
+  the call to the model that made it. It names no record, module or code. Computed for the
+  mission a read is filtered on (`AshEnterprise.Execution.Missions.Rows`) and never stored. A source that could not be read is an event that says so.
 
   Self-service (ADR 0052), as `AshEnterprise.Execution.MissionReading` is.
   """
@@ -41,11 +42,6 @@ defmodule AshEnterprise.Execution.MissionEvent do
     attribute :status, :atom do
       public? true
       constraints one_of: AshAgent.Execution.Status.statuses()
-    end
-
-    attribute :recorded, :string do
-      public? true
-      description "The entry's own line, as it was recorded: structure only, never content."
     end
   end
 

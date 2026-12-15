@@ -133,6 +133,8 @@ defmodule AshEnterprise.Execution.Run do
       index [:parent_run_id]
       # A tree, read from any run of it (`AshEnterprise.ExecutionSources.Run`).
       index [:root_run_id]
+      # The newest run of each mission, for the missions' pages (`Missions.Board`).
+      index [:mission_id, :created_on]
     end
   end
 

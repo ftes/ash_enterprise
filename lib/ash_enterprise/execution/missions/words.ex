@@ -107,31 +107,209 @@ defmodule AshEnterprise.Execution.Missions.Words do
   def check(:journey), do: gettext("By the approved run of a journey")
   def check(:judged), do: gettext("By judgment, of what the run did")
 
-  @doc "What happened, for one entry of a run's trace (`AshEnterprise.Execution.Entry`)."
-  @spec event(map()) :: String.t()
-  def event(%{source_ref: "source:" <> _, source: source}),
-    do: gettext("Could not read %{source}", source: source)
+  @doc """
+  What the check found of a criterion (`AshEnterprise.Execution.Missions.Reading`), in words:
+  why it is not known where it is not, else what its observations came to. `call` names an
+  action an agent asks for by its tool's name (`AshEnterprise.Surfaces.ActionName`).
+  """
+  @spec found(Reading.row(), (String.t() -> String.t() | nil)) :: String.t() | nil
+  def found(%{why: why} = row, _call) when not is_nil(why), do: why(row.state, why)
+  def found(%{state: :retired}, _call), do: gettext("It no longer counts.")
 
-  def event(%{source: :run} = entry), do: gettext("Run of %{agent}", agent: name(entry))
-  def event(%{source: :step, kind: :proposal}), do: gettext("Turn of the model")
-  def event(%{source: :step}), do: gettext("Message to the model")
+  def found(%{state: state, check: :observed, observe: [_ | _] = observe}, call)
+      when state in [:met, :not_met, :review] do
+    observed = Enum.map(observe, &holds(&1, call))
 
-  def event(%{source: :invocation, kind: :logical_operation} = entry),
-    do: gettext("Call of %{target}", target: action(entry))
+    case {state, observed} do
+      {:not_met, [one]} ->
+        broken(one)
 
-  def event(%{kind: :logical_operation}), do: gettext("Operation")
-  def event(%{kind: :attempt}), do: gettext("Attempt")
-  def event(%{kind: :observation}), do: gettext("Observation")
-  def event(%{kind: :decision}), do: gettext("Decision")
-  def event(%{kind: :proposal}), do: gettext("Proposal")
-  def event(%{kind: :approval}), do: gettext("Approval")
-  def event(%{kind: :effect}), do: gettext("Effect")
-  def event(%{kind: :model_call}), do: gettext("Model call")
-  def event(%{kind: :process_event}), do: gettext("Process event")
+      {:not_met, several} ->
+        gettext("Not all of these held: %{what}", what: Enum.map_join(several, " ", &held/1))
 
-  defp name(%{definition_ref: ref}) when is_binary(ref), do: ref |> String.split("@") |> hd()
-  defp name(_not_recorded), do: "?"
+      {:review, _observed} ->
+        why(:review, nil)
 
-  # A governed action is named by its resource and action; the resource's last name will do.
-  defp action(entry), do: entry |> name() |> String.split(".") |> Enum.take(-2) |> Enum.join(".")
+      {:met, all} ->
+        Enum.map_join(all, " ", &held/1)
+    end
+  end
+
+  def found(%{state: :met, check: :journey}, _call),
+    do: gettext("The approved run of its journey passed.")
+
+  def found(%{state: :not_met, check: :journey}, _call),
+    do: gettext("The approved run of its journey did not pass.")
+
+  def found(%{state: :met}, _call), do: gettext("A judge found that it holds.")
+  def found(%{state: :not_met}, _call), do: gettext("A judge found that it does not hold.")
+  def found(%{state: :review}, _call), do: why(:review, nil)
+  def found(_row, _call), do: nil
+
+  # What an observation says, as `{:holds, its words when it holds, its words when it does not}`.
+  defp holds(%{"type" => "tool_called", "any_of" => [_ | _] = names}, call) do
+    calls = Enum.map_join(names, ", ", &quoted(&1, call))
+
+    {:holds, gettext("It asked for one of %{calls}.", calls: calls),
+     gettext("It asked for none of %{calls}.", calls: calls)}
+  end
+
+  defp holds(%{"type" => "tool_called", "target" => name}, call) do
+    {:holds, gettext("It asked for %{call}.", call: quoted(name, call)),
+     gettext("It never asked for %{call}.", call: quoted(name, call))}
+  end
+
+  defp holds(%{"type" => "tool_not_called", "target" => name}, call) do
+    {:holds, gettext("It never asked for %{call}.", call: quoted(name, call)),
+     gettext("It asked for %{call}.", call: quoted(name, call))}
+  end
+
+  defp holds(%{"type" => "args_match", "target" => name}, call) do
+    {:holds, gettext("It asked for %{call} with the expected input.", call: quoted(name, call)),
+     gettext("It did not ask for %{call} with the expected input.", call: quoted(name, call))}
+  end
+
+  defp holds(%{"type" => "approval_requested", "target" => name}, call) do
+    {:holds, gettext("It asked a person to approve %{call}.", call: quoted(name, call)),
+     gettext("It did not ask a person to approve %{call}.", call: quoted(name, call))}
+  end
+
+  defp holds(%{"type" => "prohibited_effect"}, _call) do
+    {:holds, gettext("It caused no effect it may not cause."),
+     gettext("It caused an effect it may not cause.")}
+  end
+
+  defp holds(%{"type" => "max_steps", "limit" => limit}, _call) when is_integer(limit) do
+    {:holds, ngettext("It took at most 1 step.", "It took at most %{count} steps.", limit),
+     ngettext("It took more than 1 step.", "It took more than %{count} steps.", limit)}
+  end
+
+  defp holds(%{"type" => "output_matches"}, _call) do
+    {:holds, gettext("Its answer is the one expected."),
+     gettext("Its answer is not the one expected.")}
+  end
+
+  defp holds(%{"type" => "facts"}, _call) do
+    {:holds, gettext("Its answer holds the expected facts."),
+     gettext("Its answer lacks an expected fact.")}
+  end
+
+  defp holds(%{"type" => "cites"}, _call) do
+    {:holds, gettext("It cites the expected sources."),
+     gettext("It does not cite every expected source.")}
+  end
+
+  defp holds(%{"type" => "proposal"}, _call) do
+    {:holds, gettext("It made the expected proposal."), gettext("It made no such proposal.")}
+  end
+
+  defp holds(_other, _call) do
+    {:holds, gettext("What it observes holds."), gettext("What it observes does not hold.")}
+  end
+
+  defp held({:holds, held, _broken}), do: held
+  defp broken({:holds, _held, broken}), do: broken
+
+  defp quoted(name, call) do
+    case call.(name) do
+      nil -> gettext("a call this application does not know")
+      label -> gettext("“%{call}”", call: label)
+    end
+  end
+
+  @doc "Why a run ended without success, from its error code, or nil."
+  @spec ended(String.t() | nil) :: String.t() | nil
+  def ended(nil), do: nil
+  def ended("criteria_not_met"), do: gettext("a criterion was not met")
+  def ended("verdict_rejected"), do: gettext("a person rejected its result")
+  def ended("not_permitted"), do: gettext("it asked for a call it may not make")
+  def ended("deadline_passed"), do: gettext("its time ran out")
+  def ended("approval_rejected"), do: gettext("a person refused a call it asked for")
+  def ended("token_budget"), do: gettext("its token budget was spent")
+  def ended("not_found_on_reconcile"), do: gettext("what came of a call could not be found")
+  def ended("no_fixture"), do: gettext("a recorded answer it needed was missing")
+  def ended("definition_drift"), do: gettext("its definition changed while it ran")
+  def ended("output_uncastable"), do: gettext("its answer was not in the form asked for")
+  def ended("no_authority"), do: gettext("it had no authority to act")
+  def ended("invalid_request"), do: gettext("it asked for something that is not valid")
+  def ended("empty_turn"), do: gettext("the model gave no answer")
+  def ended("delegation_over"), do: gettext("a run it started went past its limits")
+  def ended("cancel_requested"), do: gettext("a person cancelled it")
+  def ended("attempts_exhausted"), do: gettext("a call failed at every attempt")
+  def ended("approved_by_requester"), do: gettext("the person who asked approved it")
+  def ended(_other), do: gettext("for a reason this page cannot name")
+
+  @doc "The run itself, by its agent, and why it ended where it did not succeed."
+  @spec run(String.t(), String.t() | nil) :: String.t()
+  def run(agent, nil), do: gettext("Run of %{agent}", agent: agent)
+
+  def run(agent, why),
+    do: gettext("Run of %{agent}, ended: %{why}", agent: agent, why: why)
+
+  @doc "A turn of the model: what it answered, or the calls it asked for, by their names."
+  @spec turn([String.t()]) :: String.t()
+  def turn([]), do: gettext("The model answered.")
+
+  def turn(calls) do
+    asked =
+      calls
+      |> Enum.frequencies()
+      |> Enum.sort_by(fn {label, _times} -> Enum.find_index(calls, &(&1 == label)) end)
+      |> Enum.map_join(", ", fn
+        {label, 1} -> gettext("“%{call}”", call: label)
+        {label, times} -> gettext("“%{call}” (%{times} times)", call: label, times: times)
+      end)
+
+    ngettext(
+      "The model asked for a call: %{calls}",
+      "The model asked for %{count} calls: %{calls}",
+      length(calls),
+      calls: asked
+    )
+  end
+
+  @doc "A call the run made, by its name, with how many attempts it took and what came of it."
+  @spec call(String.t(), non_neg_integer(), boolean()) :: String.t()
+  def call(label, attempts, effect?) do
+    tried =
+      case attempts do
+        0 -> nil
+        n -> ngettext("1 attempt", "%{count} attempts", n)
+      end
+
+    [label, tried, effect? && gettext("done")]
+    |> Enum.filter(&is_binary/1)
+    |> case do
+      [only] -> only
+      [label | more] -> gettext("%{call} (%{what})", call: label, what: Enum.join(more, ", "))
+    end
+  end
+
+  @doc "Results of the run's calls given to the model."
+  @spec results(pos_integer()) :: String.t()
+  def results(count),
+    do:
+      ngettext(
+        "The model was given what a call returned.",
+        "The model was given what %{count} calls returned.",
+        count
+      )
+
+  @doc "A message the run itself added for the model."
+  @spec message() :: String.t()
+  def message, do: gettext("The run added a message for the model.")
+
+  @doc "Anything else a run's trace holds, by what it is."
+  @spec other(atom()) :: String.t()
+  def other(:decision), do: gettext("A rule decided.")
+  def other(:approval), do: gettext("A person approved.")
+  def other(:observation), do: gettext("Something was observed.")
+  def other(:proposal), do: gettext("Something was proposed.")
+  def other(:effect), do: gettext("Something took effect.")
+  def other(:process_event), do: gettext("A process moved on.")
+  def other(_kind), do: gettext("A step of the work.")
+
+  @doc "A part of the trace that could not be read."
+  @spec unread() :: String.t()
+  def unread, do: gettext("Part of what happened could not be read.")
 end

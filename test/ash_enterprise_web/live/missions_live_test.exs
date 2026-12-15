@@ -105,14 +105,20 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
 
       assert %{"goal" => "SYNTHETIC: the note is kept"} = data["detail"]["mission"]
 
+      # What the check found is said in words, never as the rule recorded it.
       assert [
-               %{"wording" => "SYNTHETIC: a", "why" => a},
-               %{"wording" => "SYNTHETIC: b", "recorded" => "max_steps (0) is out: 5 steps"},
-               %{"wording" => "SYNTHETIC: c", "why" => c}
+               %{"wording" => "SYNTHETIC: a", "found" => "It took at most 4 steps."},
+               %{"wording" => "SYNTHETIC: b", "found" => "It took more than 4 steps."},
+               %{"wording" => "SYNTHETIC: c", "found" => c}
              ] = data["records"]["criteria"]
 
-      assert a in [nil, ""]
       assert c =~ "stopped at a criterion that was not met"
+      refute inspect(data, limit: :infinity) =~ "max_steps"
+
+      # What happened in the run names no record, module or code.
+      events = Enum.map(data["records"]["events"], & &1["what"])
+      assert "Run of #{Runs.agent()}, ended: a criterion was not met" in events
+      refute Enum.any?(events, &(&1 =~ ~r/run:|AshEnterprise|criteria_not_met|stream_text/))
 
       drawn = inspect(surface["components"], limit: :infinity)
 
@@ -137,6 +143,20 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
 
       assert [%{"criteria_count" => "1 sur 3 critères remplis, 1 non rempli, 1 inconnu"}] =
                surface(view, "missions")["dataModel"]["records"]
+
+      {:ok, view, _html} = live(conn, "#{@path}/#{ctx.mission.id}")
+      data = surface(view, "mission")["dataModel"]
+
+      assert [
+               %{"found" => "Il a pris au plus 4 étapes."},
+               %{"found" => "Il a pris plus de 4 étapes."},
+               %{"found" => "Non mesuré : " <> _}
+             ] = data["records"]["criteria"]
+
+      assert "Exécution de #{Runs.agent()}, terminée : un critère n’a pas été rempli" in Enum.map(
+               data["records"]["events"],
+               & &1["what"]
+             )
     end
 
     test "one the reader may not read answers as one that is not there", ctx do

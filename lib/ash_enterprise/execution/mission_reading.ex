@@ -71,7 +71,7 @@ defmodule AshEnterprise.Execution.MissionReading do
 
     attribute :agent, :string, public?: true
 
-    attribute :approved, :string do
+    attribute :approved, :utc_datetime_usec do
       public? true
       description "When a person approved it; nil when nobody did."
     end

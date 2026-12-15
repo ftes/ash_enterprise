@@ -89,7 +89,8 @@ defmodule AshEnterpriseWeb.MissionsLive do
     Map.merge(__ash_a2ui_config__(), Map.take(live, [:ui, :pubsub]))
   end
 
-  defp config(_list), do: __ash_a2ui_config__()
+  # The list's page heading is the host's (`Chrome.page/1`), so the surface leaves its own out.
+  defp config(_list), do: Map.put(__ash_a2ui_config__(), :header, false)
 
   @impl true
   # A mission's page has a header of its own.

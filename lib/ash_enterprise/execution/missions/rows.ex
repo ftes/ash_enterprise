@@ -21,8 +21,8 @@ defmodule AshEnterprise.Execution.Missions.Rows do
   alias AshEnterprise.Execution.{MissionCriterion, MissionEvent, MissionReading}
   alias AshEnterprise.Execution.Missions.{Board, Words}
   alias AshEnterprise.Explore.Labels
-  alias AshEnterprise.Platform.LocalTime
   alias AshEnterprise.Surfaces
+  alias AshEnterprise.Surfaces.ActionName
 
   @impl true
   def prepare(query, opts, context) do
@@ -56,14 +56,14 @@ defmodule AshEnterprise.Execution.Missions.Rows do
     end
   end
 
-  defp rows(:criteria, query, opts, _locale) do
+  defp rows(:criteria, query, opts, locale) do
     with {:ok, boards} <- one(about(query, :mission_id), opts),
-         do: {:ok, Enum.flat_map(boards, &criteria/1)}
+         do: {:ok, Enum.flat_map(boards, &criteria(&1, locale))}
   end
 
-  defp rows(:events, query, opts, _locale) do
+  defp rows(:events, query, opts, locale) do
     with {:ok, boards} <- one(about(query, :mission_id), opts),
-         do: {:ok, Enum.flat_map(boards, &events(&1, opts))}
+         do: {:ok, Enum.flat_map(boards, &events(&1, opts, locale))}
   end
 
   defp about(query, field) do
@@ -84,7 +84,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # --- a mission -------------------------------------------------------------------------------
 
-  defp mission(%{mission: mission, standing: standing} = board, actor, locale) do
+  defp mission(%{mission: mission, standing: standing} = board, actor, _locale) do
     waits_for = Words.waits_for(standing, board.reading)
     hidden = hidden(board)
 
@@ -97,7 +97,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
       waits_for: waits_for,
       criteria_count: Words.count(board.criteria),
       agent: mission.agent_key,
-      approved: approved(mission, locale),
+      approved: mission.approved_at,
       limits: limits(mission),
       started_at: started_at(board.seen),
       defined_at: mission.created_on,
@@ -110,9 +110,6 @@ defmodule AshEnterprise.Execution.Missions.Rows do
       more?: false
     }
   end
-
-  defp approved(%{approved_at: %DateTime{} = at}, locale), do: LocalTime.stamp(at, locale)
-  defp approved(_not_approved, _locale), do: nil
 
   # The envelope a person approved, each limit with what it counts.
   defp limits(mission) do
@@ -158,7 +155,9 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # --- its criteria ----------------------------------------------------------------------------
 
-  defp criteria(%{mission: mission, criteria: criteria}) do
+  defp criteria(%{mission: mission, criteria: criteria}, locale) do
+    call = &call_by_tool(&1, locale)
+
     for row <- criteria do
       %MissionCriterion{
         id: "#{mission.id}/#{row.position}",
@@ -169,10 +168,16 @@ defmodule AshEnterprise.Execution.Missions.Rows do
         state: row.state,
         mark: mark(row.state),
         met?: row.met?,
-        why: Words.why(row.state, row.why),
-        check: Words.check(row.check),
-        recorded: if(row.recorded != [], do: Enum.join(row.recorded, "\n"))
+        found: Words.found(row, call),
+        check: Words.check(row.check)
       }
+    end
+  end
+
+  defp call_by_tool(name, locale) do
+    case ActionName.of_tool(name) do
+      {resource, action} -> ActionName.say(resource, action, locale)
+      nil -> nil
     end
   end
 
@@ -186,13 +191,20 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # --- what happened in its run ----------------------------------------------------------------
 
-  defp events(%{mission: mission, seen: {:run, run, _evidence}}, opts) do
+  # The trace in words: a call with its attempts and what came of it, a turn of the model with
+  # the call that answered it, the results it was given at once. No id, no module, no code.
+  defp events(%{mission: mission, seen: {:run, run, _evidence}}, opts, locale) do
     case Execution.trace(%{root_ref: "run:#{run.id}"}, opts) do
       {:ok, %{entries: entries, sources: sources}} ->
         entries
-        |> Enum.map(&event(&1, mission))
-        |> Kernel.++(more(sources, entries, mission))
-        |> Enum.with_index(fn row, at -> %{row | id: "#{mission.id}/#{at}", position: at} end)
+        |> said(run, locale)
+        |> Kernel.++(more(sources, entries))
+        |> Enum.with_index(fn row, at ->
+          struct!(
+            MissionEvent,
+            Map.merge(row, %{id: "#{mission.id}/#{at}", mission_id: mission.id, position: at})
+          )
+        end)
 
       {:error, _error} ->
         [
@@ -208,24 +220,117 @@ defmodule AshEnterprise.Execution.Missions.Rows do
     end
   end
 
-  defp events(_no_run_to_see, _opts), do: []
+  defp events(_no_run_to_see, _opts, _locale), do: []
 
-  defp event(entry, mission) do
-    %MissionEvent{
-      mission_id: mission.id,
-      at: entry.at,
-      what: Words.event(entry),
-      status: entry.status,
-      recorded: entry.summary
-    }
+  defp said(entries, run, locale) do
+    under = Enum.group_by(entries, & &1.parent_ref)
+
+    calls =
+      for %{source: :invocation, kind: :logical_operation} = call <- entries,
+          into: MapSet.new(),
+          do: call.source_ref
+
+    entries
+    |> Enum.reject(&(&1.parent_ref in calls))
+    |> say(under, run, locale, [])
+  end
+
+  defp say([], _under, _run, _locale, said), do: Enum.reverse(said)
+
+  # A turn of the model and the call to the model that made it are one.
+  defp say(
+         [%{source: :model_call} = call, %{source: :step, kind: :proposal} = turn | rest],
+         under,
+         run,
+         locale,
+         said
+       ),
+       do: say(rest, under, run, locale, [turn(turn, call.status, locale) | said])
+
+  defp say([%{source: :model_call} = call | rest], under, run, locale, said),
+    do: say(rest, under, run, locale, [row(call, Words.turn([])) | said])
+
+  defp say([%{source: :step, kind: :proposal} = turn | rest], under, run, locale, said),
+    do: say(rest, under, run, locale, [turn(turn, turn.status, locale) | said])
+
+  # What the calls returned goes to the model at once.
+  defp say([%{source: :step} = step | rest], under, run, locale, said) do
+    if result?(step) do
+      {results, rest} = Enum.split_while(rest, &(&1.source == :step and result?(&1)))
+      say(rest, under, run, locale, [row(step, Words.results(length(results) + 1)) | said])
+    else
+      say(rest, under, run, locale, [row(step, Words.message()) | said])
+    end
+  end
+
+  defp say(
+         [%{source: :invocation, kind: :logical_operation} = call | rest],
+         under,
+         run,
+         locale,
+         said
+       ) do
+    below = Map.get(under, call.source_ref, [])
+    attempts = Enum.count(below, &(&1.kind == :attempt))
+    effect? = Enum.any?(below, &(&1.kind == :effect and &1.status == :succeeded))
+    label = target(call.definition_ref, locale)
+    say(rest, under, run, locale, [row(call, Words.call(label, attempts, effect?)) | said])
+  end
+
+  defp say([%{source: :run, source_ref: "run:" <> id} = entry | rest], under, run, locale, said) do
+    why =
+      if id == run.id and entry.status in [:failed, :cancelled], do: Words.ended(run.error_code)
+
+    # GAP: an agent has a key and no label (lukegalea/ash_agent#79), so the key is shown.
+    agent = if id == run.id, do: run.agent_key, else: gettext("another agent")
+    say(rest, under, run, locale, [row(entry, Words.run(agent, why)) | said])
+  end
+
+  defp say([%{source_ref: "source:" <> _} = entry | rest], under, run, locale, said),
+    do: say(rest, under, run, locale, [row(entry, Words.unread()) | said])
+
+  defp say([entry | rest], under, run, locale, said),
+    do: say(rest, under, run, locale, [row(entry, Words.other(entry.kind)) | said])
+
+  defp row(entry, what), do: %{at: entry.at, what: what, status: entry.status}
+
+  defp turn(turn, status, locale) do
+    calls =
+      turn
+      |> asked()
+      |> Enum.map(&(call_by_tool(&1, locale) || gettext("a call this application does not know")))
+
+    %{at: turn.at, what: Words.turn(calls), status: status}
+  end
+
+  # The step source (`AshEnterprise.ExecutionSources.Step`) writes a turn as "step <n>: model
+  # turn calling <tool>, <tool>" and a result as "step <n>: tool result": structure, no content.
+  defp asked(%{summary: summary}) when is_binary(summary) do
+    case String.split(summary, " calling ", parts: 2) do
+      [_turn, tools] -> String.split(tools, ", ")
+      [_no_calls] -> []
+    end
+  end
+
+  defp asked(_unrecorded), do: []
+
+  defp result?(%{summary: summary}) when is_binary(summary),
+    do: String.ends_with?(summary, ": tool result")
+
+  defp result?(_unrecorded), do: false
+
+  defp target(ref, locale) do
+    case ActionName.of_target(ref) do
+      {resource, action} -> ActionName.say(resource, action, locale)
+      nil -> gettext("a call this application does not know")
+    end
   end
 
   # A trace gives each source a page. A list that stops there says so.
-  defp more(sources, entries, mission) do
+  defp more(sources, entries) do
     if Enum.any?(sources, &(&1.status == :more)) do
       [
-        %MissionEvent{
-          mission_id: mission.id,
+        %{
           at: entries |> List.last() |> Map.fetch!(:at),
           what: gettext("More happened than is listed here."),
           status: :uncertain

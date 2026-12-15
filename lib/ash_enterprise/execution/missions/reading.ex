@@ -83,7 +83,8 @@ defmodule AshEnterprise.Execution.Missions.Reading do
           state: atom(),
           met?: boolean() | nil,
           why: atom() | nil,
-          recorded: [String.t()]
+          recorded: [String.t()],
+          observe: [map()]
         }
 
   @doc "Every state a criterion can be in."
@@ -117,10 +118,16 @@ defmodule AshEnterprise.Execution.Missions.Reading do
         state: state,
         met?: met?(state),
         why: why,
-        recorded: recorded
+        recorded: recorded,
+        observe: observations(criterion)
       }
     end
   end
+
+  defp observations(%{"observe" => observe}) when is_list(observe),
+    do: Enum.filter(observe, &is_map/1)
+
+  defp observations(_none), do: []
 
   defp met?(:met), do: true
   defp met?(:not_met), do: false
