@@ -129,6 +129,14 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-weight-base: 500;
   --font-weight-heading: 700;
+
+  /* The page header (CoreComponents.page_header/1): its icon tile's corner and shadow, and
+   * its title's face and weight. These are the theme's own values; a skin may set others,
+   * and the header is all they change. The face is the one font-display draws. */
+  --page-icon-radius: var(--radius-base);
+  --page-icon-shadow: var(--shadow-press);
+  --page-title-font: "Archivo Black", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --page-title-weight: var(--font-weight-base);
 }
 
 @theme inline {

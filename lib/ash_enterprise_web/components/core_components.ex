@@ -301,6 +301,11 @@ defmodule AshEnterpriseWeb.CoreComponents do
 
   `AshEnterpriseWeb.Layouts.app/1` draws it for every registry surface, so a
   page only supplies the toolbar.
+
+  The icon tile's corner and shadow and the title's face and weight are the tokens
+  `--page-icon-radius`, `--page-icon-shadow`, `--page-title-font` and
+  `--page-title-weight` (`assets/css/neobrutalism.css`), so a skin can change the header
+  without changing anything else that is rounded, shadowed or set in the display face.
   """
   attr :id, :string, default: nil
   attr :title, :string, required: true
@@ -316,13 +321,15 @@ defmodule AshEnterpriseWeb.CoreComponents do
       <div class="flex items-start gap-3">
         <span
           :if={@icon}
-          class="mt-1 grid size-10 shrink-0 place-items-center rounded-base border-2 border-border bg-yellow text-on-vivid shadow-press"
+          class="mt-1 grid size-10 shrink-0 place-items-center rounded-(--page-icon-radius) border-2 border-border bg-yellow text-on-vivid shadow-(--page-icon-shadow)"
           aria-hidden="true"
         >
           <.icon name={@icon} class="size-5" />
         </span>
         <div class="space-y-1">
-          <h1 class="font-display text-3xl leading-tight tracking-tight">{@title}</h1>
+          <h1 class="font-(family-name:--page-title-font) font-(--page-title-weight) text-3xl leading-tight tracking-tight">
+            {@title}
+          </h1>
           <p :if={@blurb} class="max-w-3xl text-sm text-foreground/70">{@blurb}</p>
         </div>
       </div>
