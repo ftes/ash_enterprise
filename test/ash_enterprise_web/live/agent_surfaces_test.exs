@@ -396,8 +396,12 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
         %{}
       )
 
-      assert_push_event(view, "a2ui:messages", %{messages: [refresh]}, 2_000)
-      assert Map.has_key?(refresh, "updateDataModel")
+      # The rows are written path by path; nothing the person holds is written.
+      assert_push_event(view, "a2ui:messages", %{messages: [_ | _] = refresh}, 2_000)
+      paths = for %{"updateDataModel" => %{"path" => path}} <- refresh, do: path
+      assert length(paths) == length(refresh)
+      refute "/" in paths
+      refute Enum.any?(paths, &String.starts_with?(&1, ["/form", "/ui", "/prompt"]))
 
       assert render(view) =~ "Another application changed these rows"
     end

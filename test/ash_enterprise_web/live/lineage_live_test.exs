@@ -74,7 +74,7 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
     sync(admin.tenant, :fail)
 
     refresh = pushed(view)
-    assert refresh =~ "/diagram/graph" or refresh =~ ~s("diagram")
+    assert refresh =~ ~s("/diagram) or refresh =~ ~s("diagram")
     assert refresh =~ ~s("status":"failed")
     assert refresh =~ ~s("tone":"danger")
   end

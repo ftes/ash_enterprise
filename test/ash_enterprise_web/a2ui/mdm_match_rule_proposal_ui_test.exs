@@ -145,7 +145,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
 
     detail = detail(admin, proposal)
     assert detail["flagged"] == false
-    assert detail["held_out_evidence"] == "sufficient"
+    # The card says a choice as the table does.
+    assert detail["held_out_evidence"] == "Sufficient"
     assert detail["held_out_n"] == 11
     assert detail["replay_summary"] =~ "20 would change band: 9 toward admit, 11 toward omit"
     assert detail["replay_summary"] =~ "Measured on 11 held-out verdicts (minimum 10)"

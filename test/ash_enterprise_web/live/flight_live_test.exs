@@ -194,6 +194,7 @@ defmodule AshEnterpriseWeb.FlightLiveTest do
 
   defp find_diagram(%{"diagram" => %{"flight" => state}}), do: state
   defp find_diagram(%{"path" => "/diagram/flight", "value" => state}), do: state
+  defp find_diagram(%{"path" => "/diagram", "value" => %{"flight" => state}}), do: state
 
   defp find_diagram(map) when is_map(map),
     do: Enum.find_value(Map.values(map), &find_diagram/1)

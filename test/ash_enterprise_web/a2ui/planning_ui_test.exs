@@ -54,14 +54,14 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUITest do
     Task.set_estimate_mine!(ctx.task.id, 90, ctx.w.aopts)
 
     shown = detail(ctx.w.admin, ctx.candidate)
-    assert to_string(shown["preview_status"]) == "stale"
+    assert shown["preview_status"] == "Stale"
     assert is_nil(shown["preview_schedules"])
     assert is_nil(shown["preview_unschedules"])
   end
 
   test "a current candidate's detail shows the preview counts", ctx do
     shown = detail(ctx.w.admin, ctx.candidate)
-    assert to_string(shown["preview_status"]) == "ready"
+    assert shown["preview_status"] == "Ready"
     assert shown["preview_schedules"] == 2
     assert shown["preview_unschedules"] == 0
   end

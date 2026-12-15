@@ -51,23 +51,23 @@ msgstr ""
 msgid "Approve “%{task}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:418
+#: lib/ash_enterprise_web/live/agent_live.ex:423
 #, elixir-autogen, elixir-format
 msgid "Ask for this change"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:422
+#: lib/ash_enterprise_web/live/agent_live.ex:427
 #, elixir-autogen, elixir-format
 msgid "Assign the %{role} role to %{user}"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:448
+#: lib/ash_enterprise_web/live/agent_live.ex:453
 #: lib/ash_enterprise_web/live/assistant_live.ex:1310
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:164
+#: lib/ash_enterprise_web/live/agent_live.ex:169
 #, elixir-autogen, elixir-format
 msgid "Cancelled. Nothing was changed."
 msgstr ""
@@ -82,7 +82,7 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:334
+#: lib/ash_enterprise_web/live/agent_live.ex:339
 #, elixir-autogen, elixir-format
 msgid "Done: the %{role} role is assigned to %{user}."
 msgstr ""
@@ -142,7 +142,7 @@ msgstr ""
 msgid "Merge “%{incoming}” into “%{existing}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:405
+#: lib/ash_enterprise_web/live/agent_live.ex:410
 #, elixir-autogen, elixir-format
 msgid "Open the request"
 msgstr ""
@@ -157,12 +157,12 @@ msgstr ""
 msgid "Reject “%{task}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:325
+#: lib/ash_enterprise_web/live/agent_live.ex:330
 #, elixir-autogen, elixir-format
 msgid "Requested: assign the %{role} role to %{user}. Nothing changes until another administrator approves it."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:318
+#: lib/ash_enterprise_web/live/agent_live.ex:323
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr ""
@@ -177,17 +177,17 @@ msgstr ""
 msgid "Save a reply draft to “%{subject}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:319
+#: lib/ash_enterprise_web/live/agent_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Scope"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:450
+#: lib/ash_enterprise_web/live/agent_live.ex:455
 #, elixir-autogen, elixir-format
 msgid "Send request"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:441
+#: lib/ash_enterprise_web/live/agent_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "Sending it asks: another administrator approves it before the role is assigned (or, where your organization allows it, its only administrator). It then runs as you, and is recorded in the audit log."
 msgstr ""
@@ -207,17 +207,17 @@ msgstr ""
 msgid "That did not go through. Nothing was changed. Try again."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:154
+#: lib/ash_enterprise_web/live/agent_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "The request could not be sent. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:341
+#: lib/ash_enterprise_web/live/agent_live.ex:346
 #, elixir-autogen, elixir-format
 msgid "The request was not sent (%{reason}). Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:317
+#: lib/ash_enterprise_web/live/agent_live.ex:322
 #, elixir-autogen, elixir-format
 msgid "User"
 msgstr ""
@@ -227,7 +227,7 @@ msgstr ""
 msgid "Waiting for your confirmation: nothing has happened yet"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:147
+#: lib/ash_enterprise_web/live/agent_live.ex:152
 #, elixir-autogen, elixir-format
 msgid "You may not ask for that. Nothing was changed."
 msgstr ""
@@ -312,7 +312,7 @@ msgstr ""
 msgid "sync queued."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:319
+#: lib/ash_enterprise_web/live/agent_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "the user's own business unit"
 msgstr ""

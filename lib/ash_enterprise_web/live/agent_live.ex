@@ -111,6 +111,11 @@ defmodule AshEnterpriseWeb.AgentLive do
     end
   end
 
+  # What the person is typing, kept as they type it: the page re-renders when the surface
+  # under it refreshes, and the box would otherwise be drawn again empty.
+  def handle_event("draft", %{"request" => request}, socket),
+    do: {:noreply, assign(socket, :request, request)}
+
   def handle_event("approve", _params, %{assigns: %{role_request: nil}} = socket) do
     {:noreply, socket}
   end
@@ -358,7 +363,7 @@ defmodule AshEnterpriseWeb.AgentLive do
           </p>
         </header>
 
-        <form phx-submit="propose" class="flex w-full gap-3" id="agent-request">
+        <form phx-change="draft" phx-submit="propose" class="flex w-full gap-3" id="agent-request">
           <input
             type="text"
             name="request"

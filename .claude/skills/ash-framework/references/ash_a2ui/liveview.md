@@ -108,6 +108,15 @@ messages while `:pubsub` is configured, override `handle_info/2` —
 otherwise any message is treated as a data-change signal and coalesced into
 a debounced (150 ms) `AshA2ui.Info.build_data_model/2` refresh.
 
+A refresh leaves alone what a person holds: an open form and what is typed in
+it, its errors and choices, the dialog of a row action, a search not yet
+applied (`AshA2ui.Refresh`, ADR 0053). It sends one `updateDataModel` per
+path, never one at `/`. The record that is open is read again: when it is
+gone the form closes and says why, and when it changed the fields the person
+did not touch take the new values. A host that pushes refreshes from a
+transport of its own does the same with `AshA2ui.Refresh.messages/4`; a
+whole data model pushed at `/` starts the surface again, every form closed.
+
 ## Wire events (contract with the JS hook)
 
 - Server -> client: messages are pushed as the `"a2ui:messages"` event with
@@ -296,7 +305,7 @@ containers. For each surface under `:surfaces`:
   query and context state are kept apart from the main surface's (and never
   written to the URL). Anything else goes to the main UI as before;
 - a PubSub refresh rebuilds every surface's data model, each with its own
-  state, in one push.
+  state and what a person holds on it, in one push.
 
 Don't write a `handle_event("a2ui:message", ...)` of your own to route a
 second surface: list it under `:surfaces`. A host that overrides

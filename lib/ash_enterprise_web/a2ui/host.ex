@@ -21,9 +21,10 @@ defmodule AshEnterpriseWeb.A2ui.Host do
   ## What a presentation is
 
   A `%Presentation{}` names one surface and everything needed to keep it live:
-  which topics to listen on, and the last `/query` state the client was sent so
+  which topics to listen on, the last `/query` state the client was sent so
   a background refresh re-runs the viewer's current search and page rather than
-  resetting them.
+  resetting them, and what the person has in hand (`AshA2ui.Refresh`), so that a
+  refresh writes the rows and leaves an open form, dialog or panel as they left it.
 
   Surface *contexts* are not tracked. No surface in this application declares
   one, and carrying state for a feature nothing uses would be untested code that
@@ -47,7 +48,15 @@ defmodule AshEnterpriseWeb.A2ui.Host do
     @moduledoc "One hosted surface: what it is, what it listens to, and where the client got to."
 
     @enforce_keys [:kind, :surface, :title]
-    defstruct [:kind, :surface, :title, :subtitle, topics: [], query_state: nil]
+    defstruct [
+      :kind,
+      :surface,
+      :title,
+      :subtitle,
+      topics: [],
+      query_state: nil,
+      held: AshA2ui.Refresh.new()
+    ]
 
     @type t :: %__MODULE__{
             kind: :declared | :dynamic,
@@ -55,7 +64,8 @@ defmodule AshEnterpriseWeb.A2ui.Host do
             title: String.t(),
             subtitle: String.t() | nil,
             topics: [String.t()],
-            query_state: map() | nil
+            query_state: map() | nil,
+            held: AshA2ui.Refresh.t()
           }
   end
 
@@ -102,6 +112,7 @@ defmodule AshEnterpriseWeb.A2ui.Host do
     Enum.each(presentation.topics, &Phoenix.PubSub.subscribe(AshEnterprise.PubSub, &1))
 
     messages = build_surface(presentation, l10n(opts, socket))
+    presentation = %{presentation | held: AshA2ui.Refresh.track(AshA2ui.Refresh.new(), messages)}
 
     {push_messages(socket, messages), track_query(presentation, messages)}
   end
@@ -121,19 +132,24 @@ defmodule AshEnterpriseWeb.A2ui.Host do
   end
 
   @doc """
-  Rebuilds the data model and pushes it, carrying the client's current query
-  state.
+  Reads the rows again and pushes what changed, carrying the client's current
+  query state.
 
   This is a *data-only* refresh: the surface's components are already on the
-  client and do not change, so only the rows are sent.
+  client and do not change. It writes what the server owns, path by path, and
+  never what the person holds: an open form, a dialog, a selection, the search
+  they are typing (`AshA2ui.Refresh`).
   """
   @spec refresh(Phoenix.LiveView.Socket.t(), Presentation.t(), keyword()) ::
           {Phoenix.LiveView.Socket.t(), Presentation.t()}
   def refresh(socket, %Presentation{} = presentation, opts) do
-    data_model =
-      build_data_model(presentation, with_query_state(l10n(opts, socket), presentation))
+    opts = with_query_state(l10n(opts, socket), presentation)
+    model = build_data_model(presentation, opts)
 
-    {push_messages(socket, [data_model]), track_query(presentation, [data_model])}
+    {messages, held} =
+      AshA2ui.Refresh.messages(presentation.surface, [model], presentation.held, opts)
+
+    {push_messages(socket, messages), %{presentation | held: held}}
   end
 
   @doc """
@@ -166,13 +182,13 @@ defmodule AshEnterpriseWeb.A2ui.Host do
   def handle_action(socket, %Presentation{kind: :declared} = presentation, message, opts) do
     presentation.surface
     |> act(message, l10n(opts, socket))
-    |> apply_action_result(socket, presentation)
+    |> apply_action_result(socket, presentation, message)
   end
 
   def handle_action(socket, %Presentation{kind: :dynamic} = presentation, message, opts) do
     presentation.surface
     |> AshA2ui.Dynamic.handle_action(message, l10n(opts, socket))
-    |> apply_action_result(socket, presentation)
+    |> apply_action_result(socket, presentation, message)
   end
 
   @doc """
@@ -244,8 +260,13 @@ defmodule AshEnterpriseWeb.A2ui.Host do
   defp build_data_model(%Presentation{kind: :dynamic, surface: surface}, opts),
     do: AshA2ui.Dynamic.build_data_model(surface, opts)
 
-  defp apply_action_result({result, messages}, socket, presentation)
+  defp apply_action_result({result, messages}, socket, presentation, message)
        when result in [:ok, :error] do
+    presentation = %{
+      presentation
+      | held: AshA2ui.Refresh.track(presentation.held, messages, message)
+    }
+
     {push_messages(socket, messages), track_query(presentation, messages)}
   end
 

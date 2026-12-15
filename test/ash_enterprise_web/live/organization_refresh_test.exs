@@ -201,13 +201,17 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
     end
   end
 
-  # A refresh writes the whole data model, of each surface on the page.
+  # A refresh writes what the server owns, path by path, and never the whole data model.
   defp assert_refreshed(view) do
     assert_push_event(
       view,
       "a2ui:messages",
-      %{messages: [%{"updateDataModel" => %{"value" => %{"ui" => _whole_model}}} | _]},
+      %{messages: [%{"updateDataModel" => _} | _] = messages},
       5_000
     )
+
+    paths = for %{"updateDataModel" => %{"path" => path}} <- messages, do: path
+    assert length(paths) == length(messages)
+    refute "/" in paths
   end
 end

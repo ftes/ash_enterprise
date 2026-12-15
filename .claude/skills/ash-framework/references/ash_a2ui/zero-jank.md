@@ -46,7 +46,7 @@ these mechanisms, in this order of preference:
    disable + spin from click until the next `/ui/feedback` write settles the
    round trip — any path write, including one that leaves the feedback as
    it was (View and Cancel write the already-clear feedback), but not a
-   whole-model refresh (a PubSub push writing `"/"`). No styling round
+   PubSub refresh, which leaves `/ui` alone (ADR 0053). No styling round
    trip, no `phx-*-loading` — the components own their shadow DOM. The
    AshA2ui catalogs' prompt Modal settles the same way: a successful
    Confirm closes it, a failed one keeps it open over the field errors and

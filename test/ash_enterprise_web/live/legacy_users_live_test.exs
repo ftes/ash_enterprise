@@ -78,8 +78,8 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
     AshEnterpriseWeb.Endpoint.broadcast!(topic("created"), "legacy_write", %{})
 
     # The renderer debounces 150 ms, so the refresh is not synchronous.
-    assert_push_event(view, "a2ui:messages", %{messages: [refresh]}, 2_000)
-    assert Map.has_key?(refresh, "updateDataModel")
+    assert_push_event(view, "a2ui:messages", %{messages: [_ | _] = refresh}, 2_000)
+    assert Enum.all?(refresh, &Map.has_key?(&1, "updateDataModel"))
 
     assert render(view) =~ "The legacy application changed these rows"
   end
@@ -89,10 +89,10 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
     assert_push_event(view, "a2ui:messages", %{messages: _})
 
     AshEnterpriseWeb.Endpoint.broadcast!(topic("created"), "legacy_write", %{})
-    assert_push_event(view, "a2ui:messages", %{messages: [_]}, 2_000)
+    assert_push_event(view, "a2ui:messages", %{messages: [_ | _]}, 2_000)
 
     AshEnterpriseWeb.Endpoint.broadcast!(topic("updated"), "legacy_write", %{})
-    assert_push_event(view, "a2ui:messages", %{messages: [_]}, 2_000)
+    assert_push_event(view, "a2ui:messages", %{messages: [_ | _]}, 2_000)
 
     # The banner is keyed on the count, so the element is removed and re-added
     # on each refresh -- which is what makes `phx-mounted` fire a second time
