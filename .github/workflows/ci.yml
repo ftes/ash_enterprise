@@ -1210,10 +1210,11 @@ jobs:
 
       # The order of `mix setup`, then the tenants the specs sign in to: the
       # seeder's example tenant (admin@example.com), the baseline processes
-      # the flight view draws, and the clinic-demo tenant, where the receipts
-      # beside values are turned on (value_receipts.spec.ts), and the legacy estate,
-      # where the record page is (record_page.spec.ts): the other specs follow the links
-      # it replaces. The demo people get
+      # the flight view draws, the clinic-demo tenant, where the receipts
+      # beside values (value_receipts.spec.ts) and the missions (missions.spec.ts)
+      # are turned on, and the legacy estate, where the record page is
+      # (record_page.spec.ts): the other specs follow the links it replaces.
+      # The demo people get
       # a random password, written to E2E_DEMO_PASSWORD_FILE for the specs to
       # read (assets/e2e/support/demo.ts) and never printed.
       - name: Create and seed the database
@@ -1226,7 +1227,7 @@ jobs:
           mix ash_enterprise.seed
           mix ash_enterprise.bpmn.publish
           mix ash_enterprise.demo --password-file "$E2E_DEMO_PASSWORD_FILE"
-          for flag in ont_why ont_steward_why; do
+          for flag in ont_why ont_steward_why ont_missions; do
             mix ash_enterprise.flags --org clinic-demo --as demo-admin@example.com on "$flag"
           done
           for flag in ont_explore ont_record_page; do

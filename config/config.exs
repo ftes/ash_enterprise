@@ -723,7 +723,9 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
     "ont_record_page" =>
       "The record page at /app/r/<type>/<id>: one page for one record of any type a person may read. Off, the address opens the record on its own surface.",
     "ont_proposals" =>
-      "The proposals on /app/approvals: what waits for a person's decision across the places that hold proposals, as one list to read. Each is decided on its own page."
+      "The proposals on /app/approvals: what waits for a person's decision across the places that hold proposals, as one list to read. Each is decided on its own page.",
+    "ont_missions" =>
+      "The missions at /app/missions: the agent work a person may read, where each stands, what its criteria came to and what waits for a person. To read only."
   }
 
 # ADR 0026 as amended: a model outside the zone is a sub-processor, called only for a

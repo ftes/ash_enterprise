@@ -20,6 +20,7 @@ defmodule AshEnterprise.Surfaces.Surface do
   | `record_match` | Attribute values a record must have to be *this* surface's, when several surfaces show the same resource (Inbox and Slack over `Conversation`); `[]` matches any |
   | `door` | `:signed_in`, `:operator`, `:platform_operator` (the operator in person, not a grant), `:compliance`, `:lineage`, `:audit`, `:builder` (the builder capability, a grant), `:why` (the `ont_why` flag, which offers the page and never authorizes it), `:guide` (a guide's: its journey's audience) or `:model_map` (the builder capability *and* the `ont_model_map` flag), or a door an extension declares; checked by `AshEnterprise.Surfaces.Doors` on web and ACP |
   | `flag` | The feature flag (`AshEnterprise.Flags`) that must be on for the person, beside the door, or `nil`. An extension's flag that the catalogue does not declare does not compile |
+  | `when_closed` | What a closed door does on this surface: `:redirect` (the default) sends the person to the launcher and names who the page is for, `:no_route` answers 404, as if the page were not there |
   | `audience` | Who the surface is for, one or more of `:member` (anyone signed in, about their own day), `:reviewer` (decides or checks what others did), `:builder` (shapes processes, rules and mappings) and `:operator` (runs the platform). The launcher's views filter by it. Not a door: it never refuses anybody |
   | `searchable` | Attributes of `resource` that identify one record to a person, a business reference such as a licence number, or `:id` for a run id. `AshEnterprise.Surfaces.Search` looks a typed value up in them; `[]` keeps the surface out of search. Needs a `context`, since a hit opens in detail |
   | `layer` | The layer the launcher lists the surface in (`AshEnterprise.Surfaces.Layers`), when it is not the one its resource's domain is in. `nil` for nearly every surface |
@@ -91,7 +92,8 @@ defmodule AshEnterprise.Surfaces.Surface do
     query_in_url: false,
     worlds: false,
     icon: "hero-squares-2x2",
-    door: :signed_in
+    door: :signed_in,
+    when_closed: :redirect
   ]
 
   @type renderer :: :generated | :specialist | nil
@@ -139,6 +141,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           record_match: keyword(),
           door: door(),
           flag: String.t() | nil,
+          when_closed: :redirect | :no_route,
           layer: atom() | nil,
           audience: [audience(), ...],
           searchable: [atom()],

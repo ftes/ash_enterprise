@@ -47,6 +47,8 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
   through governed invocations, with requests already waiting and decided, and whose
   licence documents an agent reads into findings
   (`AshEnterprise.Credentialing.DemoData`, toured at `/app/showcase/credentialing`).
+  `AshEnterprise.Execution.Missions.DemoData` adds missions for the licence reader, one for
+  each place a mission can stand (`/app/missions`, behind `ont_missions`).
   `AshEnterprise.Forecast.DemoData` adds one forecast question, a synthetic history of
   registration checks that answers it, and the weekly runs and reviews the forecast runner
   makes of that history.

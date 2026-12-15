@@ -1107,7 +1107,8 @@
       "mission": "Identity resolution and the governed-invocation lease/job handoff every consequential act runs through.",
       "packages": [],
       "adrs": [
-        55
+        55,
+        89
       ],
       "terms": [
         {
@@ -1133,6 +1134,10 @@
         {
           "term": "comment",
           "definition": "What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs."
+        },
+        {
+          "term": "mission",
+          "definition": "Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met."
         }
       ],
       "edges": []

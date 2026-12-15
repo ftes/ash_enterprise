@@ -20,6 +20,10 @@ msgstr ""
 msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "A run cannot be judged on it."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -205,6 +209,12 @@ msgstr ""
 msgid "Agenda"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "Agent"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Agent start grant"
 msgstr ""
@@ -299,6 +309,7 @@ msgid "Approve — add a note for the record (optional)"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Approved"
 msgstr ""
 
@@ -336,6 +347,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 msgid "Area"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "As recorded"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -569,6 +584,10 @@ msgstr ""
 msgid "Breach count"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Breadcrumb"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Break glass session"
 msgstr ""
@@ -649,6 +668,7 @@ msgid "Cancel — say why, for the record"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Cancelled"
 msgstr ""
@@ -667,6 +687,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
@@ -824,6 +845,11 @@ msgstr ""
 msgid "Choose a mapping to see it here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Choose a mission from the list to see it here."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Choose a person to see them here."
@@ -858,6 +884,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "Choose a user to see them here."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "Choose all missions to see the others."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
@@ -1155,7 +1186,14 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "Criteria"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Criterion"
 msgstr ""
 
@@ -1682,6 +1720,7 @@ msgid "Fact"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Facts"
 msgstr ""
 
@@ -1690,6 +1729,7 @@ msgid "Fail"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Failed"
 msgstr ""
 
@@ -1705,6 +1745,7 @@ msgid "Failed"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgctxt "one_of:status"
 msgid "Failed"
 msgstr ""
@@ -1767,6 +1808,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 msgid "Flight view"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Follow the run"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -1941,6 +1987,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Holds"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "How it is checked"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -2284,6 +2334,10 @@ msgstr ""
 msgid "Lifecycle status"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Limits of a run"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Lineage"
@@ -2463,8 +2517,23 @@ msgstr ""
 msgid "Messages sent"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Met"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgid "Missing facts"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Mission"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "Missions"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1
@@ -2531,6 +2600,10 @@ msgstr ""
 msgid "Name kept on confirm"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Needs a person"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:preparation_status"
 msgid "Needs input"
@@ -2540,6 +2613,11 @@ msgstr ""
 #, fuzzy
 msgctxt "one_of:standing"
 msgid "Needs input"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Newest run started"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
@@ -2565,6 +2643,15 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "No deliveries"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "No mission waits for a person"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "No missions"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2629,9 +2716,19 @@ msgstr ""
 msgid "None of your roles lets you read records yet."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "None set"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not applicable"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Not approved"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -2643,8 +2740,14 @@ msgctxt "one_of:outcome"
 msgid "Not completed"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Not known"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Not met"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2661,6 +2764,12 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Note"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "Nothing"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -2752,6 +2861,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2934,6 +3044,10 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Park"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Part of this mission is hidden from you"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
@@ -3693,11 +3807,18 @@ msgid "Run finished"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Running"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgctxt "one_of:state"
+msgid "Running"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgctxt "one_of:status"
 msgid "Running"
 msgstr ""
 
@@ -4185,6 +4306,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
@@ -4269,9 +4391,20 @@ msgstr ""
 msgid "Subtree"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Succeeded"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #, fuzzy
 msgctxt "one_of:outcome"
+msgid "Succeeded"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgctxt "one_of:status"
 msgid "Succeeded"
 msgstr ""
 
@@ -4406,6 +4539,10 @@ msgstr ""
 msgid "The model"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "The newest run, oldest first, as far as you may read it."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "The pair"
 msgstr ""
@@ -4437,6 +4574,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #, fuzzy
 msgid "The solver was busy"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "This mission has no criteria"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -4526,6 +4667,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Unblock sync"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgctxt "one_of:status"
+msgid "Uncertain"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -4665,12 +4811,20 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "Waiting"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #, fuzzy
 msgctxt "one_of:standing"
+msgid "Waiting"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgctxt "one_of:status"
 msgid "Waiting"
 msgstr ""
 
@@ -4698,6 +4852,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Waiting since"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Waits for"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -4733,12 +4892,29 @@ msgstr ""
 msgid "What"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "What happened"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "What happened, and why you know: succeeded (it happened), failed (it did not), or retry (it did not happen, you checked, and it runs again)"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 msgid "What it claims"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "What it is for"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "What must hold for the mission to be done, as its newest run was judged."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "What the check recorded"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -4786,6 +4962,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:72
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Where it stands"
 msgstr ""
@@ -4806,6 +4983,7 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Why"
@@ -4887,6 +5065,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgctxt "one_of:decide"
 msgid "You"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "You may read no mission, or none has been defined."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -4986,6 +5168,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "match-rule proposal"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+#, fuzzy
+msgid "mission"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1

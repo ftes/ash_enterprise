@@ -2743,11 +2743,6 @@ msgstr "Manqué"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Mission
-msgid "Mission"
-msgstr "Mission"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Execution.Mission
 msgid "Mission key"
 msgstr "Clé de la mission"
 
@@ -4017,16 +4012,6 @@ msgid "Running"
 msgstr "En cours"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Agents.AgentRun
-#: AshEnterprise.Bpmn.Instance
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.Quality.SuiteRun
-#: AshEnterprise.SystemOne.InductionCheckpoint
-msgctxt "one_of:status"
-msgid "Running"
-msgstr "En cours"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.Judgment
@@ -4453,12 +4438,6 @@ msgstr "Type de sujet"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Intervention
 msgctxt "one_of:resolution"
-msgid "Succeeded"
-msgstr "Réussi"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Execution.Invocation
-msgctxt "one_of:status"
 msgid "Succeeded"
 msgstr "Réussi"
 
@@ -4942,13 +4921,6 @@ msgstr "Ouvert"
 #: AshEnterprise.Signatures.Signer
 msgid "Viewed at"
 msgstr "Consulté le"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Bpmn.Token
-#: AshEnterprise.Execution.Run
-msgctxt "one_of:status"
-msgid "Waiting"
-msgstr "En attente"
 
 # review: machine claude-opus-5-5 2026-12-14
 #

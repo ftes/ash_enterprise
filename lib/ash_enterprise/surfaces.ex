@@ -747,6 +747,28 @@ defmodule AshEnterprise.Surfaces do
     },
 
     # --- Processes ----------------------------------------------------------
+    # Behind the `ont_missions` flag: without it the address answers 404. One LiveView, for the
+    # list and for one mission (`/app/missions/:id`).
+    %Surface{
+      key: :missions,
+      audience: [:member, :reviewer],
+      label: dgettext_noop("default", "Missions"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Agent work with a goal a person approved: where each stands, what its criteria came to and what waits for a person."
+        ),
+      group: :processes,
+      order: 15,
+      icon: "hero-flag",
+      path: "/app/missions",
+      live: AshEnterpriseWeb.MissionsLive,
+      renderer: :specialist,
+      ui: A2ui.MissionsUI,
+      resource: AshEnterprise.Execution.MissionReading,
+      flag: "ont_missions",
+      when_closed: :no_route
+    },
     %Surface{
       key: :tasks,
       audience: [:member, :reviewer],

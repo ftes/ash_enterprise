@@ -21,6 +21,11 @@ msgstr "Une exécution d’agent en pause apparaîtrait ici."
 msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
 msgstr "Un plan apparaît ici une fois son exécution résolue et vérifiée. Les exécutions ci-dessous indiquent où chacune en est ; rechargez la page pour en suivre une."
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "A run cannot be judged on it."
+msgstr "Aucune exécution ne peut être jugée sur elle."
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -205,6 +210,12 @@ msgstr "Après"
 msgid "Agenda"
 msgstr "Ordre du jour"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Agent"
+msgstr "Agent"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Agent start grant"
 msgstr "Octroi de démarrage d’agent"
@@ -304,6 +315,7 @@ msgid "Approve — add a note for the record (optional)"
 msgstr "Approuver : ajoutez une note pour le dossier (facultatif)"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Approved"
 msgstr "Approuvé"
 
@@ -343,6 +355,11 @@ msgstr "Preuve archivée"
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 msgid "Area"
 msgstr "Domaine"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "As recorded"
+msgstr "Tel qu’enregistré"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Ash Enterprise"
@@ -580,6 +597,11 @@ msgstr "BPMN"
 msgid "Breach count"
 msgstr "Nombre de manquements"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Break glass session"
 msgstr "Session d'accès d'urgence"
@@ -662,6 +684,7 @@ msgid "Cancel — say why, for the record"
 msgstr "Annuler : indiquez pourquoi, pour le dossier"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Cancelled"
 msgstr "Annulé"
@@ -680,6 +703,7 @@ msgstr "Annulé"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
@@ -852,6 +876,11 @@ msgstr "Choisissez un jugement pour le voir ici."
 msgid "Choose a mapping to see it here."
 msgstr "Choisissez une correspondance pour la voir ici."
 
+# review: machine claude-opus-5-5 2026-12-15
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Choose a mission from the list to see it here."
+msgstr "Choisissez une mission dans la liste pour la voir ici."
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
@@ -895,6 +924,11 @@ msgstr "Choisissez un fil pour le voir ici."
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "Choose a user to see them here."
 msgstr "Choisissez un utilisateur pour le voir ici."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Choose all missions to see the others."
+msgstr "Choisissez toutes les missions pour voir les autres."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
@@ -1197,7 +1231,14 @@ msgstr "Détail du justificatif"
 msgid "Credentials"
 msgstr "Justificatifs"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Criteria"
+msgstr "Critères"
+
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Criterion"
 msgstr "Critère"
 
@@ -1731,6 +1772,7 @@ msgid "Fact"
 msgstr "Fait"
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Facts"
 msgstr "Faits"
 
@@ -1739,6 +1781,7 @@ msgid "Fail"
 msgstr "Signaler un échec"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Failed"
 msgstr "Échec"
 
@@ -1754,6 +1797,7 @@ msgid "Failed"
 msgstr "Échec"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgctxt "one_of:status"
 msgid "Failed"
 msgstr "Échec"
@@ -1819,6 +1863,11 @@ msgstr "Première applicable"
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 msgid "Flight view"
 msgstr "Vue de suivi"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Follow the run"
+msgstr "Suivre l’exécution"
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
@@ -1995,6 +2044,11 @@ msgstr "Historique"
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Holds"
 msgstr "Retenues"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "How it is checked"
+msgstr "Comment il est vérifié"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Human task"
@@ -2341,6 +2395,11 @@ msgstr "Cycle de vie"
 msgid "Lifecycle status"
 msgstr "Statut du cycle de vie"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Limits of a run"
+msgstr "Limites d’une exécution"
+
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Lineage"
@@ -2522,9 +2581,25 @@ msgstr "Messages scellés"
 msgid "Messages sent"
 msgstr "Messages envoyés"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Met"
+msgstr "Rempli"
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgid "Missing facts"
 msgstr "Faits manquants"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Mission"
+msgstr "Mission"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Missions"
+msgstr "Missions"
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -2590,6 +2665,11 @@ msgstr "Nom (en transit)"
 msgid "Name kept on confirm"
 msgstr "Nom conservé à la confirmation"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Needs a person"
+msgstr "Demande une personne"
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:preparation_status"
 msgid "Needs input"
@@ -2600,6 +2680,12 @@ msgstr "Nécessite une saisie"
 msgctxt "one_of:standing"
 msgid "Needs input"
 msgstr "Donnée manquante"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Newest run started"
+msgstr "Dernière exécution lancée"
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Next attempt"
@@ -2626,6 +2712,16 @@ msgstr "Aucun plan candidat"
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "No deliveries"
 msgstr "Aucune livraison"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "No mission waits for a person"
+msgstr "Aucune mission n’attend une personne"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "No missions"
+msgstr "Aucune mission"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2697,10 +2793,20 @@ msgstr "Aucune"
 msgid "None of your roles lets you read records yet."
 msgstr "Aucun de vos rôles ne vous permet encore de lire des enregistrements."
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "None set"
+msgstr "Aucune fixée"
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not applicable"
 msgstr "Sans objet"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Not approved"
+msgstr "Non approuvée"
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "Not banded"
@@ -2712,9 +2818,15 @@ msgid "Not completed"
 msgstr "Non terminé"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Not known"
 msgstr "Inconnu"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Not met"
+msgstr "Non rempli"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -2731,6 +2843,12 @@ msgstr "Non résolu"
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Note"
 msgstr "Note"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Nothing"
+msgstr "Rien"
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Nothing awaits a verdict"
@@ -2824,6 +2942,7 @@ msgstr "Une seule applicable"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -3011,6 +3130,11 @@ msgstr "Parent"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Park"
 msgstr "Mettre en pause"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Part of this mission is hidden from you"
+msgstr "Une partie de cette mission vous est masquée"
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Paused"
@@ -3780,11 +3904,18 @@ msgid "Run finished"
 msgstr "Exécution terminée"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Running"
 msgstr "En cours d’exécution"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgctxt "one_of:state"
+msgid "Running"
+msgstr "En cours d’exécution"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgctxt "one_of:status"
 msgid "Running"
 msgstr "En cours d’exécution"
 
@@ -4284,6 +4415,7 @@ msgstr "État"
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
@@ -4370,9 +4502,20 @@ msgstr "Abonnement"
 msgid "Subtree"
 msgstr "Sous-arbre"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Succeeded"
+msgstr "Réussi"
+
 # review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgctxt "one_of:outcome"
+msgid "Succeeded"
+msgstr "Réussi"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgctxt "one_of:status"
 msgid "Succeeded"
 msgstr "Réussi"
 
@@ -4510,6 +4653,11 @@ msgstr "Les documents"
 msgid "The model"
 msgstr "Le modèle"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "The newest run, oldest first, as far as you may read it."
+msgstr "La dernière exécution, du plus ancien au plus récent, dans la mesure où vous pouvez la lire."
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "The pair"
 msgstr "La paire"
@@ -4545,6 +4693,11 @@ msgstr "Le serveur s’est arrêté"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "The solver was busy"
 msgstr "Le solveur était occupé"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "This mission has no criteria"
+msgstr "Cette mission n’a aucun critère"
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "This step's outcomes"
@@ -4635,6 +4788,12 @@ msgstr "Délier"
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Unblock sync"
 msgstr "Débloquer la synchronisation"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgctxt "one_of:status"
+msgid "Uncertain"
+msgstr "Incertain"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:check_status"
@@ -4775,12 +4934,20 @@ msgstr "Ouvert"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "Waiting"
 msgstr "En attente"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:standing"
+msgid "Waiting"
+msgstr "En attente"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgctxt "one_of:status"
 msgid "Waiting"
 msgstr "En attente"
 
@@ -4811,6 +4978,12 @@ msgstr "En attente de vous"
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Waiting since"
 msgstr "En attente depuis"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "Waits for"
+msgstr "Attend"
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
@@ -4847,6 +5020,11 @@ msgstr "Semaine"
 msgid "What"
 msgstr "Quoi"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "What happened"
+msgstr "Ce qui s’est passé"
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "What happened, and why you know: succeeded (it happened), failed (it did not), or retry (it did not happen, you checked, and it runs again)"
 msgstr "Ce qui s’est passé et comment vous le savez : réussi (c’est arrivé), échoué (ce n’est pas arrivé), ou réessayer (ce n’est pas arrivé, vous avez vérifié, et cela s’exécute à nouveau)"
@@ -4854,6 +5032,21 @@ msgstr "Ce qui s’est passé et comment vous le savez : réussi (c’est arriv�
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 msgid "What it claims"
 msgstr "Ce qu’il affirme"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "What it is for"
+msgstr "Son but"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "What must hold for the mission to be done, as its newest run was judged."
+msgstr "Ce qui doit être vrai pour que la mission soit faite, tel que sa dernière exécution a été jugée."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "What the check recorded"
+msgstr "Ce que la vérification a enregistré"
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "What the model judged"
@@ -4902,6 +5095,7 @@ msgstr "D’où vient une valeur"
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:72
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Where it stands"
 msgstr "Où en est-on"
@@ -4924,6 +5118,7 @@ msgstr "Qui peut décider"
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Why"
@@ -5008,6 +5203,11 @@ msgstr "Oui"
 msgctxt "one_of:decide"
 msgid "You"
 msgstr "Vous"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "You may read no mission, or none has been defined."
+msgstr "Vous ne pouvez lire aucune mission, ou aucune n’a été définie."
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Your verdict, recorded as a calibration label"
@@ -5107,6 +5307,11 @@ msgstr "candidat de correspondance"
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "match-rule proposal"
 msgstr "proposition de règles d’appariement"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
+msgid "mission"
+msgstr "mission"
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "n"

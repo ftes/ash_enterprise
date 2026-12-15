@@ -48,6 +48,7 @@ defmodule AshEnterprise.Security.TenantReadsTest do
        AshA2ui.Receipt.Address,
        AshEnterprise.Attention.Item,
        AshEnterprise.Documents.PaperQuestion,
+       AshEnterprise.Execution.MissionReading,
        AshEnterprise.Explore.Type,
        AshEnterprise.Lineage.Window,
        AshEnterprise.SystemOne.FactLineage

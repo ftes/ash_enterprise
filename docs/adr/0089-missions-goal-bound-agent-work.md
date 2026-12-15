@@ -292,6 +292,22 @@ passes.
 - Not yet: the suite tables naming missions beyond the run's `mission_id`, certification over agent-run evidence, the
   touched-journeys computation from a code change (step 4), in-loop judging (step 3), and the proof steps (step 4).
 
+## Built (2026-12-14): a page to read missions
+
+`/app/missions` and `/app/missions/:id` (`AshEnterpriseWeb.MissionsLive`, flag `ont_missions`, off by default) show the
+missions a person may read: where each stands, what it waits for, each criterion with its verdict, and what its newest
+run did. They are generated pages over three computed resources (`AshEnterprise.Execution.MissionReading`,
+`MissionCriterion` and `MissionEvent`); nothing is stored.
+
+- A mission has no verdict of its own: it is read from its newest run that is neither a shadow nor a child, for the
+  criteria as they are now (`AshEnterprise.Execution.Missions.Reading`). A verdict that is missing, cannot be read,
+  was not measured or failed to compute is unknown, and the count of a mission says how many are.
+- A verdict counts for a reader only where they may read all it rests on. Where a step, a call or a child run is hidden
+  from them, its criteria are unknown to them, and the page says that part is hidden.
+- A person who accepts a result ends the mission. It makes no criterion met.
+- The page reads and does nothing. A person still decides a run as a whole (`decide`): there is no review or waiver of
+  one criterion, and no rule yet on who may give one.
+
 ## Reversal
 
 Nothing is built. Before step 2 lands, drop this record's status to `rejected` and amend ADR 0056 and ADR 0058 back.

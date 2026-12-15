@@ -469,6 +469,20 @@
     {
       "action": "index",
       "kind": "live",
+      "module": "AshEnterpriseWeb.MissionsLive",
+      "path": "/app/missions",
+      "verb": "GET"
+    },
+    {
+      "action": "show",
+      "kind": "live",
+      "module": "AshEnterpriseWeb.MissionsLive",
+      "path": "/app/missions/:id",
+      "verb": "GET"
+    },
+    {
+      "action": "index",
+      "kind": "live",
       "module": "AshEnterpriseWeb.ModelProfilesLive",
       "path": "/app/models",
       "verb": "GET"

@@ -373,6 +373,11 @@ defmodule AshEnterpriseWeb.Router do
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/explorer", ExplorerLive
+
+      # Missions (ADR 0089) and one of them, whose run the explorer follows. Behind the
+      # `ont_missions` flag: without it both answer 404.
+      live "/app/missions", MissionsLive, :index
+      live "/app/missions/:id", MissionsLive, :show
     end
 
     # Time travel (PROD-47): who a person resolved to, and what was true about

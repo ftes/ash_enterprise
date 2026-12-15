@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>12 resources"]
+    ctx_execution["Execution<br/>15 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
@@ -1129,7 +1129,7 @@ What a tenant's recipes react to when the thing that happened is not an audited 
 
 <!-- domain-map:context:execution:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Execution` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted)
+Plane: **Orchestration** · Domain: `AshEnterprise.Execution` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 89](adr/0089-missions-goal-bound-agent-work.md) (accepted)
 
 Identity resolution and the governed-invocation lease/job handoff every consequential act runs through.
 
@@ -1143,8 +1143,9 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **intervention** | A person's act on one invocation from the recovery surface, with who did it and why; an act that is refused leaves no row. |
 | **paused run** | An agent run a person is holding: it claims no step until a person resumes it, and its deadline goes on. |
 | **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
+| **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
 
-**Resources** — 12 introspected
+**Resources** — 15 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1155,6 +1156,9 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.Intervention` | — | 0 | 0 |
 | `AshEnterprise.Execution.Invocation` | — | 0 | 4 |
 | `AshEnterprise.Execution.Mission` | — | 0 | 0 |
+| `AshEnterprise.Execution.MissionCriterion` | — | 0 | 0 |
+| `AshEnterprise.Execution.MissionEvent` | — | 0 | 0 |
+| `AshEnterprise.Execution.MissionReading` | — | 0 | 0 |
 | `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 0 |
 | `AshEnterprise.Execution.Run` | — | 0 | 3 |
 | `AshEnterprise.Execution.RunFinished` | — | 0 | 0 |

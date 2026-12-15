@@ -116,6 +116,11 @@ defmodule AshEnterprise.Execution do
       define :list_missions, action: :read
     end
 
+    # What the mission pages read: computed for the reader, never stored.
+    resource AshEnterprise.Execution.MissionReading
+    resource AshEnterprise.Execution.MissionCriterion
+    resource AshEnterprise.Execution.MissionEvent
+
     resource AshEnterprise.Execution.Run do
       define :start_agent_run, action: :start, args: [:agent, :input]
       define :decide_agent_run, action: :decide, args: [:decision]

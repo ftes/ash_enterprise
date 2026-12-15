@@ -146,11 +146,13 @@ defmodule AshEnterprise.Surfaces.Doors do
   What happens when `door` is closed: most doors redirect to the launcher with
   a flash naming who the surface is for. `:model_map` has no route for someone
   it is not for — it answers `:no_route`, and the transport answers 404 rather
-  than offering a page that is not theirs. An extension's door redirects unless its
+  than offering a page that is not theirs. So does a surface that says
+  `when_closed: :no_route`, whatever its door. An extension's door redirects unless its
   `c:AshEnterprise.Surfaces.Extension.closed/1` answers `:no_route`.
   """
   @spec closed(Surface.door(), Surface.t()) :: closed()
   def closed(:model_map, _surface), do: :no_route
+  def closed(_door, %Surface{when_closed: :no_route}), do: :no_route
 
   def closed(door, _surface) do
     if answer(door, :closed, :redirect) == :no_route,
