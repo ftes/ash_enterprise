@@ -11,42 +11,42 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1604
+#: lib/ash_enterprise_web/live/assistant_live.ex:1610
 #, elixir-autogen, elixir-format
 msgid "%{summary}: proposed (before 4 November 2026)."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1510
+#: lib/ash_enterprise_web/live/assistant_live.ex:1516
 #, elixir-autogen, elixir-format
 msgid "A change the assistant asked for"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1607
+#: lib/ash_enterprise_web/live/assistant_live.ex:1613
 #, elixir-autogen, elixir-format
 msgid "A change was proposed here (before 4 November 2026)."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1516
+#: lib/ash_enterprise_web/live/assistant_live.ex:1522
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1445
+#: lib/ash_enterprise_web/live/assistant_live.ex:1451
 #, elixir-autogen, elixir-format
 msgid "Add an action item"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1442
+#: lib/ash_enterprise_web/live/assistant_live.ex:1448
 #, elixir-autogen, elixir-format
 msgid "Add the action item “%{title}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1469
+#: lib/ash_enterprise_web/live/assistant_live.ex:1475
 #, elixir-autogen, elixir-format
 msgid "Approve a task waiting on you"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1466
+#: lib/ash_enterprise_web/live/assistant_live.ex:1472
 #, elixir-autogen, elixir-format
 msgid "Approve “%{task}”"
 msgstr ""
@@ -62,7 +62,7 @@ msgid "Assign the %{role} role to %{user}"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/agent_live.ex:453
-#: lib/ash_enterprise_web/live/assistant_live.ex:1310
+#: lib/ash_enterprise_web/live/assistant_live.ex:1316
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
@@ -72,12 +72,12 @@ msgstr ""
 msgid "Cancelled. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1517
+#: lib/ash_enterprise_web/live/assistant_live.ex:1523
 #, elixir-autogen, elixir-format
 msgid "Comment"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1321
+#: lib/ash_enterprise_web/live/assistant_live.ex:1327
 #, elixir-autogen, elixir-format
 msgid "Confirm"
 msgstr ""
@@ -87,57 +87,57 @@ msgstr ""
 msgid "Done: the %{role} role is assigned to %{user}."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1515
+#: lib/ash_enterprise_web/live/assistant_live.ex:1521
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1514
+#: lib/ash_enterprise_web/live/assistant_live.ex:1520
 #, elixir-autogen, elixir-format
 msgid "Due"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1286
+#: lib/ash_enterprise_web/live/assistant_live.ex:1292
 #, elixir-autogen, elixir-format
 msgid "If you confirm, it runs once, as you, under your permissions, and is recorded in the audit log."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1497
+#: lib/ash_enterprise_web/live/assistant_live.ex:1503
 #, elixir-autogen, elixir-format
 msgid "Keep a possible duplicate separate"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1491
+#: lib/ash_enterprise_web/live/assistant_live.ex:1497
 #, elixir-autogen, elixir-format
 msgid "Keep “%{incoming}” separate from “%{existing}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1508
+#: lib/ash_enterprise_web/live/assistant_live.ex:1514
 #, elixir-autogen, elixir-format
 msgid "Mark a possible duplicate as unsure"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1451
+#: lib/ash_enterprise_web/live/assistant_live.ex:1457
 #, elixir-autogen, elixir-format
 msgid "Mark one of your action items done"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1502
+#: lib/ash_enterprise_web/live/assistant_live.ex:1508
 #, elixir-autogen, elixir-format
 msgid "Mark “%{incoming}” and “%{existing}” as unsure"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1448
+#: lib/ash_enterprise_web/live/assistant_live.ex:1454
 #, elixir-autogen, elixir-format
 msgid "Mark “%{title}” done"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1486
+#: lib/ash_enterprise_web/live/assistant_live.ex:1492
 #, elixir-autogen, elixir-format
 msgid "Merge a possible duplicate"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1480
+#: lib/ash_enterprise_web/live/assistant_live.ex:1486
 #, elixir-autogen, elixir-format
 msgid "Merge “%{incoming}” into “%{existing}”"
 msgstr ""
@@ -147,12 +147,12 @@ msgstr ""
 msgid "Open the request"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1475
+#: lib/ash_enterprise_web/live/assistant_live.ex:1481
 #, elixir-autogen, elixir-format
 msgid "Reject a task waiting on you"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1472
+#: lib/ash_enterprise_web/live/assistant_live.ex:1478
 #, elixir-autogen, elixir-format
 msgid "Reject “%{task}”"
 msgstr ""
@@ -167,12 +167,12 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1457
+#: lib/ash_enterprise_web/live/assistant_live.ex:1463
 #, elixir-autogen, elixir-format
 msgid "Save a reply draft"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1454
+#: lib/ash_enterprise_web/live/assistant_live.ex:1460
 #, elixir-autogen, elixir-format
 msgid "Save a reply draft to “%{subject}”"
 msgstr ""
@@ -192,17 +192,17 @@ msgstr ""
 msgid "Sending it asks: another administrator approves it before the role is assigned (or, where your organization allows it, its only administrator). It then runs as you, and is recorded in the audit log."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1463
+#: lib/ash_enterprise_web/live/assistant_live.ex:1469
 #, elixir-autogen, elixir-format
 msgid "Sync one of your linked accounts now"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1460
+#: lib/ash_enterprise_web/live/assistant_live.ex:1466
 #, elixir-autogen, elixir-format
 msgid "Sync your %{account} account now"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1298
+#: lib/ash_enterprise_web/live/assistant_live.ex:1304
 #, elixir-autogen, elixir-format
 msgid "That did not go through. Nothing was changed. Try again."
 msgstr ""
@@ -222,7 +222,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1273
+#: lib/ash_enterprise_web/live/assistant_live.ex:1279
 #, elixir-autogen, elixir-format
 msgid "Waiting for your confirmation: nothing has happened yet"
 msgstr ""
@@ -232,82 +232,82 @@ msgstr ""
 msgid "You may not ask for that. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1585
+#: lib/ash_enterprise_web/live/assistant_live.ex:1591
 #, elixir-autogen, elixir-format
 msgid "added to your action items."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1592
+#: lib/ash_enterprise_web/live/assistant_live.ex:1598
 #, elixir-autogen, elixir-format
 msgid "approved."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1360
+#: lib/ash_enterprise_web/live/assistant_live.ex:1366
 #, elixir-autogen, elixir-format
 msgid "asked"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1535
+#: lib/ash_enterprise_web/live/assistant_live.ex:1541
 #, elixir-autogen, elixir-format
 msgid "cancelled. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1600
+#: lib/ash_enterprise_web/live/assistant_live.ex:1606
 #, elixir-autogen, elixir-format
 msgid "done."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1589
+#: lib/ash_enterprise_web/live/assistant_live.ex:1595
 #, elixir-autogen, elixir-format
 msgid "draft saved. It was not sent."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1558
+#: lib/ash_enterprise_web/live/assistant_live.ex:1564
 #, elixir-autogen, elixir-format
 msgid "it could not be asked (%{reason}). Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1566
+#: lib/ash_enterprise_web/live/assistant_live.ex:1572
 #, elixir-autogen, elixir-format
 msgid "it did not go through (%{reason}). Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1574
+#: lib/ash_enterprise_web/live/assistant_live.ex:1580
 #, elixir-autogen, elixir-format
 msgid "it no longer applies. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1595
+#: lib/ash_enterprise_web/live/assistant_live.ex:1601
 #, elixir-autogen, elixir-format
 msgid "kept separate."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1586
+#: lib/ash_enterprise_web/live/assistant_live.ex:1592
 #, elixir-autogen, elixir-format
 msgid "marked done."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1598
+#: lib/ash_enterprise_web/live/assistant_live.ex:1604
 #, elixir-autogen, elixir-format
 msgid "marked unsure; it stays in the queue."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1594
+#: lib/ash_enterprise_web/live/assistant_live.ex:1600
 #, elixir-autogen, elixir-format
 msgid "merged."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1358
+#: lib/ash_enterprise_web/live/assistant_live.ex:1364
 #, elixir-autogen, elixir-format
 msgid "ran"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1593
+#: lib/ash_enterprise_web/live/assistant_live.ex:1599
 #, elixir-autogen, elixir-format
 msgid "rejected."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1591
+#: lib/ash_enterprise_web/live/assistant_live.ex:1597
 #, elixir-autogen, elixir-format
 msgid "sync queued."
 msgstr ""
@@ -317,22 +317,22 @@ msgstr ""
 msgid "the user's own business unit"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1580
+#: lib/ash_enterprise_web/live/assistant_live.ex:1586
 #, elixir-autogen, elixir-format
 msgid "withdrawn. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1583
+#: lib/ash_enterprise_web/live/assistant_live.ex:1589
 #, elixir-autogen, elixir-format
 msgid "working on it…"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1543
+#: lib/ash_enterprise_web/live/assistant_live.ex:1549
 #, elixir-autogen, elixir-format, fuzzy
 msgid "it could not be asked: %{errors}. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/assistant_live.ex:1552
+#: lib/ash_enterprise_web/live/assistant_live.ex:1558
 #, elixir-autogen, elixir-format
 msgid "you can't do this. Nothing was changed."
 msgstr ""

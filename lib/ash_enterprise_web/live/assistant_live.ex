@@ -169,6 +169,11 @@ defmodule AshEnterpriseWeb.AssistantLive do
   def handle_event("suggest", %{"question" => question}, socket),
     do: {:noreply, ask(socket, question)}
 
+  # The next question, kept as it is typed: the page is drawn again each second while an
+  # answer runs, and the box would otherwise be drawn again empty.
+  def handle_event("draft", %{"ask" => %{"question" => question}}, socket),
+    do: {:noreply, assign(socket, :form, to_form(%{"question" => question}, as: :ask))}
+
   def handle_event("stop", _params, %{assigns: %{run: %{} = run}} = socket) do
     opts = actor_opts(socket)
     thread = socket.assigns.thread
@@ -1016,6 +1021,7 @@ defmodule AshEnterpriseWeb.AssistantLive do
           <.form
             for={@form}
             id="ask-form"
+            phx-change="draft"
             phx-submit="ask"
             class="sticky bottom-0 mt-auto flex items-end gap-2 border-t-2 border-border bg-background pt-3"
           >
