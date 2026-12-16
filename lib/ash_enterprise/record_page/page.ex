@@ -287,7 +287,7 @@ defmodule AshEnterprise.RecordPage.Page do
     |> as_reader(actor)
     |> Ash.Query.select([:id])
     |> Ash.Query.filter(id == ^record.id)
-    |> Ash.Query.aggregate(:related, :list, [name],
+    |> Ash.Query.aggregate(:related, :list, name,
       field: :id,
       query: [sort: newest(relationship.destination)]
     )

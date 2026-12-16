@@ -11,17 +11,17 @@
 msgid ""
 msgstr ""
 
-#: lib/ash_enterprise/provenance/labels.ex:75
+#: lib/ash_enterprise/provenance/labels.ex:88
 #, elixir-autogen, elixir-format
 msgid "a person"
 msgstr ""
 
-#: lib/ash_enterprise/provenance/labels.ex:38
+#: lib/ash_enterprise/provenance/labels.ex:51
 #, elixir-autogen, elixir-format
 msgid "an automation principal (%{name})"
 msgstr ""
 
-#: lib/ash_enterprise/provenance/labels.ex:35
+#: lib/ash_enterprise/provenance/labels.ex:48
 #, elixir-autogen, elixir-format
 msgid "the system (%{name})"
 msgstr ""

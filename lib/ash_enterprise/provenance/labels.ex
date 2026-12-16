@@ -20,12 +20,25 @@ defmodule AshEnterprise.Provenance.Labels do
 
   alias AshEnterprise.Accounts
 
+  @typedoc """
+  What a label is read with: the reader, and the people already read. An explainer's
+  context (`t:AshEnterprise.Provenance.Explainer.ctx/0`) is one; a record's history passes one
+  of its own.
+  """
+  @type reader :: %{
+          required(:actor) => term(),
+          required(:tenant) => term(),
+          required(:cache) => map(),
+          optional(:names?) => boolean(),
+          optional(atom()) => term()
+        }
+
   @doc """
   The label of the actor an audit event records: `{:ok, label}`, or
   `:not_recorded` when the event names nobody (no user id and no non-human
   actor in its metadata).
   """
-  @spec agent_label(Ash.Resource.record(), AshEnterprise.Provenance.Explainer.ctx()) ::
+  @spec agent_label(Ash.Resource.record(), reader()) ::
           {:ok, String.t()} | :not_recorded
   def agent_label(event, ctx) do
     metadata = event.metadata || %{}
@@ -50,7 +63,7 @@ defmodule AshEnterprise.Provenance.Labels do
   user record and the walk names people, "a person" when either is not so,
   `:not_recorded` for no id.
   """
-  @spec user_label(term(), AshEnterprise.Provenance.Explainer.ctx()) ::
+  @spec user_label(term(), reader()) ::
           {:ok, String.t()} | :not_recorded
   def user_label(nil, _ctx), do: :not_recorded
 

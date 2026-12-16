@@ -454,6 +454,31 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute text(elem(opened(ctx.audits, at("credentials", ctx.credential.id)), 1)) =~ email
     end
 
+    test "says who did it: a person, the system by its name, or that it is not recorded",
+         ctx do
+      system = AshEnterprise.Platform.SystemActor.process()
+
+      by_system =
+        Credentialing.correct_credential!(ctx.credential, %{issuer: "Board of East"},
+          actor: system,
+          tenant: ctx.admin.tenant
+        )
+
+      Credentialing.correct_credential!(by_system, %{issuer: "Board of West"},
+        authorize?: false,
+        tenant: ctx.admin.tenant
+      )
+
+      email = to_string(ctx.admin.user.email)
+
+      assert [nobody, system_did, person | _created] =
+               history(ctx.admin, at("credentials", ctx.credential.id))
+
+      assert nobody["by"] == "Not recorded"
+      assert system_did["by"] =~ "the system ("
+      assert person["by"] == email
+    end
+
     test "an entry says nothing of a record its reader may not read", ctx do
       blind =
         DailyFixtures.member!(ctx.admin, "Log only", [
