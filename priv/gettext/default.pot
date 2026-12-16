@@ -2571,12 +2571,12 @@ msgstr ""
 msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr ""
 
-#: lib/ash_enterprise/record_page/page.ex:442
+#: lib/ash_enterprise/record_page/page.ex:481
 #, elixir-autogen, elixir-format
 msgid "Open in %{page}"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/page.ex:259
+#: lib/ash_enterprise/record_page/page.ex:298
 #, elixir-autogen, elixir-format
 msgid "%{list}, the newest %{count}"
 msgstr ""

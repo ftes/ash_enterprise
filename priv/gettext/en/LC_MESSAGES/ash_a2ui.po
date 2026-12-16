@@ -161,7 +161,7 @@ msgstr ""
 msgid "%{first}; %{rest}"
 msgstr ""
 
-#: lib/ash_a2ui/experience.ex:669
+#: lib/ash_a2ui/experience.ex:697
 msgid "%{first}–%{last} of %{total}"
 msgstr ""
 
@@ -791,7 +791,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: lib/ash_a2ui/experience.ex:421
+#: lib/ash_a2ui/experience.ex:449
 msgid "No %{resource} records yet."
 msgstr ""
 
@@ -1268,7 +1268,7 @@ msgstr ""
 msgid "Show this moment"
 msgstr ""
 
-#: lib/ash_a2ui/experience.ex:672
+#: lib/ash_a2ui/experience.ex:700
 msgid "Showing %{first}–%{last}"
 msgstr ""
 

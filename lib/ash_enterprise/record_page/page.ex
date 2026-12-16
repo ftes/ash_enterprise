@@ -13,6 +13,13 @@ defmodule AshEnterprise.RecordPage.Page do
   A type is linked or listed only where the reader can open a page of it
   (`AshEnterprise.RecordPage.key_for/2`); otherwise nothing says it is there.
 
+  ## Where the record sits
+
+  The record's header carries a breadcrumb: the page that lists records of its kind, then the
+  record's name, which the header adds as its title. A record opened through a surface
+  (`/app/r/<surface>/<id>`) sits on that surface's page; any other sits on its type's Explore
+  page. The list's name is in the reader's language (the process's Gettext locale).
+
   ## The rows of a list
 
   A relationship that is a column of the other type is asked by that column. One through a
@@ -129,7 +136,39 @@ defmodule AshEnterprise.RecordPage.Page do
   @spec record!(RecordPage.opened(), term()) :: map()
   def record!(%{resource: resource} = opened, actor) do
     acts = Acts.for_reader(opened, actor)
-    opened |> spec(actor, acts) |> Explore.Page.resolve!(resource, "record", acts.from)
+
+    opened
+    |> spec(actor, acts)
+    |> Explore.Page.resolve!(resource, "record", acts.from, crumbs(opened, actor))
+  end
+
+  # The page that lists records of the record's kind ("Where the record sits"); the header
+  # ends the breadcrumb with its own title, the record's name. Without a list the reader can
+  # open, there is no breadcrumb.
+  defp crumbs(%{key: key, resource: resource}, actor) do
+    case list_crumb(key, resource, actor) do
+      nil -> nil
+      list -> [list]
+    end
+  end
+
+  defp list_crumb(key, resource, actor) do
+    case Surfaces.fetch(key) do
+      %{path: path, label: label} when is_binary(path) ->
+        %{label: Surfaces.translate(label), href: path, live: :navigate}
+
+      nil ->
+        case Explore.fetch(key, actor) do
+          {:ok, type} ->
+            %{label: Labels.type(resource, nil), href: Explore.Page.path(type), live: :navigate}
+
+          _not_explorable ->
+            nil
+        end
+
+      _no_page ->
+        nil
+    end
   end
 
   @doc """

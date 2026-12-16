@@ -182,10 +182,11 @@ defmodule AshEnterprise.Explore.Page do
 
   @doc """
   Resolves a composed `spec` over `resource`, the one type it may name. `actions_from`: the
-  declared pages that have the word on the actions it offers.
+  declared pages that have the word on the actions it offers. `crumbs`: the breadcrumb of the
+  spec's page header, as `AshA2ui.Dynamic.resolve/2` takes it.
   """
-  @spec resolve!(map(), Ash.Resource.t(), String.t(), [module()]) :: map()
-  def resolve!(spec, resource, surface_id, actions_from \\ []) do
+  @spec resolve!(map(), Ash.Resource.t(), String.t(), [module()], [map()] | nil) :: map()
+  def resolve!(spec, resource, surface_id, actions_from \\ [], crumbs \\ nil) do
     {:ok, surface} =
       Dynamic.resolve(
         spec,
@@ -195,7 +196,9 @@ defmodule AshEnterprise.Explore.Page do
           surface_id: surface_id,
           # Nobody wrote these words for this page: they are looked up as any label is.
           imported?: true
-        ] ++ if(actions_from == [], do: [], else: [actions_from: actions_from])
+        ] ++
+          if(actions_from == [], do: [], else: [actions_from: actions_from]) ++
+          if(crumbs, do: [crumbs: crumbs], else: [])
       )
 
     surface.dsl_state

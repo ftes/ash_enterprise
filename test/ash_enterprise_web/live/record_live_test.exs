@@ -837,6 +837,32 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert text(sent["record"]) =~ at(Clinic, ctx.clinic.id)
     end
 
+    test "sits under the page that lists records of its kind, in the reader's language", ctx do
+      credentials = AshEnterprise.Surfaces.fetch("credentials")
+      crumbs = fn sent -> root(sent["record"])["header"]["breadcrumb"] end
+
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+
+      # The header ends the breadcrumb with its title, the record's name.
+      assert [%{"label" => list, "href" => href, "live" => "navigate"}] = crumbs.(sent)
+      assert {list, href} == {credentials.label, credentials.path}
+
+      # A type with no surface of its own sits on its Explore page.
+      {_view, sent} = opened(ctx.admin, at(Clinic, ctx.clinic.id))
+
+      assert [%{"label" => "Clinic", "href" => "/app/explore?type=" <> _}] = crumbs.(sent)
+
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id), "fr")
+      assert [%{"label" => french}] = crumbs.(sent)
+
+      assert french ==
+               Gettext.with_locale(AshEnterpriseWeb.Gettext, "fr", fn ->
+                 AshEnterprise.Surfaces.translate(credentials.label)
+               end)
+
+      refute french == credentials.label
+    end
+
     test "a list with nothing in it takes no room", ctx do
       alone = Credentialing.register_clinic!("Empty Clinic", ctx.as)
       {_view, sent} = opened(ctx.admin, at(Clinic, alone.id))
