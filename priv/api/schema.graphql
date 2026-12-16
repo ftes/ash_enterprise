@@ -276,7 +276,7 @@ input PositionFilterInput {
 }
 
 input PositionSortInput {
-  order: SortOrder
+  order: SortOrder = ASC
   field: PositionSortField!
 }
 
@@ -679,7 +679,7 @@ input TeamFilterInput {
   "Tenant discriminator. CDM-native: every Dataverse table carries it."
   organizationId: TeamFilterOrganizationId
 
-  "Denormalized owning business unit, so Local\/Deep depth checks are a column comparison."
+  "Denormalized owning business unit, so Local/Deep depth checks are a column comparison."
   owningBusinessUnitId: TeamFilterOwningBusinessUnitId
 
   "The record's lifecycle status. Managed by AshStateMachine: only declared transitions may change it."
@@ -742,7 +742,7 @@ input TeamFilterInput {
 }
 
 input TeamSortInput {
-  order: SortOrder
+  order: SortOrder = ASC
   field: TeamSortField!
 }
 
@@ -752,7 +752,7 @@ type Team {
   "Tenant discriminator. CDM-native: every Dataverse table carries it."
   organizationId: ID!
 
-  "Denormalized owning business unit, so Local\/Deep depth checks are a column comparison."
+  "Denormalized owning business unit, so Local/Deep depth checks are a column comparison."
   owningBusinessUnitId: ID
 
   "The record's lifecycle status. Managed by AshStateMachine: only declared transitions may change it."
@@ -1184,7 +1184,7 @@ input BusinessUnitFilterInput {
   "Tenant discriminator. CDM-native: every Dataverse table carries it."
   organizationId: BusinessUnitFilterOrganizationId
 
-  "Denormalized owning business unit, so Local\/Deep depth checks are a column comparison."
+  "Denormalized owning business unit, so Local/Deep depth checks are a column comparison."
   owningBusinessUnitId: BusinessUnitFilterOwningBusinessUnitId
 
   "The record's lifecycle status. Managed by AshStateMachine: only declared transitions may change it."
@@ -1268,7 +1268,7 @@ input BusinessUnitFilterInput {
 }
 
 input BusinessUnitSortInput {
-  order: SortOrder
+  order: SortOrder = ASC
   field: BusinessUnitSortField!
 }
 
@@ -1278,7 +1278,7 @@ type BusinessUnit {
   "Tenant discriminator. CDM-native: every Dataverse table carries it."
   organizationId: ID!
 
-  "Denormalized owning business unit, so Local\/Deep depth checks are a column comparison."
+  "Denormalized owning business unit, so Local/Deep depth checks are a column comparison."
   owningBusinessUnitId: ID
 
   "The record's lifecycle status. Managed by AshStateMachine: only declared transitions may change it."
