@@ -53,7 +53,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
       golden_resource: "AshEnterprise.Canonical.Person",
       golden_id: golden.id,
       score: Decimal.new("0.72"),
-      explanation: %{"rules" => [%{"rule" => "email_exact", "score" => "1.0"}]}
+      explanation: %{
+        "email_exact" => %{"w" => "0.2", "c" => "0", "missing" => true},
+        "name_fuzzy" => %{"w" => "0.8", "c" => "0.9"}
+      }
     })
     |> Ash.create!(tenant: tenant, authorize?: false)
     |> Ash.Changeset.for_update(:update, %{band: :review}, tenant: tenant, authorize?: false)
@@ -128,7 +131,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
       assert detail["name_survivor"] == "golden"
       assert detail["staged_email"] == "ann.dup@example.test"
       assert detail["email_survivor"] == "staged"
-      assert detail["explanation_text"] == "email_exact: 1.0"
+      # Why, in sentences: what agreed, and what there was nothing to compare.
+      assert [_agreed, _nothing_to_compare] = String.split(detail["explanation_text"], "\n")
     end
 
     test "explains the matcher's own per-rule shape", %{admin: admin} do
@@ -156,7 +160,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
                |> Ash.Query.load(:explanation_text)
                |> Ash.read!(tenant: admin.tenant, authorize?: false)
 
-      assert text == "email_exact: 1 (weight 1.0)\nname_fuzzy: 0.67 (weight 0.5)"
+      # Sentences, with the rules' own names only where no rule set says more.
+      assert text =~ "email_exact"
+      assert text =~ "name_fuzzy"
+      refute text =~ "weight 1.0"
     end
 
     test "a decided candidate leaves the queue", %{admin: admin} do

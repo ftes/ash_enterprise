@@ -444,6 +444,8 @@ defmodule AshEnterprise.Platform.DemoData do
       )
       |> Ash.update!(tenant: tenant, authorize?: false)
 
+    rule_set = review_rule_set!(tenant)
+
     Enum.map(1..count, fn n ->
       name = "#{prefix} #{n}"
       email = "cand-#{n}-#{System.unique_integer([:positive])}@example.test"
@@ -491,7 +493,15 @@ defmodule AshEnterprise.Platform.DemoData do
         golden_resource: "AshEnterprise.Canonical.Person",
         golden_id: golden.id,
         score: Decimal.new("0.72"),
-        explanation: %{"rules" => [%{"rule" => "email_exact", "score" => "1.0"}]}
+        explanation: %{
+          "email_exact" => %{"w" => "0.2", "c" => "0", "missing" => true},
+          "name_fuzzy" => %{
+            "w" => "0.8",
+            "c" => "0.9",
+            "detail" => %{"similarity" => "0.9", "min" => "0.85"}
+          }
+        },
+        rule_set_hash: rule_set.content_hash
       })
       |> Ash.create!(tenant: tenant, authorize?: false)
       |> then(fn candidate ->
@@ -500,6 +510,36 @@ defmodule AshEnterprise.Platform.DemoData do
         |> Ash.update!(tenant: tenant, authorize?: false)
       end)
     end)
+  end
+
+  # The rules the demo pairs' explanation names, so the steward reads what
+  # agreed in words. A draft: it scores nothing and never replaces the
+  # tenant's active rules. Reused when it already exists.
+  @review_rules [
+    %{"name" => "email_exact", "kind" => "exact", "fields" => ["email"], "weight" => 1.0},
+    %{
+      "name" => "name_fuzzy",
+      "kind" => "fuzzy",
+      "field" => "name",
+      "algorithm" => "jaro",
+      "min" => 0.85,
+      "weight" => 4.0
+    }
+  ]
+
+  defp review_rule_set!(tenant) do
+    golden = "AshEnterprise.Canonical.Person"
+
+    AshEnterprise.Mdm.MatchRuleSet
+    |> Ash.Query.filter(golden_resource == ^golden)
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> Enum.find(&(&1.rules == @review_rules)) ||
+      AshEnterprise.Mdm.MatchRuleSet
+      |> Ash.Changeset.for_create(:draft, %{golden_resource: golden, rules: @review_rules},
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.create!(tenant: tenant, authorize?: false)
   end
 
   # The mapping's field rules for the demo queue: the same person rules the

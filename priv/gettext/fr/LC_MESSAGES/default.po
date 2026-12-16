@@ -198,7 +198,7 @@ msgstr "Connexion Internet introuvable"
 msgid "close"
 msgstr "fermer"
 
-#: lib/ash_enterprise/surfaces.ex:1562
+#: lib/ash_enterprise/surfaces.ex:1584
 #, elixir-autogen, elixir-format
 msgid "A guided tour of governed activation: ask, approve, and what happens when the world changes in between."
 msgstr "Une visite guidée de l’activation encadrée : demander, approuver, et ce qui se passe quand la situation change entre-temps."
@@ -299,12 +299,12 @@ msgstr "Catalogues de conformité et documents OSCAL dont ils proviennent."
 msgid "Credentialing"
 msgstr "Justificatifs"
 
-#: lib/ash_enterprise/surfaces.ex:1560
+#: lib/ash_enterprise/surfaces.ex:1582
 #, elixir-autogen, elixir-format
 msgid "Credentialing tour"
 msgstr "Visite des justificatifs"
 
-#: lib/ash_enterprise/surfaces.ex:1537
+#: lib/ash_enterprise/surfaces.ex:1559
 #, elixir-autogen, elixir-format
 msgid "Credentials"
 msgstr "Justificatifs"
@@ -354,7 +354,7 @@ msgstr "Chaque processus BPMN que cette organisation peut exécuter : les modèl
 msgid "Every calibration run: what it measured and the threshold it earned."
 msgstr "Chaque exécution d’étalonnage : ce qu’elle a mesuré et le seuil obtenu."
 
-#: lib/ash_enterprise/surfaces.ex:1517
+#: lib/ash_enterprise/surfaces.ex:1539
 #, elixir-autogen, elixir-format
 msgid "Every import by status, with its counts and its staged rows."
 msgstr "Chaque importation par statut, avec ses totaux et ses lignes en transit."
@@ -424,7 +424,7 @@ msgstr "Enregistrements de référence"
 msgid "Import CSV"
 msgstr "Importer un CSV"
 
-#: lib/ash_enterprise/surfaces.ex:1515
+#: lib/ash_enterprise/surfaces.ex:1537
 #, elixir-autogen, elixir-format
 msgid "Import batches"
 msgstr "Lots d’importation"
@@ -449,7 +449,7 @@ msgstr "Jugements que la table de bandes a envoyés en revue, en attente de votr
 msgid "Legacy"
 msgstr "Ancien système"
 
-#: lib/ash_enterprise/surfaces.ex:1596
+#: lib/ash_enterprise/surfaces.ex:1618
 #, elixir-autogen, elixir-format
 msgid "Legacy users"
 msgstr "Utilisateurs de l’ancien système"
@@ -613,7 +613,7 @@ msgstr "Le journal en ajout seul de ce que le moteur a décidé, et sur quels fa
 msgid "The band tables in force, with who certified them."
 msgstr "Les tables de bandes en vigueur, avec la personne qui les a certifiées."
 
-#: lib/ash_enterprise/surfaces.ex:1539
+#: lib/ash_enterprise/surfaces.ex:1561
 #, elixir-autogen, elixir-format
 msgid "The clinic's credentials: ask to activate one, and see what the registry holds."
 msgstr "Les justificatifs de la clinique : demandez-en l’activation et consultez ce que contient le registre."
@@ -643,7 +643,7 @@ msgstr "La chaîne de versions de correspondance : intégration sans déploiemen
 msgid "The merged view of the customer, with merge lineage."
 msgstr "La vue fusionnée du client, avec la filiation des fusions."
 
-#: lib/ash_enterprise/surfaces.ex:1598
+#: lib/ash_enterprise/surfaces.ex:1620
 #, elixir-autogen, elixir-format
 msgid "The old system's people, read live through a compatibility view."
 msgstr "Les personnes de l’ancien système, lues en direct par une vue de compatibilité."
@@ -743,7 +743,7 @@ msgstr "Vos comptes liés et l’état de leurs synchronisations."
 msgid "Your morning brief, today's agenda and the day's pulse."
 msgstr "Votre synthèse du matin, l’ordre du jour d’aujourd’hui et le pouls de la journée."
 
-#: lib/ash_enterprise/surfaces.ex:1622
+#: lib/ash_enterprise/surfaces.ex:1644
 #, elixir-autogen, elixir-format
 msgid "Builders"
 msgstr "Constructeurs"
@@ -758,7 +758,7 @@ msgstr "Impossible de rechercher dans %{surfaces}. Réessayez ou ouvrez-le pour 
 msgid "Everyone"
 msgstr "Tout le monde"
 
-#: lib/ash_enterprise/surfaces.ex:1620
+#: lib/ash_enterprise/surfaces.ex:1642
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr "Membres"
@@ -768,7 +768,7 @@ msgstr "Membres"
 msgid "No app or record matches “%{query}”."
 msgstr "Aucune application ou enregistrement ne correspond à « %{query} »."
 
-#: lib/ash_enterprise/surfaces.ex:1623
+#: lib/ash_enterprise/surfaces.ex:1645
 #, elixir-autogen, elixir-format
 msgid "Operators"
 msgstr "Opérateurs"
@@ -778,7 +778,7 @@ msgstr "Opérateurs"
 msgid "Records"
 msgstr "Enregistrements"
 
-#: lib/ash_enterprise/surfaces.ex:1621
+#: lib/ash_enterprise/surfaces.ex:1643
 #, elixir-autogen, elixir-format
 msgid "Reviewers"
 msgstr "Réviseurs"
@@ -1725,20 +1725,15 @@ msgstr "Propositions de questions"
 msgid "Questions drafted from policy text, awaiting a person's confirmation."
 msgstr "Questions rédigées à partir du texte d’une politique, en attente de la confirmation d’une personne."
 
-#: lib/ash_enterprise/surfaces.ex:1579
+#: lib/ash_enterprise/surfaces.ex:1601
 #, elixir-autogen, elixir-format
 msgid "Search invented clinicians and see what is in, what is out, and what is unknown, with the reason for each unknown."
 msgstr "Cherchez parmi des cliniciens inventés et voyez ce qui est dedans, ce qui est dehors et ce qui est inconnu, avec la raison de chaque inconnu."
 
-#: lib/ash_enterprise/surfaces.ex:1577
+#: lib/ash_enterprise/surfaces.ex:1599
 #, elixir-autogen, elixir-format
 msgid "Three-valued search"
 msgstr "Recherche à trois valeurs"
-
-#: lib/ash_enterprise/surfaces.ex:1495
-#, elixir-autogen, elixir-format
-msgid "Match-rule weights learned from steward verdicts, replayed over them, for a person to activate."
-msgstr "Poids des règles d’appariement appris des verdicts des gardiens, rejoués sur ces verdicts, à activer par une personne."
 
 #: lib/ash_enterprise/surfaces.ex:1493
 #, elixir-autogen, elixir-format
@@ -3604,3 +3599,21 @@ msgstr "« %{call} » (%{times} fois)"
 #, elixir-autogen, elixir-format
 msgid "done"
 msgstr "terminé"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/surfaces.ex:1495
+#, elixir-autogen, elixir-format
+msgid "Better match rules learned from steward verdicts, replayed over them, for a person to activate."
+msgstr "Meilleures règles de correspondance apprises des verdicts du gestionnaire, relues sur celles-ci, pour qu'une personne les active."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/surfaces.ex:1515
+#, elixir-autogen, elixir-format
+msgid "Match rules in force"
+msgstr "Règles de rapprochement en vigueur"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/surfaces.ex:1517
+#, elixir-autogen, elixir-format
+msgid "What makes two records the same, rule by rule, in plain sentences."
+msgstr "Ce qui rend deux enregistrements identiques, règle par règle, en termes simples."

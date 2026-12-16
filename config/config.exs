@@ -144,6 +144,10 @@ config :ash_enterprise, Oban,
          # seeded from the date, filing ADR 0079 proposals and nothing more.
          # A tenant-less tick fans out to `:induction_sleep_tenants`.
          {"37 3 * * *", AshEnterprise.Induction.SleepWorker, queue: :induction, max_attempts: 1},
+         # Better match rules from what stewards decided, filed as a proposal
+         # for a person (ADR 0047). One job per tenant with active rules.
+         {"52 3 * * *", AshEnterprise.Mdm.LearnMatchRulesWorker,
+          queue: :induction, max_attempts: 3},
          # One sync step per active linked account per vertical. The
          # scheduler only enqueues; each vertical's worker is unique per linked
          # account, so a tick that lands while a step is still queued, running

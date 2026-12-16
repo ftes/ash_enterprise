@@ -95,11 +95,9 @@ two-predicate and unknown-absence cohorts recovered with exact partition parity.
   `lib/ash_enterprise/mdm/mapping_proposal.ex:39`), the same row an LLM proposal lands on. Activation,
   editing and rejection stay with a person; greenmask replaces the raw output in production copies like every
   proposer's.
-- `AshEnterprise.Induction.MatchRuleSearch.search/5`
-  (`lib/ash_enterprise/induction/match_rule_search.ex`): the structural variant family over a rule set (base,
-  each single-rule drop, the `AshMdm.Tuning` output with each drop and floored rules dropped), measured on the
-  held-out verdict split through `AshMdm.Tuning.Split.measure/2`, ranked by precision lift, then recall lift,
-  then simplicity; a variant with insufficient evidence (`:minimum_held_out`, default 10) ranks last.
+- The match-rule search. Until 2026-12-14 a host module tried a fixed family of variants (drop a rule, retune) and
+  ranked them on the held-out split. It is now `AshMdm.Induction` in the package: edits over whole rule sets,
+  including rules nobody wrote, chosen on the tune side only, with the held-out side read once.
 
 ### §1.5 The proposal machinery, the ledger and calibration
 
@@ -129,7 +127,7 @@ The brief describes our System One doctrine as "accepted, not built". That was t
 2026-09-28 and it is no longer the state. `docs/adr/README.md` carries the dated corrections: the 2026-10-23
 correction says 0038–0047 are partly built — the observation ledger, banding, band tables with certification,
 person-only verdicts, the advisory standards review — and the 2026-12-08 correction says 0047's statistical
-learner (`AshMdm.Tuning`, `Mdm.MatchReplay`) landed on 2026-11-19 with the split discipline enforced in code.
+learner (`AshMdm.Tuning`, and the replay that is now `AshMdm.Learning`) landed on 2026-11-19 with the split discipline enforced in code.
 Thesis 8's file carries the 2026-12-08 amendment naming the induction rung. A programme plan written against
 the stale premise would re-plan things that exist and mis-size what remains.
 
@@ -162,7 +160,7 @@ already declared. A synthesis run here is admitted only with all of:
 | `splits` | the split manifest the run was earned against | `AshEnterprise.SystemOne.Splits`; `AshMdm.Tuning.Split` |
 | `budget` | `seed`, `max_generations`, `max_evaluations` | `AshInduction.Search` options; wall-clock budgets refused |
 | `objective` | a `Scorer` (non-negative, zero exact), optional structural distance, complexity | `AshInduction.Scorer`, `Space.complexity/2` |
-| `assurance` | the pre-registered pass bar, the minimum held-out n, the target assurance level (§4) | ADR 0047 point 7 (research posture); `:minimum_held_out` in `MatchRuleSearch` |
+| `assurance` | the pre-registered pass bar, the minimum held-out n, the target assurance level (§4) | ADR 0047 point 7 (research posture); `:minimum_held_out` in `AshMdm.Tuning.Split` |
 | `authority` | who may file, approve, activate — never the search itself | ADR 0096 ("Does it consume ActorContext?"); ADR 0043; ADR 0079 transition table |
 | `posterior` | display ordering with an out-of-model share | `AshInduction.Posterior`; `calibrated?` always `false` |
 
@@ -297,8 +295,9 @@ obligation to B is the handoff document and a cold-clone CI proof of the kernel 
 
 **Application C — resolution.** `ash_mdm` ships resolution and survivorship
 (`deps/ash_mdm/lib/ash_mdm/{resolution.ex,survivorship.ex}`); match-rule structure is already searched
-(`MatchRuleSearch`). A resolution Space (survivorship rules, merge policies) is sequenced **after** decision
-tables and only on a named caller — the same brake the induction plan put on Phase 5. Phase 1's closure
+(`AshMdm.Induction.Space`, **started 2026-12-14**: the match-rule half of S5, with a caller in this host, ADR
+0054's addendum of that date). The rest of a resolution Space (survivorship rules, merge policies) is sequenced
+**after** decision tables and only on a named caller — the same brake the induction plan put on Phase 5. Phase 1's closure
 stands: rules do not chain, and composition beyond one operator is a package change in `ash_mdm`, not a
 host workaround.
 
@@ -431,7 +430,8 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   walk resumes through its checkpoint and reproduces the uninterrupted frontier exactly, on two seeds,
   through the checkpoint resource, the facade and the Oban queue.* *Kill:* any
   nondeterminism across resume or concurrency; any run started from a serving path.
-- **S5 — resolution spaces (Application C).** Only on a named caller. *Pass bar:* set when the caller names
+- **S5 — resolution spaces (Application C).** **Started 2026-12-14** with match rules (`AshMdm.Induction.Space`, caller:
+  `AshEnterprise.Mdm.MatchRuleProposal`); survivorship and merge policies still wait. Only on a named caller. *Pass bar:* set when the caller names
   itself. *Kill/brake:* ADR 0070.
 - **Deferred or rejected outright:** the recognition policy (Mechanism 2); new packages (§9 rows 17–18); the
   chain synthesizer (Phase 1's closure stands — composition beyond one operator is an `ash_mdm` package

@@ -1,0 +1,396 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{before} becomes %{after}."
+msgstr "%{before} devient %{after}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} (to %{factor})"
+msgstr "%{evidence} (à %{factor})"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for %{share} of the score when every rule counts."
+msgstr "%{evidence} compte pour %{share} du score quand chaque règle compte."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for %{share} of the score."
+msgstr "%{evidence} compte pour %{share} du score."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for less: %{before} before, %{after} now."
+msgstr "%{evidence} compte pour moins : %{before} avant, %{after} maintenant."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for more: %{before} before, %{after} now."
+msgstr "%{evidence} compte pour plus : %{before} avant, %{after} maintenant."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} cuts the score to %{factor} of what it was."
+msgstr "%{evidence} réduit le score à %{factor} de ce qu'il était."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} is %{share} evidence on its own."
+msgstr "%{evidence} est %{share} preuve en soi."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{items} and %{last}"
+msgstr "%{items} et %{last}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{items} or %{last}"
+msgstr "%{items} ou %{last}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{items} together"
+msgstr "%{items} ensemble"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:24
+#, elixir-autogen, elixir-format
+msgid "%{pair}: %{verdict}. Today %{before}, then %{after}.%{flip}"
+msgstr "%{pair} : %{verdict}. Aujourd'hui %{before}, puis %{after}.%{flip}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{sentence} Not when there is also %{items}."
+msgstr "%{sentence} Pas quand il y a aussi %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{sentence} Only when there is also %{items}."
+msgstr "%{sentence} Seulement quand il y a aussi %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "A pair is never admitted without the same %{field}: it reaches %{score} at most."
+msgstr "Sans %{field} identique, une paire n'est jamais admise : elle atteint %{score} au maximum."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Agreed: %{items}."
+msgstr "Concordance : %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Decided pairs that move toward a match: %{toward}. Away from one: %{away}."
+msgstr "Paires décidées qui se rapprochent d'une correspondance : %{toward}. Qui s'en éloignent : %{away}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Decisions people made that it would undo: %{count}."
+msgstr "Décisions que les personnes ont prises et que cela annulerait : %{count}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Did not agree: %{items}."
+msgstr "Pas de concordance : %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Enough to admit a pair: %{patterns}, and %{count} other combinations."
+msgstr "Suffisant pour admettre une paire : %{patterns}, et %{count} autres combinaisons."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Enough to admit a pair: %{patterns}."
+msgstr "Suffisant pour admettre une paire : %{patterns}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Evidence missing on either record counts as no agreement."
+msgstr "L'absence de preuve sur l'un ou l'autre enregistrement compte comme une absence d'accord."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "It would undo no decision people made."
+msgstr "Cela n'annulerait aucune décision prise par les personnes."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Learned from pairs people decided: %{count}."
+msgstr "Appris à partir des paires décidées par les personnes : %{count}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Lowered the score: %{items}."
+msgstr "Score réduit : %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "New: %{sentence}"
+msgstr "Nouveau : %{sentence}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "No agreement is enough to admit a pair."
+msgstr "L'absence d'accord suffit pour rejeter une paire."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "No decided pair moves."
+msgstr "Aucune paire décidée ne change."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:18
+#, elixir-autogen, elixir-format
+msgid "No decided pair would move."
+msgstr "Aucune paire décidée ne changerait."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "No rule found anything to compare."
+msgstr "Aucune règle n'a trouvé d'éléments à comparer."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Not counted, because of other evidence: %{items}."
+msgstr "Non comptabilisé, en raison d'autres preuves : %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Nothing changes."
+msgstr "Rien ne change."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Nothing to compare: %{items}."
+msgstr "Rien à comparer : %{items}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "On its own, each of these sends a pair to a person: %{fields}."
+msgstr "À lui seul, chacun de ces éléments envoie une paire à une personne : %{fields}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "On its own, none of these is a match: %{fields}."
+msgstr "À lui seul, aucun de ces éléments n'est une correspondance : %{fields}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Pieces of evidence add up, and evidence missing on either record changes nothing."
+msgstr "Les preuves s'accumulent, et l'absence de preuve sur l'un ou l'autre enregistrement ne change rien."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Removed: %{evidence} no longer counts."
+msgstr "Supprimé : %{evidence} ne compte plus."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Tested on decided pairs it did not learn from: %{count}."
+msgstr "Testé sur des paires décidées dont il n'a pas appris : %{count}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/explanation_text.ex:40
+#, elixir-autogen, elixir-format
+msgid "The email already belongs to another person."
+msgstr "L'adresse courriel appartient déjà à une autre personne."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "The evidence is combined differently. %{note}"
+msgstr "La preuve est combinée différemment. %{note}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "The proposed rules decide %{agree} as people did, decide %{disagree} against them and leave %{review} to a person."
+msgstr "Les règles proposées décident %{agree} comme les gens l'ont fait, décident %{disagree} contre elles et laissent %{review} à une personne."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:34
+#, elixir-autogen, elixir-format
+msgid "This would undo a steward's decision."
+msgstr "Cela annulerait la décision d'un gestionnaire."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Today's rules decide %{agree} of those as people did, decide %{disagree} against them and leave %{review} to a person."
+msgstr "Les règles d'aujourd'hui décident %{agree} de celles-ci comme les gens l'ont fait, décident %{disagree} contre elles et laissent %{review} à une personne."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Too few decided pairs to test it on (%{count}, and %{minimum} are needed), so no improvement is claimed."
+msgstr "Trop peu de paires décidées pour le tester (%{count}, et %{minimum} sont nécessaires), donc aucune amélioration n'est revendiquée."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "When it counts has changed. %{sentence}"
+msgstr "Le moment du comptage a changé. %{sentence}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "With everything else agreeing, %{evidence} makes the pair not a match."
+msgstr "Avec tout le reste en accord, %{evidence} rend la paire non conforme."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "With everything else agreeing, %{evidence} sends the pair to a person."
+msgstr "Avec tout le reste en accord, %{evidence} envoie la paire à une personne."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a %{field} at least %{min} alike"
+msgstr "%{field} semblable à au moins %{min}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a different %{field}"
+msgstr "%{field} qui diffère"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a shared %{field}"
+msgstr "%{field} en commun"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a similar %{field}"
+msgstr "%{field} semblable"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:36
+#, elixir-autogen, elixir-format
+msgid "a steward confirmed it"
+msgstr "un gestionnaire l'a confirmé"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:40
+#, elixir-autogen, elixir-format
+msgid "a steward decides"
+msgstr "un gestionnaire décide"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "at least %{count} shared %{field} values"
+msgstr "au moins %{count} valeurs en commun pour %{field}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "at least %{part} of %{field} values shared"
+msgstr "au moins %{part} des valeurs en commun pour %{field}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:20
+#, elixir-autogen, elixir-format
+msgid "email"
+msgstr "adresse courriel"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:21
+#, elixir-autogen, elixir-format
+msgid "email domain"
+msgstr "domaine de courriel"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:41
+#, elixir-autogen, elixir-format
+msgid "it is not a match"
+msgstr "ce n'est pas une correspondance"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:39
+#, elixir-autogen, elixir-format
+msgid "it merges on its own"
+msgstr "cela fusionne automatiquement"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:22
+#, elixir-autogen, elixir-format
+msgid "meeting or conversation"
+msgstr "réunion ou conversation"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:19
+#, elixir-autogen, elixir-format
+msgid "name"
+msgstr "nom"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:37
+#, elixir-autogen, elixir-format
+msgid "people keep these records apart"
+msgstr "les personnes gardent ces enregistrements séparés"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "the rule %{name}"
+msgstr "la règle %{name}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "the same %{fields}"
+msgstr "mêmes valeurs pour %{fields}"

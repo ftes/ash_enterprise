@@ -111,6 +111,13 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
     end
   end
 
+  # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
+  greenmask do
+    keep(:comparisons,
+      because: "agreed, differed or missing per compared field, and similarity scores; no values"
+    )
+  end
+
   postgres do
     table "mdm_match_candidates"
     repo AshEnterprise.Repo
@@ -251,7 +258,7 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
               :string,
               AshEnterprise.Mdm.Calculations.ExplanationText do
       public? true
-      description "The matcher's per-rule explanation, one rule per line."
+      description "Why the pair scored what it did, in sentences computed from its rules."
     end
 
     # Why the pair matched (ADR 0078): the address the score's receipt opens
@@ -294,14 +301,14 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       authorize_if always()
     end
 
-    # The machine's own writes: banding and pipeline states (`:update`), the
-    # verdict pointers stamped after a gated decision
-    # (`:record_verdict_ref`) and the second opinion's pointer
-    # (`:record_second_opinion`). The platform calls them as a system actor (or
+    # The machine's own writes: banding and pipeline states (`:update`), a
+    # waiting pair's score under newly activated rules (`:rescore`), the
+    # verdict pointers stamped after a gated decision (`:record_verdict_ref`)
+    # and the second opinion's pointer (`:record_second_opinion`). The platform calls them as a system actor (or
     # with authorization off), which the bypasses above admit; a person's
     # write grant on candidates covers the verdicts, never these. A positive
     # gate, like the person gate above, so the union below stays additive.
-    policy action([:update, :record_verdict_ref, :record_second_opinion]) do
+    policy action([:update, :rescore, :record_verdict_ref, :record_second_opinion]) do
       authorize_if AshPlatform.Security.Checks.SystemActor
     end
 

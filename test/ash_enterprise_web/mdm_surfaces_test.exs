@@ -20,6 +20,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesTest do
                :time_travel,
                :mdm_mappings,
                :mdm_match_rules,
+               :mdm_active_rules,
                :mdm_batches
              ]
 
@@ -30,6 +31,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesTest do
              "/app/time-travel",
              "/app/mdm/mappings",
              "/app/mdm/match-rules",
+             "/app/mdm/active-match-rules",
              "/app/mdm/batches"
            ]
 
@@ -40,6 +42,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesTest do
              mdm_golden: :person,
              mdm_mappings: :mapping,
              mdm_match_rules: :proposal,
+             mdm_active_rules: :rule_set,
              mdm_batches: :batch
            ]
 
@@ -53,6 +56,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesTest do
           A2ui.MdmStewardUI,
           A2ui.MdmMappingUI,
           A2ui.MdmMatchRuleProposalUI,
+          A2ui.MdmActiveRulesUI,
           A2ui.MdmGoldenUI,
           A2ui.MdmBatchUI
         ] do

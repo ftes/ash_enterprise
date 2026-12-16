@@ -1494,10 +1494,10 @@ defmodule AshEnterprise.Surfaces do
       blurb:
         dgettext_noop(
           "default",
-          "Match-rule weights learned from steward verdicts, replayed over them, for a person to activate."
+          "Better match rules learned from steward verdicts, replayed over them, for a person to activate."
         ),
       description:
-        "Proposed match rules (ADR 0047): new rule weights learned from what stewards " <>
+        "Proposed match rules (ADR 0047): better rules learned from what stewards " <>
           "confirmed and rejected, each replayed over those verdicts beside the active rules. " <>
           "Only a person activates one; nothing changes matching before that.",
       group: :mdm,
@@ -1508,6 +1508,28 @@ defmodule AshEnterprise.Surfaces do
       resource: AshEnterprise.Mdm.MatchRuleProposal,
       context: :proposal,
       acp: %{command: "match rules", aliases: ["match rule proposals"]}
+    },
+    %Surface{
+      key: :mdm_active_rules,
+      audience: [:builder],
+      label: dgettext_noop("default", "Match rules in force"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "What makes two records the same, rule by rule, in plain sentences."
+        ),
+      description:
+        "The match rule sets in force (ADR 0054), one per kind of record, each rule said in " <>
+          "a sentence computed from the rule itself. Read-only: rules change through a " <>
+          "proposal a person activates.",
+      group: :mdm,
+      order: 36,
+      icon: "hero-scale",
+      path: "/app/mdm/active-match-rules",
+      ui: A2ui.MdmActiveRulesUI,
+      resource: AshEnterprise.Mdm.MatchRuleSet,
+      context: :rule_set,
+      acp: %{command: "active match rules", aliases: ["match rules in force"]}
     },
     %Surface{
       key: :mdm_batches,

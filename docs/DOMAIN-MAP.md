@@ -644,6 +644,8 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | **match candidate** | One (staged record, golden record) candidate pair with its score and per-rule explanation. |
 | **source identity** | The cross-reference registry: which external source identity points at which golden record, right now — temporal, one open period per identity. |
 | **golden record** | The survived, merged record the operational store reads; merges are non-destructive. |
+| **match rule set** | A tenant's versioned matching rules, as data. A person activates each version; a learned one merges on its own only once a band table is certified for its content hash. |
+| **match rule proposal** | Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject. |
 
 **Resources** — 12 introspected
 
@@ -657,7 +659,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | `AshEnterprise.Mdm.MappingProposal` | — | 0 | 0 |
 | `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 14 |
 | `AshEnterprise.Mdm.MatchRuleProposal` | — | 0 | 4 |
-| `AshEnterprise.Mdm.MatchRuleSet` | — | 0 | 0 |
+| `AshEnterprise.Mdm.MatchRuleSet` | — | 0 | 1 |
 | `AshEnterprise.Mdm.SourceIdentity` | — | 0 | 0 |
 | `AshEnterprise.Mdm.SourceRecord` | — | 0 | 0 |
 | `AshEnterprise.Mdm.StagedRecord` | — | 0 | 3 |
@@ -1613,12 +1615,12 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_operations_github` | first-party | git @ 8f9430ac | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ e753b562 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ eb197b7d | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
-| `ash_mdm` | first-party | git @ 72df5420 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
+| `ash_mdm` | first-party | git @ b731bba4 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ b1b6624d | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
-| `ash_rules` | first-party | git @ 26685bc0 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
+| `ash_rules` | first-party | git @ d9b16483 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ 97156847 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |

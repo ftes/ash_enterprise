@@ -6,20 +6,31 @@ natively; the package never assumes an actor model.
 
 - Six macros, each used inside the host's own `use Ash.Resource` module:
   `use AshMdm.Resources, {:mapping, repo: ..., table: ..., tenant?: false}`,
-  `{:match_rule_set, repo: ..., table: ...}` and `{:match_candidate, opts}`.
+  `{:match_rule_set, repo: ..., table: ...}`, `{:match_candidate, opts}` and
+  `{:match_rule_proposal, repo: ..., table: ..., rule_set: ..., source: ...}`.
   `:mapping` and `:match_rule_set` own their `postgres` block (`:repo` and
   `:table` are required); `:match_candidate` ignores its options and emits no
   `postgres` block, so the host supplies the data layer config. Pass
   `tenant?: true` on `:mapping` and `:match_rule_set` when the host base
   supplies `organization_id`; it joins the one-active unique index and scopes
   activation's supersedence to the tenant.
+- To ask which macro built a resource, call `AshMdm.Info.kind/1`: it returns
+  the kind atom (`:mapping`, `:attribute_assertion`, ...) or `nil` for a
+  resource not built by a macro, a module that is not a resource, or one that
+  is not compiled. It never raises. Do not keep a separate list of modules.
 - Mapping targets resolve only against the host's allowlist,
   `config :ash_mdm, :allowed_targets, %{"MyApp.Person" => MyApp.Person}`
   (string name → module). It fails closed: with no allowlist configured, or a
   `target_resource` outside it, the validator reports `:unknown_target` and
   the mapping cannot be validated.
 - Mappings are versioned data with a closed operator vocabulary. Never add an
-  eval-based operator; unknown operators are validation errors by design.
+  eval-based operator; unknown operators are validation errors by design. A
+  `decode` rule may declare an explicit `default`: a value its table lacks,
+  and a value the record does not state (nil, or an absent nested path),
+  decodes to it instead of refusing the row; without one the decode refuses,
+  and a shape the path cannot honour (an ambiguous list, a **non-nil** non-list) refuses
+  either way — a nil list is the value the record does not state, so it takes the default. A
+  JSON `null` default is no fallback: the rule refuses like one with no default.
 - The `digest` operator writes a keyed digest (lowercase hex HMAC-SHA256) of a
   payload value, never the value: `"args" => %{"normalize" => "email" |
   "phone" | "none"}` (`AshMdm.Digest`). The contract is implemented once, by
@@ -183,6 +194,40 @@ natively; the package never assumes an actor model.
   `minimum_held_out` (default 10). A nil ratio is no evidence, never zero.
   Record `describe/1` beside the proposal, and never change a host's seed or
   share once proposals were recorded under it: that re-splits its history.
+- Score with `AshMdm.Match.judge/4` and store everything it returns on the
+  candidate: `score`, `explanation`, `comparisons` and `rule_set_hash`. A rule
+  nobody has written yet can only be tried on pairs that kept their
+  comparisons, and they cannot be rebuilt once a record has changed. Comparisons
+  hold outcomes, never values; name the fields that must never be learned from
+  in `:except`, and the only ones worth a similarity in `:similar`.
+- To score a judged pair under other rules, call `AshMdm.Match.rescore/3` with
+  the rule set, the stored explanation, `scored_by:` the rules that produced it
+  and its `comparisons:`. Never re-weight an explanation by hand: guards,
+  conflicts, `min` and `combine` all change what an entry is worth.
+  `{:error, {:not_replayable, names}}` means the pair cannot answer, so leave
+  it out and count it.
+- Show people rules in the words of `AshMdm.Match.Describe`, or the
+  `AshMdm.Calculations.MatchText` calculation: `rules/2`, `consequences/3`
+  (what the weights add up to under the host's bands), `changes/3`, `pair/3`
+  and `proposal/2` (what a proposal was learned from and tested on). It is computed from the rule, so what a person approves is what
+  runs. Do not have a model write it. Give `labels:` for field names such as
+  `email_digest`, and `translate:` for another language.
+- `AshMdm.Learning.propose/3` proposes a better rule set from judged pairs, and
+  `{:match_rule_proposal, rule_set: ..., source: ...}` is the resource that
+  stores one. The host writes an `AshMdm.Learning.Source` (its verdicts and its
+  band table) and **gates `:activate` and `:reject` to a person**: nothing in
+  this package activates a learned rule. Schedule `:propose` with
+  `automatic: true` as the host's machinery, and treat
+  `AshMdm.Errors.NothingToPropose.nothing_to_propose?/1` as success.
+- After a rule set is activated, waiting pairs still carry the old score. Score
+  them again and store it through the candidate's `:rescore`, which refuses a
+  decided pair: with `rescore/3` from what was recorded, or with `judge/4` when
+  the host still holds both records, writing its `comparisons` too.
+- A merge somebody undid is a `:non_match` with `measure?: false`: it teaches,
+  and it stays out of the held-out measure because nobody picked it at random.
+- Inventing rules (`:induce`) needs the optional `ash_induction` dependency.
+  It is **not MIT**; read its licence before adding it. Without it the learner
+  only re-weighs and drops rules.
 - A match rule may list `"standardize"`, a closed vocabulary in
   `AshMdm.Standardize`, applied after trim and lowercase. `lei` returns nil for
   a value that fails its check, so a bad identifier counts as absent. A rule

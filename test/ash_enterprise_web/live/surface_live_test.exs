@@ -23,7 +23,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   # The addresses the generated pages are served at. They must keep working.
   @thin_paths ~w(
     /app/users /app/teams /app/roles /app/business-units
-    /app/mdm /app/mdm/mappings /app/mdm/match-rules /app/mdm/batches
+    /app/mdm /app/mdm/mappings /app/mdm/match-rules /app/mdm/active-match-rules /app/mdm/batches
     /app/judgments /app/judgments/band-tables /app/judgments/certifications
     /app/judgments/calibration /app/judgments/facts /app/judgments/question-proposals
     /app/tasks /app/acknowledgements /app/reviews/stalled /app/credentialing
@@ -112,7 +112,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   describe "the generated pages" do
     test "each renders its entry's UI, named after its key, with deep links" do
       generated = own_generated()
-      assert length(generated) == 36
+      assert length(generated) == 37
 
       for surface <- generated do
         config = surface.live.__ash_a2ui_config__()

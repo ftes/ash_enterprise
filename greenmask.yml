@@ -70,6 +70,7 @@
 #   - AshEnterprise.Assistant.Turn: :encrypted_tool_calls — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
 #   - AshEnterprise.Assistant.ReplyDraft: :encrypted_body — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
 #   - AshEnterprise.Explore.SavedSet: rows not copied (exclude_data) — a name and a search somebody typed, and the ids of records they were looking at: a copy needs none of it
+#   - AshEnterprise.Mdm.MatchCandidate: :comparisons — agreed, differed or missing per compared field, and similarity scores; no values
 #   - AshEnterprise.Mdm.MatchRuleProposal: :changed_pairs — candidate ids with their verdict, bands and scores; no record values
 #   - AshEnterprise.Mdm.MatchRuleProposal: :replay — counts, bands and ratios over steward verdicts; no record values
 #   - AshEnterprise.Mdm.MatchRuleProposal: :tuning — rule names, weights and rates; no record values
@@ -376,6 +377,9 @@ dump:
           params:
             column: "raw_payload"
             value: "{}"
+    - name: "mdm_match_candidates"
+      schema: "public"
+      transformers: []
     - name: "mdm_attribute_assertions"
       schema: "public"
       transformers:

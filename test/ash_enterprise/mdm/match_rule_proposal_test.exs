@@ -16,8 +16,6 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
 
   use AshEnterprise.DataCase, async: false
 
-  require Ash.Query
-
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
   alias AshEnterprise.Mdm
@@ -25,7 +23,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
   alias AshEnterprise.Mdm.{
     Banding,
     MatchCandidate,
-    MatchReplay,
+    MatchLearning,
     MatchRuleProposal,
     MatchRuleSet
   }
@@ -73,7 +71,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
   defp id_on(side),
     do:
       Stream.repeatedly(&Ash.UUID.generate/0)
-      |> Enum.find(&(Split.side(&1, MatchReplay.split_options()) == side))
+      |> Enum.find(&(Split.side(&1, MatchLearning.split_options()) == side))
 
   # Decided pairs, as a steward's confirm or reject leaves them, on the given
   # side of the split. Seeded: the verdict machinery (merges, ledger rows) is
@@ -169,15 +167,16 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
       assert proposal.status == :proposed
       assert proposal.base_rule_set_id == base.id
 
-      # What would change: every replayed verdict, on both sides of the split.
+      # What would change: every replayed verdict, on both sides of the split. The
+      # pair scored by other rules is not a verdict about these rules at all.
       assert Map.take(
                proposal.replay,
                ~w(verdicts replayed skipped changed toward_admit toward_omit flips)
              ) ==
                %{
-                 "verdicts" => 36,
+                 "verdicts" => 35,
                  "replayed" => 35,
-                 "skipped" => 1,
+                 "skipped" => 0,
                  "changed" => 20,
                  "toward_admit" => 9,
                  "toward_omit" => 11,
@@ -236,7 +235,9 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
       # The proposed rules are a draft successor, and nothing changes matching yet.
       draft = rule_set(proposal.rule_set_id, admin)
       assert {draft.status, draft.version, draft.root_id} == {:draft, 2, base.root_id || base.id}
-      assert Enum.map(draft.rules, & &1["weight"]) == [4.6439, 0.01]
+      # The name says nothing the email does not, so the search drops it rather
+      # than keep a rule at a weight that counts for nothing.
+      assert Enum.map(draft.rules, & &1["name"]) == ["email_exact"]
       assert rule_set(base.id, admin).status == :active
 
       # The replay banded through the table the tenant bands with, and recorded no evaluation.
@@ -244,18 +245,22 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
       assert proposal.band_table_id == table.id
 
       loaded =
-        Ash.load!(proposal, [:flagged, :replay_summary], tenant: admin.tenant, authorize?: false)
+        Ash.load!(proposal, [:flagged, :evidence_text, :changes_text],
+          tenant: admin.tenant,
+          authorize?: false
+        )
 
       refute loaded.flagged
 
-      assert loaded.replay_summary =~
-               "35 of 36 steward verdicts replayed (1 scored by other rules)"
+      # What a person reads: sentences computed from the replay and the two rule sets.
+      assert loaded.evidence_text =~ "Learned from pairs people decided: 24."
+      assert loaded.evidence_text =~ "Tested on decided pairs it did not learn from: 11."
 
-      assert loaded.replay_summary =~ "20 would change band: 9 toward admit, 11 toward omit"
-      assert loaded.replay_summary =~ "Learned from 24 tune verdicts; 11 held out (70/30 split"
-      assert loaded.replay_summary =~ "Measured on 11 held-out verdicts (minimum 10)"
-      assert loaded.replay_summary =~ "Proposed rules: 6 admit, 0 review, 5 omit"
-      assert loaded.replay_summary =~ "Lift on held-out: precision +0.0000, recall +0.5000"
+      assert loaded.evidence_text =~
+               "Decided pairs that move toward a match: 9. Away from one: 11."
+
+      assert loaded.evidence_text =~ "It would undo no decision people made."
+      assert loaded.changes_text == "Removed: a similar name no longer counts."
     end
 
     test "flags a proposal that would undo a steward-confirmed match", %{admin: admin} do
@@ -302,15 +307,11 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
                  "lift" => nil
                }
 
-      summary =
-        Ash.load!(proposal, :replay_summary, tenant: admin.tenant, authorize?: false).replay_summary
+      text =
+        Ash.load!(proposal, :evidence_text, tenant: admin.tenant, authorize?: false).evidence_text
 
-      assert summary =~
-               "Insufficient held-out evidence: 4 held-out verdicts replayed, 10 needed; " <>
-                 "no precision, recall or lift is reported"
-
-      refute summary =~ "precision 1"
-      refute summary =~ "Lift on held-out"
+      refute text =~ "Tested on decided pairs it did not learn from"
+      refute text =~ "agree"
 
       # The lift informs the person; it does not gate them.
       assert Mdm.activate_match_rule_proposal!(proposal, actor: admin.actor, tenant: admin.tenant).status ==
@@ -318,7 +319,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
     end
 
     test "cannot learn from the verdicts it would be scored on", %{admin: admin} do
-      # Every verdict is held out: nothing is left to tune on, so no weight moves.
+      # Every verdict is held out: nothing is left to learn from.
       decided!(admin, :held_out, [
         {:confirmed, "1", "1", 12},
         {:rejected, "0", "1", 12}
@@ -330,7 +331,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
                  tenant: admin.tenant
                )
 
-      assert Exception.message(error) =~ "no rule earned a new weight"
+      assert Exception.message(error) =~ "no judged pair can be replayed"
       assert Ash.read!(MatchRuleProposal, tenant: admin.tenant, authorize?: false) == []
     end
 
@@ -341,7 +342,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
                  tenant: admin.tenant
                )
 
-      assert Exception.message(error) =~ "no rule earned a new weight"
+      assert Exception.message(error) =~ "no judged pair can be replayed"
       assert Ash.read!(MatchRuleProposal, tenant: admin.tenant, authorize?: false) == []
 
       assert Ash.read!(MatchRuleSet, tenant: admin.tenant, authorize?: false)

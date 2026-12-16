@@ -207,9 +207,8 @@ defmodule AshEnterprise.Mdm.People.Seed do
   end
 
   defp seed_rule_set!(tenant, person) do
-    # Compared by the rules themselves: the package stamps a rule set's
-    # `content_hash` from `field_rules`, which a rule set does not have, so
-    # every rule set carries the same hash.
+    # Compared by the rules alone: `content_hash` also covers survivorship
+    # and combine, which this seed does not decide by.
     hash = AshMdm.Mapping.ContentHash.hash!(@rules)
     same? = &(AshMdm.Mapping.ContentHash.hash!(&1.rules) == hash)
 

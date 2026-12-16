@@ -319,6 +319,11 @@ msgstr "Rédigé"
 msgid "Authority"
 msgstr "Autorité"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Automatic"
+msgstr "Automatique"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Automation.Incident
 #: AshEnterprise.Automation.Occurrence
@@ -638,6 +643,11 @@ msgstr "Certifié le"
 #: AshEnterprise.RecordPage.Page
 msgid "Change"
 msgstr "Modification"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Change key"
+msgstr "Clé de changement"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
@@ -4403,6 +4413,11 @@ msgstr "Motif de l’arrêt"
 msgctxt "one_of:status"
 msgid "Stopped"
 msgstr "Arrêté"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Strategy"
+msgstr "Stratégie"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.Judgment

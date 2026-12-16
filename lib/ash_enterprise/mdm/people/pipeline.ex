@@ -60,7 +60,8 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, People, SourceIdentity, SourceRecord}
+  alias AshEnterprise.Mdm.{Banding, ImportBatch, LearnedRules, MatchCandidate, MatchLearning}
+  alias AshEnterprise.Mdm.{People, SourceIdentity, SourceRecord}
   alias AshEnterprise.Mdm.People.Adapter
   alias AshEnterprise.Mdm.StagedRecord
   alias AshEnterprise.Platform.SystemActor
@@ -198,7 +199,7 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
       batch: batch,
       tenant: tenant,
       mapping: mapping,
-      rules: rule_set.rules,
+      rule_set: rule_set,
       evidence: evidence
     }
 
@@ -407,27 +408,31 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
           else: map
       end)
 
-    {score, explanation} = AshMdm.Match.score(context.rules, staged.mapped || %{}, golden_map)
+    judged = MatchLearning.judge(context.rule_set, staged.mapped || %{}, golden_map)
     system = SystemActor.system()
 
     candidate =
       MatchCandidate
       |> Ash.Changeset.for_create(
         :create,
-        %{
+        Map.merge(judged, %{
           staged_record_id: staged.id,
           golden_resource: People.golden_resource(),
-          golden_id: golden.id,
-          score: score,
-          explanation: explanation
-        },
+          golden_id: golden.id
+        }),
         tenant: context.tenant,
         actor: system,
         authorize?: true
       )
       |> Ash.create!(tenant: context.tenant, actor: system, authorize?: true)
 
-    {candidate, band_of(candidate, context.tenant)}
+    # A person beside themselves merges nothing, so the band is the table's alone.
+    banded =
+      if golden.id == person.id,
+        do: Banding.band(candidate.score, context.tenant, banding_id: candidate.id),
+        else: LearnedRules.band(candidate, context.tenant)
+
+    {candidate, band_of(banded)}
   end
 
   # Each rule on its own, so a golden with no address still yields its
@@ -465,8 +470,8 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
     |> MapSet.difference(MapSet.new(excluded))
   end
 
-  defp band_of(candidate, tenant) do
-    case AshEnterprise.Mdm.Banding.band(candidate.score, tenant, banding_id: candidate.id) do
+  defp band_of(banded) do
+    case banded do
       {:ok, band} ->
         band
 
@@ -571,6 +576,22 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
 
     set_status!(staged, :merged, tenant)
     supersede_open_questions!(staged, candidate, tenant)
+    :ok
+  end
+
+  @doc """
+  Settles a pair that was waiting for a steward, now that new rules band it
+  `:admit` or `:omit`: as `route!/4` would have, had they scored it first
+  (`AshEnterprise.Mdm.RescoreWorker`).
+  """
+  def settle!(candidate, staged, :admit, tenant) do
+    set_candidate!(candidate, %{status: :auto_merged}, tenant)
+    confirm!(candidate, staged, tenant)
+  end
+
+  def settle!(candidate, staged, :omit, tenant) do
+    set_candidate!(candidate, %{status: :superseded}, tenant)
+    set_status!(staged, :created, tenant)
     :ok
   end
 

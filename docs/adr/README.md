@@ -83,7 +83,7 @@ change its status in the same commit.
 | [0044](0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) | Documents are addressed atoms; evidence is an assertion | accepted (2026-09-28); evidence assertions built (verified 2026-10-23) |
 | [0045](0045-system-one-in-tooling-is-advisory.md) | System One in developer and agent tooling is advisory | accepted (2026-09-28); the host's advisory standards review built, the tooling package's model tier not built (verified 2026-10-23) |
 | [0046](0046-the-declaration-is-the-output-contract.md) | The declaration is the output contract | accepted (2026-09-28); wire-schema contracts built for proposals, the one shared type-to-schema mapping not built (verified 2026-10-23) |
-| [0047](0047-learning-produces-proposals.md) | Learning produces proposals | accepted (2026-09-28); person-confirmed proposal records built, and the statistical learner is built since 2026-11-19 (`AshMdm.Tuning` + `Mdm.MatchReplay`, Gate 0 split discipline per [0096](0096-symbolic-induction-produces-proposals.md)); search learners tracked under 0096 (verified 2026-12-08) |
+| [0047](0047-learning-produces-proposals.md) | Learning produces proposals | accepted (2026-09-28); person-confirmed proposal records built, and the statistical learner is built since 2026-11-19 (`AshMdm.Tuning` + `AshMdm.Learning`, Gate 0 split discipline per [0096](0096-symbolic-induction-produces-proposals.md)); search learners tracked under 0096 (verified 2026-12-08) |
 | [0048](0048-a-judgment-is-a-predicate-over-any-set.md) | A judgment is a predicate over any set | accepted (2026-10-02) |
 | [0049](0049-temporal-resources-are-the-validity-substrate.md) | Temporal resources are the platform's validity substrate | accepted (2026-10-06; in progress) |
 | [0050](0050-neobrutalism-design-system.md) | A neobrutalism token system, dark by default, replaces daisyUI | accepted |
@@ -259,13 +259,13 @@ this index is where the current status lives.
 | 0044 | evidence adjudication over `ash_evidence` documents, recorded as assertions (`SystemOne.Evidence`, `SystemOne.EvidenceAssertion`) | — |
 | 0045 | the advisory standards review over this repository's own code, which never fails a build (`AshEnterprise.Standards`) | the `:model` tier and explicit promotion thresholds in the agent tooling package |
 | 0046 | decode-time wire schemas, validated after decode, for question proposals (a static schema with no confidence field, `SystemOne.QuestionProposal.Schema`) and filter proposals (derived per call from the declared queryables, `SystemOne.Filter.Schema`) | the one generated type-to-JSON-Schema mapping shared by every consumer |
-| 0047 | proposal records that only a person adopts: question proposals, filter proposals and action-item proposals (`SystemOne.QuestionProposal`, `SystemOne.FilterProposal`, `Canonical.Commitments`); since 2026-11-19 also the statistical learner (`AshMdm.Tuning`, `Mdm.MatchReplay`) with Gate 0 split discipline (see the 2026-12-08 correction below) | general search learners over closed IRs — tracked under [0096](0096-symbolic-induction-produces-proposals.md) |
+| 0047 | proposal records that only a person adopts: question proposals, filter proposals and action-item proposals (`SystemOne.QuestionProposal`, `SystemOne.FilterProposal`, `Canonical.Commitments`); since 2026-11-19 also the statistical learner (`AshMdm.Tuning`, `AshMdm.Learning`) with Gate 0 split discipline (see the 2026-12-08 correction below) | general search learners over closed IRs — tracked under [0096](0096-symbolic-induction-produces-proposals.md) |
 
 ## Correction, 2026-12-08: 0047's statistical learner is built
 
 The table above says 0047's "not built" column is "optimisers, distillation and other offline learners". That was
 true on 2026-10-23 and is no longer. `AshMdm.Tuning` (Fellegi–Sunter weight learning) and
-`AshEnterprise.Mdm.MatchReplay` landed with ADR 0047's proposal records on 2026-11-19, and on 2026-12-08 the
+its replay (`AshMdm.Learning` since 2026-12-14) landed with ADR 0047's proposal records on 2026-11-19, and on 2026-12-08 the
 four-way split discipline their calibration claims rest on was enforced in code
 (`AshEnterprise.SystemOne.Splits`), with a disjoint held-out replay on the MDM proposal path. General search
 learners over closed IRs — the remaining sense of "offline learner" — are proposed under

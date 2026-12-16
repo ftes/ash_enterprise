@@ -37,6 +37,8 @@ defmodule AshEnterprise.Mdm.BatchWorker do
 
   require Ash.Query
 
+  alias AshEnterprise.Mdm.{LearnedRules, MatchLearning}
+
   @impl true
   def perform(%Oban.Job{args: %{"batch_id" => batch_id, "tenant" => tenant} = args} = job) do
     batch = AshEnterprise.Mdm.ImportBatch.by_id!(batch_id, tenant: tenant, authorize?: false)
@@ -304,18 +306,13 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   end
 
   defp score_candidates(staged, candidates, rule_set, tenant) do
-    rules = rule_set.rules
-
     Enum.each(candidates, fn person ->
-      {score, explanation} =
-        AshMdm.Match.score(rules, staged.mapped || %{}, %{
+      judged =
+        MatchLearning.judge(rule_set, staged.mapped || %{}, %{
           "email" => person.email && to_string(person.email),
           "name" => person.name
         })
 
-      # The candidate create is audited under the system actor and the
-      # batch's correlation id — "who generated this candidate" is the
-      # pipeline, not a person.
       # The candidate create is audited under the system actor and the
       # batch's correlation id — "who generated this candidate" is the
       # pipeline, not a person. The actor goes on the CHANGESET: audit
@@ -323,13 +320,11 @@ defmodule AshEnterprise.Mdm.BatchWorker do
       AshEnterprise.Mdm.MatchCandidate
       |> Ash.Changeset.for_create(
         :create,
-        %{
+        Map.merge(judged, %{
           staged_record_id: staged.id,
           golden_resource: "AshEnterprise.Canonical.Person",
-          golden_id: person.id,
-          score: score,
-          explanation: explanation
-        },
+          golden_id: person.id
+        }),
         tenant: tenant,
         actor: AshEnterprise.Platform.SystemActor.system(),
         authorize?: true
@@ -390,7 +385,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   end
 
   defp band_of(candidate, tenant) do
-    case AshEnterprise.Mdm.Banding.band(candidate.score, tenant, banding_id: candidate.id) do
+    case LearnedRules.band(candidate, tenant) do
       {:ok, band} ->
         band
 
@@ -444,6 +439,25 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     |> Ash.update!(tenant: tenant, authorize?: false)
 
     true
+  end
+
+  @doc """
+  Settles a row that was waiting for a steward, now that new rules band its pair
+  `:admit` or `:omit`, as the import would have had they scored it first
+  (`AshEnterprise.Mdm.RescoreWorker`). Returns `:waiting`, and changes nothing,
+  when the row's address already belongs to somebody: that stays a steward's.
+  """
+  def settle!(candidate, staged, :admit, tenant) do
+    AshEnterprise.Mdm.AutoMerge.admit!(candidate, staged, golden_for!(candidate, tenant), tenant)
+    :ok
+  end
+
+  def settle!(candidate, staged, :omit, tenant) do
+    batch =
+      Ash.get!(AshEnterprise.Mdm.ImportBatch, staged.batch_id, tenant: tenant, authorize?: false)
+
+    with {:collision, _existing} <- safe_new_golden(staged, batch, tenant, candidate),
+         do: :waiting
   end
 
   defp route_omit({candidate, _band}, staged, batch, tenant) do

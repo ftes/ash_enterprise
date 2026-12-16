@@ -42,6 +42,12 @@
       "rule": "changing-column-type",
       "ticket": "AST-196",
       "reason": "text to jsonb in place (ash_judgments#42): a node on the previous release would write canonical JSON text that jsonb stores as a JSON string, so stop the old release's fact writers (the materialiser, banding) before migrating"
+    },
+    {
+      "version": "20261216051600",
+      "rule": "changing-column-type",
+      "ticket": "AST-203",
+      "reason": "the type stays uuid: Ecto's modify restates it to drop NOT NULL on mdm_match_rule_proposals.band_table_id, and an old node always writes a value"
     }
   ]
 }

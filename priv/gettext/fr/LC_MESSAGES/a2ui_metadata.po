@@ -893,6 +893,11 @@ msgstr "Choisissez une proposition pour la voir ici."
 msgid "Choose a request to see it here."
 msgstr "Choisissez une demande pour la voir ici."
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Choose a rule set to read its rules."
+msgstr "Choisissez un ensemble de règles pour lire ses règles."
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -1127,6 +1132,11 @@ msgstr "Empreinte du contenu"
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgid "Content hash (batches pin this)"
 msgstr "Empreinte du contenu (les lots s’y rattachent)"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Content hash (pairs scored by these rules name it)"
+msgstr "Empreinte de contenu (les paires notées par ces règles la nomment)"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
@@ -2042,10 +2052,20 @@ msgstr "Historique"
 msgid "Holds"
 msgstr "Retenues"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgid "How it did on past verdicts"
+msgstr "Performance sur les verdicts antérieurs"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "How it is checked"
 msgstr "Comment il est vérifié"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "How the rules add up"
+msgstr "Comment les règles s'accumulent"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Human task"
@@ -2283,6 +2303,11 @@ msgstr "Arrêter"
 msgid "Kind"
 msgstr "Type"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Kind of record"
+msgstr "Type d'enregistrement"
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Knowledge cutoff"
 msgstr "Limite de connaissances"
@@ -2514,6 +2539,11 @@ msgstr "Rapprochement"
 msgctxt "one_of:kind"
 msgid "Match rules"
 msgstr "Règles de rapprochement"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Match rules in force"
+msgstr "Règles de rapprochement en vigueur"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgctxt "one_of:status"
@@ -3112,8 +3142,9 @@ msgstr "Dossier d’audit"
 msgid "Pair"
 msgstr "Paire"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-msgid "Pairs that would change band"
+msgid "Pairs that would move"
 msgstr "Paires qui changeraient de bande"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -3660,10 +3691,6 @@ msgstr "Rouvrir"
 msgid "Replay"
 msgstr "Rejouer"
 
-#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-msgid "Replay over past verdicts"
-msgstr "Rejeu sur les verdicts passés"
-
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Reply"
@@ -3866,13 +3893,24 @@ msgstr "Acheminement"
 msgid "Row"
 msgstr "Ligne"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Rule set"
+msgstr "Ensemble de règles"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Rule set detail"
+msgstr "Détail de l'ensemble de règles"
+
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgid "Rule set revision"
 msgstr "Révision de l’ensemble de règles"
 
-#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-msgid "Rule weights"
-msgstr "Poids des règles"
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Rules"
+msgstr "Règles"
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "Rules for"
@@ -4115,6 +4153,12 @@ msgstr "Choisir une proposition"
 msgctxt "select_context"
 msgid "Select request"
 msgstr "Sélectionner la demande"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgctxt "select_context"
+msgid "Select rule set"
+msgstr "Sélectionner un ensemble de règles"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -4917,6 +4961,7 @@ msgid "Verdicts"
 msgstr "Verdicts"
 
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
@@ -5053,6 +5098,11 @@ msgstr "Ce que le modèle a jugé"
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "What waits for a decision, wherever it is kept. Each is decided on its own page."
 msgstr "Ce qui attend une décision, où que ce soit conservé. Chaque proposition se décide sur sa propre page."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgid "What would change"
+msgstr "Ce qui changerait"
 
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
 msgid "What would satisfy it"
@@ -5347,6 +5397,11 @@ msgstr "élément à vérifier"
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 msgid "role"
 msgstr "rôle"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "rule set"
+msgstr "ensemble de règles"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1

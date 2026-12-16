@@ -33,8 +33,8 @@ fail the held-out set.
 
 Verified against this repository on the same day:
 
-- ADR 0047's learner half is partly built: `AshMdm.Tuning` learns Fellegi–Sunter weights, `AshEnterprise.Mdm.MatchReplay`
-  replays a candidate rule set over steward verdicts, `AshJudgments.Calibration` proposes band tables — but the
+- ADR 0047's learner half is partly built: `AshMdm.Tuning` learns Fellegi–Sunter weights, a replay (`AshMdm.Learning` since
+  2026-12-14) measures a candidate rule set over steward verdicts, `AshJudgments.Calibration` proposes band tables — but the
   four-way split discipline those records call for (`optimise` / `calibration` / `test` / `audit`) existed only in
   prose. A search learner that trains and calibrates on the same rows voids any finite-sample claim its calibration
   earned (ADR 0041's bounds are finite-sample).
@@ -77,7 +77,7 @@ activate, never authorize.
    `test` and `audit` are disjoint by construction and their disjointness travels with the artifacts. In this
    host, `AshEnterprise.SystemOne.Splits` partitions eval-set documents, refuses an optimise/calibration overlap
    or hash collision, and is enforced at publication (`BandTablePublication`). The MDM proposal path's held-out
-   split is carried natively by `ash_mdm` (`AshMdm.Tuning.Split` under `MatchReplay.split_options/0`, landed
+   split is carried natively by `ash_mdm` (`AshMdm.Tuning.Split` under `AshEnterprise.Mdm.MatchLearning.split_options/0`, landed
    with S1-108/S1-114) — weights are learned on the tune set, the lift is reported on the held-out set, and the
    split's parameters are recorded on the proposal. The calibration half's general shape belongs in
    `ash_judgments` (see the upstream row in `docs/UPSTREAM-EXCEPTIONS.md`); until that lands, the host carries it.

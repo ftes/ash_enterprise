@@ -170,6 +170,13 @@ should have supplied the fact.
     nobody recorded; neither is a pass. Replay reads only its arguments: load
     the facts and bundles before calling it.
 
+## Showing a rule to a person
+
+Use `AshRules.Describe.bundle/2` or `rule/3`, and never a model's paraphrase:
+the sentences are computed from the rule, including what it does when a fact is
+missing. They quote each fact's `description`, so write one a reader outside
+the code understands. `:translate` takes the host's catalogue.
+
 ## Guarding a host action (the reference pattern)
 
 The pattern for gating a state-machine action on a bundle — implemented by

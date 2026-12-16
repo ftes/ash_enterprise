@@ -427,6 +427,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.MdmActiveRules",
+      "path": "/app/mdm/active-match-rules",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.SurfaceLive.MdmBatches",
       "path": "/app/mdm/batches",
       "verb": "GET"

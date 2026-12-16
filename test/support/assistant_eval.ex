@@ -344,7 +344,10 @@ defmodule AshEnterprise.Test.AssistantEval do
       golden_resource: "AshEnterprise.Canonical.Person",
       golden_id: golden.id,
       score: Decimal.new("0.70"),
-      explanation: %{"rules" => [%{"rule" => "email_exact", "score" => "1.0"}]}
+      explanation: %{
+        "email_exact" => %{"w" => "0.2", "c" => "0", "missing" => true},
+        "name_fuzzy" => %{"w" => "0.8", "c" => "0.9"}
+      }
     })
     |> Ash.create!(tenant: ctx.tenant, authorize?: false)
     |> Ash.Changeset.for_update(:update, %{band: :review}, tenant: ctx.tenant, authorize?: false)

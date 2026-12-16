@@ -19,7 +19,7 @@ the primary source and this tree on 2026-12-08. Six corrections, each verified i
 
 | # | The report said | The tree says |
 |---|---|---|
-| 1 | ADR 0047 is "accepted, not built" | Partly built: `AshMdm.Tuning` (Fellegi–Sunter weight learning), `AshEnterprise.Mdm.MatchReplay` (replay over steward verdicts), `AshJudgments.Calibration` (band-table proposals), four proposal resources. The index carries the dated correction. |
+| 1 | ADR 0047 is "accepted, not built" | Partly built: `AshMdm.Tuning` (Fellegi–Sunter weight learning), a replay over steward verdicts (`AshMdm.Learning` since 2026-12-14), `AshJudgments.Calibration` (band-table proposals), four proposal resources. The index carries the dated correction. |
 | 2 | A 4-way split discipline exists to adopt | It existed only in prose. Built under this programme: `AshEnterprise.SystemOne.Splits`, enforced at `CalibrationInput` and `BandTablePublication` — with an upstream extraction row in `docs/UPSTREAM-EXCEPTIONS.md`. The MDM proposal path's held-out split landed natively in `ash_mdm` (S1-108/S1-114) while this programme ran; this plan adopts it rather than its own interim. |
 | 3 | Induction needs a new proposal state machine | ADR 0079 owns proposals; there are already four state machines. The kernel stays value-only; the host files proposals through its existing machinery. |
 | 4 | The rules IR is numeric ranges | `AshRules.Ir` is `:has`/`:neg` triple conjunctions, strict `===`, three-valued absence (`missing: false | :unknown | :no_fact`), clause-order short-circuiting (`AshRules.Evaluator.Set`). |
@@ -49,9 +49,9 @@ Built in the host, zero migrations:
 - `SystemOne.BandTablePublication` folds `verify_calibration_run/2` findings into its existing
   `{:error, {:not_verified, findings}}` refusal.
 - The MDM proposal path's held-out split is carried natively by `ash_mdm` since S1-108/S1-114
-  (`AshMdm.Tuning.Split` under `MatchReplay.split_options/0` — seed, 30 % held-out, a ten-verdict minimum):
+  (`AshMdm.Tuning.Split` under `MatchLearning.split_options/0` — seed, 30 % held-out, a ten-verdict minimum):
   `propose` tunes on the tune set, replays the held-out set, records the split's parameters and the lift on the
-  proposal, and `Mdm.Calculations.ReplayText` names it to the reviewer. Explicit per-id holdouts remain an
+  proposal, and its `evidence_text` says it to the reviewer. Explicit per-id holdouts remain an
   `ash_mdm` option to propose upstream if a caller ever needs one.
 
 **Upstream extraction (ADR 0070).** The general shape belongs in `ash_judgments`:
@@ -127,7 +127,9 @@ what-if checks on the ADR 0080 scenario twin.
   `MappingOps.file_proposal/3` records the search on the mapping's proposal provenance
   (`Mdm.MappingProposal`, stage `:deterministic_only` — the same row an LLM proposal lands on), greenmask
   replaces it in production copies like every proposer's raw output, and the draft is activated, edited or
-  rejected by a person. Phase 1 is complete.
+  rejected by a person. Phase 1 is complete. **Since 2026-12-14** the match-rule search lives in `ash_mdm`
+  (`AshMdm.Induction`, over this kernel's `Space`), replaces `MatchRuleSearch`, and runs nightly
+  (`AshEnterprise.Mdm.LearnMatchRulesWorker`).
 - **Phase 2 — `ash_decisions`.** Target: multi-column decision-table rows inside an immutable versioned DMN
   bundle. Space: rows as term tuples over the table's declared inputs, checked by
   `AshDecisions.Verification.DecisionTable` (region algebra: completeness and overlap are compile-time facts, so

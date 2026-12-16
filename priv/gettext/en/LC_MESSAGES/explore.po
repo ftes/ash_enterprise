@@ -267,6 +267,10 @@ msgstr ""
 msgid "Authority"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Automatic"
+msgstr ""
+
 #: AshEnterprise.Automation.Incident
 #: AshEnterprise.Automation.Occurrence
 msgid "Automation"
@@ -532,6 +536,10 @@ msgstr ""
 
 #: AshEnterprise.RecordPage.Page
 msgid "Change"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Change key"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent
@@ -3735,6 +3743,10 @@ msgstr ""
 #: AshEnterprise.SystemOne.InductionCheckpoint
 msgctxt "one_of:status"
 msgid "Stopped"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Strategy"
 msgstr ""
 
 #: AshEnterprise.SystemOne.Judgment

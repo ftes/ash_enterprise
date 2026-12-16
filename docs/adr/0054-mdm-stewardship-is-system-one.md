@@ -303,3 +303,43 @@ it), not a wider grant on an owner-only resource.
 too — `:update` (band and pipeline status) and `:record_verdict_ref` — through the role-grant union. A positive
 policy now admits only a system actor to those two (the platform's callers already run as one, or with
 authorization off), the same shape as the person gate on the verdicts; a person's write grant covers the verdicts.
+
+## Addendum, 2026-12-14 — match rules learn from stewards, and their bands are earned per rule set
+
+**Context.** S1-84 built proposals of new match-rule weights from steward verdicts (ADR 0047), and nothing in
+production ever asked for one. Five things also stood between a decision and a better rule: a proposal could only move
+weights, never add a rule; the replay read only simple rules; an undone merge taught nothing; a pair was scored once,
+so new rules never reached the pairs already waiting; and an activated rule set inherited the old band table's
+thresholds, though this record and the proposal's own text said bands are earned again.
+
+**Decision.**
+
+- **The learning is the package's.** `AshMdm.Learning` and its `:match_rule_proposal` resource macro replace this
+  host's replay, its two change modules and `AshEnterprise.Induction.MatchRuleSearch`. The search
+  (`AshMdm.Induction`) also drops rules, adds rules and adds conflicts. Here stays what only a host knows
+  (`AshEnterprise.Mdm.MatchLearning`): which pairs people decided, and how the tenant's table reads a score.
+- **A candidate stores what was compared**, as outcomes over a fixed set of fields, with the hash of the rules that
+  scored it, so a rule nobody had written can be tried on it later. It never stores a value.
+- **An undone merge counts as "not a match"**, for learning only. It is here because something was wrong, so
+  measuring on it would understate every version of the rules.
+- **It asks by itself.** `AshEnterprise.Mdm.LearnMatchRulesWorker` runs nightly per tenant with active rules, as the
+  machine, and files a proposal only for a change the verdicts clearly support, one at a time, never one a person
+  declined. A person activates it, or nothing happens.
+- **The bands belong to the rules.** The instrument a steward's observation names is now the rule set's content hash;
+  it was a digest of each pair, so no certification could ever be about a set of rules. Rules that came from an
+  activated proposal merge nothing until a table is certified for that hash: what the table would admit goes to a
+  steward (`AshEnterprise.Mdm.LearnedRules`). Their calibration run is recorded from decided pairs scored again under
+  them, leaving out every pair they learned from. Rules a person wrote band as before.
+- **New rules reach the queue.** `AshEnterprise.Mdm.RescoreWorker` scores the waiting pairs again from what was stored,
+  after an activation and nightly while learned rules are in force. It never touches a pair somebody decided.
+- **People read sentences.** What a rule set does, what a proposal would change and why a pair scored what it did are
+  computed from the rules (`AshMdm.Match.Describe`), so what a person approves is what runs. No model writes them.
+
+**Rejected.** Letting a well-measured proposal activate itself: ADR 0047 stands, and a person's one act per rule set is
+the price of knowing who changed how records are joined. Holding every uncertified rule set to review: no tenant has a
+certified table today, so every existing import would stop merging at once.
+
+**Costs.** A held-out measure this small is noisy. On labels drawn at random, the package's own check let about one
+proposal in forty through its gate, so a person reading the proposal is still the safeguard. Pairs decided before
+comparisons were stored can only teach about the rules that scored them. Pairs the admit band merges are still
+checked by nobody unless someone undoes them; sampling them at random is separate work.

@@ -1,17 +1,18 @@
 defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
   @moduledoc """
-  Proposed match rules (S1-84): new rule weights learned from the stewards'
-  verdicts, each with its replay over those verdicts, for a person to activate
-  or reject (`AshEnterprise.Mdm.MatchRuleProposal`).
+  Proposed match rules (S1-84): better rules learned from the stewards'
+  verdicts, for a person to activate or reject
+  (`AshEnterprise.Mdm.MatchRuleProposal`).
 
   A row shows how many changes would undo a steward's decision and whether the
-  held-out verdicts were enough to measure a lift (S1-108). Its detail shows
-  the replay, the active and proposed rules each measured against the stewards
-  on held-out verdicts the weights never saw, with the lift, or that the
-  held-out evidence is insufficient; every pair that would move; and each
-  rule's weight before and after.
+  held-out verdicts were enough to measure a lift (S1-108). Its detail says in
+  sentences what the proposed rules do differently, what they were learned from
+  and how both versions did on verdicts the learning never saw, or that there
+  were too few; and lists every pair that would move.
 
-  * **Activate** adopts the proposal: its rules become the active version.
+  * **Activate** adopts the proposal: its rules become the active version and
+    the pairs still waiting are scored again. Until a band table is certified
+    for the new rules, they merge nothing without a steward.
   * **Reject** declines it: the active rules stay.
 
   Both run as the clicking person, through the proposal's person gate and
@@ -69,9 +70,9 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
         :flagged,
         :held_out_evidence,
         :held_out_n,
-        :replay_summary,
+        :changes_text,
+        :evidence_text,
         :changed_pairs_text,
-        :tuning_text,
         :base_rule_set_id,
         :rule_set_id
       ]
@@ -131,16 +132,16 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
       label "Undoes a steward decision"
     end
 
-    field :replay_summary do
-      label "Replay over past verdicts"
+    field :changes_text do
+      label "What would change"
+    end
+
+    field :evidence_text do
+      label "How it did on past verdicts"
     end
 
     field :changed_pairs_text do
-      label "Pairs that would change band"
-    end
-
-    field :tuning_text do
-      label "Rule weights"
+      label "Pairs that would move"
     end
 
     field :base_rule_set_id do

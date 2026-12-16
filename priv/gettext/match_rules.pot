@@ -1,0 +1,332 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{before} becomes %{after}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} (to %{factor})"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for %{share} of the score when every rule counts."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for %{share} of the score."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for less: %{before} before, %{after} now."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} counts for more: %{before} before, %{after} now."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} cuts the score to %{factor} of what it was."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{evidence} is %{share} evidence on its own."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{items} and %{last}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{items} or %{last}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{items} together"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:24
+#, elixir-autogen, elixir-format
+msgid "%{pair}: %{verdict}. Today %{before}, then %{after}.%{flip}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{sentence} Not when there is also %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "%{sentence} Only when there is also %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "A pair is never admitted without the same %{field}: it reaches %{score} at most."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Agreed: %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Decided pairs that move toward a match: %{toward}. Away from one: %{away}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Decisions people made that it would undo: %{count}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Did not agree: %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Enough to admit a pair: %{patterns}, and %{count} other combinations."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Enough to admit a pair: %{patterns}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Evidence missing on either record counts as no agreement."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "It would undo no decision people made."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Learned from pairs people decided: %{count}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Lowered the score: %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "New: %{sentence}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "No agreement is enough to admit a pair."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "No decided pair moves."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:18
+#, elixir-autogen, elixir-format
+msgid "No decided pair would move."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "No rule found anything to compare."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Not counted, because of other evidence: %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Nothing changes."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Nothing to compare: %{items}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "On its own, each of these sends a pair to a person: %{fields}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "On its own, none of these is a match: %{fields}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Pieces of evidence add up, and evidence missing on either record changes nothing."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Removed: %{evidence} no longer counts."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Tested on decided pairs it did not learn from: %{count}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/explanation_text.ex:40
+#, elixir-autogen, elixir-format
+msgid "The email already belongs to another person."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "The evidence is combined differently. %{note}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "The proposed rules decide %{agree} as people did, decide %{disagree} against them and leave %{review} to a person."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:34
+#, elixir-autogen, elixir-format
+msgid "This would undo a steward's decision."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Today's rules decide %{agree} of those as people did, decide %{disagree} against them and leave %{review} to a person."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "Too few decided pairs to test it on (%{count}, and %{minimum} are needed), so no improvement is claimed."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "When it counts has changed. %{sentence}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "With everything else agreeing, %{evidence} makes the pair not a match."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "With everything else agreeing, %{evidence} sends the pair to a person."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a %{field} at least %{min} alike"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a different %{field}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a shared %{field}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "a similar %{field}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:36
+#, elixir-autogen, elixir-format
+msgid "a steward confirmed it"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:40
+#, elixir-autogen, elixir-format
+msgid "a steward decides"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "at least %{count} shared %{field} values"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "at least %{part} of %{field} values shared"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:20
+#, elixir-autogen, elixir-format
+msgid "email"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:21
+#, elixir-autogen, elixir-format
+msgid "email domain"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:41
+#, elixir-autogen, elixir-format
+msgid "it is not a match"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:39
+#, elixir-autogen, elixir-format
+msgid "it merges on its own"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:22
+#, elixir-autogen, elixir-format
+msgid "meeting or conversation"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:19
+#, elixir-autogen, elixir-format
+msgid "name"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:37
+#, elixir-autogen, elixir-format
+msgid "people keep these records apart"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "the rule %{name}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_words.ex:30
+#, elixir-autogen, elixir-format
+msgid "the same %{fields}"
+msgstr ""

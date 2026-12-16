@@ -585,6 +585,14 @@
         {
           "term": "golden record",
           "definition": "The survived, merged record the operational store reads; merges are non-destructive."
+        },
+        {
+          "term": "match rule set",
+          "definition": "A tenant's versioned matching rules, as data. A person activates each version; a learned one merges on its own only once a band table is certified for its content hash."
+        },
+        {
+          "term": "match rule proposal",
+          "definition": "Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject."
         }
       ],
       "edges": [

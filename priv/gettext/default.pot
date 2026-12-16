@@ -198,7 +198,7 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1562
+#: lib/ash_enterprise/surfaces.ex:1584
 #, elixir-autogen, elixir-format
 msgid "A guided tour of governed activation: ask, approve, and what happens when the world changes in between."
 msgstr ""
@@ -299,12 +299,12 @@ msgstr ""
 msgid "Credentialing"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1560
+#: lib/ash_enterprise/surfaces.ex:1582
 #, elixir-autogen, elixir-format
 msgid "Credentialing tour"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1537
+#: lib/ash_enterprise/surfaces.ex:1559
 #, elixir-autogen, elixir-format
 msgid "Credentials"
 msgstr ""
@@ -354,7 +354,7 @@ msgstr ""
 msgid "Every calibration run: what it measured and the threshold it earned."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1517
+#: lib/ash_enterprise/surfaces.ex:1539
 #, elixir-autogen, elixir-format
 msgid "Every import by status, with its counts and its staged rows."
 msgstr ""
@@ -424,7 +424,7 @@ msgstr ""
 msgid "Import CSV"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1515
+#: lib/ash_enterprise/surfaces.ex:1537
 #, elixir-autogen, elixir-format
 msgid "Import batches"
 msgstr ""
@@ -449,7 +449,7 @@ msgstr ""
 msgid "Legacy"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1596
+#: lib/ash_enterprise/surfaces.ex:1618
 #, elixir-autogen, elixir-format
 msgid "Legacy users"
 msgstr ""
@@ -613,7 +613,7 @@ msgstr ""
 msgid "The band tables in force, with who certified them."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1539
+#: lib/ash_enterprise/surfaces.ex:1561
 #, elixir-autogen, elixir-format
 msgid "The clinic's credentials: ask to activate one, and see what the registry holds."
 msgstr ""
@@ -643,7 +643,7 @@ msgstr ""
 msgid "The merged view of the customer, with merge lineage."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1598
+#: lib/ash_enterprise/surfaces.ex:1620
 #, elixir-autogen, elixir-format
 msgid "The old system's people, read live through a compatibility view."
 msgstr ""
@@ -743,7 +743,7 @@ msgstr ""
 msgid "Your morning brief, today's agenda and the day's pulse."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1622
+#: lib/ash_enterprise/surfaces.ex:1644
 #, elixir-autogen, elixir-format
 msgid "Builders"
 msgstr ""
@@ -758,7 +758,7 @@ msgstr ""
 msgid "Everyone"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1620
+#: lib/ash_enterprise/surfaces.ex:1642
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr ""
@@ -768,7 +768,7 @@ msgstr ""
 msgid "No app or record matches “%{query}”."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1623
+#: lib/ash_enterprise/surfaces.ex:1645
 #, elixir-autogen, elixir-format
 msgid "Operators"
 msgstr ""
@@ -778,7 +778,7 @@ msgstr ""
 msgid "Records"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1621
+#: lib/ash_enterprise/surfaces.ex:1643
 #, elixir-autogen, elixir-format
 msgid "Reviewers"
 msgstr ""
@@ -1725,19 +1725,14 @@ msgstr ""
 msgid "Questions drafted from policy text, awaiting a person's confirmation."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1579
+#: lib/ash_enterprise/surfaces.ex:1601
 #, elixir-autogen, elixir-format
 msgid "Search invented clinicians and see what is in, what is out, and what is unknown, with the reason for each unknown."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1577
+#: lib/ash_enterprise/surfaces.ex:1599
 #, elixir-autogen, elixir-format
 msgid "Three-valued search"
-msgstr ""
-
-#: lib/ash_enterprise/surfaces.ex:1495
-#, elixir-autogen, elixir-format
-msgid "Match-rule weights learned from steward verdicts, replayed over them, for a person to activate."
 msgstr ""
 
 #: lib/ash_enterprise/surfaces.ex:1493
@@ -3333,4 +3328,19 @@ msgstr ""
 #: lib/ash_enterprise/execution/missions/words.ex:280
 #, elixir-autogen, elixir-format
 msgid "done"
+msgstr ""
+
+#: lib/ash_enterprise/surfaces.ex:1495
+#, elixir-autogen, elixir-format
+msgid "Better match rules learned from steward verdicts, replayed over them, for a person to activate."
+msgstr ""
+
+#: lib/ash_enterprise/surfaces.ex:1515
+#, elixir-autogen, elixir-format
+msgid "Match rules in force"
+msgstr ""
+
+#: lib/ash_enterprise/surfaces.ex:1517
+#, elixir-autogen, elixir-format
+msgid "What makes two records the same, rule by rule, in plain sentences."
 msgstr ""

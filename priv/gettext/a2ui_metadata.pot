@@ -850,6 +850,10 @@ msgstr ""
 msgid "Choose a request to see it here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Choose a rule set to read its rules."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Choose a run to see it here."
@@ -1071,6 +1075,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgid "Content hash (batches pin this)"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Content hash (pairs scored by these rules name it)"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
@@ -1968,8 +1976,16 @@ msgstr ""
 msgid "Holds"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgid "How it did on past verdicts"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "How it is checked"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "How the rules add up"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -2202,6 +2218,10 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Kind of record"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Knowledge cutoff"
 msgstr ""
@@ -2429,6 +2449,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgctxt "one_of:kind"
 msgid "Match rules"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Match rules in force"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
@@ -2991,7 +3015,7 @@ msgid "Pair"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-msgid "Pairs that would change band"
+msgid "Pairs that would move"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -3525,10 +3549,6 @@ msgstr ""
 msgid "Replay"
 msgstr ""
 
-#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-msgid "Replay over past verdicts"
-msgstr ""
-
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Reply"
 msgstr ""
@@ -3725,12 +3745,20 @@ msgstr ""
 msgid "Row"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Rule set"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Rule set detail"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgid "Rule set revision"
 msgstr ""
 
-#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-msgid "Rule weights"
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Rules"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -3965,6 +3993,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgctxt "select_context"
 msgid "Select request"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgctxt "select_context"
+msgid "Select rule set"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
@@ -4733,6 +4766,7 @@ msgid "Verdicts"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
@@ -4856,6 +4890,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "What waits for a decision, wherever it is kept. Each is decided on its own page."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgid "What would change"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
@@ -5138,6 +5176,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 msgid "role"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "rule set"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1

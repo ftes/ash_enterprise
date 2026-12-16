@@ -2,8 +2,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
   @moduledoc """
   The proposed-match-rules surface (`MdmMatchRuleProposalUI`, S1-84) driven
   through ash_a2ui's own handler, as the people who click it: a proposal's row
-  and its replay detail with the held-out lift (S1-108), Activate and Reject as the clicking person, and the
-  refusal of a person without the update grant.
+  and its detail in sentences (what changes, and how it did on held-out verdicts, S1-108),
+  Activate and Reject as the clicking person, and the refusal of a person without the update grant.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -15,7 +15,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
   alias AshEnterprise.Mdm.{
     Banding,
     MatchCandidate,
-    MatchReplay,
+    MatchLearning,
     MatchRuleProposal,
     MatchRuleSet
   }
@@ -71,7 +71,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
         %{
           id:
             Stream.repeatedly(&Ash.UUID.generate/0)
-            |> Enum.find(&(Split.side(&1, MatchReplay.split_options()) == side)),
+            |> Enum.find(&(Split.side(&1, MatchLearning.split_options()) == side)),
           organization_id: admin.tenant,
           staged_record_id: Ash.UUID.generate(),
           golden_resource: @golden,
@@ -136,7 +136,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
   defp status(proposal, admin),
     do: Ash.get!(MatchRuleProposal, proposal.id, tenant: admin.tenant, authorize?: false).status
 
-  test "lists the proposal with its replay", %{admin: admin, proposal: proposal} do
+  test "lists the proposal, with what it changes and how it did, in sentences", %{
+    admin: admin,
+    proposal: proposal
+  } do
     assert [%{"id" => id} = row] = rows(admin)
     assert id == proposal.id
     assert row["golden_resource"] == @golden
@@ -148,11 +151,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
     # The card says a choice as the table does.
     assert detail["held_out_evidence"] == "Sufficient"
     assert detail["held_out_n"] == 11
-    assert detail["replay_summary"] =~ "20 would change band: 9 toward admit, 11 toward omit"
-    assert detail["replay_summary"] =~ "Measured on 11 held-out verdicts (minimum 10)"
-    assert detail["replay_summary"] =~ "Proposed rules: 6 admit, 0 review, 5 omit"
-    assert detail["replay_summary"] =~ "Lift on held-out: precision +0.0000, recall +0.5000"
-    assert detail["tuning_text"] =~ "email_exact: 1.0 → 4.6439 (proposed)"
+
+    assert detail["evidence_text"] =~
+             "Decided pairs that move toward a match: 9. Away from one: 11."
+
+    assert detail["evidence_text"] =~ "Tested on decided pairs it did not learn from: 11."
+    assert detail["changes_text"] == "Removed: a similar name no longer counts."
     assert length(String.split(detail["changed_pairs_text"], "\n")) == 20
   end
 
