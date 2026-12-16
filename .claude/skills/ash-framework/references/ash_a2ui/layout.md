@@ -1119,8 +1119,12 @@ end
   value, translated by the host); the tag's `tone` is a field holding one
   of the tone names. An empty value hides its item.
 - A `header_action` with `run` is offered while its `visible` field is
-  `true` and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
-  record carries the result at `_header_action_<name>`. Choosing it sends
+  `true`, the `visible_when` of the `action` it runs holds on the record,
+  and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
+  record carries the result at `_header_action_<name>`. `visible_when` is
+  the way to say it in a composed surface, whose spec names no field of
+  the host's: the host's `action` entity says it once for the row, the
+  header and the pinned acts. Choosing it sends
   the `page_action` ashAction, which re-reads the record through the
   context, re-checks both and runs the action as the person, then re-sends
   `/detail/<context>`. A host that reloads its page afterwards catches that
