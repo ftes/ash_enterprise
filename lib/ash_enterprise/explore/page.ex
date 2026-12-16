@@ -104,7 +104,12 @@ defmodule AshEnterprise.Explore.Page do
 
     # A column every row holds the same value in says nothing a row's neighbour does not.
     held_names = opts |> Keyword.fetch!(:only) |> held() |> Map.keys()
-    columns = Enum.reject(columns, &(Atom.to_string(&1.name) in held_names))
+
+    columns =
+      columns
+      |> Enum.reject(&(Atom.to_string(&1.name) in held_names))
+      |> within(resource, Keyword.fetch!(opts, :only))
+
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
     links = Keyword.get(opts, :links, [])
@@ -140,6 +145,27 @@ defmodule AshEnterprise.Explore.Page do
       "record_#{Keyword.fetch!(opts, :name)}"
     )
   end
+
+  # The rows of one record's own list are named without that record, where their type has a
+  # name that leaves it out (`short_title`): a clinician's credentials are "Licence 123", not
+  # "Licence 123, Imogen Hale" on Imogen Hale's own page.
+  defp within(columns, resource, {column, _value}) when column != :id do
+    short? =
+      match?(
+        %{arguments: [], type: Ash.Type.String},
+        Info.public_calculation(resource, :short_title)
+      )
+
+    if short?,
+      do:
+        Enum.map(
+          columns,
+          &if(&1.name == :title, do: %{&1 | name: :short_title}, else: &1)
+        ),
+      else: columns
+  end
+
+  defp within(columns, _resource, _held_to), do: columns
 
   defp held({column, value}), do: %{Atom.to_string(column) => value}
   defp held(by), do: Map.new(by, fn {column, value} -> {Atom.to_string(column), value} end)

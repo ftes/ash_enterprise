@@ -48,7 +48,8 @@ defmodule AshEnterprise.Explore.Columns do
 
   # Columns people know by another word than their name.
   # One invited to an event may have declined it.
-  @labels %{risk_tier: "Risk level", attended_events: "Events"}
+  # A list of one record's own rows names each by its short title, which is still its title.
+  @labels %{risk_tier: "Risk level", attended_events: "Events", short_title: "Title"}
 
   # Text that is a whole document: a page of its own, not a cell.
   @documents ~w(xml spec licence_text instructions prompt command_input)a

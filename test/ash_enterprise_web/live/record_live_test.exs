@@ -563,19 +563,71 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     end
 
     test "a record is called by what tells it from others of its type, everywhere", ctx do
-      {view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
-      assert page_title(view) =~ "Licence, Synthia Person"
+      {view, sent} = opened(ctx.sees, at("credentials", ctx.credential.id))
+      assert page_title(view) =~ "Licence, Board of North, Synthia Person"
       # The clinician's link says the full name.
       assert text(sent["record"]) =~ "Synthia Person"
 
-      {view, sent} = opened(ctx.admin, at(Clinician, ctx.clinician.id))
+      # On the clinician's own page, their credentials are not called by whose they are.
+      {view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
       assert page_title(view) =~ "Synthia Person"
-      assert [%{"title" => "Licence, Synthia Person"}] = records(sent["record_credentials"])
+
+      assert [%{"short_title" => "Licence, Board of North"} = row] =
+               records(sent["record_credentials"])
+
+      refute Map.has_key?(row, "title")
+      refute text(sent["record_credentials"]) =~ "Synthia"
+    end
+
+    test "two credentials of one kind are told apart by who issued them, never by the number",
+         ctx do
+      other =
+        Credentialing.record_credential!(
+          %{
+            kind: :licence,
+            number: "SYN-OTHER",
+            issuer: "Board of South",
+            clinician_id: ctx.clinician.id
+          },
+          ctx.as
+        )
+
+      for person <- [ctx.sees, ctx.reader],
+          {credential, name} <- [
+            {ctx.credential, "Licence, Board of North, Synthia Person"},
+            {other, "Licence, Board of South, Synthia Person"}
+          ] do
+        {view, _sent} = opened(person, at("credentials", credential.id))
+        assert page_title(view) =~ name
+      end
+
+      {_view, sent} = opened(ctx.reader, at(Clinician, ctx.clinician.id))
+
+      assert sent["record_credentials"]
+             |> records()
+             |> Enum.map(& &1["short_title"])
+             |> Enum.sort() ==
+               ["Licence, Board of North", "Licence, Board of South"]
+
+      refute text(sent) =~ "SYN-"
+    end
+
+    test "two types of one name each say which part they belong to" do
+      alias AshEnterprise.Explore.Labels
+
+      assert Labels.type_name(AshEnterprise.Bpmn.Definition) == "Definition (Processes)"
+      assert Labels.type_name(AshEnterprise.Decisions.Definition) == "Definition (Decisions)"
+      assert Labels.type(AshEnterprise.Bpmn.Definition, "fr") == "Définition (Processus)"
+      assert Labels.type(AshEnterprise.Decisions.Definition, "fr") == "Définition (Décisions)"
+      # A façade is the one that says so beside a type of this application's own.
+      assert Labels.type_name(AshEnterprise.Accounts.User) == "User"
+      assert Labels.type_name(AshEnterprise.Legacy.User) == "User (Legacy)"
+      assert Labels.type_name(Credential) == "Credential"
     end
 
     test "in French, the name is the same name", ctx do
-      {view, _sent} = opened(ctx.admin, at("credentials", ctx.credential.id), "fr")
-      assert page_title(view) =~ "Licence, Synthia Person · Justificatif"
+      {view, _sent} = opened(ctx.sees, at("credentials", ctx.credential.id), "fr")
+      assert page_title(view) =~ "Licence, Board of North, Synthia Person · Justificatif"
     end
 
     test "a part of a name the reader may not read is in no name, title or link", ctx do
@@ -615,6 +667,8 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
         # The status is read in the details, beside its mark, and not as the header's tag.
         assert %{"header" => %{"tags" => []}} = root(sent["record"])
+        # A decision is a definition too: the type says which.
+        assert %{"eyebrow" => "Definition (Processes)"} = root(sent["record"])
       end
     end
 
@@ -758,9 +812,9 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
       {view, sent} = opened(admin, at(AshEnterprise.Legacy.User, legacy.id))
       assert text(sent) =~ to_string(legacy.email)
-      # It is not one of this application's own users, and its title says so. The heading
-      # does not yet: a composed page draws no title of its own (GAP: lukegalea/ash_a2ui#324).
+      # It is not one of this application's own users, and its type says so.
       assert page_title(view) =~ "User (Legacy)"
+      assert %{"eyebrow" => "User (Legacy)"} = root(sent["record"])
     end
 
     test "a person's name and address have their receipts for a steward, and only then", ctx do

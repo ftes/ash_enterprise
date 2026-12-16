@@ -58,15 +58,16 @@ defmodule AshEnterprise.Explore.Labels do
   def type(resource, locale), do: say(type_name(resource), nil, locale)
 
   @doc """
-  The English name of `resource`. A façade over another system's table (`AshStrangler`)
-  that is called as a type of this application is, says which part it belongs to: "User
-  (Legacy)" beside "User".
+  The English name of `resource`. A type that another type of the build shares its name with
+  says which part it belongs to: "Definition (Processes)" beside "Definition (Decisions)". A
+  façade over another system's table (`AshStrangler`) is the one that says so when it shares
+  its name with a type of this application: "User (Legacy)" beside "User".
   """
   @spec type_name(Ash.Resource.t()) :: String.t()
   def type_name(resource) do
     name = Label.resource_name(resource)
 
-    if facade?(resource) and shared?(resource),
+    if shared?(resource),
       do: "#{name} (#{resource |> Info.domain() |> area_name()})",
       else: name
   end
@@ -75,13 +76,17 @@ defmodule AshEnterprise.Explore.Labels do
     do:
       Enum.any?([AshStrangler.Resource, AshStrangler.Facade], &(&1 in Spark.extensions(resource)))
 
+  # A façade says its part beside any type of its name; a type of this application's own, only
+  # beside another type a person reads (`AshEnterprise.Explore.all/0`), not a lookup or a façade.
   defp shared?(resource) do
-    last = resource |> Module.split() |> List.last()
+    last = "." <> (resource |> Module.split() |> List.last())
 
-    Enum.any?(
-      Overlay.resources(),
-      &(&1.module != inspect(resource) and String.ends_with?(&1.module, "." <> last))
-    )
+    others =
+      if facade?(resource),
+        do: Enum.map(Overlay.resources(), & &1.module),
+        else: for(%{key: key, resource: other} <- Explore.all(), not facade?(other), do: key)
+
+    Enum.any?(others, &(&1 != inspect(resource) and String.ends_with?(&1, last)))
   end
 
   @doc "What a person calls the field `name`, in `locale`."

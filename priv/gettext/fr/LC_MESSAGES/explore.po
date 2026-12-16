@@ -401,6 +401,16 @@ msgctxt "one_of:model_digest_kind"
 msgid "Behavioural"
 msgstr "Comportemental"
 
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Planning.Binding
+msgid "Binding (Planning)"
+msgstr "Liaison (Planification)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Process.Binding
+msgid "Binding (Process operations)"
+msgstr "Liaison (Exploitation des processus)"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
 msgid "Blind?"
@@ -1202,6 +1212,16 @@ msgstr "Reporter"
 msgctxt "one_of:tier"
 msgid "Definite"
 msgstr "Certain"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Decisions.Definition
+msgid "Definition (Decisions)"
+msgstr "Définition (Décisions)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Bpmn.Definition
+msgid "Definition (Processes)"
+msgstr "Définition (Processus)"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Decisions.Evaluation
@@ -3987,6 +4007,21 @@ msgstr "Confirmation d’essai de règle"
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgid "Rule trial flip"
 msgstr "Bascule d’essai de règle"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Execution.Run
+msgid "Run (Execution)"
+msgstr "Exécution (Exécution)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Lineage.Run
+msgid "Run (Lineage)"
+msgstr "Exécution (Traçabilité)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Planning.Run
+msgid "Run (Planning)"
+msgstr "Exécution (Planification)"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Lineage.Job

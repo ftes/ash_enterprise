@@ -334,6 +334,14 @@ msgctxt "one_of:model_digest_kind"
 msgid "Behavioural"
 msgstr ""
 
+#: AshEnterprise.Planning.Binding
+msgid "Binding (Planning)"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgid "Binding (Process operations)"
+msgstr ""
+
 #: AshEnterprise.SystemOne.HumanVerdict
 msgid "Blind?"
 msgstr ""
@@ -1025,6 +1033,14 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgctxt "one_of:tier"
 msgid "Definite"
+msgstr ""
+
+#: AshEnterprise.Decisions.Definition
+msgid "Definition (Decisions)"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Definition
+msgid "Definition (Processes)"
 msgstr ""
 
 #: AshEnterprise.Decisions.Evaluation
@@ -3383,6 +3399,18 @@ msgstr ""
 #: AshEnterprise.Compliance.RuleTrialAcknowledgement
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgid "Rule trial flip"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Run (Execution)"
+msgstr ""
+
+#: AshEnterprise.Lineage.Run
+msgid "Run (Lineage)"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Run (Planning)"
 msgstr ""
 
 #: AshEnterprise.Lineage.Job

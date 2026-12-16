@@ -1,8 +1,15 @@
 defmodule AshEnterprise.Credentialing.Calculations.CredentialTitle do
   @moduledoc """
-  `Credential.title`: what tells one credential from another, its kind and whose it is, such
-  as "Licence, Imogen Hale", in the reader's language. The clinician is read as the reader,
-  so one they may not read, or a part of the name they may not see, is left out of it.
+  `Credential.title`: what tells one credential from another, in the reader's language: its
+  kind, the body that issued it and whose it is, such as "Licence, Example Physiotherapy
+  Board, Imogen Hale". Not its number: that is a secured column, and a name is in places a
+  secured value never is, such as the browser's title.
+
+  The clinician is read as the reader, so one they may not read, or a part of the name they
+  may not see, is left out of it.
+
+  With `whose?: false` it is `Credential.short_title`, the same name without whose it is: what
+  a list of one clinician's credentials calls each (`AshEnterprise.Explore.Page.related!/3`).
   """
 
   use Ash.Resource.Calculation
@@ -12,18 +19,15 @@ defmodule AshEnterprise.Credentialing.Calculations.CredentialTitle do
   alias AshEnterprise.Explore.Labels
 
   @impl true
-  def load(_query, _opts, _context), do: [:kind, :clinician_id]
+  def init(opts), do: {:ok, Keyword.put_new(opts, :whose?, true)}
 
-  # Read here, as the reader: a calculation's own loads are not asked of the clinician's
-  # policies.
   @impl true
-  def calculate(credentials, _opts, context) do
-    credentials =
-      Ash.load!(credentials, [clinician: [:title]],
-        actor: context.actor,
-        tenant: context.tenant,
-        authorize?: context.authorize?
-      )
+  def load(_query, opts, _context),
+    do: [:kind, :issuer] ++ if(opts[:whose?], do: [:clinician_id], else: [])
+
+  @impl true
+  def calculate(credentials, opts, context) do
+    credentials = if opts[:whose?], do: whose(credentials, context), else: credentials
 
     locale = Labels.locale(context.actor)
     kinds = TypeMapper.choices(Credential, :kind)
@@ -36,10 +40,23 @@ defmodule AshEnterprise.Credentialing.Calculations.CredentialTitle do
           nil -> nil
         end
 
-      Labels.joined([kind, whose(credential.clinician)], ", ")
+      Labels.joined(
+        [kind, credential.issuer, if(opts[:whose?], do: name(credential.clinician))],
+        ", "
+      )
     end)
   end
 
-  defp whose(%{title: title}), do: title
-  defp whose(_none_to_read), do: nil
+  # Read here, as the reader: a calculation's own loads are not asked of the clinician's
+  # policies.
+  defp whose(credentials, context),
+    do:
+      Ash.load!(credentials, [clinician: [:title]],
+        actor: context.actor,
+        tenant: context.tenant,
+        authorize?: context.authorize?
+      )
+
+  defp name(%{title: title}), do: title
+  defp name(_none_to_read), do: nil
 end
