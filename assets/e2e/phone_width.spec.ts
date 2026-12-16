@@ -44,9 +44,7 @@ const UNREACHED: Record<string, string> = {
 }
 
 /** Pages too wide on a phone whose fix belongs to a package, and what reaches past the edge. */
-const KNOWN_WIDE: Record<string, string> = {
-  "/app/processes/:key/designer": "the BPMN designer's toolbar (ash_bpmn) does not wrap: its last button",
-}
+const KNOWN_WIDE: Record<string, string> = {}
 
 const RECORD_PAGE = "/app/r/:surface/:id"
 

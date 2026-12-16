@@ -92,6 +92,14 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
           {:error, %ArgumentError{}} ->
             {:error, Ash.Error.Forbidden.exception([])}
 
+          # The review's record could not be read: nothing is decided, and the steward is
+          # told so in words, without the record's type or id.
+          {:error, %AshBpmn.SubjectUnreadable{}} ->
+            {:error,
+             Ash.Error.Changes.InvalidChanges.exception(
+               message: AshEnterprise.Bpmn.Outcomes.subject_unreadable()
+             )}
+
           {:error, error} ->
             {:error, error}
         end
