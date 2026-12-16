@@ -78,6 +78,13 @@ defmodule AshEnterprise.Credentialing.Credential do
   postgres do
     table "credentialing_credentials"
     repo AshEnterprise.Repo
+
+    # ctrl+k finds a credential by either reference (`AshEnterprise.Surfaces.Search`), within
+    # one organization.
+    custom_indexes do
+      index [:organization_id, :number]
+      index [:organization_id, :registry_reference]
+    end
   end
 
   effects do
