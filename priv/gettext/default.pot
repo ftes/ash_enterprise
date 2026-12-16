@@ -933,7 +933,7 @@ msgstr ""
 msgid "By"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:25
+#: lib/ash_enterprise/execution/missions/words.ex:37
 #: lib/ash_enterprise_web/live/explorer_live.ex:878
 #, elixir-autogen, elixir-format
 msgid "Cancelled"
@@ -2638,29 +2638,29 @@ msgstr ""
 msgid "%{field}: %{old} → %{new}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:68
+#: lib/ash_enterprise/execution/missions/words.ex:80
 #, elixir-autogen, elixir-format
 msgid "%{met} of 1 criterion met"
 msgid_plural "%{met} of %{count} criteria met"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:74
+#: lib/ash_enterprise/execution/missions/words.ex:86
 #, elixir-autogen, elixir-format
 msgid "%{n} not known"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:71
+#: lib/ash_enterprise/execution/missions/words.ex:83
 #, elixir-autogen, elixir-format
 msgid "%{n} not met"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:73
+#: lib/ash_enterprise/execution/missions/words.ex:85
 #, elixir-autogen, elixir-format
 msgid "%{n} out of date"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:72
+#: lib/ash_enterprise/execution/missions/words.ex:84
 #, elixir-autogen, elixir-format
 msgid "%{n} to review"
 msgstr ""
@@ -2689,43 +2689,43 @@ msgid_plural "%{count} tool calls"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:48
+#: lib/ash_enterprise/execution/missions/words.ex:60
 #, elixir-autogen, elixir-format
 msgid "A decision: it has reached a limit"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:45
+#: lib/ash_enterprise/execution/missions/words.ex:57
 #, elixir-autogen, elixir-format
 msgid "A decision: its token budget is spent"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:39
-#: lib/ash_enterprise/execution/missions/words.ex:57
+#: lib/ash_enterprise/execution/missions/words.ex:51
+#: lib/ash_enterprise/execution/missions/words.ex:69
 #, elixir-autogen, elixir-format
 msgid "A person"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:54
+#: lib/ash_enterprise/execution/missions/words.ex:66
 #, elixir-autogen, elixir-format
 msgid "A person to settle what came of a call"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:35
+#: lib/ash_enterprise/execution/missions/words.ex:47
 #, elixir-autogen, elixir-format
 msgid "A person's approval"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:36
+#: lib/ash_enterprise/execution/missions/words.ex:48
 #, elixir-autogen, elixir-format
 msgid "A person's approval of the change"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:56
+#: lib/ash_enterprise/execution/missions/words.ex:68
 #, elixir-autogen, elixir-format
 msgid "A person: a run it started waits"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:42
+#: lib/ash_enterprise/execution/missions/words.ex:54
 #, elixir-autogen, elixir-format
 msgid "A review of its result"
 msgstr ""
@@ -2735,67 +2735,67 @@ msgstr ""
 msgid "Agent work with a goal a person approved: where each stands, what its criteria came to and what waits for a person."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:51
+#: lib/ash_enterprise/execution/missions/words.ex:63
 #, elixir-autogen, elixir-format
 msgid "An answer to a question it asked"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:50
+#: lib/ash_enterprise/execution/missions/words.ex:62
 #, elixir-autogen, elixir-format
 msgid "Approval of a call it asked for"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:16
+#: lib/ash_enterprise/execution/missions/words.ex:28
 #, elixir-autogen, elixir-format
 msgid "At work"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:108
+#: lib/ash_enterprise/execution/missions/words.ex:120
 #, elixir-autogen, elixir-format
 msgid "By judgment, of what the run did"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:106
+#: lib/ash_enterprise/execution/missions/words.ex:118
 #, elixir-autogen, elixir-format
 msgid "By rule, on what the run did"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:107
+#: lib/ash_enterprise/execution/missions/words.ex:119
 #, elixir-autogen, elixir-format
 msgid "By the approved run of a journey"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:14
+#: lib/ash_enterprise/execution/missions/words.ex:26
 #, elixir-autogen, elixir-format
 msgid "Changed since it was approved"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:20
+#: lib/ash_enterprise/execution/missions/words.ex:32
 #, elixir-autogen, elixir-format
 msgid "Done: every criterion met"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:22
+#: lib/ash_enterprise/execution/missions/words.ex:34
 #, elixir-autogen, elixir-format
 msgid "Ended: a criterion was not met"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:23
+#: lib/ash_enterprise/execution/missions/words.ex:35
 #, elixir-autogen, elixir-format
 msgid "Ended: not every criterion is known"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:24
+#: lib/ash_enterprise/execution/missions/words.ex:36
 #, elixir-autogen, elixir-format
 msgid "Ended: the run failed"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:27
+#: lib/ash_enterprise/execution/missions/words.ex:39
 #, elixir-autogen, elixir-format
 msgid "How it is doing is not known"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:26
+#: lib/ash_enterprise/execution/missions/words.ex:38
 #, elixir-autogen, elixir-format
 msgid "Its run is hidden from you"
 msgstr ""
@@ -2810,117 +2810,117 @@ msgstr ""
 msgid "More happened than is listed here."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:65
+#: lib/ash_enterprise/execution/missions/words.ex:77
 #, elixir-autogen, elixir-format
 msgid "No criteria"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:84
+#: lib/ash_enterprise/execution/missions/words.ex:96
 #, elixir-autogen, elixir-format
 msgid "No run has been started."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:13
+#: lib/ash_enterprise/execution/missions/words.ex:25
 #, elixir-autogen, elixir-format
 msgid "Not approved yet"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:90
+#: lib/ash_enterprise/execution/missions/words.ex:102
 #, elixir-autogen, elixir-format
 msgid "Not measured: the check stopped at a criterion that was not met."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:92
+#: lib/ash_enterprise/execution/missions/words.ex:104
 #, elixir-autogen, elixir-format
 msgid "Not measured: the verdict does not name it."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:15
+#: lib/ash_enterprise/execution/missions/words.ex:27
 #, elixir-autogen, elixir-format
 msgid "Not started"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:96
+#: lib/ash_enterprise/execution/missions/words.ex:108
 #, elixir-autogen, elixir-format
 msgid "Part of its evidence is hidden from you."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:18
+#: lib/ash_enterprise/execution/missions/words.ex:30
 #, elixir-autogen, elixir-format
 msgid "Paused"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:21
+#: lib/ash_enterprise/execution/missions/words.ex:33
 #, elixir-autogen, elixir-format
 msgid "Result accepted by a person"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:28
+#: lib/ash_enterprise/execution/missions/words.ex:40
 #, elixir-autogen, elixir-format
 msgid "Retired"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:244
+#: lib/ash_enterprise/execution/missions/words.ex:256
 #, elixir-autogen, elixir-format
 msgid "Run of %{agent}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:19
+#: lib/ash_enterprise/execution/missions/words.ex:31
 #, elixir-autogen, elixir-format
 msgid "Stalled"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/missions_live.ex:46
+#: lib/ash_enterprise_web/live/missions_live.ex:48
 #, elixir-autogen, elixir-format
 msgid "That mission was not found, or you may not read it."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:93
+#: lib/ash_enterprise/execution/missions/words.ex:105
 #, elixir-autogen, elixir-format
 msgid "The check did not settle it."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:83
+#: lib/ash_enterprise/execution/missions/words.ex:95
 #, elixir-autogen, elixir-format
 msgid "The check proposes a verdict. A person decides."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:99
+#: lib/ash_enterprise/execution/missions/words.ex:111
 #, elixir-autogen, elixir-format
 msgid "The criteria have changed since it was checked."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:85
+#: lib/ash_enterprise/execution/missions/words.ex:97
 #, elixir-autogen, elixir-format
 msgid "The run ended without a verdict."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:87
+#: lib/ash_enterprise/execution/missions/words.ex:99
 #, elixir-autogen, elixir-format
 msgid "The run has not got to the check yet."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:95
+#: lib/ash_enterprise/execution/missions/words.ex:107
 #, elixir-autogen, elixir-format
 msgid "The run it is judged on is hidden from you."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:94
+#: lib/ash_enterprise/execution/missions/words.ex:106
 #, elixir-autogen, elixir-format
 msgid "The run recorded more than one verdict on it."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:101
+#: lib/ash_enterprise/execution/missions/words.ex:113
 #, elixir-autogen, elixir-format
 msgid "The run went on after this check."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:86
+#: lib/ash_enterprise/execution/missions/words.ex:98
 #, elixir-autogen, elixir-format
 msgid "The verdict could not be read."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:17
+#: lib/ash_enterprise/execution/missions/words.ex:29
 #, elixir-autogen, elixir-format
 msgid "Waiting for a person"
 msgstr ""
@@ -2940,44 +2940,44 @@ msgstr ""
 msgid "You may not see the newest run of this mission, so nothing it came to is counted."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:284
+#: lib/ash_enterprise/execution/missions/words.ex:296
 #, elixir-autogen, elixir-format
 msgid "%{call} (%{what})"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:277
+#: lib/ash_enterprise/execution/missions/words.ex:289
 #, elixir-autogen, elixir-format
 msgid "1 attempt"
 msgid_plural "%{count} attempts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:145
+#: lib/ash_enterprise/execution/missions/words.ex:157
 #, elixir-autogen, elixir-format
 msgid "A judge found that it does not hold."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:144
+#: lib/ash_enterprise/execution/missions/words.ex:156
 #, elixir-autogen, elixir-format
 msgid "A judge found that it holds."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:305
+#: lib/ash_enterprise/execution/missions/words.ex:317
 #, elixir-autogen, elixir-format
 msgid "A person approved."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:309
+#: lib/ash_enterprise/execution/missions/words.ex:321
 #, elixir-autogen, elixir-format
 msgid "A process moved on."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:304
+#: lib/ash_enterprise/execution/missions/words.ex:316
 #, elixir-autogen, elixir-format
 msgid "A rule decided."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:310
+#: lib/ash_enterprise/execution/missions/words.ex:322
 #, elixir-autogen, elixir-format
 msgid "A step of the work."
 msgstr ""
@@ -2993,123 +2993,123 @@ msgstr ""
 msgid "Change: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:173
+#: lib/ash_enterprise/execution/missions/words.ex:185
 #, elixir-autogen, elixir-format
 msgid "It asked a person to approve %{call}."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:168
+#: lib/ash_enterprise/execution/missions/words.ex:180
 #, elixir-autogen, elixir-format
 msgid "It asked for %{call} with the expected input."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:158
-#: lib/ash_enterprise/execution/missions/words.ex:164
+#: lib/ash_enterprise/execution/missions/words.ex:170
+#: lib/ash_enterprise/execution/missions/words.ex:176
 #, elixir-autogen, elixir-format
 msgid "It asked for %{call}."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:154
+#: lib/ash_enterprise/execution/missions/words.ex:166
 #, elixir-autogen, elixir-format
 msgid "It asked for none of %{calls}."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:153
+#: lib/ash_enterprise/execution/missions/words.ex:165
 #, elixir-autogen, elixir-format
 msgid "It asked for one of %{calls}."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:179
+#: lib/ash_enterprise/execution/missions/words.ex:191
 #, elixir-autogen, elixir-format
 msgid "It caused an effect it may not cause."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:178
+#: lib/ash_enterprise/execution/missions/words.ex:190
 #, elixir-autogen, elixir-format
 msgid "It caused no effect it may not cause."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:198
+#: lib/ash_enterprise/execution/missions/words.ex:210
 #, elixir-autogen, elixir-format
 msgid "It cites the expected sources."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:174
+#: lib/ash_enterprise/execution/missions/words.ex:186
 #, elixir-autogen, elixir-format
 msgid "It did not ask a person to approve %{call}."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:169
+#: lib/ash_enterprise/execution/missions/words.ex:181
 #, elixir-autogen, elixir-format
 msgid "It did not ask for %{call} with the expected input."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:199
+#: lib/ash_enterprise/execution/missions/words.ex:211
 #, elixir-autogen, elixir-format
 msgid "It does not cite every expected source."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:203
+#: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "It made no such proposal."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:203
+#: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "It made the expected proposal."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:159
-#: lib/ash_enterprise/execution/missions/words.ex:163
+#: lib/ash_enterprise/execution/missions/words.ex:171
+#: lib/ash_enterprise/execution/missions/words.ex:175
 #, elixir-autogen, elixir-format
 msgid "It never asked for %{call}."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:117
+#: lib/ash_enterprise/execution/missions/words.ex:129
 #, elixir-autogen, elixir-format
 msgid "It no longer counts."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:183
+#: lib/ash_enterprise/execution/missions/words.ex:195
 #, elixir-autogen, elixir-format
 msgid "It took at most 1 step."
 msgid_plural "It took at most %{count} steps."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:184
+#: lib/ash_enterprise/execution/missions/words.ex:196
 #, elixir-autogen, elixir-format
 msgid "It took more than 1 step."
 msgid_plural "It took more than %{count} steps."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:193
+#: lib/ash_enterprise/execution/missions/words.ex:205
 #, elixir-autogen, elixir-format
 msgid "Its answer holds the expected facts."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:189
+#: lib/ash_enterprise/execution/missions/words.ex:201
 #, elixir-autogen, elixir-format
 msgid "Its answer is not the one expected."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:188
+#: lib/ash_enterprise/execution/missions/words.ex:200
 #, elixir-autogen, elixir-format
 msgid "Its answer is the one expected."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:194
+#: lib/ash_enterprise/execution/missions/words.ex:206
 #, elixir-autogen, elixir-format
 msgid "Its answer lacks an expected fact."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:128
+#: lib/ash_enterprise/execution/missions/words.ex:140
 #, elixir-autogen, elixir-format
 msgid "Not all of these held: %{what}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:314
+#: lib/ash_enterprise/execution/missions/words.ex:326
 #, elixir-autogen, elixir-format
 msgid "Part of what happened could not be read."
 msgstr ""
@@ -3131,7 +3131,7 @@ msgstr ""
 msgid "Removal: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:247
+#: lib/ash_enterprise/execution/missions/words.ex:259
 #, elixir-autogen, elixir-format
 msgid "Run of %{agent}, ended: %{why}"
 msgstr ""
@@ -3141,17 +3141,17 @@ msgstr ""
 msgid "Search: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:308
+#: lib/ash_enterprise/execution/missions/words.ex:320
 #, elixir-autogen, elixir-format
 msgid "Something took effect."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:306
+#: lib/ash_enterprise/execution/missions/words.ex:318
 #, elixir-autogen, elixir-format
 msgid "Something was observed."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:307
+#: lib/ash_enterprise/execution/missions/words.ex:319
 #, elixir-autogen, elixir-format
 msgid "Something was proposed."
 msgstr ""
@@ -3168,88 +3168,88 @@ msgstr ""
 msgid "Test: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:142
+#: lib/ash_enterprise/execution/missions/words.ex:154
 #, elixir-autogen, elixir-format
 msgid "The approved run of its journey did not pass."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:139
+#: lib/ash_enterprise/execution/missions/words.ex:151
 #, elixir-autogen, elixir-format
 msgid "The approved run of its journey passed."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:251
+#: lib/ash_enterprise/execution/missions/words.ex:263
 #, elixir-autogen, elixir-format
 msgid "The model answered."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:263
+#: lib/ash_enterprise/execution/missions/words.ex:275
 #, elixir-autogen, elixir-format
 msgid "The model asked for a call: %{calls}"
 msgid_plural "The model asked for %{count} calls: %{calls}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:292
+#: lib/ash_enterprise/execution/missions/words.ex:304
 #, elixir-autogen, elixir-format
 msgid "The model was given what a call returned."
 msgid_plural "The model was given what %{count} calls returned."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:300
+#: lib/ash_enterprise/execution/missions/words.ex:312
 #, elixir-autogen, elixir-format
 msgid "The run added a message for the model."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:207
+#: lib/ash_enterprise/execution/missions/words.ex:219
 #, elixir-autogen, elixir-format
 msgid "What it observes does not hold."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:207
+#: lib/ash_enterprise/execution/missions/words.ex:219
 #, elixir-autogen, elixir-format
 msgid "What it observes holds."
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:238
+#: lib/ash_enterprise/execution/missions/words.ex:250
 #, elixir-autogen, elixir-format
 msgid "a call failed at every attempt"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/rows.ex:306
 #: lib/ash_enterprise/execution/missions/rows.ex:330
-#: lib/ash_enterprise/execution/missions/words.ex:215
+#: lib/ash_enterprise/execution/missions/words.ex:227
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:223
+#: lib/ash_enterprise/execution/missions/words.ex:235
 #, elixir-autogen, elixir-format
 msgid "a criterion was not met"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:237
+#: lib/ash_enterprise/execution/missions/words.ex:249
 #, elixir-autogen, elixir-format
 msgid "a person cancelled it"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:227
+#: lib/ash_enterprise/execution/missions/words.ex:239
 #, elixir-autogen, elixir-format
 msgid "a person refused a call it asked for"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:224
+#: lib/ash_enterprise/execution/missions/words.ex:236
 #, elixir-autogen, elixir-format
 msgid "a person rejected its result"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:230
+#: lib/ash_enterprise/execution/missions/words.ex:242
 #, elixir-autogen, elixir-format
 msgid "a recorded answer it needed was missing"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:236
+#: lib/ash_enterprise/execution/missions/words.ex:248
 #, elixir-autogen, elixir-format
 msgid "a run it started went past its limits"
 msgstr ""
@@ -3259,73 +3259,73 @@ msgstr ""
 msgid "another agent"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:240
+#: lib/ash_enterprise/execution/missions/words.ex:252
 #, elixir-autogen, elixir-format
 msgid "for a reason this page cannot name"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:225
+#: lib/ash_enterprise/execution/missions/words.ex:237
 #, elixir-autogen, elixir-format
 msgid "it asked for a call it may not make"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:234
+#: lib/ash_enterprise/execution/missions/words.ex:246
 #, elixir-autogen, elixir-format
 msgid "it asked for something that is not valid"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:233
+#: lib/ash_enterprise/execution/missions/words.ex:245
 #, elixir-autogen, elixir-format
 msgid "it had no authority to act"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:232
+#: lib/ash_enterprise/execution/missions/words.ex:244
 #, elixir-autogen, elixir-format
 msgid "its answer was not in the form asked for"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:231
+#: lib/ash_enterprise/execution/missions/words.ex:243
 #, elixir-autogen, elixir-format
 msgid "its definition changed while it ran"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:226
+#: lib/ash_enterprise/execution/missions/words.ex:238
 #, elixir-autogen, elixir-format
 msgid "its time ran out"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:228
+#: lib/ash_enterprise/execution/missions/words.ex:240
 #, elixir-autogen, elixir-format
 msgid "its token budget was spent"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:235
+#: lib/ash_enterprise/execution/missions/words.ex:247
 #, elixir-autogen, elixir-format
 msgid "the model gave no answer"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:239
+#: lib/ash_enterprise/execution/missions/words.ex:251
 #, elixir-autogen, elixir-format
 msgid "the person who asked approved it"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:229
+#: lib/ash_enterprise/execution/missions/words.ex:241
 #, elixir-autogen, elixir-format
 msgid "what came of a call could not be found"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:216
-#: lib/ash_enterprise/execution/missions/words.ex:259
+#: lib/ash_enterprise/execution/missions/words.ex:228
+#: lib/ash_enterprise/execution/missions/words.ex:271
 #, elixir-autogen, elixir-format
 msgid "“%{call}”"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:260
+#: lib/ash_enterprise/execution/missions/words.ex:272
 #, elixir-autogen, elixir-format
 msgid "“%{call}” (%{times} times)"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/words.ex:280
+#: lib/ash_enterprise/execution/missions/words.ex:292
 #, elixir-autogen, elixir-format
 msgid "done"
 msgstr ""

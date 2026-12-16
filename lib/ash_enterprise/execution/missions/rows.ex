@@ -90,7 +90,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
     %MissionReading{
       id: mission.id,
-      goal: mission.goal_item,
+      goal: Words.said(mission.goal_item),
       standing: standing,
       standing_text: Words.standing(standing),
       waiting?: not is_nil(waits_for),
@@ -164,7 +164,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
         mission_id: mission.id,
         criterion: row.id,
         position: row.position,
-        wording: row.wording,
+        wording: Words.said(row.wording),
         state: row.state,
         mark: mark(row.state),
         met?: row.met?,

@@ -8,6 +8,18 @@ defmodule AshEnterprise.Execution.Missions.Words do
 
   alias AshEnterprise.Execution.Missions.Reading
 
+  @doc """
+  What a person wrote for a mission, a goal or a criterion's wording, in the language of the
+  process where the `missions` domain translates it, and as written where it does not. Only
+  what is shown is translated: the mission keeps the text it was approved over, so its
+  `criteria_lock` and approval digest do not depend on the reader's language.
+  """
+  @spec said(String.t() | nil) :: String.t() | nil
+  def said(text) when is_binary(text) and text != "",
+    do: Gettext.dgettext(AshEnterpriseWeb.Gettext, "missions", text)
+
+  def said(text), do: text
+
   @doc "Where a mission stands."
   @spec standing(atom()) :: String.t()
   def standing(:needs_approval), do: gettext("Not approved yet")

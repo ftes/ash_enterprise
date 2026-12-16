@@ -13,6 +13,8 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
   Idempotent by goal: a mission that is there is left as it is. Everything is synthetic.
   """
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   alias AshAgent.Mission.Approval
   alias AshEnterprise.Credentialing.LicenceReader
   alias AshEnterprise.Execution
@@ -65,20 +67,48 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
   # may make and which. The agent reads two documents at once, so one call stops it at its
   # limit.
   defp missions do
-    reads = observed("both-read", "The agent reads the documents", "tool_called", @read)
-    leaves = observed("asks-nothing", "It asks for no activation", "tool_not_called", @activate)
-    records = observed("finding", "It records what it found", "tool_called", @record)
-    short = limit("short", "It takes at most 4 steps", 4)
-    plain = judged("plain", "A coordinator can follow its answer")
+    reads =
+      observed(
+        "both-read",
+        dgettext_noop("missions", "The agent reads the documents"),
+        "tool_called",
+        @read
+      )
+
+    leaves =
+      observed(
+        "asks-nothing",
+        dgettext_noop("missions", "It asks for no activation"),
+        "tool_not_called",
+        @activate
+      )
+
+    records =
+      observed(
+        "finding",
+        dgettext_noop("missions", "It records what it found"),
+        "tool_called",
+        @record
+      )
+
+    short = limit("short", dgettext_noop("missions", "It takes at most 4 steps"), 4)
+    plain = judged("plain", dgettext_noop("missions", "A coordinator can follow its answer"))
 
     [
-      {"Read a licence without changing anything", [reads, leaves, short], :run, 4, @reads},
-      {"Record what a licence says", [reads, records, plain], :run, 4, @writes},
-      {"Sum up a licence for the coordinator", [reads, plain], :run, 4, @reads},
-      {"Sum up a licence for the committee", [reads, plain], :accept, 4, @reads},
-      {"Check a licence in a single look", [reads, short], :run, 1, @reads},
-      {"Read the licences due next quarter", [reads, short], :approve, 4, @reads},
-      {"Compare two register extracts", [reads, records], :define, 4, @writes}
+      {dgettext_noop("missions", "Read a licence without changing anything"),
+       [reads, leaves, short], :run, 4, @reads},
+      {dgettext_noop("missions", "Record what a licence says"), [reads, records, plain], :run, 4,
+       @writes},
+      {dgettext_noop("missions", "Sum up a licence for the coordinator"), [reads, plain], :run, 4,
+       @reads},
+      {dgettext_noop("missions", "Sum up a licence for the committee"), [reads, plain], :accept,
+       4, @reads},
+      {dgettext_noop("missions", "Check a licence in a single look"), [reads, short], :run, 1,
+       @reads},
+      {dgettext_noop("missions", "Read the licences due next quarter"), [reads, short], :approve,
+       4, @reads},
+      {dgettext_noop("missions", "Compare two register extracts"), [reads, records], :define, 4,
+       @writes}
     ]
   end
 

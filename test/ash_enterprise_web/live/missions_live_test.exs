@@ -221,6 +221,42 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
              )
     end
 
+    test "a goal and a criterion the catalog knows are shown in the language of the page", ctx do
+      # As the demo writes them (`AshEnterprise.Execution.Missions.DemoData`).
+      mission =
+        mission!(
+          ctx.admin,
+          ctx.version,
+          [criterion("both-read", %{"wording" => "The agent reads the documents"})],
+          goal: "Check a licence in a single look"
+        )
+
+      conn = ctx.admin |> sign_in() |> Plug.Conn.put_req_header("accept-language", "fr")
+      {:ok, view, _html} = live(conn, "#{@path}/#{mission.id}")
+      data = surface(view, "mission")["dataModel"]
+
+      assert %{"goal" => "Vérifier une licence d’un seul coup d’œil"} = data["detail"]["mission"]
+      assert [%{"wording" => "L’agent lit les documents"}] = data["records"]["criteria"]
+      assert page_title(view) =~ "Vérifier une licence d’un seul coup d’œil"
+
+      # Only what is shown is translated: the mission keeps what it was approved over.
+      stored =
+        Ash.get!(AshEnterprise.Execution.Mission, mission.id,
+          authorize?: false,
+          tenant: ctx.admin.tenant
+        )
+
+      assert stored.goal_item == "Check a licence in a single look"
+      assert [%{"wording" => "The agent reads the documents"}] = stored.criteria
+      assert stored.criteria_lock == mission.criteria_lock
+
+      # A goal the catalog does not know is shown as it was written, in any language.
+      {:ok, view, _html} = live(conn, "#{@path}/#{ctx.mission.id}")
+
+      assert %{"goal" => "SYNTHETIC: the note is kept"} =
+               surface(view, "mission")["dataModel"]["detail"]["mission"]
+    end
+
     test "one the reader may not read answers as one that is not there", ctx do
       answers =
         for id <- [ctx.mission.id, Ash.UUID.generate(), "nothing"] do

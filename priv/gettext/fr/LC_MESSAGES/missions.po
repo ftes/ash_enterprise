@@ -1,0 +1,72 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:95
+#, elixir-autogen, elixir-format
+msgid "A coordinator can follow its answer"
+msgstr "Un coordonnateur peut suivre sa réponse"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:106
+#, elixir-autogen, elixir-format
+msgid "Check a licence in a single look"
+msgstr "Vérifier une licence d’un seul coup d’œil"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:110
+#, elixir-autogen, elixir-format
+msgid "Compare two register extracts"
+msgstr "Comparer deux extraits du registre"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:81
+#, elixir-autogen, elixir-format
+msgid "It asks for no activation"
+msgstr "Il ne demande aucune activation"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:89
+#, elixir-autogen, elixir-format
+msgid "It records what it found"
+msgstr "Il consigne ce qu’il a trouvé"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:94
+#, elixir-autogen, elixir-format
+msgid "It takes at most 4 steps"
+msgstr "Il fait au plus 4 étapes"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:98
+#, elixir-autogen, elixir-format
+msgid "Read a licence without changing anything"
+msgstr "Lire une licence sans rien modifier"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:108
+#, elixir-autogen, elixir-format
+msgid "Read the licences due next quarter"
+msgstr "Lire les licences qui échoient au prochain trimestre"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:100
+#, elixir-autogen, elixir-format
+msgid "Record what a licence says"
+msgstr "Consigner ce que dit une licence"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:104
+#, elixir-autogen, elixir-format
+msgid "Sum up a licence for the committee"
+msgstr "Résumer une licence pour le comité"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:102
+#, elixir-autogen, elixir-format
+msgid "Sum up a licence for the coordinator"
+msgstr "Résumer une licence pour le coordonnateur"
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:73
+#, elixir-autogen, elixir-format
+msgid "The agent reads the documents"
+msgstr "L’agent lit les documents"

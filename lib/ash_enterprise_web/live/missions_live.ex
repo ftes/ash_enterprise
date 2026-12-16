@@ -27,7 +27,7 @@ defmodule AshEnterpriseWeb.MissionsLive do
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
   alias AshA2ui.LiveRenderer
-  alias AshEnterprise.Execution.Missions.Board
+  alias AshEnterprise.Execution.Missions.{Board, Words}
   alias AshEnterpriseWeb.A2ui.MissionUI
   alias AshEnterpriseWeb.A2uiLive.Chrome
   alias AshEnterpriseWeb.{Layouts, LiveUserAuth, SurfaceLive}
@@ -36,7 +36,9 @@ defmodule AshEnterpriseWeb.MissionsLive do
   def mount(%{"id" => id} = params, session, socket) do
     case Board.one(id, actor: SurfaceLive.actor(socket), tenant: SurfaceLive.tenant(socket)) do
       {:ok, %{mission: mission, seen: seen}} ->
-        socket = assign(socket, followed: followed(seen), page_title: mission.goal_item)
+        socket =
+          assign(socket, followed: followed(seen), page_title: Words.said(mission.goal_item))
+
         params = Map.put(params, "ctx", %{"mission" => mission.id})
         LiveRenderer.mount(config(socket), params, session, socket)
 
