@@ -87,8 +87,9 @@ defmodule AshEnterprise.Durability.RuleTrialTest do
     {_draft, one} = measured!(ctx, :same)
     {other, two} = measured!(ctx, :extra, name: "trial-others", revision: "1")
     acknowledge_all!(two, ctx)
-    # `:extra` files the other rules too, so the effective rules differ with either draft.
-    {third, three} = measured!(ctx, :contact, name: "trial-thirds", revision: "1")
+    # Each adds its own control, so the effective rules differ with either draft in force,
+    # and neither declares a rule of the other differently.
+    {third, three} = measured!(ctx, :another, name: "trial-thirds", revision: "1")
     acknowledge_all!(three, ctx)
     assert one.error == nil
 

@@ -146,6 +146,9 @@ defmodule AshEnterprise.Compliance.RuleTrialTest do
 
       stored = Ash.get!(RuleTrial, trial.id, ctx.opts)
       assert stored.warnings == trial.warnings
+
+      # The compile refuses such a pair, so the trial measured nothing.
+      assert trial.error =~ ~s(declare the rule "trial.contact" differently)
     end
 
     test "writes no finding, evaluation or revision", ctx do

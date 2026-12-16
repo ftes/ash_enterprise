@@ -142,6 +142,8 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
       answer, all `:high`;
     * `:both`;
     * `:extra` - another control, so three get an answer, all `:low`;
+    * `:another` - as `:extra`, under another id, so a set with it and a set with `:extra`
+      declare no rule differently;
     * `:refuses` - the e-mail domain is a number, so no recorded fact can be read.
   """
   def rules(:same), do: Rules.__bundle__()
@@ -152,18 +154,8 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
     change(%{"trial.contact" => &wants(&1, "example.org"), "trial.identity" => &suspended_only/1})
   end
 
-  def rules(:extra) do
-    bundle = Rules.__bundle__()
-    contact = Enum.find(bundle.rules, &(&1.id == "trial.contact"))
-
-    added = %{
-      contact
-      | id: "trial.extra",
-        outcome: %{contact.outcome | gap: "trial.extra"}
-    }
-
-    Bundle.new(bundle.rules ++ [added], bundle.fact_schema, combining: bundle.combining)
-  end
+  def rules(:extra), do: added("trial.extra")
+  def rules(:another), do: added("trial.another")
 
   def rules(:refuses) do
     bundle = change(%{"trial.contact" => &wants(&1, 1)})
@@ -174,6 +166,14 @@ defmodule AshEnterprise.Test.RuleTrialFixtures do
       end)
 
     Bundle.new(bundle.rules, AshRules.Ir.FactSchema.new(facts), combining: bundle.combining)
+  end
+
+  # The rules in force and one more control, `id`, made like "trial.contact".
+  defp added(id) do
+    bundle = Rules.__bundle__()
+    contact = Enum.find(bundle.rules, &(&1.id == "trial.contact"))
+    added = %{contact | id: id, outcome: %{contact.outcome | gap: id}}
+    Bundle.new(bundle.rules ++ [added], bundle.fact_schema, combining: bundle.combining)
   end
 
   defp change(changes) do

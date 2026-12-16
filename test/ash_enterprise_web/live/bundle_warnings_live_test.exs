@@ -12,6 +12,7 @@ defmodule AshEnterpriseWeb.BundleWarningsLiveTest do
   import Phoenix.LiveViewTest
 
   alias AshCompliance.Domain
+  alias AshCompliance.Resources.PolicyBundle
 
   defp page(conn, user, accept_language) do
     {:ok, token, _claims} = AshAuthentication.Jwt.token_for_user(user)
@@ -33,8 +34,21 @@ defmodule AshEnterpriseWeb.BundleWarningsLiveTest do
 
     # A second rule set of the layer of "trial-rules", which declares "trial.contact"
     # differently and "trial.identity" alike. "other-rules" comes first by name.
-    "1" |> draft!(ctx.org, rules(:contact), name: "other-rules") |> activate!()
-    Domain.compile_policy_bundle!(%{organization_id: ctx.org}, authorize?: false)
+    other = "1" |> draft!(ctx.org, rules(:contact), name: "other-rules") |> activate!()
+
+    # The compile now refuses the pair, so the page can only meet it in a bundle compiled
+    # before the refusal: the bundle in force, its manifest naming both rule sets.
+    bundle = Domain.active_policy_bundle!(ctx.org, authorize?: false)
+
+    Ash.Seed.seed!(PolicyBundle, %{
+      organization_id: ctx.org,
+      rules_json: bundle.rules_json,
+      content_hash: "compiled-before-the-refusal",
+      manifest_revision:
+        String.replace(bundle.manifest_revision, ~r/rs:([^;]*)/, "rs:\\1,#{other.id}"),
+      compiler_version: bundle.compiler_version,
+      status: :retired
+    })
 
     ctx
   end
