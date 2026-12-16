@@ -45,15 +45,17 @@ end
   `"column_field"`, `"cell_field"`, and `"cell_mark"` with
   `{"calc": "<cell_field>_mark"}` and `"cell_sign": "yes_no"` for a boolean),
   a top-level `"layout"` (`"name"` and
-  `"columns"`, the rules of the DSL's) and a `"document_pane"`. It has no
+  `"columns"`, the rules of the DSL's), a `"document_pane"` and a
+  `"page_header"` (below). It has no
   vocabulary for inline editing, file export, wizard steps,
-  bulk actions, diagrams, page headers, section navigation, save bars, a
+  bulk actions, diagrams, section navigation, save bars, a
   board's `counts_source` or `refreshes` of single lanes.
 - **Every key is drawn or refused**, with its path: a misspelt one at any
   depth, and one that another kind of component draws (`"query"` on a form).
-- **A spec cannot name a `"tone"` on an action.** Whether an action refuses,
-  removes or stops is the host's statement. A composed surface draws it in its
-  ordinary variant.
+- **A spec cannot say `confirm`, `tone`, `effects` or `prompt_options` of an
+  action.** The host says them with `actions_from:` (below). Without it a
+  composed surface draws every action in its ordinary variant, and none asks
+  first.
 - A composed board follows the DSL board rules plus four of its own:
   - no `source`;
   - attribute names and label/tone keys are existing-atom lookups;
@@ -81,6 +83,43 @@ end
 - Errors are structured (`path` + `message`, Jason-encodable). Return
   `AshA2ui.Dynamic.Error.messages(errors)` as the tool error result so the
   agent can self-correct.
+
+## The host's word on an action
+
+```elixir
+AshA2ui.Dynamic.resolve(spec, allowlist: allowlist, actions_from: MyApp.CustomerUI)
+```
+
+- Always pass it when a spec may offer an action that removes, refuses, stops or
+  costs something. Each action then has what the `action` entity of the named
+  surface says, and is drawn as there.
+- The named surface is also the list of what may be offered: an action that it
+  does not offer is refused. Pass a list for actions of several surfaces or
+  resources. The first that has an `action` entity for it has the word.
+- The spec's `actions` entries then say `refreshes` only. Another `label`,
+  `icon`, `prompt_fields`, `visible_when` or `via`, another label on a header's
+  button, or other words for a prompt's inputs are refused.
+- An action with `confirm`, `prompt_fields` or `via` belongs in
+  `row_actions`. A page header's button does not ask first, so it is refused
+  there. It says when it is shown with its own `visible`.
+- A `page_header` with `actions` is refused without `actions_from:`: its
+  buttons run actions, and only a named surface says how they may be drawn.
+- Pass the same to `deserialize/2`. It is in no serialized spec.
+- It is not access control: that stays in the policies of the action.
+
+## A page over one record
+
+```json
+"page_header": {
+  "context": "account", "title": "name", "eyebrow": "Account",
+  "tags": [{"field": "state", "tone": "state_tone"}],
+  "meta": [{"field": "steward", "icon": "user"}],
+  "actions": [{"name": "greet", "run": "greet", "visible": "active?", "variant": "primary"}]
+}
+```
+
+The keys are the DSL's. `actions` run an update action without input. Breadcrumbs
+and buttons that are links are the host's, so a spec has no key for them.
 
 ## Sources
 
@@ -181,7 +220,7 @@ A spec may name an arrangement instead of writing the surface:
 - `AshA2ui.Dynamic.Importer.import/1` turns a declared surface (a resource or
   `AshA2ui.Standalone` module) into the equivalent spec. It returns
   `{:ok, spec, rejections}`: every declared feature the spec cannot carry
-  (inline editing, export, wizard steps, bulk actions, a page header, a
+  (inline editing, export, wizard steps, bulk actions, a breadcrumb, a
   diagram, `surface_id`, a source that is not among `sources:`) is a visible
   rejection with a reason, never a silent drop. Contexts, related tables and links import
   as spec vocabulary. Show the rejections to whoever edits the spec.

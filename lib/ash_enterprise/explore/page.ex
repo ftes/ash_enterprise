@@ -153,16 +153,22 @@ defmodule AshEnterprise.Explore.Page do
   defp newest(nil), do: []
   defp newest(column), do: [%{"field" => Atom.to_string(column), "direction" => "desc"}]
 
-  @doc "Resolves a composed `spec` over `resource`, the one type it may name."
-  @spec resolve!(map(), Ash.Resource.t(), String.t()) :: map()
-  def resolve!(spec, resource, surface_id) do
+  @doc """
+  Resolves a composed `spec` over `resource`, the one type it may name. `actions_from`: the
+  declared pages that have the word on the actions it offers.
+  """
+  @spec resolve!(map(), Ash.Resource.t(), String.t(), [module()]) :: map()
+  def resolve!(spec, resource, surface_id, actions_from \\ []) do
     {:ok, surface} =
-      Dynamic.resolve(spec,
-        allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
-        sources: %{"provenance" => ReceiptSource},
-        surface_id: surface_id,
-        # Nobody wrote these words for this page: they are looked up as any label is.
-        imported?: true
+      Dynamic.resolve(
+        spec,
+        [
+          allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
+          sources: %{"provenance" => ReceiptSource},
+          surface_id: surface_id,
+          # Nobody wrote these words for this page: they are looked up as any label is.
+          imported?: true
+        ] ++ if(actions_from == [], do: [], else: [actions_from: actions_from])
       )
 
     surface.dsl_state

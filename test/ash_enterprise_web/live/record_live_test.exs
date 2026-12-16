@@ -105,6 +105,14 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     model["detail"]["record"]
   end
 
+  # The page's own component: its heading, read from the record.
+  defp root(messages), do: find_root(messages)
+
+  defp find_root(%{"id" => "root"} = component), do: component
+  defp find_root(%{} = map), do: map |> Map.values() |> find_root()
+  defp find_root(list) when is_list(list), do: Enum.find_value(list, &find_root/1)
+  defp find_root(_value), do: nil
+
   defp text(sent), do: Jason.encode!(sent)
 
   defp turned_away(person, path) do
@@ -264,6 +272,23 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert text(sent) =~ "Ask to activate"
     end
 
+    test "the record's name is the heading, and its type the small word over it", ctx do
+      {_view, sent} = opened(ctx.admin, at(Clinic, ctx.clinic.id))
+      assert %{"eyebrow" => "Clinic", "header" => header} = root(sent["record"])
+      assert %{"title" => "name", "context" => "record", "path" => "/detail/record"} = header
+      assert %{"name" => "North Clinic"} = detail(sent["record"])
+    end
+
+    test "an action that cannot be a header button is on the record's row, with its page's word",
+         ctx do
+      # `request_activation` is a generic action, and `open_case` shows by a rule: a header
+      # button runs an update and shows by its own field.
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      assert %{"header" => %{"actions" => []}} = root(sent["record"])
+      assert text(sent["record"]) =~ "Ask to activate"
+      assert text(sent["record"]) =~ "Open in Credentials"
+    end
+
     test "one that is not offered is refused when a message names it", ctx do
       {view, _sent} = opened(ctx.reader, at("credentials", ctx.credential.id))
       tell(view, "record", "request_activation", %{"record_id" => ctx.credential.id})
@@ -273,9 +298,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert [] = Ash.read!(AshEnterprise.Execution.Invocation, ctx.as)
     end
 
-    test "a type with one that cannot be drawn whole offers none, and leads to its own page",
-         ctx do
-      # `approvals` asks before it refuses, and draws it in red: a composed page has neither.
+    test "every type's page can be composed, and its actions drawn as their pages say", ctx do
       # Everybody's page of every type can be composed, and so can every list on one.
       nobody = DailyFixtures.member!(ctx.admin, "Nothing", [])
 
@@ -297,7 +320,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
           assert %{} = Page.record!(opened, person.actor)
           lists = Enum.map(Page.relationships(resource).many, & &1.name)
           assert Page.related!(opened, person.actor, lists) |> is_list()
-          assert length(acts.names) == length(acts.actions)
+          assert acts.names == [] or acts.from != []
         end
       end
     end
@@ -590,8 +613,8 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
         assert %{"status" => _status, "_mark_status" => %{"mark" => ^mark}} =
                  detail(sent["record"])
 
-        # The status is read in the details, beside its mark, and not in the head's badge.
-        refute Map.has_key?(hd(records(sent["record"])), "status")
+        # The status is read in the details, beside its mark, and not as the header's tag.
+        assert %{"header" => %{"tags" => []}} = root(sent["record"])
       end
     end
 

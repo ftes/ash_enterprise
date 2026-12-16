@@ -1065,6 +1065,7 @@ end
   page_header do
     context :order
     title :name
+    eyebrow "Order"              # the kind of record, small, over the title
     crumb "Orders", href: "/orders", page: :back, live: :navigate   # /page/back replaces href
 
     tag :status_text do

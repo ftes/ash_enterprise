@@ -32,7 +32,12 @@ for (const width of [1440, 390]) {
       await admin(page)
       await openFirst(page, "AshEnterprise.Legacy.User")
 
-      await expect(page.getByRole("heading", {name: "User", exact: true})).toBeVisible()
+      // The record's name is the heading, and its type the small word over it.
+      const heading = page.getByRole("heading", {level: 1})
+      await expect(heading).toBeVisible()
+      await expect(heading).not.toHaveText("User")
+      // A façade's type says what it stands for: "User (" and its area.
+      await expect(page.locator("[data-a2ui-eyebrow]")).toContainText(/^User \(/)
       await expect(page.getByText("@corp.example").first()).toBeVisible()
       expect(await tooWide(page)).toBeLessThanOrEqual(0)
     })
