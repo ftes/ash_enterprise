@@ -266,6 +266,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     alias AshBrowserTests.Anchors
     alias AshBrowserTests.Browser
+    alias AshBrowserTests.Callbacks
     alias AshBrowserTests.FailureCapture
     alias AshBrowserTests.Figure
     alias AshBrowserTests.Forms
@@ -645,9 +646,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     """
     @spec transitions(module()) :: [AshBrowserTests.Ledger.transition()]
     def transitions(surfaces_host) do
-      Code.ensure_loaded(surfaces_host)
-
-      if function_exported?(surfaces_host, :a2ui_manifest, 0) do
+      if Callbacks.defines?(surfaces_host, :a2ui_manifest, 0) do
         manifests = surfaces_host.a2ui_manifest()
 
         for surface <- AshBrowserTests.Surfaces.declared(surfaces_host),
@@ -712,9 +711,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     """
     @spec user_tasks(module()) :: [AshBrowserTests.Ledger.task()]
     def user_tasks(surfaces_host) do
-      Code.ensure_loaded(surfaces_host)
-
-      if function_exported?(surfaces_host, :user_tasks, 0),
+      if Callbacks.defines?(surfaces_host, :user_tasks, 0),
         do: surfaces_host.user_tasks() |> Enum.uniq() |> Enum.sort(),
         else: []
     end
@@ -812,7 +809,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     def documented_surfaces(surfaces_host) do
       for surface <- AshBrowserTests.Surfaces.declared(surfaces_host) do
         manifest =
-          if function_exported?(surfaces_host, :a2ui_manifest, 0),
+          if Callbacks.defines?(surfaces_host, :a2ui_manifest, 0),
             do:
               surfaces_host.a2ui_manifest().manifest(surface.id)
               |> AshBrowserTests.A2uiManifest.check!()
@@ -867,9 +864,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             keyword()
           ) :: Manifest.Step.task()
     def task!(host, {process, task, state}, binding, record, context, opts \\ []) do
-      Code.ensure_loaded(host)
-
-      unless function_exported?(host, :task, 2) do
+      unless Callbacks.defines?(host, :task, 2) do
         raise ArgumentError,
               "#{inspect(host)} implements no task/2, so `expect task: " <>
                 "{#{inspect(process)}, #{inspect(task)}, #{inspect(state)}}` cannot be proven"
@@ -926,7 +921,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # answer other than `:ok` fails the step: work that did not run never lets a
     # task be found as though it had.
     defp run_scheduled!(host, context) do
-      if function_exported?(host, :run_scheduled, 1) do
+      if Callbacks.defines?(host, :run_scheduled, 1) do
         case host.run_scheduled(context) do
           :ok ->
             :ok
@@ -1111,7 +1106,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       do: mode == :test and not pseudo? and context[:evidence] == true
 
     defp stack!(%{host: host, context: context}) do
-      if function_exported?(host, :stack, 1) do
+      if Callbacks.defines?(host, :stack, 1) do
         case host.stack(context) do
           nil ->
             nil
@@ -1329,7 +1324,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp sign_in_to_app(personas, conn, persona, actor, app, run) do
-      unless function_exported?(personas, :sign_in, 3) do
+      unless Callbacks.defines?(personas, :sign_in, 3) do
         raise ArgumentError,
               "#{inspect(personas)} implements no sign_in/3, so persona #{persona.name} cannot " <>
                 "sign in to app #{inspect(app)}"
@@ -2119,7 +2114,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       acted = %{resource: form.resource, action: form.ash_action, since: acc.started_at}
 
       cond do
-        function_exported?(host, :created, 2) ->
+        Callbacks.defines?(host, :created, 2) ->
           host.created(acted, host_context(acc.run, acc.step.as))
 
         as != nil ->
@@ -2392,7 +2387,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp expect_audit(acc, %Dsl.Expect{audit: true}) do
       host = acc.run.host
 
-      unless function_exported?(host, :assert_audit, 3) do
+      unless Callbacks.defines?(host, :assert_audit, 3) do
         raise ArgumentError,
               "#{inspect(host)} implements no assert_audit/3, so `expect audit: true` cannot be proven"
       end
@@ -2527,7 +2522,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       host = acc.run.host
 
       data =
-        if function_exported?(host, :visible_data, 1),
+        if Callbacks.defines?(host, :visible_data, 1),
           do: host.visible_data(acc.run.bindings),
           else: []
 

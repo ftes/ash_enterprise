@@ -90,6 +90,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     (`config :phoenix_test, playwright: [browser_pool: ...]`).
     """
 
+    alias AshBrowserTests.Callbacks
     alias AshBrowserTests.FailureCapture
     alias AshBrowserTests.Journeys
     alias AshBrowserTests.Journeys.Candidates
@@ -162,9 +163,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # --- Before the deployment is asked anything --------------------------------------
 
     defp operated_host(host) do
-      Code.ensure_loaded(host)
-
-      case Enum.reject(@callbacks, fn {name, arity} -> function_exported?(host, name, arity) end) do
+      case Enum.reject(@callbacks, fn {name, arity} -> Callbacks.defines?(host, name, arity) end) do
         [] ->
           :ok
 

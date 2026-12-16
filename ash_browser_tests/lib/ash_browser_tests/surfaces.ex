@@ -52,6 +52,7 @@ defmodule AshBrowserTests.Surfaces do
 
   alias AshBrowserTests.Action
   alias AshBrowserTests.Browser
+  alias AshBrowserTests.Callbacks
   alias AshBrowserTests.Ledger
   alias AshBrowserTests.RowActions
   alias AshBrowserTests.Span
@@ -198,7 +199,7 @@ defmodule AshBrowserTests.Surfaces do
 
   defp with_row_actions(%Surface{} = surface, host) do
     row_actions =
-      with true <- function_exported?(host, :a2ui_manifest, 0),
+      with true <- Callbacks.defines?(host, :a2ui_manifest, 0),
            manifest_module = host.a2ui_manifest(),
            %{row_actions: actions} <-
              manifest_module.manifest(surface.id) |> AshBrowserTests.A2uiManifest.check!() do
@@ -221,7 +222,7 @@ defmodule AshBrowserTests.Surfaces do
   end
 
   defp row_action_chain(host, row_action) do
-    if function_exported?(host, :row_action_chain, 1) do
+    if Callbacks.defines?(host, :row_action_chain, 1) do
       host.row_action_chain(row_action)
     else
       RowActions.chain(row_action)
@@ -299,7 +300,7 @@ defmodule AshBrowserTests.Surfaces do
   # actually wrote, with no domain knowledge in the generator. The id is the
   # server's `handle_event` span's: the browser never supplies one.
   defp verify_row_action(spans, context, host) do
-    if function_exported?(host, :assert_audit, 2) do
+    if Callbacks.defines?(host, :assert_audit, 2) do
       event = Enum.find(spans, &Span.matches?(&1, Trace.handle_event()))
       host.assert_audit(event && event.attributes["ash.correlation_id"], context)
     end

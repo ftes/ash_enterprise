@@ -57,6 +57,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     it still opens its surfaces with `c:AshBrowserTests.Journeys.Host.path/2`.
     """
 
+    alias AshBrowserTests.Callbacks
     alias AshJourneys.Info
     alias PlaywrightEx.ElementHandle
     alias PlaywrightEx.Frame
@@ -106,8 +107,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp describe!(host, module, name, default?) do
       declared =
         cond do
-          # A host no test has used yet may not be loaded.
-          Code.ensure_loaded?(host) and function_exported?(host, :app, 1) -> host.app(name)
+          Callbacks.defines?(host, :app, 1) -> host.app(name)
           default? -> nil
           true -> missing!(host, name, "app/1")
         end
@@ -122,7 +122,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       unknown = Map.keys(declared) -- @keys
       if unknown != [], do: invalid!(host, name, "has unknown keys #{inspect(unknown)}")
 
-      if not default? and not function_exported?(host, :url, 3), do: missing!(host, name, "url/3")
+      if not default? and not Callbacks.defines?(host, :url, 3), do: missing!(host, name, "url/3")
 
       origin = declared |> Map.get(:origin) |> origin!(host, name, default?)
       api_origins = Map.get(declared, :api_origins, List.wrap(origin))
@@ -248,7 +248,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       do: session!({provider, []}, host, name)
 
     defp session!({provider, opts}, host, name) when is_atom(provider) and is_list(opts) do
-      if Code.ensure_loaded?(provider) and function_exported?(provider, :session, 2),
+      if Callbacks.defines?(provider, :session, 2),
         do: {provider, opts},
         else:
           invalid!(
@@ -320,7 +320,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     @doc "The locator of anchor `id`, raising with the provider's reason when it has none."
     @spec locator!(t(), atom(), String.t(), String.t()) :: map()
     def locator!(%{app: %{provider: provider, state: state}, name: name}, surface, id, locale) do
-      unless Code.ensure_loaded?(provider) and function_exported?(provider, :locator, 4) do
+      unless Callbacks.defines?(provider, :locator, 4) do
         raise ArgumentError,
               "app #{inspect(name)}: #{inspect(provider)} cannot locate anchors on a page"
       end
