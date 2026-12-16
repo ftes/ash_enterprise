@@ -11,6 +11,10 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
+msgid "A line under “Decided by the order of the rule sets” names a rule, or a rule set, and the active rule sets that say different things about it. The first one named applies, but nobody chose it. Make the rule sets agree, or retire one."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "A paused agent run would be listed here."
 msgstr ""
@@ -1266,6 +1270,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "Dead letters in a row"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
+msgid "Decided by the order of the rule sets"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1

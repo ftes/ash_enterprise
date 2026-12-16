@@ -61,6 +61,7 @@ defmodule AshEnterprise.Compliance.RuleTrial do
   greenmask do
     keep(:counts, because: "how many cases of each kind; no record values")
     keep(:sample, because: "how many evaluations were read; no record values")
+    keep(:warnings, because: "rule ids and rule set names; no record values")
   end
 
   actions do
@@ -151,6 +152,14 @@ defmodule AshEnterprise.Compliance.RuleTrial do
       public? true
 
       description "taken: evaluations read; cap; truncated: whether the cap cut them; outside: evaluations other rule sets made, which a trial of this one says nothing about."
+    end
+
+    attribute :warnings, {:array, :map} do
+      allow_nil? false
+      default []
+      public? true
+
+      description "What the rule sets would leave to their order with the draft in force: two of one layer that declare one rule differently, or two active revisions of one shared set (AshCompliance.Compiler.warnings/1). Each names the rule (term) and the rule sets (value), the one that applies first."
     end
 
     attribute :flips_digest, :string do

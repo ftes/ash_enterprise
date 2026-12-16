@@ -50,7 +50,7 @@ defmodule AshEnterprise.Compliance.RuleTrial.Changes.Measure do
 
     changeset
     |> Ash.Changeset.force_change_attributes(
-      Map.take(report, [:candidate_hash, :effective_hash, :error, :counts, :sample])
+      Map.take(report, [:candidate_hash, :effective_hash, :error, :counts, :sample, :warnings])
     )
     |> Ash.Changeset.force_change_attributes(%{
       revision_name: revision.name,

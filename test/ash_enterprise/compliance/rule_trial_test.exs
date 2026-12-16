@@ -123,6 +123,31 @@ defmodule AshEnterprise.Compliance.RuleTrialTest do
       assert refusal(trial, ctx) == nil
     end
 
+    test "keeps no warning when the rule sets leave nothing to their order", ctx do
+      {_draft, trial} = measured!(ctx, :same)
+      assert trial.warnings == []
+    end
+
+    test "keeps what the rule sets would leave to their order with the draft in force", ctx do
+      {_draft, trial} = measured!(ctx, :contact, name: "other-rules")
+
+      # The draft and "trial-rules" 1 declare "trial.identity" alike and "trial.contact"
+      # differently; "other-rules" comes first by name, so its declaration would apply.
+      assert [warning] = trial.warnings
+
+      assert %{
+               "kind" => "rule_declared_differently",
+               "layer" => "global_mandatory",
+               "term" => "trial.contact",
+               "value" => "other-rules 2, trial-rules 1"
+             } = warning
+
+      assert Enum.map(warning["rule_sets"], & &1["name"]) == ["other-rules", "trial-rules"]
+
+      stored = Ash.get!(RuleTrial, trial.id, ctx.opts)
+      assert stored.warnings == trial.warnings
+    end
+
     test "writes no finding, evaluation or revision", ctx do
       before = evaluations(ctx.org)
       {draft, _trial} = measured!(ctx, :both)

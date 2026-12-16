@@ -919,7 +919,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | `AshCompliance.Resources.ControlRevision` | — | 0 | 1 |
 | `AshCompliance.Resources.EvidenceArtifact` | — | 0 | 0 |
 | `AshCompliance.Resources.Finding` | — | 0 | 0 |
-| `AshCompliance.Resources.PolicyBundle` | — | 0 | 1 |
+| `AshCompliance.Resources.PolicyBundle` | — | 0 | 2 |
 | `AshCompliance.Resources.PolicyOverride` | — | 0 | 2 |
 | `AshCompliance.Resources.Profile` | — | 0 | 0 |
 | `AshCompliance.Resources.ProfileRevision` | — | 0 | 1 |
@@ -1621,7 +1621,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ d9b16483 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ 97156847 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_compliance` | first-party | git @ a0fa3d4b | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |

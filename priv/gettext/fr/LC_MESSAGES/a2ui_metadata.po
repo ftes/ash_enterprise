@@ -11,6 +11,10 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
+#: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
+msgid "A line under “Decided by the order of the rule sets” names a rule, or a rule set, and the active rule sets that say different things about it. The first one named applies, but nobody chose it. Make the rule sets agree, or retire one."
+msgstr "Une ligne sous « Décidé par l’ordre des ensembles de règles » nomme une règle, ou un ensemble de règles, et les ensembles de règles actifs qui en disent des choses différentes. Le premier nommé s’applique, mais personne ne l’a choisi. Mettez les ensembles de règles d’accord, ou retirez-en un."
+
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "A paused agent run would be listed here."
@@ -1314,6 +1318,10 @@ msgstr "Abandonnée"
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "Dead letters in a row"
 msgstr "Abandons consécutifs"
+
+#: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
+msgid "Decided by the order of the rule sets"
+msgstr "Décidé par l’ordre des ensembles de règles"
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1

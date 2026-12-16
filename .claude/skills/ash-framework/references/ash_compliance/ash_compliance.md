@@ -269,6 +269,15 @@ control whose answer it compared, with a `kind`:
   then shared before own, then name; overrides by approval. Two sets of one layer that
   declare the same rule are settled by name, so give the rule one home instead. A
   `ContributionSource` of your own sorts what it reads.
+- **Show what the order chose.** Two active sets of one layer that declare one rule
+  differently, and two active revisions of one shared set, still compile, and nobody
+  chose which applies. `AshCompliance.Compiler.warnings/1` (the options of `compile/1`,
+  so a trial passes `candidate:`) and the public `warnings` calculation of a
+  `PolicyBundle` (or `AshCompliance.Compiler.bundle_warnings/1`) name each of them, with
+  the rule and the rule sets (`AshCompliance.Compiler.Warnings`). Show them on the trial
+  and the bundle page; each carries `term` and `value` with no words of their own, for a
+  page in any language. Sets that declare the rule alike, and a stricter layer replacing
+  it, give none. A later release refuses the compile instead, so put each case right.
 
 ## Agent integration
 

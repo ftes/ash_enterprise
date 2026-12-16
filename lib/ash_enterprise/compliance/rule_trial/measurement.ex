@@ -12,6 +12,10 @@ defmodule AshEnterprise.Compliance.RuleTrial.Measurement do
       replayed. One that says it came from this organization's bundle is never outside, even
       when that bundle is gone: it is unreproducible.
     * **The facts** are the source events', from `AshEnterprise.Compliance.EventLog`.
+    * **The warnings** are what the rule sets would leave to their order with the draft in
+      force (`AshCompliance.Compiler.warnings/1`): two of one layer that declare one rule
+      differently, or two active revisions of one shared set. They are kept with the report,
+      errored or not, so that its page can say which rule and which sets.
 
   Evaluations, events and bundles are read as the person measuring, through the read
   policies. Where that person can read fewer than there are, nothing is reported: a smaller
@@ -41,18 +45,50 @@ defmodule AshEnterprise.Compliance.RuleTrial.Measurement do
           error: String.t() | nil,
           counts: %{atom() => non_neg_integer()},
           sample: map(),
-          flips: [Trial.trial_case()]
+          flips: [Trial.trial_case()],
+          warnings: [map()]
         }
 
   @doc "Measures `revision` in `tenant` as `actor`. Never raises: what stops it is the `error`."
   @spec run(struct(), Ash.UUID.t(), term(), pos_integer()) :: report()
   def run(revision, tenant, actor, cap) do
-    case measured(revision, tenant, actor, cap) do
-      {:ok, report} -> report
-      {:error, reason} -> errored(revision, cap, reason)
-    end
+    report =
+      case measured(revision, tenant, actor, cap) do
+        {:ok, report} -> report
+        {:error, reason} -> errored(revision, cap, reason)
+      end
+
+    Map.put(report, :warnings, warnings(revision, tenant))
   rescue
-    error -> errored(revision, cap, Exception.message(error))
+    error ->
+      errored(revision, cap, Exception.message(error)) |> Map.put(:warnings, [])
+  end
+
+  @doc """
+  What the organization's rule sets would leave to their order with `revision` in force, in
+  the form a report stores: string keys, the rule sets by id, name and revision.
+  """
+  @spec warnings(struct(), Ash.UUID.t()) :: [map()]
+  def warnings(revision, tenant) do
+    case Compiler.warnings(organization_id: tenant, candidate: revision) do
+      {:ok, warnings} -> Enum.map(warnings, &stored/1)
+      {:error, _reason} -> []
+    end
+  end
+
+  defp stored(warning) do
+    %{
+      "kind" => to_string(warning.kind),
+      "layer" => to_string(warning.layer),
+      "term" => warning.term,
+      "value" => warning.value,
+      "message" => warning.message,
+      "rule_sets" =>
+        Enum.map(
+          warning.rule_sets,
+          &%{"id" => &1.id, "name" => &1.name, "revision" => &1.revision}
+        )
+    }
   end
 
   @doc """

@@ -24,6 +24,8 @@ defmodule AshEnterprise.Compliance.SeedsTest do
   alias AshEnterprise.Mdm.QualityReview
   alias AshEnterprise.Repo
 
+  require Ash.Query
+
   setup do
     %{org: AshEnterprise.Platform.Seeder.seed_tenant([]).organization.id}
   end
@@ -60,6 +62,23 @@ defmodule AshEnterprise.Compliance.SeedsTest do
 
     assert again == bundle.id
     assert ids() == first
+  end
+
+  test "the seeded rule sets leave no rule to their order", %{org: org} do
+    {:ok, bundle} = Seeds.seed(org)
+
+    assert AshCompliance.Compiler.warnings(organization_id: org) == {:ok, []}
+    assert Ash.load!(bundle, :warnings, authorize?: false).warnings == []
+
+    # The seeded draft, revision 2 of "kyc-baseline", as a trial would compile it: it takes
+    # the place of revision 1.
+    draft =
+      RuleSetRevision
+      |> Ash.Query.filter(organization_id == ^org and status == :draft)
+      |> Ash.read_one!(authorize?: false)
+
+    assert %{name: "kyc-baseline", revision: "2"} = draft
+    assert AshCompliance.Compiler.warnings(organization_id: org, candidate: draft) == {:ok, []}
   end
 
   # A database that refuses the row stands for whatever refuses it. "Seeded before" is the
