@@ -337,7 +337,14 @@ defmodule AshEnterprise.RecordPage.Page do
   defp spec(%{resource: resource} = opened, actor) do
     columns = columns(resource)
     title = hd(columns).name
-    state = state(tl(columns))
+    # A state that says whether the record is in force is a fact with a mark, read in the
+    # details; the head's badge cannot carry one.
+    state =
+      case state(tl(columns)) do
+        nil -> nil
+        state -> if Explore.Page.mark(resource, state) == %{}, do: state
+      end
+
     heads = Enum.reject([title, state], &is_nil/1)
     links = links(resource, actor)
     # When it was written comes last, after what it says and what it belongs to.
@@ -358,7 +365,7 @@ defmodule AshEnterprise.RecordPage.Page do
         [head(opened, title, state, read, acts)] ++
           details(said ++ Enum.map(links, & &1.name) ++ written) ++ Explore.Page.receipt(receipts),
       "fields" =>
-        Enum.flat_map(columns, &field(&1, receipts)) ++
+        Enum.flat_map(columns, &field(resource, &1, receipts)) ++
           Enum.map(links, &link/1) ++ acts.fields,
       "actions" => acts.actions,
       "contexts" =>
@@ -436,8 +443,11 @@ defmodule AshEnterprise.RecordPage.Page do
     Map.merge(%{"name" => Atom.to_string(name), "link" => Atom.to_string(name)}, named)
   end
 
-  defp field(%{name: name} = column, receipts) do
-    case Explore.Page.shown(column, name in receipts) do
+  defp field(resource, %{name: name} = column, receipts) do
+    case Map.merge(
+           Explore.Page.shown(column, name in receipts),
+           Explore.Page.mark(resource, name)
+         ) do
       extra when extra == %{} -> []
       extra -> [Map.put(extra, "name", Atom.to_string(name))]
     end

@@ -42,9 +42,7 @@ defmodule AshEnterprise.Explore.Columns do
   # The platform's own columns (`AshPlatform.SystemAttributes`), bar the two dates
   # and the lifecycle a person does ask about.
   @bookkeeping ~w(overridden_created_on version_number owner_type)a
-  @machine ~r/(\A|_)(id|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock|signature|pid|head)\z/
-  @machine_names ~w(traceparent external_uid specversion datacontenttype page_cursor
-                    backfill_page_token)a
+  @machine ~r/(\A|_)(id|uid|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock|signature|pid|head|cursor|token|traceparent|tracestate)\z/
   # A whole digest, in each length a column of this build allows for one.
   @digests for length <- [40, 64], do: String.duplicate("a0", div(length, 2))
 
@@ -172,13 +170,20 @@ defmodule AshEnterprise.Explore.Columns do
 
   defp machine?(%{name: name} = attribute),
     do:
-      name in @bookkeeping or name in @machine_names or name in @documents or
+      name in @bookkeeping or name in @documents or
         Regex.match?(@machine, Atom.to_string(name)) or written_by_the_database?(attribute) or
-        digest?(attribute)
+        constant?(attribute) or digest?(attribute)
 
   # Text the database makes itself is a fingerprint or a key, never a sentence.
   defp written_by_the_database?(%{type: type, generated?: generated?}),
     do: generated? and type in @text
+
+  # Text no action may write and the system fills in itself: a version of a format, a media
+  # type, never something a person says.
+  defp constant?(%{type: type, writable?: false, default: default}),
+    do: type in @text and is_binary(default)
+
+  defp constant?(_attribute), do: false
 
   # The column's own constraint takes a digest and no word.
   defp digest?(%{type: type, constraints: constraints}) when type in @text do

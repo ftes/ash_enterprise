@@ -245,6 +245,7 @@ defmodule AshEnterprise.Explore.Page do
 
     for {column, extra} <- [{first, link} | Enum.map(rest, &{&1, %{}})],
         extra = Map.merge(extra, shown(column, column.name in receipts)),
+        extra = Map.merge(extra, mark(resource, column.name)),
         extra != %{},
         do: Map.put(extra, "name", Atom.to_string(column.name))
   end
@@ -267,6 +268,19 @@ defmodule AshEnterprise.Explore.Page do
   @spec receipt?(Ash.Resource.t(), atom()) :: boolean()
   def receipt?(resource, name) do
     Enum.any?(Info.public_calculations(resource), &(Atom.to_string(&1.name) == "#{name}_receipt"))
+  end
+
+  @doc """
+  The mark beside `name`, whether its value is in force (`AshA2ui.Mark`), where the type gives
+  one: a public `<name>_mark` calculation. Nothing where it gives none.
+  """
+  @spec mark(Ash.Resource.t(), atom()) :: map()
+  def mark(resource, name) do
+    mark = "#{name}_mark"
+
+    if Enum.any?(Info.public_calculations(resource), &(Atom.to_string(&1.name) == mark)),
+      do: %{"mark" => %{"calc" => mark}},
+      else: %{}
   end
 
   @doc "The card a page with `receipts` opens them in, and none for a page without."

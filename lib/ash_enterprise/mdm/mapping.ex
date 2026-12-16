@@ -39,6 +39,13 @@ defmodule AshEnterprise.Mdm.Mapping do
   end
 
   calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+
     calculate :rule_summary, :string, AshEnterprise.Mdm.Calculations.RuleSummary do
       public? true
       description "The field rules as text, one per line: `Email → email (trim)`."

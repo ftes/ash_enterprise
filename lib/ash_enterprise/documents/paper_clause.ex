@@ -201,6 +201,16 @@ defmodule AshEnterprise.Documents.PaperClause do
   end
 
   calculations do
+    calculate :status_mark,
+              :atom,
+              {AshEnterprise.Artifacts.StatusMark,
+               stages: %{draft: :draft, admitted: :current, retired: :past}} do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this clause is in force: proposed (a draft), admitted, or stale (retired)."
+    end
+
     calculate :impact_summary,
               :string,
               AshEnterprise.Documents.Paper.Calculations.ImpactSummary do

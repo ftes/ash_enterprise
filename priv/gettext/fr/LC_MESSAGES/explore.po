@@ -3586,12 +3586,7 @@ msgid "Reconciled via"
 msgstr "Rapproché par"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.SystemOne.BandTableCertification
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.CalibrationRun
-#: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Judgment
 msgid "Record version"
 msgstr "Version de l’enregistrement"
 
