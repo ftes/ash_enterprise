@@ -231,6 +231,11 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
     |> Ash.create!()
   end
 
+  defp end!(grant, ctx) do
+    Ash.destroy!(grant, actor: ctx.admin.actor, tenant: ctx.tenant)
+    sweep!(ctx.tenant)
+  end
+
   defp child_unit!(ctx) do
     AshEnterprise.Accounts.BusinessUnit
     |> Ash.Changeset.for_create(
@@ -674,6 +679,69 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
   defp pack_controls do
     {:ok, manifest} = AshEnterprise.Compliance.TemplateMap.manifest(@pack)
     manifest["controls"]
+  end
+
+  # Each grant reaches an administrator, so leaving them out is the exclusion's doing.
+  describe "a review takes the people it concerns from the event that started it:" do
+    setup do
+      ctx = installed!()
+      %{ctx: ctx, person: colleague!(ctx.admin, admin?: true)}
+    end
+
+    test "a role assigned to a person", %{ctx: ctx, person: person} do
+      custom = role_with!(ctx, "Directory Steward #{unique()}", @authority_grants)
+      publish!(ctx)
+      ctx |> assign!(person.user, custom) |> end!(ctx)
+      one_review!(ctx, "security_alerts.privileged_role_assigned", [ctx.admin, person])
+    end
+
+    test "a person's grant brought back into force", %{ctx: ctx, person: person} do
+      custom = role_with!(ctx, "Directory Steward #{unique()}", @authority_grants)
+      ended = ended_assignment!(ctx, UserRole, person.user, custom)
+      publish!(ctx)
+      ctx |> set_valid_until!(ended, hours_from_now(24)) |> end!(ctx)
+      one_review!(ctx, "security_alerts.privileged_role_revived", [ctx.admin, person])
+    end
+
+    test "a role assigned to a team", %{ctx: ctx, person: person} do
+      team = owner_team!(ctx)
+      join!(ctx, team, person.user)
+      publish!(ctx)
+      ctx |> assign_to_team!(team, administrator_role!(ctx)) |> end!(ctx)
+      one_review!(ctx, "security_alerts.privileged_role_assigned_to_team", [ctx.admin, person])
+    end
+
+    test "a person added to a team that holds one", %{ctx: ctx, person: person} do
+      team = owner_team!(ctx)
+      assign_to_team!(ctx, team, administrator_role!(ctx))
+      publish!(ctx)
+      ctx |> join!(team, person.user) |> end!(ctx)
+      one_review!(ctx, "security_alerts.privileged_team_joined", [ctx.admin, person])
+    end
+
+    test "a team that holds one restored", %{ctx: ctx, person: person} do
+      team = owner_team!(ctx)
+      join!(ctx, team, person.user)
+      assign_to_team!(ctx, team, administrator_role!(ctx))
+      opts = [actor: ctx.admin.actor, tenant: ctx.tenant]
+      Ash.destroy!(team, opts)
+      publish!(ctx)
+
+      team.id
+      |> AshEnterprise.Accounts.get_archived_team!(opts)
+      |> AshEnterprise.Accounts.restore_team!(opts)
+      |> end!(ctx)
+
+      one_review!(ctx, "security_alerts.privileged_team_restored", [ctx.admin, person])
+    end
+
+    test "a privileged privilege granted to a role people hold", %{ctx: ctx, person: person} do
+      role = role!(ctx, "Report Reader #{unique()}")
+      assign!(ctx, person.user, role)
+      publish!(ctx)
+      ctx |> grant!(role, UserRole, :create) |> end!(ctx)
+      one_review!(ctx, "security_alerts.held_role_made_privileged", [ctx.admin, person])
+    end
   end
 
   # ── each alarm opens one review ──────────────────────────────────────────

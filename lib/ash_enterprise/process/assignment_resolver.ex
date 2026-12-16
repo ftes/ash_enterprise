@@ -75,8 +75,15 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     end
   end
 
+  # A subject that is not loaded is read from its audit events: a review of a grant takes the
+  # people it concerns from the event that started it.
   @impl true
   def exclusions(specs, ctx) do
+    ctx =
+      if is_nil(ctx[:subject]) and Enum.any?(specs, &names_subject?/1),
+        do: Map.put(ctx, :subject, AshEnterprise.Process.RecordedSubject.load(ctx)),
+        else: ctx
+
     {:ok, specs |> Enum.flat_map(&resolve_exclusion(&1, ctx)) |> Enum.uniq()}
   end
 
@@ -254,6 +261,10 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   end
 
   # ── exclusions ───────────────────────────────────────────────────────────
+
+  defp names_subject?(%{"who" => who}), do: names_subject?(who)
+  defp names_subject?("subject." <> _field), do: true
+  defp names_subject?(who), do: who in ["team_grantees", "role_holders"]
 
   # Maker-checker. Applied by `ash_bpmn` as a subtraction from the candidate set, which is why
   # no deny rule ever reaches the policy engine.
