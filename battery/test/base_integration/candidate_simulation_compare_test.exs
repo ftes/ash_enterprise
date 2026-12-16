@@ -163,11 +163,15 @@ defmodule Battery.Integration.CandidateSimulationCompareTest do
 
   # The draw is seeded by (subject, identity) ALONE: never the label, never
   # the clock.
-  defp draw(vendor, identity) do
+  defp seed(vendor, identity) do
     <<a::unsigned-integer-32, b::unsigned-integer-32, c::unsigned-integer-32, _::binary>> =
       :crypto.hash(:sha256, vendor <> ":plan:" <> identity_key(identity))
 
-    {percent, _state} = :rand.uniform_s(100, :rand.seed_s(:exsss, {a, b, c}))
+    {a, b, c}
+  end
+
+  defp draw(vendor, identity) do
+    {percent, _state} = :rand.uniform_s(100, :rand.seed_s(:exsss, seed(vendor, identity)))
     if percent <= @p_approved, do: "approved", else: "rejected"
   end
 
@@ -418,14 +422,21 @@ defmodule Battery.Integration.CandidateSimulationCompareTest do
     assert draws(ia) == draws(%{ia | candidate_id: ia.candidate_id})
 
     # ── change any one field and the draw is independent of the first ─────
-    for changed <- [
-          %{ia | candidate_id: b.id},
-          %{ia | snapshot_digest: sha("another week")},
-          %{ia | model_hash: sha("another model")},
-          %{ia | random_stream_id: "crn-2026-w47"},
-          %{ia | replication_id: 1}
-        ] do
-      refute draws(changed) == draws(ia)
+    # Every vendor's seed moves, so each review is drawn again from a stream
+    # of its own. The outcomes are not compared: twelve independent draws
+    # can come back the same by chance; the seeds collide only if 96 bits of
+    # SHA-256 do.
+    for {field, value} <- [
+          candidate_id: b.id,
+          snapshot_digest: sha("another week"),
+          model_hash: sha("another model"),
+          random_stream_id: "crn-2026-w47",
+          replication_id: 1
+        ],
+        changed = Map.put(ia, field, value),
+        vendor <- @vendors do
+      refute seed(vendor, changed) == seed(vendor, ia),
+             "changing #{field} left #{vendor}'s draw where it was"
     end
   end
 
