@@ -579,6 +579,51 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute text(sent["record_credentials"]) =~ "Synthia"
     end
 
+    test "the details do not say again what the title says", ctx do
+      {_view, sent} = opened(ctx.sees, at("credentials", ctx.credential.id))
+      said = detail(sent["record"])
+      # "Licence, Board of North, Synthia Person": its kind and its issuer are in the title.
+      refute Map.has_key?(said, "kind") or Map.has_key?(said, "issuer")
+      assert Map.has_key?(said, "expires_on")
+
+      {_view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
+      said = detail(sent["record"])
+      refute Map.has_key?(said, "first_name") or Map.has_key?(said, "last_name")
+      assert said["job_title"] == "Nurse"
+    end
+
+    test "a list on the page leaves out a date its row has no value for", ctx do
+      {_view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
+      [row] = records(sent["record_credentials"])
+      # The credential is pending: it has not been activated.
+      assert is_nil(row["activated_at"])
+
+      %{"components" => components} =
+        Enum.find_value(sent["record_credentials"], & &1["createSurface"])
+
+      grid = Enum.find(components, &(&1["component"] == "dataGrid"))
+
+      assert %{"hideEmpty" => true} = Enum.find(grid["columns"], &(&1["path"] == "activated_at"))
+      refute Enum.find(grid["columns"], &(&1["path"] == "short_title"))["hideEmpty"]
+    end
+
+    test "a decision named by its key is called by its document's name", ctx do
+      xml = File.read!("priv/dmn/access_request_risk.dmn")
+
+      for {name, called} <- [{"access.risk", "Access request risk"}, {"Risk", "Risk"}] do
+        key = "access.risk.#{System.unique_integer([:positive])}"
+        name = if name == "access.risk", do: key, else: name
+
+        definition =
+          AshEnterprise.Decisions.Definition.create!(%{key: key, name: name, xml: xml}, ctx.as)
+
+        assert definition.name == called
+
+        {view, _sent} = opened(ctx.admin, at(AshEnterprise.Decisions.Definition, definition.id))
+        assert page_title(view) =~ called
+      end
+    end
+
     test "two credentials of one kind are told apart by who issued them, never by the number",
          ctx do
       other =

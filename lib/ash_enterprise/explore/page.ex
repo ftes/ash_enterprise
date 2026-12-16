@@ -88,7 +88,7 @@ defmodule AshEnterprise.Explore.Page do
   name kept as a word with no list of choices: they come first.
 
   When a record was last changed is its own page's to say, and so is when it was made, where
-  a row has another date.
+  a row has another date. A date a row has no value for is left out of it.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
@@ -121,6 +121,7 @@ defmodule AshEnterprise.Explore.Page do
       |> Map.update!("fields", &(Enum.map(links, fn link -> link["name"] end) ++ &1))
       |> Map.delete("footer_link")
       |> Map.put("heading", Keyword.fetch!(opts, :label))
+      |> hide_empty_dates(columns)
 
     query =
       held_to(
@@ -212,6 +213,15 @@ defmodule AshEnterprise.Explore.Page do
       "fields" => fields(resource, columns, receipts, actor),
       "contexts" => if(receipts == [], do: [], else: [receipt_context()])
     }
+  end
+
+  # A date the record has not reached yet, such as when a pending credential was activated, is
+  # left out of its row and not drawn as a dash.
+  defp hide_empty_dates(table, columns) do
+    case for(%{kind: :date, name: name} <- columns, do: Atom.to_string(name)) do
+      [] -> table
+      dates -> Map.put(table, "hide_empty", dates)
+    end
   end
 
   defp table(resource, names) do

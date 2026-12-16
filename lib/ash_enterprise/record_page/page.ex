@@ -349,11 +349,14 @@ defmodule AshEnterprise.RecordPage.Page do
     # A header draws no receipt: a name that has one is read in the details as well.
     heads = Enum.reject([title, state], &(is_nil(&1) or Explore.Page.receipt?(resource, &1)))
     links = links(resource, actor)
-    # When it was written comes last, after what it says and what it belongs to.
+    # A fact the title says is not said again (`told/2`), and when it was written comes
+    # last, after what it says and what it belongs to.
+    told = told(resource, title)
+
     {written, said} =
       columns
       |> Enum.map(& &1.name)
-      |> Enum.reject(&(&1 in heads))
+      |> Enum.reject(&(&1 in heads or &1 in told))
       |> Enum.split_with(&(&1 in @written))
 
     receipts = Enum.filter(Enum.map(columns, & &1.name), &Explore.Page.receipt?(resource, &1))
@@ -373,6 +376,24 @@ defmodule AshEnterprise.RecordPage.Page do
         [%{"name" => "record", "resource" => "type", "picker" => false}] ++
           if(receipts == [], do: [], else: [Explore.Page.receipt_context()])
     }
+  end
+
+  # What a title made by a calculation says: the columns its module reads (`load/3`), such as a
+  # credential's kind and issuer. An expression is not read for them. A receipt is drawn for its
+  # column all the same.
+  defp told(resource, title) do
+    with %{calculation: {module, opts}} <- Info.calculation(resource, title),
+         {:module, _} <- Code.ensure_loaded(module),
+         true <- function_exported?(module, :load, 3),
+         {:ok, opts} <- module.init(opts) do
+      resource
+      |> Ash.Query.new()
+      |> module.load(opts, %{actor: nil, tenant: nil, arguments: %{}, source_context: %{}})
+      |> List.wrap()
+      |> Enum.filter(&(is_atom(&1) and not Explore.Page.receipt?(resource, &1)))
+    else
+      _not_a_module_calculation -> []
+    end
   end
 
   # The record's name is the title, and its type the small word over it.

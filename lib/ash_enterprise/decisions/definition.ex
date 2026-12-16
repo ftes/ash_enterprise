@@ -106,4 +106,8 @@ defmodule AshEnterprise.Decisions.Definition do
         "a tenant's decision tables, not personal data; sensitive? keeps them out of log lines, and the stored bytes are what content_hash names"
     )
   end
+
+  changes do
+    change AshEnterprise.Decisions.Changes.NameFromDocument, on: [:create]
+  end
 end
