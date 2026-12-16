@@ -270,8 +270,9 @@ defmodule AshEnterprise.Execution.ResolutionTest do
     test "that says the opposite is filed for a person to look into, once", ctx do
       for _ <- 1..2, do: told!(ctx.row, ctx, :succeeded, %{effect_ref: "REF-1"})
 
-      # The row does not change: a callback never rewrites what was recorded.
-      assert %{status: :failed, evidence: [%{"outcome" => "succeeded"}, _]} = get(ctx.row, ctx)
+      # The row does not change: a callback never rewrites what was recorded, and one sent
+      # again is not kept twice.
+      assert %{status: :failed, evidence: [%{"outcome" => "succeeded"}]} = get(ctx.row, ctx)
 
       assert [finding] = contradictions(ctx.row, ctx)
       assert {finding.severity, finding.gap} == {:high, "outcome_contradicted"}

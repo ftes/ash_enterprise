@@ -124,6 +124,7 @@ defmodule AshEnterprise.Execution.Invocation do
     self_service: [:invoke, :request, :confirm, :rerun],
     machinery_only: [
       :claim,
+      :renew_lease,
       :succeed,
       :fail,
       :defer,

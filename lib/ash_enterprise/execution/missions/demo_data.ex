@@ -27,6 +27,16 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
   @record "licence_document_record_finding"
   @activate "credential_request_activation"
 
+  # What a run may call (`write_scope["actions"]`). No mission is given the activation: what
+  # "asks-nothing" checks afterwards, the scope holds to while the run works.
+  @reads %{"actions" => ["AshEnterprise.Credentialing.LicenceDocument.read_text"]}
+  @writes %{
+    "actions" => [
+      "AshEnterprise.Credentialing.LicenceDocument.read_text",
+      "AshEnterprise.Credentialing.LicenceDocument.record_finding"
+    ]
+  }
+
   @doc """
   Adds the missions to `tenant` as `director`. The runs are taken to where they stop in this
   process. Adds none of the runs when the showcase's agents answer from a live model.
@@ -42,8 +52,8 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
 
     case Execution.latest_published_agent_version(LicenceReader.key(), opts) do
       {:ok, %{} = version} ->
-        for {goal, criteria, act, calls} <- missions(), goal not in there do
-          goal |> define!(criteria, calls, version, opts) |> act!(act, opts)
+        for {goal, criteria, act, calls, scope} <- missions(), goal not in there do
+          goal |> define!(criteria, calls, scope, version, opts) |> act!(act, opts)
         end
 
       _not_published ->
@@ -51,8 +61,9 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
     end
   end
 
-  # What each is for, how it is judged, how far the demo takes it and how many tool calls a
-  # run may make. The agent reads two documents at once, so one call stops it at its limit.
+  # What each is for, how it is judged, how far the demo takes it, how many tool calls a run
+  # may make and which. The agent reads two documents at once, so one call stops it at its
+  # limit.
   defp missions do
     reads = observed("both-read", "The agent reads the documents", "tool_called", @read)
     leaves = observed("asks-nothing", "It asks for no activation", "tool_not_called", @activate)
@@ -61,13 +72,13 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
     plain = judged("plain", "A coordinator can follow its answer")
 
     [
-      {"Read a licence without changing anything", [reads, leaves, short], :run, 4},
-      {"Record what a licence says", [reads, records, plain], :run, 4},
-      {"Sum up a licence for the coordinator", [reads, plain], :run, 4},
-      {"Sum up a licence for the committee", [reads, plain], :accept, 4},
-      {"Check a licence in a single look", [reads, short], :run, 1},
-      {"Read the licences due next quarter", [reads, short], :approve, 4},
-      {"Compare two register extracts", [reads, records], :define, 4}
+      {"Read a licence without changing anything", [reads, leaves, short], :run, 4, @reads},
+      {"Record what a licence says", [reads, records, plain], :run, 4, @writes},
+      {"Sum up a licence for the coordinator", [reads, plain], :run, 4, @reads},
+      {"Sum up a licence for the committee", [reads, plain], :accept, 4, @reads},
+      {"Check a licence in a single look", [reads, short], :run, 1, @reads},
+      {"Read the licences due next quarter", [reads, short], :approve, 4, @reads},
+      {"Compare two register extracts", [reads, records], :define, 4, @writes}
     ]
   end
 
@@ -82,7 +93,7 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
   defp criterion(id, wording, more),
     do: Map.merge(%{"id" => id, "version" => 1, "wording" => wording}, more)
 
-  defp define!(goal, criteria, calls, version, opts) do
+  defp define!(goal, criteria, calls, scope, version, opts) do
     Execution.define_mission!(
       %{
         goal_item: goal,
@@ -92,6 +103,7 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
         agent_version_id: version.id,
         max_output_tokens: 2_000,
         max_tool_calls: calls,
+        write_scope: scope,
         deadline: 3_600
       },
       opts

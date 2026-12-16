@@ -4016,6 +4016,11 @@ msgctxt "one_of:last_state"
 msgid "Running"
 msgstr "En cours"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Execution.Mission
+msgid "Runs started"
+msgstr "Exécutions démarrées"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample

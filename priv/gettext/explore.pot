@@ -3359,6 +3359,10 @@ msgctxt "one_of:last_state"
 msgid "Running"
 msgstr ""
 
+#: AshEnterprise.Execution.Mission
+msgid "Runs started"
+msgstr ""
+
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.Judgment

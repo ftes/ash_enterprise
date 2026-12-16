@@ -26,7 +26,13 @@ defmodule AshEnterprise.Test.Execution.Missions do
   @doc "A criterion nothing observes: a judge or a person decides it."
   def judged(id), do: id |> criterion() |> Map.delete("observe")
 
-  @doc "`admin` defines a mission for `version`, and approves it unless `approve?: false`."
+  # The note-taking agent's one write: what its missions are approved to call.
+  @may_record %{"actions" => ["AshEnterprise.Test.Execution.ClinicNote.record"]}
+
+  @doc """
+  `admin` defines a mission for `version`, and approves it unless `approve?: false`. Its runs
+  may record notes, unless `scope:` says otherwise.
+  """
   def mission!(admin, version, criteria, opts \\ []) do
     as = [actor: admin.actor, tenant: admin.tenant]
 
@@ -37,7 +43,8 @@ defmodule AshEnterprise.Test.Execution.Missions do
           criteria: criteria,
           criteria_lock: Missions.criteria_lock(criteria),
           agent_key: version.key,
-          agent_version_id: version.id
+          agent_version_id: version.id,
+          write_scope: Keyword.get(opts, :scope, @may_record)
         },
         as
       )

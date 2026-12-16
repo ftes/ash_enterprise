@@ -17,6 +17,7 @@ defmodule AshEnterprise.Execution.MissionTest do
   alias AshEnterprise.Test.Execution.Authority
 
   @tool "clinic_note_record"
+  @may_record %{"actions" => ["AshEnterprise.Test.Execution.ClinicNote.record"]}
 
   setup do
     in_zone!()
@@ -29,11 +30,14 @@ defmodule AshEnterprise.Execution.MissionTest do
   defp criterion(id, observe),
     do: %{"id" => id, "version" => 1, "wording" => id, "observe" => List.wrap(observe)}
 
-  defp mission!(%{clinic: %{admin: admin}, version: version}, criteria, approve? \\ true) do
+  defp mission!(ctx, criteria, approve? \\ true, scope \\ @may_record)
+
+  defp mission!(%{clinic: %{admin: admin}, version: version}, criteria, approve?, scope) do
     mission =
       Execution.define_mission!(
         %{
           goal_item: "clinic/record-a-note",
+          write_scope: scope,
           criteria: criteria,
           criteria_lock: Missions.criteria_lock(criteria),
           agent_key: agent(),
@@ -69,6 +73,27 @@ defmodule AshEnterprise.Execution.MissionTest do
     end
 
     run(run)
+  end
+
+  test "a run is not offered a call outside its mission's scope, and writes nothing", ctx do
+    criteria = [criterion("few-steps", %{"type" => "max_steps", "limit" => 4})]
+    mission = mission!(ctx, criteria, true, %{"actions" => []})
+
+    script!([
+      {:tools, [record_call("note", "SYNTHETIC: mission note")]},
+      {:text, ~s({"done": true})}
+    ])
+
+    run = ctx |> start_under!(mission) |> drive!()
+
+    {:ok, evidence} = AgentRuns.evidence(run, tenant: run.organization_id)
+    assert evidence.records == []
+    assert [%{"name" => @tool}] = evidence.tool_calls
+
+    %{admin: admin} = ctx.clinic
+    as = [actor: admin.actor, tenant: admin.tenant]
+    steps = Execution.list_agent_steps!([query: [filter: [run_id: run.id]], load: [:parts]] ++ as)
+    assert inspect(Enum.map(steps, & &1.parts)) =~ "this tool is not offered"
   end
 
   test "a run whose criteria are met completes, with its verdict recorded", ctx do

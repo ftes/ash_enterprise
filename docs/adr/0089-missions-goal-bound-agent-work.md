@@ -2,7 +2,7 @@
 
 - **Status:** accepted (2026-12-04); build steps 1 and 2 built in their packages and adopted here, with suites as
   eval-mode missions (2026-12-04); steps 3 and 4 not built; amended 2026-12-04: a prose criterion with no evidence
-  is `insufficient`
+  is `insufficient`; amended 2026-12-16: a mission holds its runs to what a person approved
 - **Date:** 2026-12-04
 - **Decided:** by Luke, 2026-12-04 (the mission as a public `ash_agent` fragment, the done-condition behaviour, the
   judge staying as behaviours in `ash_acceptance`, one evaluation rig)
@@ -307,6 +307,34 @@ run did. They are generated pages over three computed resources (`AshEnterprise.
 - A person who accepts a result ends the mission. It makes no criterion met.
 - The page reads and does nothing. A person still decides a run as a whole (`decide`): there is no review or waiver of
   one criterion, and no rule yet on who may give one.
+
+## Amendment (2026-12-16): a mission holds its runs to what a person approved
+
+Section 1 named an envelope and a write scope for a person to approve, and checked them once, when a run started. A
+run could then do what the mission did not name, carry on after it was retired, and each run was given the whole
+envelope again. A term a person approves now holds while every run of the mission works, and a term nothing holds
+cannot be approved. `ash_agent` does this ([ash_agent#74](https://github.com/lukegalea/ash_agent/pull/74),
+[#75](https://github.com/lukegalea/ash_agent/pull/75)); this repository takes it at `32e3091`.
+
+- **The write scope is the actions a run may call.** `write_scope["actions"]` names them as `Resource.action`. A run
+  is offered no other tool, and a call to one is refused. A scope that names none allows only the reads answered
+  inside the tool loop. `:eval` and `:shadow` runs are not held to it, because their calls cause nothing: the suites'
+  missions (`AshEnterprise.Quality.Changes.StartCases`) name no actions and still run their cases.
+- **`paths` is refused here.** This application changes no files, so it names no `path_enforcer`, and a mission whose
+  scope holds `paths`, or any key but `actions` and `paths`, is refused when it is defined.
+- **The approval is checked at every call.** A run records the approval digest it started under. Retiring a mission,
+  or approving it again on other terms, stops its runs and their children at their next call, `:eval` and `:shadow`
+  runs included. A call already executing finishes and is recorded.
+- **The envelope is one account.** A mission's prompt tokens, output tokens and tool calls are what all its runs may
+  use between them. A run is given what is free when it starts and gives back what it did not use when it ends; a
+  start with nothing free is refused. A mission with a meter has one run at work at a time. Runs that ended before
+  the upgrade count as spent, so a mission used again and again may need approving again with a larger envelope.
+- **What the demo shows.** The demo tenant's missions (`AshEnterprise.Execution.Missions.DemoData`) name the licence
+  reader's reads, and the finding where the goal is to record one. None names the activation, so what the
+  `asks-nothing` criterion checks afterwards, the scope holds while the run works.
+
+Missions defined before this have an empty scope. Their runs that are already over are unchanged, and a new run under
+one may only read: define it again with the actions it needs, and approve it.
 
 ## Reversal
 
