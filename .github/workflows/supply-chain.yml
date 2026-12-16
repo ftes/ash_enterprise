@@ -111,7 +111,7 @@ jobs:
       - name: npm BOM covers package-lock.json
         run: elixir scripts/sbom-covers-lock.exs sbom-npm.cdx.json --npm-lock assets/package-lock.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: |

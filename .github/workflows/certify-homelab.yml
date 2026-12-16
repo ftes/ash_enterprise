@@ -165,7 +165,7 @@ jobs:
             --commit "$COMMIT" --tree "$TREE" --out "$RUNNER_TEMP/certification"
 
       - name: Upload the candidate, its ledger and the runs it used
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: certification
           path: ${{ runner.temp }}/certification/

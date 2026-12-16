@@ -578,7 +578,7 @@ jobs:
       - name: List the test files this shard ran
         run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/test.log" > "$RUNNER_TEMP/ran.txt"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ran-suite-${{ matrix.partition }}
           path: ${{ runner.temp }}/ran.txt
@@ -690,7 +690,7 @@ jobs:
       - name: Upload the rebuilt shard timings
         if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-timings
           path: |
@@ -952,7 +952,7 @@ jobs:
       - name: List the test files this shard ran
         run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/test.log" > "$RUNNER_TEMP/ran.txt"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ran-durability-${{ matrix.partition }}
           path: ${{ runner.temp }}/ran.txt
@@ -1256,7 +1256,7 @@ jobs:
 
       - name: Upload the Playwright results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
           path: assets/test-results
@@ -1493,7 +1493,7 @@ jobs:
 
       - name: "Browser tests: upload screenshots from a failure"
         if: ${{ !cancelled() && steps.browser-tests-test.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-tests-screenshots
           path: ash_browser_tests/screenshots/
@@ -1647,7 +1647,7 @@ jobs:
 
       - name: Upload the journey runs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: journey-runs
           path: tmp/journeys/runs/
