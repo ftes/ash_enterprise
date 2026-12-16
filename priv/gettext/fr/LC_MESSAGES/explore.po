@@ -115,6 +115,12 @@ msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr "Ponctuel"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
+msgstr "Admettre"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
 msgctxt "one_of:role"
@@ -301,6 +307,11 @@ msgstr "Attribut"
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Attribute assertion"
 msgstr "Assertion d’attribut"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
+msgstr "Audit de"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -3111,6 +3122,12 @@ msgctxt "one_of:mode"
 msgid "Offline"
 msgstr "Hors ligne"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
+msgstr "Omettre"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
@@ -4204,6 +4221,11 @@ msgstr "Ombre"
 msgctxt "one_of:source"
 msgid "Shadow ledger"
 msgstr "Grand livre fantôme"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
+msgstr "Score affiché"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run

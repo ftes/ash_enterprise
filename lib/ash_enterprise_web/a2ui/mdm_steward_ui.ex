@@ -34,6 +34,11 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   labelled uncalibrated until its band table is certified, and never a
   button. It decides nothing here; the steward does.
 
+  A pair drawn at random for a check of the band table
+  (`AshEnterprise.Mdm.Audit`) waits here like any other, with its score and
+  that score's receipt hidden, no second opinion, and a line saying it was
+  picked at random.
+
   Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
   score has a button that opens why the pair matched (ADR 0078), read as the
   steward, with each compared value named by a keyed digest and never shown. It
@@ -63,7 +68,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
     end
 
     query :queue do
-      sortable [:created_on, :score]
+      sortable [:created_on, :shown_score]
       default_sort created_on: :asc
       page_size 25
       max_page_size 50
@@ -76,7 +81,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
       # score comes first: it is short, and its receipt opens from here. The
       # evidence column names and links the golden record.
       display :compact
-      fields [:staged_label, :score, :golden_label, :waiting_since]
+      fields [:staged_label, :shown_score, :golden_label, :waiting_since]
       read_action :review_queue
       query :queue
       # Bulk removed so the queue renders the table contract's dataGrid: a
@@ -89,7 +94,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
       row_layout do
         title :staged_label
-        meta [:score, :golden_label, :waiting_since]
+        meta [:shown_score, :golden_label, :waiting_since]
         columns 2
       end
     end
@@ -105,14 +110,14 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
         :staged_email,
         :golden_email,
         :email_survivor,
-        :score
+        :shown_score
       ]
     end
 
     component :detail, :evidence do
       context :candidate
       no_record_text "Choose a candidate to see why it matched."
-      fields [:explanation_text, :golden_label, :staged_batch_label, :review_stage]
+      fields [:audit_text, :explanation_text, :golden_label, :staged_batch_label, :review_stage]
     end
 
     component :detail, :second_opinion do
@@ -187,9 +192,16 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
       link :review_run
     end
 
-    field :score do
+    # Blank on a pair drawn for a random check (`AshEnterprise.Mdm.Audit`): its
+    # steward decides on the records alone, so neither the score nor its
+    # receipt is shown.
+    field :shown_score do
       label "Score"
       receipt true
+    end
+
+    field :audit_text do
+      label "Random check"
     end
 
     field :waiting_since do

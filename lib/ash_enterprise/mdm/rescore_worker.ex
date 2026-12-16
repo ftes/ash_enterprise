@@ -65,7 +65,12 @@ defmodule AshEnterprise.Mdm.RescoreWorker do
     scored_by = MatchLearning.scored_by(rule_set.golden_resource, tenant)
 
     MatchCandidate
-    |> Ash.Query.filter(status == :pending and band == :review and not is_nil(staged_record_id))
+    # A pair drawn for a random check waits for its steward on the score it
+    # was drawn on (`AshEnterprise.Mdm.Audit`).
+    |> Ash.Query.filter(
+      status == :pending and band == :review and is_nil(audit_of) and
+        not is_nil(staged_record_id)
+    )
     |> Ash.Query.sort(id: :asc)
     |> Ash.read!(tenant: tenant, authorize?: false)
     |> Enum.flat_map(fn candidate ->

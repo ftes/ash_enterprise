@@ -37,7 +37,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
 
   require Ash.Query
 
-  alias AshEnterprise.Mdm.{LearnedRules, MatchLearning}
+  alias AshEnterprise.Mdm.{Audit, LearnedRules, MatchLearning}
 
   @impl true
   def perform(%Oban.Job{args: %{"batch_id" => batch_id, "tenant" => tenant} = args} = job) do
@@ -371,13 +371,13 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     omit = Enum.find(banded, fn {_c, band} -> band == :omit end)
 
     cond do
-      admit -> route_admit(admit, banded, staged, tenant)
+      admit -> route_admit(admit, banded, batch, staged, tenant)
       review -> route_review(review, banded, batch, staged, tenant)
       # Nothing in the golden store fit — the same verdict as :omit: the
       # row becomes its own golden. An email collision with an existing
       # person is NOT a merge: the row goes back to stewardship.
       candidates == [] -> safe_new_golden(staged, batch, tenant) == :ok
-      omit -> route_omit(omit, staged, batch, tenant)
+      omit -> route_omit(omit, banded, batch, staged, tenant)
       # Unbanded (no published band table): the row stays undecided —
       # staging worked, routing has not happened yet.
       true -> false
@@ -405,7 +405,15 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     end
   end
 
-  defp route_admit({candidate, _band}, banded, staged, tenant) do
+  # A share of what the table decides goes to a steward instead, drawn at
+  # random, so the bands' error is measured (`AshEnterprise.Mdm.Audit`).
+  defp route_admit({candidate, _band} = admit, banded, batch, staged, tenant) do
+    if Audit.draw?(candidate, :admit),
+      do: route_review(admit, banded, batch, staged, tenant, :admit),
+      else: merge_admitted(admit, banded, staged, tenant)
+  end
+
+  defp merge_admitted({candidate, _band}, banded, staged, tenant) do
     system = AshEnterprise.Platform.SystemActor.system()
     supersede_others!(banded, candidate, tenant, system)
     # The banded row, not the one read before banding: the merge writes the
@@ -422,10 +430,11 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     true
   end
 
-  defp route_review({candidate, _band}, banded, batch, staged, tenant) do
+  # `audit_of` is the band the table gave a pair drawn for a steward to check.
+  defp route_review({candidate, _band}, banded, batch, staged, tenant, audit_of \\ nil) do
     system = AshEnterprise.Platform.SystemActor.system()
     supersede_others!(banded, candidate, tenant, system)
-    candidate = set_band!(candidate, :review, tenant, system)
+    candidate = set_band!(candidate, :review, tenant, system, audit_of)
 
     start_steward_review!(batch, candidate, tenant)
 
@@ -460,7 +469,13 @@ defmodule AshEnterprise.Mdm.BatchWorker do
          do: :waiting
   end
 
-  defp route_omit({candidate, _band}, staged, batch, tenant) do
+  defp route_omit({candidate, _band} = omit, banded, batch, staged, tenant) do
+    if Audit.draw?(candidate, :omit),
+      do: route_review(omit, banded, batch, staged, tenant, :omit),
+      else: new_golden_omitted(omit, staged, batch, tenant)
+  end
+
+  defp new_golden_omitted({candidate, _band}, staged, batch, tenant) do
     candidate =
       set_band!(candidate, :omit, tenant, AshEnterprise.Platform.SystemActor.system())
 
@@ -474,9 +489,9 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     end
   end
 
-  defp set_band!(candidate, band, tenant, system) do
+  defp set_band!(candidate, band, tenant, system, audit_of \\ nil) do
     candidate
-    |> Ash.Changeset.for_update(:update, %{band: band},
+    |> Ash.Changeset.for_update(:update, %{band: band, audit_of: audit_of},
       tenant: tenant,
       actor: system,
       authorize?: true

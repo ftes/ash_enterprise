@@ -261,6 +261,27 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       description "Why the pair scored what it did, in sentences computed from its rules."
     end
 
+    # The score as the steward queue shows it: none on a pair drawn for a
+    # random check, which a steward decides on the records alone
+    # (`AshEnterprise.Mdm.Audit`).
+    calculate :shown_score, :decimal, expr(if is_nil(audit_of), do: score, else: nil) do
+      public? true
+
+      description "The score, except on a pair drawn for a random check, whose steward does not see it."
+    end
+
+    calculate :shown_score_receipt,
+              :string,
+              {AshEnterprise.Provenance.Calculations.Receipt, field: :score, hidden_by: :audit_of} do
+      public? true
+      description "The address of the score, for its receipt, unless the score is hidden."
+    end
+
+    calculate :audit_text, :string, AshEnterprise.Mdm.Calculations.CandidateAuditText do
+      public? true
+      description "Says a pair was drawn for a random check; nil otherwise."
+    end
+
     # Why the pair matched (ADR 0078): the address the score's receipt opens
     # on, nil when the reader is not offered one.
     calculate :score_receipt,

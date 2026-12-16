@@ -29,9 +29,12 @@ defmodule AshEnterprise.Mdm.Changes.AskSecondOpinion do
   @impl true
   def atomic(changeset, opts, context), do: {:ok, change(changeset, opts, context)}
 
+  # A pair drawn for a random check is decided on the records alone
+  # (`AshEnterprise.Mdm.Audit`): no model's opinion is shown beside it.
   defp banding_review?(changeset) do
     Ash.Changeset.changing_attribute?(changeset, :band) and
-      Ash.Changeset.get_attribute(changeset, :band) == :review
+      Ash.Changeset.get_attribute(changeset, :band) == :review and
+      is_nil(Ash.Changeset.get_attribute(changeset, :audit_of))
   end
 
   defp enqueue(_changeset, %{staged_record_id: nil} = candidate), do: {:ok, candidate}

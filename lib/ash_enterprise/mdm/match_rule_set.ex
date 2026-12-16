@@ -35,6 +35,12 @@ defmodule AshEnterprise.Mdm.MatchRuleSet do
       public? true
       description "What each rule counts for, in sentences computed from the rules."
     end
+
+    calculate :audit_text, :string, AshEnterprise.Mdm.Calculations.AuditFindingsText do
+      public? true
+
+      description "What the random check of the band table found for pairs these rules scored (AshEnterprise.Mdm.Audit)."
+    end
   end
 
   policies do

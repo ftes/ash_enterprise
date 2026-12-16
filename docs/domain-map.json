@@ -593,6 +593,10 @@
         {
           "term": "match rule proposal",
           "definition": "Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject."
+        },
+        {
+          "term": "audited pair",
+          "definition": "A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured."
         }
       ],
       "edges": [

@@ -244,6 +244,12 @@ missing dep is a structured error, never a crash:
   family propose; record more yeses instead.
 - Every gold in the conformal pairs is a boolean. An unknown or missing label is never a
   yes or a no: a list holding one earns no thresholds.
+- People review the middle band, so a calibration built only on their verdicts inherits
+  that selection. Send a declared share of the cases a table admitted (and of those it
+  dropped) to a person at random: `Splits.audit?(id, per_10_000, salt: ...)`, keyed by
+  the case's own id so a retried job draws the same cases. Hide the model's answer and
+  probability from that person, and record their verdict on the `:audit_sample` basis.
+  Never draw an audit from anything about the case but its id.
 - `mix ash_judgments.calibrate <family>` runs the harness. The labelled pairs come from
   the host's `:calibration_input` MFA and the run is recorded through the host's
   `:calibration_store` resource; `--dry-run` records nothing.

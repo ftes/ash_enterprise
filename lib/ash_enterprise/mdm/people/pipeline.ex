@@ -60,7 +60,8 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Mdm.{Banding, ImportBatch, LearnedRules, MatchCandidate, MatchLearning}
+  alias AshEnterprise.Mdm.{Audit, Banding, ImportBatch, LearnedRules, MatchCandidate}
+  alias AshEnterprise.Mdm.MatchLearning
   alias AshEnterprise.Mdm.{People, SourceIdentity, SourceRecord}
   alias AshEnterprise.Mdm.People.Adapter
   alias AshEnterprise.Mdm.StagedRecord
@@ -302,35 +303,60 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
 
   defp route!(staged, person, banded, context) do
     tenant = context.tenant
-    admit = Enum.find(banded, fn {_c, band} -> band == :admit end)
-    review = Enum.find(banded, fn {_c, band} -> band == :review end)
-    winner = admit || review
+    {route, winner} = choose_route(banded)
 
     for {candidate, band} <- banded, winner == nil or candidate.id != elem(winner, 0).id do
       status = if band in [:admit, :review, :omit], do: :superseded, else: :pending
       set_candidate!(candidate, %{band: band, status: status}, tenant)
     end
 
-    cond do
-      admit ->
-        {candidate, _} = admit
+    case route do
+      {:audit, audit_of} ->
+        {candidate, _} = winner
+        candidate = set_candidate!(candidate, %{band: :review, audit_of: audit_of}, tenant)
+        start_steward_review!(context.batch, candidate, tenant)
+        set_status!(staged, :review, tenant)
+
+      :admit ->
+        {candidate, _} = winner
         merge!(person, candidate.golden_id, tenant)
         set_candidate!(candidate, %{band: :admit, status: :auto_merged}, tenant)
         set_status!(staged, :merged, tenant)
 
-      review ->
-        {candidate, _} = review
+      :review ->
+        {candidate, _} = winner
         candidate = set_candidate!(candidate, %{band: :review}, tenant)
         start_steward_review!(context.batch, candidate, tenant)
         set_status!(staged, :review, tenant)
 
-      Enum.any?(banded, fn {_c, band} -> is_nil(band) end) ->
-        # No published band table: undecided, exactly like an import.
+      # No published band table: undecided, exactly like an import.
+      :undecided ->
         set_status!(staged, :matched, tenant)
 
-      true ->
+      :created ->
         set_status!(staged, :created, tenant)
     end
+  end
+
+  # Where a banded row goes, and the pair that takes it there (nil when none
+  # does). A share of what the table decides goes to a steward instead, drawn
+  # at random, so the bands' error is measured (`AshEnterprise.Mdm.Audit`).
+  defp choose_route(banded) do
+    admit = Enum.find(banded, fn {_c, band} -> band == :admit end)
+    review = Enum.find(banded, fn {_c, band} -> band == :review end)
+    omit = Enum.find(banded, fn {_c, band} -> band == :omit end)
+
+    cond do
+      admit -> drawn_or(admit, :admit, {:admit, admit})
+      review -> {:review, review}
+      Enum.any?(banded, fn {_c, band} -> is_nil(band) end) -> {:undecided, nil}
+      omit -> drawn_or(omit, :omit, {:created, nil})
+      true -> {:created, nil}
+    end
+  end
+
+  defp drawn_or({candidate, _band} = pair, band, otherwise) do
+    if Audit.draw?(candidate, band), do: {{:audit, band}, pair}, else: otherwise
   end
 
   # Blocking (ADR 0017), as the system actor through Ash: the address, and

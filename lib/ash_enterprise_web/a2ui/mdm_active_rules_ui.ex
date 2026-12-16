@@ -4,6 +4,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmActiveRulesUI do
   (`AshEnterprise.Mdm.MatchRuleSet`'s `:in_force`): for each kind of record, what
   each rule counts for, in sentences computed from the rule itself.
 
+  Beside the rules, what stewards found when they checked pairs these rules
+  scored at random (`AshEnterprise.Mdm.Audit`): how often the band table would
+  have merged two different records, or kept one record apart.
+
   Read-only by decision. A rule set goes into force from a proposal a person
   activates (`AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI`) or through its own
   person-gated action, never from here.
@@ -46,7 +50,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmActiveRulesUI do
     component :detail, :rule_set_detail do
       context(:rule_set)
       no_record_text("Choose a rule set to read its rules.")
-      fields([:golden_resource, :version, :rules_text, :content_hash])
+      fields([:golden_resource, :version, :rules_text, :audit_text, :content_hash])
     end
 
     field :golden_resource do
@@ -59,6 +63,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmActiveRulesUI do
 
     field :rules_text do
       label("Rules")
+    end
+
+    field :audit_text do
+      label("Checked at random")
     end
 
     field :content_hash do

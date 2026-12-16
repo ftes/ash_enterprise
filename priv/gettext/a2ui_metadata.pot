@@ -774,6 +774,10 @@ msgstr ""
 msgid "Check"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Checked at random"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Checked when decided"
 msgstr ""
@@ -3336,6 +3340,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "Questions an instrument drafts from policy text appear here until a person confirms them."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+msgid "Random check"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1

@@ -97,6 +97,11 @@ msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
+msgstr ""
+
 #: AshEnterprise.Agents.AgentMessage
 msgctxt "one_of:role"
 msgid "Agent"
@@ -251,6 +256,10 @@ msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Attribute assertion"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
 msgstr ""
 
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -2649,6 +2658,11 @@ msgctxt "one_of:mode"
 msgid "Offline"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
+msgstr ""
+
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "On"
@@ -3565,6 +3579,10 @@ msgstr ""
 #: AshEnterprise.SystemOne.CalibrationRun
 msgctxt "one_of:source"
 msgid "Shadow ledger"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
 msgstr ""
 
 #: AshEnterprise.Planning.Run

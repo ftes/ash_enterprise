@@ -330,3 +330,38 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "the same %{fields}"
 msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/audit_findings_text.ex:25
+#, elixir-autogen, elixir-format
+msgid "No pair these rules scored has been checked at random yet."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/candidate_audit_text.ex:20
+#, elixir-autogen, elixir-format
+msgid "Picked at random to check the matcher. Decide it as you would any pair: the score is hidden so that it does not sway you."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/audit_findings_text.ex:77
+#, elixir-autogen, elixir-format
+msgid "Still waiting for a check: %{waiting}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/audit_findings_text.ex:66
+#, elixir-autogen, elixir-format
+msgid "Pairs that would have been kept apart, checked by a steward: %{decided}. Found to be the same record: %{wrong} (likely %{low} to %{high} of all such pairs)."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/audit_findings_text.ex:42
+#, elixir-autogen, elixir-format
+msgid "Pairs that would have been kept apart, waiting for a check: %{waiting}."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/audit_findings_text.ex:59
+#, elixir-autogen, elixir-format
+msgid "Pairs that would have merged on their own, checked by a steward: %{decided}. Found to be two different records: %{wrong} (likely %{low} to %{high} of all such pairs)."
+msgstr ""
+
+#: lib/ash_enterprise/mdm/calculations/audit_findings_text.ex:34
+#, elixir-autogen, elixir-format
+msgid "Pairs that would have merged on their own, waiting for a check: %{waiting}."
+msgstr ""

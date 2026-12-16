@@ -343,3 +343,30 @@ certified table today, so every existing import would stop merging at once.
 proposal in forty through its gate, so a person reading the proposal is still the safeguard. Pairs decided before
 comparisons were stored can only teach about the rules that scored them. Pairs the admit band merges are still
 checked by nobody unless someone undoes them; sampling them at random is separate work.
+
+## Addendum, 2026-12-16 — a random share of what the band table decides goes to a steward
+
+**Context.** People only see the pairs the band table sends to review, so nobody measured how often its admit band
+merges two different records, or its omit band keeps one record apart. [ADR 0041](0041-thresholds-are-dmn-earned-by-calibration.md)
+makes a random audit mandatory for exactly this reason, and the previous addendum left it as separate work.
+
+**Decision.**
+
+- **A drawn pair waits for a steward instead.** When the table would admit a pair, or omit it, a draw by the
+  candidate's id alone decides whether a steward checks it first (`AshEnterprise.Mdm.Audit`, over
+  `AshJudgments.Calibration.Splits.audit?/3`). The pair goes to the queue like a review pair, with `audit_of` naming
+  the band the table gave. Nothing merges, and no record is created, until the steward decides. The share is declared
+  per band: 5% of the pairs it would merge, 1% of the many more it would keep apart.
+- **The steward decides it blind.** The queue hides the pair's score and its receipt, says the pair was picked at
+  random, and asks no model for a second opinion on it.
+- **The verdict is an audit sample.** It is recorded on the `:audit_sample` basis, which feeds calibration like a
+  review verdict, and the learning source counts it like any decided pair (ADR 0047: what is fit on verdicts includes
+  the random audit). Rescoring after an activation leaves a drawn pair alone, so the steward decides what was drawn.
+- **The rules in force say what the checks found**: per rule set, how many checked pairs the table had wrong, with a
+  95% interval, so three checks are not read as a rate.
+
+**Rejected.** Checking a pair after it merged: an error would then need an unmerge, and the merge would have reached
+every reader in between. Drawing by score or by record: the sample would no longer measure the band as a whole.
+
+**Costs.** A drawn pair waits for a person, where it would have merged at once. The rate is a deployment setting, not
+yet a tenant's: a tenant that wants more checks cannot ask for them, and there is no minimum count per month.

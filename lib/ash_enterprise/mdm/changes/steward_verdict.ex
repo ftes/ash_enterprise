@@ -8,7 +8,9 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
      explanation as the state, and the score as the probability of yes.
   2. **HumanVerdict** — the person's answer to that question (`confirm` is
      `true`, `reject` is `false`), on the `:review_task` basis, so it feeds the live
-     calibration slot (S1-62) like every other review-task verdict.
+     calibration slot (S1-62) like every other review-task verdict; on the
+     `:audit_sample` basis when the pair was drawn for a random check
+     (`AshEnterprise.Mdm.Audit`).
   3. **The second opinion's label.** When the model gave a second opinion
      on the pair (`AshEnterprise.Mdm.SecondOpinion`), the same answer is
      recorded as a human verdict on that ledger row too, so a steward who
@@ -127,7 +129,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
 
   # -- the person's answer ----------------------------------------------------
 
-  defp record_human_verdict!(_candidate, judgment, verdict, actor, tenant) do
+  defp record_human_verdict!(candidate, judgment, verdict, actor, tenant) do
     AshEnterprise.SystemOne.HumanVerdict
     |> Ash.Changeset.for_create(
       :record,
@@ -137,13 +139,16 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
         model_answer: AshEnterprise.Mdm.MatchObservation.model_answer(judgment),
         human_value: AshEnterprise.Mdm.MatchObservation.human_value(verdict),
         reviewer: to_string(actor.email),
-        basis: :review_task
+        basis: basis(candidate)
       },
       actor: actor,
       tenant: tenant
     )
     |> Ash.create!()
   end
+
+  defp basis(%{audit_of: audit_of}) when not is_nil(audit_of), do: :audit_sample
+  defp basis(_candidate), do: :review_task
 
   # The model's second opinion, when it was asked, gets the same answer: the
   # ledger row is read as the system (the steward cited it by deciding the

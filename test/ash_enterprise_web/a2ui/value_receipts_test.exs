@@ -268,7 +268,7 @@ defmodule AshEnterpriseWeb.A2ui.ValueReceiptsTest do
         detail = golden_detail(steward, golden)
         assert offered(detail, "name") == nil
         assert offered(detail, "email") == nil
-        assert offered(candidate_detail(steward, candidate), "score") == nil
+        assert offered(candidate_detail(steward, candidate), "shown_score") == nil
 
         for key <- on, do: key |> Flags.get_flag!(call) |> Flags.turn_off_flag!(call)
       end
@@ -334,7 +334,7 @@ defmodule AshEnterpriseWeb.A2ui.ValueReceiptsTest do
       assert offered(detail, "name") == address("person", golden.id, "name")
       assert offered(detail, "email") == address("person", golden.id, "email")
 
-      assert offered(candidate_detail(steward, candidate), "score") ==
+      assert offered(candidate_detail(steward, candidate), "shown_score") ==
                address("match_candidate", candidate.id, "score")
     end
 
