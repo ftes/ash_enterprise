@@ -35,8 +35,11 @@ defmodule AshEnterprise.Assistant.Agent do
   (`--posture small_team`, `AshEnterprise.Execution.Approval`).
   """
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   use AshAgent.Agent,
     key: "assistant",
+    label: dgettext_noop("agents", "Assistant"),
     instructions: AshEnterprise.Assistant.Prompt.instructions(),
     model_profile: "in_zone_generative",
     tools: [

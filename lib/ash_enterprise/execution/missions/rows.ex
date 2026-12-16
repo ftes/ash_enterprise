@@ -84,7 +84,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # --- a mission -------------------------------------------------------------------------------
 
-  defp mission(%{mission: mission, standing: standing} = board, actor, _locale) do
+  defp mission(%{mission: mission, standing: standing} = board, actor, locale) do
     waits_for = Words.waits_for(standing, board.reading)
     hidden = hidden(board)
 
@@ -96,7 +96,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
       waiting?: not is_nil(waits_for),
       waits_for: waits_for,
       criteria_count: Words.count(board.criteria),
-      agent: mission.agent_key,
+      agent: ActionName.agent(board.labels[mission.agent_version_id], mission.agent_key, locale),
       approved: mission.approved_at,
       limits: limits(mission),
       started_at: started_at(board.seen),
@@ -194,11 +194,13 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # The trace in words: a call with its attempts and what came of it, a turn of the model with
   # the call that answered it, the results it was given at once. No id, no module, no code.
-  defp events(%{mission: mission, seen: {:run, run, _evidence}}, opts, locale) do
+  defp events(%{mission: mission, seen: {:run, run, _evidence}} = board, opts, locale) do
+    agent = ActionName.agent(board.labels[run.agent_version_id], run.agent_key, locale)
+
     case Execution.trace(%{root_ref: "run:#{run.id}"}, opts) do
       {:ok, %{entries: entries, sources: sources}} ->
         entries
-        |> said(run, locale)
+        |> said({run, agent}, locale)
         |> Kernel.++(more(sources, entries))
         |> Enum.with_index(fn row, at ->
           struct!(
@@ -223,7 +225,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   defp events(_no_run_to_see, _opts, _locale), do: []
 
-  defp said(entries, run, locale) do
+  defp said(entries, ran, locale) do
     under = Enum.group_by(entries, & &1.parent_ref)
 
     calls =
@@ -233,7 +235,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
     entries
     |> Enum.reject(&(&1.parent_ref in calls))
-    |> say(under, run, locale, [])
+    |> say(under, ran, locale, [])
   end
 
   defp say([], _under, _run, _locale, said), do: Enum.reverse(said)
@@ -242,32 +244,32 @@ defmodule AshEnterprise.Execution.Missions.Rows do
   defp say(
          [%{source: :model_call} = call, %{source: :step, kind: :proposal} = turn | rest],
          under,
-         run,
+         ran,
          locale,
          said
        ),
-       do: say(rest, under, run, locale, [turn(turn, call.status, locale) | said])
+       do: say(rest, under, ran, locale, [turn(turn, call.status, locale) | said])
 
-  defp say([%{source: :model_call} = call | rest], under, run, locale, said),
-    do: say(rest, under, run, locale, [row(call, Words.turn([])) | said])
+  defp say([%{source: :model_call} = call | rest], under, ran, locale, said),
+    do: say(rest, under, ran, locale, [row(call, Words.turn([])) | said])
 
-  defp say([%{source: :step, kind: :proposal} = turn | rest], under, run, locale, said),
-    do: say(rest, under, run, locale, [turn(turn, turn.status, locale) | said])
+  defp say([%{source: :step, kind: :proposal} = turn | rest], under, ran, locale, said),
+    do: say(rest, under, ran, locale, [turn(turn, turn.status, locale) | said])
 
   # What the calls returned goes to the model at once.
-  defp say([%{source: :step} = step | rest], under, run, locale, said) do
+  defp say([%{source: :step} = step | rest], under, ran, locale, said) do
     if result?(step) do
       {results, rest} = Enum.split_while(rest, &(&1.source == :step and result?(&1)))
-      say(rest, under, run, locale, [row(step, Words.results(length(results) + 1)) | said])
+      say(rest, under, ran, locale, [row(step, Words.results(length(results) + 1)) | said])
     else
-      say(rest, under, run, locale, [row(step, Words.message()) | said])
+      say(rest, under, ran, locale, [row(step, Words.message()) | said])
     end
   end
 
   defp say(
          [%{source: :invocation, kind: :logical_operation} = call | rest],
          under,
-         run,
+         ran,
          locale,
          said
        ) do
@@ -275,23 +277,25 @@ defmodule AshEnterprise.Execution.Missions.Rows do
     attempts = Enum.count(below, &(&1.kind == :attempt))
     effect? = Enum.any?(below, &(&1.kind == :effect and &1.status == :succeeded))
     label = target(call.definition_ref, locale)
-    say(rest, under, run, locale, [row(call, Words.call(label, attempts, effect?)) | said])
+    say(rest, under, ran, locale, [row(call, Words.call(label, attempts, effect?)) | said])
   end
 
-  defp say([%{source: :run, source_ref: "run:" <> id} = entry | rest], under, run, locale, said) do
+  # The run is named by its agent's label, or its key.
+  defp say([%{source: :run, source_ref: "run:" <> id} = entry | rest], under, ran, locale, said) do
+    {run, agent} = ran
+
     why =
       if id == run.id and entry.status in [:failed, :cancelled], do: Words.ended(run.error_code)
 
-    # GAP: an agent has a key and no label (lukegalea/ash_agent#79), so the key is shown.
-    agent = if id == run.id, do: run.agent_key, else: gettext("another agent")
-    say(rest, under, run, locale, [row(entry, Words.run(agent, why)) | said])
+    agent = if id == run.id, do: agent, else: gettext("another agent")
+    say(rest, under, ran, locale, [row(entry, Words.run(agent, why)) | said])
   end
 
-  defp say([%{source_ref: "source:" <> _} = entry | rest], under, run, locale, said),
-    do: say(rest, under, run, locale, [row(entry, Words.unread()) | said])
+  defp say([%{source_ref: "source:" <> _} = entry | rest], under, ran, locale, said),
+    do: say(rest, under, ran, locale, [row(entry, Words.unread()) | said])
 
-  defp say([entry | rest], under, run, locale, said),
-    do: say(rest, under, run, locale, [row(entry, Words.other(entry.kind)) | said])
+  defp say([entry | rest], under, ran, locale, said),
+    do: say(rest, under, ran, locale, [row(entry, Words.other(entry.kind)) | said])
 
   defp row(entry, what), do: %{at: entry.at, what: what, status: entry.status}
 

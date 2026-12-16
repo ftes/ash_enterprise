@@ -11,6 +11,9 @@ defmodule AshEnterprise.Surfaces.ActionName do
        Explore pages use (`AshEnterprise.Explore.Labels`).
     3. An action that declares neither is a *Step: <type>*.
 
+  An agent is named by the label its version declares (`AshAgent.Agent`'s `label`), in the
+  translation of the `agents` domain, or by its key when it has none (`agent/3`).
+
   An agent asks for an action by its tool's name (`AshAgent.Run.Toolset.tool_name/2`), and a
   run's trace names it by its target (`"Resource.action"`). Both lead back to the action here.
   Only the actions that declare their effects can be asked for, so only those are looked up by
@@ -34,6 +37,22 @@ defmodule AshEnterprise.Surfaces.ActionName do
       end
     end)
   end
+
+  @doc """
+  What a person calls an agent, in `locale`: `label`, its version's (`AshAgent.Agent`'s
+  `label`), translated in the `agents` domain, or `key` when there is no label to show (the
+  version declares none, or the reader may not read it).
+  """
+  @spec agent(String.t() | nil, String.t(), String.t()) :: String.t()
+  def agent(label, key, locale)
+
+  def agent(label, _key, locale) when is_binary(label) and label != "" do
+    Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn ->
+      Gettext.dgettext(AshEnterpriseWeb.Gettext, "agents", label)
+    end)
+  end
+
+  def agent(_no_label, key, _locale), do: key
 
   @doc """
   The action a target names (`"AshEnterprise.Credentialing.LicenceDocument.read_text"`, with or

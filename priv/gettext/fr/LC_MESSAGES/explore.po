@@ -2445,6 +2445,7 @@ msgid "Known to unknown"
 msgstr "De connu à inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run

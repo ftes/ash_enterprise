@@ -37,7 +37,7 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
         error_code: "criteria_not_met"
       )
 
-    %{admin: clinic.admin, nurse: clinic.nurse, mission: mission, run: run}
+    %{admin: clinic.admin, nurse: clinic.nurse, mission: mission, run: run, version: version}
   end
 
   defp flag!(admin, state),
@@ -186,6 +186,36 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
              ] = data["records"]["criteria"]
 
       assert "Exécution de #{Runs.agent()}, terminée : un critère n’a pas été rempli" in Enum.map(
+               data["records"]["events"],
+               & &1["what"]
+             )
+    end
+
+    test "the agent is named by its version's label, in the language of the page", ctx do
+      # The note taker declares no label: give its version the licence reader's, whose
+      # French is in the catalog.
+      Ash.Seed.update!(ctx.version, %{label: "Licence reader"})
+
+      {:ok, view, _html} = live(sign_in(ctx.admin), @path)
+      assert [%{"agent" => "Licence reader"}] = surface(view, "missions")["dataModel"]["records"]
+
+      {:ok, view, _html} = live(sign_in(ctx.admin), "#{@path}/#{ctx.mission.id}")
+      data = surface(view, "mission")["dataModel"]
+
+      assert %{"agent" => "Licence reader"} = data["detail"]["mission"]
+
+      assert "Run of Licence reader, ended: a criterion was not met" in Enum.map(
+               data["records"]["events"],
+               & &1["what"]
+             )
+
+      conn = ctx.admin |> sign_in() |> Plug.Conn.put_req_header("accept-language", "fr")
+      {:ok, view, _html} = live(conn, "#{@path}/#{ctx.mission.id}")
+      data = surface(view, "mission")["dataModel"]
+
+      assert %{"agent" => "Lecteur de licences"} = data["detail"]["mission"]
+
+      assert "Exécution de Lecteur de licences, terminée : un critère n’a pas été rempli" in Enum.map(
                data["records"]["events"],
                & &1["what"]
              )

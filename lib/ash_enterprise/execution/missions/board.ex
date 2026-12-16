@@ -17,6 +17,9 @@ defmodule AshEnterprise.Execution.Missions.Board do
   grant to read calls, as `RunReadings` and the assistant do. The audit rows a check also reads
   are not compared: they say again what the run's own calls did.
 
+  The label of each agent version a mission or its run pins (`AshAgent.Agent`'s `label`) is
+  read as the reader too, so a person who may not read a version is shown its key instead.
+
   A read that fails is said to have failed (`:unread`). It does not make the mission look as if
   nothing had happened.
 
@@ -38,7 +41,7 @@ defmodule AshEnterprise.Execution.Missions.Board do
   require Ash.Query
   require Logger
 
-  alias AshEnterprise.Execution.{Invocation, Mission, Run, RunReadings, Step}
+  alias AshEnterprise.Execution.{AgentVersion, Invocation, Mission, Run, RunReadings, Step}
   alias AshEnterprise.Execution.Missions.Reading
 
   @bound 100
@@ -52,6 +55,7 @@ defmodule AshEnterprise.Execution.Missions.Board do
   @run_fields [
     :id,
     :agent_key,
+    :agent_version_id,
     :mission_id,
     :status,
     :blocked_on,
@@ -65,7 +69,8 @@ defmodule AshEnterprise.Execution.Missions.Board do
           seen: Reading.seen(),
           reading: AshAgent.Run.Reading.t() | nil,
           criteria: [Reading.row()],
-          standing: atom()
+          standing: atom(),
+          labels: %{optional(String.t()) => String.t()}
         }
 
   @doc "The most missions `list/1` reads."
@@ -120,6 +125,7 @@ defmodule AshEnterprise.Execution.Missions.Board do
   defp boards(missions, opts) do
     seen = seen(Enum.map(missions, & &1.id), opts)
     readings = readings(seen, opts)
+    labels = labels(missions, seen, opts)
 
     for mission <- missions do
       run = Map.get(seen, mission.id, :none)
@@ -130,7 +136,8 @@ defmodule AshEnterprise.Execution.Missions.Board do
         seen: run,
         reading: reading,
         criteria: Reading.criteria(mission, run),
-        standing: Reading.standing(mission, run, reading)
+        standing: Reading.standing(mission, run, reading),
+        labels: labels
       }
     end
   end
@@ -223,6 +230,26 @@ defmodule AshEnterprise.Execution.Missions.Board do
 
       {:error, error} ->
         failed("how the runs of the missions are doing", error)
+        %{}
+    end
+  end
+
+  # The label of each agent version the missions and their runs pin, by version id, where the
+  # reader may read the version and it declares one. A version left out is named by its key.
+  defp labels(missions, seen, opts) do
+    ids =
+      Enum.map(missions, & &1.agent_version_id) ++
+        for({_mission, {:run, run, _evidence}} <- seen, do: run.agent_version_id)
+
+    case rows(AgentVersion, [id: [in: Enum.uniq(ids)]], [:id, :label], as(opts)) do
+      {:ok, versions} ->
+        for %{label: label} = version <- versions,
+            is_binary(label),
+            into: %{},
+            do: {version.id, label}
+
+      {:error, error} ->
+        failed("the labels of the agents", error)
         %{}
     end
   end

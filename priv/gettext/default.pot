@@ -2805,7 +2805,7 @@ msgstr ""
 msgid "Missions"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:336
+#: lib/ash_enterprise/execution/missions/rows.ex:340
 #, elixir-autogen, elixir-format
 msgid "More happened than is listed here."
 msgstr ""
@@ -2925,7 +2925,7 @@ msgstr ""
 msgid "Waiting for a person"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:217
+#: lib/ash_enterprise/execution/missions/rows.ex:219
 #, elixir-autogen, elixir-format
 msgid "What happened in the run could not be read."
 msgstr ""
@@ -2982,13 +2982,13 @@ msgstr ""
 msgid "A step of the work."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:89
+#: lib/ash_enterprise/surfaces/action_name.ex:108
 #, elixir-autogen, elixir-format
 msgid "Approval: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:91
-#: lib/ash_enterprise/surfaces/action_name.ex:100
+#: lib/ash_enterprise/surfaces/action_name.ex:110
+#: lib/ash_enterprise/surfaces/action_name.ex:119
 #, elixir-autogen, elixir-format
 msgid "Change: %{type}"
 msgstr ""
@@ -3114,19 +3114,19 @@ msgstr ""
 msgid "Part of what happened could not be read."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:88
+#: lib/ash_enterprise/surfaces/action_name.ex:107
 #, elixir-autogen, elixir-format
 msgid "Proposal: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:87
-#: lib/ash_enterprise/surfaces/action_name.ex:94
-#: lib/ash_enterprise/surfaces/action_name.ex:96
+#: lib/ash_enterprise/surfaces/action_name.ex:106
+#: lib/ash_enterprise/surfaces/action_name.ex:113
+#: lib/ash_enterprise/surfaces/action_name.ex:115
 #, elixir-autogen, elixir-format
 msgid "Reading: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:97
+#: lib/ash_enterprise/surfaces/action_name.ex:116
 #, elixir-autogen, elixir-format
 msgid "Removal: %{type}"
 msgstr ""
@@ -3136,7 +3136,7 @@ msgstr ""
 msgid "Run of %{agent}, ended: %{why}"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:95
+#: lib/ash_enterprise/surfaces/action_name.ex:114
 #, elixir-autogen, elixir-format
 msgid "Search: %{type}"
 msgstr ""
@@ -3156,14 +3156,14 @@ msgstr ""
 msgid "Something was proposed."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:83
-#: lib/ash_enterprise/surfaces/action_name.ex:92
 #: lib/ash_enterprise/surfaces/action_name.ex:102
+#: lib/ash_enterprise/surfaces/action_name.ex:111
+#: lib/ash_enterprise/surfaces/action_name.ex:121
 #, elixir-autogen, elixir-format
 msgid "Step: %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/action_name.ex:90
+#: lib/ash_enterprise/surfaces/action_name.ex:109
 #, elixir-autogen, elixir-format
 msgid "Test: %{type}"
 msgstr ""
@@ -3217,8 +3217,8 @@ msgstr ""
 msgid "a call failed at every attempt"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:302
-#: lib/ash_enterprise/execution/missions/rows.ex:326
+#: lib/ash_enterprise/execution/missions/rows.ex:306
+#: lib/ash_enterprise/execution/missions/rows.ex:330
 #: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
@@ -3254,7 +3254,7 @@ msgstr ""
 msgid "a run it started went past its limits"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:286
+#: lib/ash_enterprise/execution/missions/rows.ex:290
 #, elixir-autogen, elixir-format
 msgid "another agent"
 msgstr ""

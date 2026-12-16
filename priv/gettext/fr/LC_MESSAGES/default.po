@@ -2975,7 +2975,7 @@ msgid "Missions"
 msgstr "Missions"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/rows.ex:335
+#: lib/ash_enterprise/execution/missions/rows.ex:340
 #, elixir-autogen, elixir-format
 msgid "More happened than is listed here."
 msgstr "Il s’est passé plus que ce qui est listé ici."
@@ -3119,7 +3119,7 @@ msgid "Waiting for a person"
 msgstr "En attente d’une personne"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/rows.ex:216
+#: lib/ash_enterprise/execution/missions/rows.ex:219
 #, elixir-autogen, elixir-format
 msgid "What happened in the run could not be read."
 msgstr "Ce qui s’est passé dans l’exécution n’a pas pu être lu."
@@ -3187,14 +3187,14 @@ msgid "A step of the work."
 msgstr "Une étape du travail."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:89
+#: lib/ash_enterprise/surfaces/action_name.ex:108
 #, elixir-autogen, elixir-format
 msgid "Approval: %{type}"
 msgstr "Approbation : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:91
-#: lib/ash_enterprise/surfaces/action_name.ex:100
+#: lib/ash_enterprise/surfaces/action_name.ex:110
+#: lib/ash_enterprise/surfaces/action_name.ex:119
 #, elixir-autogen, elixir-format
 msgid "Change: %{type}"
 msgstr "Modification : %{type}"
@@ -3344,21 +3344,21 @@ msgid "Part of what happened could not be read."
 msgstr "Une partie de ce qui s’est passé n’a pas pu être lue."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:88
+#: lib/ash_enterprise/surfaces/action_name.ex:107
 #, elixir-autogen, elixir-format
 msgid "Proposal: %{type}"
 msgstr "Proposition : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:87
-#: lib/ash_enterprise/surfaces/action_name.ex:94
-#: lib/ash_enterprise/surfaces/action_name.ex:96
+#: lib/ash_enterprise/surfaces/action_name.ex:106
+#: lib/ash_enterprise/surfaces/action_name.ex:113
+#: lib/ash_enterprise/surfaces/action_name.ex:115
 #, elixir-autogen, elixir-format
 msgid "Reading: %{type}"
 msgstr "Lecture : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:97
+#: lib/ash_enterprise/surfaces/action_name.ex:116
 #, elixir-autogen, elixir-format
 msgid "Removal: %{type}"
 msgstr "Suppression : %{type}"
@@ -3370,7 +3370,7 @@ msgid "Run of %{agent}, ended: %{why}"
 msgstr "Exécution de %{agent}, terminée : %{why}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:95
+#: lib/ash_enterprise/surfaces/action_name.ex:114
 #, elixir-autogen, elixir-format
 msgid "Search: %{type}"
 msgstr "Recherche : %{type}"
@@ -3394,15 +3394,15 @@ msgid "Something was proposed."
 msgstr "Une proposition a été faite."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:83
-#: lib/ash_enterprise/surfaces/action_name.ex:92
 #: lib/ash_enterprise/surfaces/action_name.ex:102
+#: lib/ash_enterprise/surfaces/action_name.ex:111
+#: lib/ash_enterprise/surfaces/action_name.ex:121
 #, elixir-autogen, elixir-format
 msgid "Step: %{type}"
 msgstr "Étape : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/surfaces/action_name.ex:90
+#: lib/ash_enterprise/surfaces/action_name.ex:109
 #, elixir-autogen, elixir-format
 msgid "Test: %{type}"
 msgstr "Test : %{type}"
@@ -3466,8 +3466,8 @@ msgid "a call failed at every attempt"
 msgstr "un appel a échoué à chaque tentative"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/rows.ex:301
-#: lib/ash_enterprise/execution/missions/rows.ex:325
+#: lib/ash_enterprise/execution/missions/rows.ex:306
+#: lib/ash_enterprise/execution/missions/rows.ex:330
 #: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
@@ -3510,7 +3510,7 @@ msgid "a run it started went past its limits"
 msgstr "une exécution qu’elle a lancée a dépassé ses limites"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/rows.ex:285
+#: lib/ash_enterprise/execution/missions/rows.ex:290
 #, elixir-autogen, elixir-format
 msgid "another agent"
 msgstr "un autre agent"

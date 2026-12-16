@@ -16,8 +16,11 @@ defmodule AshEnterprise.Credentialing.FileReviewer do
   `priv/showcase/recorded/credentialing.file_reviewer.json`.
   """
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   use AshAgent.Agent,
     key: "credentialing.file_reviewer",
+    label: dgettext_noop("agents", "File reviewer"),
     instructions: """
     You say whether a credential's file was read and what was found in it. Do not read the
     documents yourself: give the reading to the agent "credentialing.licence_reader" with

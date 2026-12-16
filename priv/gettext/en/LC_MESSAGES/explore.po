@@ -2067,6 +2067,7 @@ msgctxt "one_of:kind"
 msgid "Known to unknown"
 msgstr ""
 
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run

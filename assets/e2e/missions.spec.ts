@@ -33,7 +33,7 @@ for (const width of [1440, 390]) {
       await expect(page.getByText("1 of 3 criteria met, 1 not met, 1 not known").filter({visible: true}).first()).toBeVisible()
       await expect(page.getByText("The agent reads the documents").filter({visible: true}).first()).toBeVisible()
       await expect(page.getByText("Not measured: the check stopped").filter({visible: true}).first()).toBeVisible()
-      await expect(page.getByText("Run of credentialing.licence_reader, ended: a criterion was not met").filter({visible: true}).first()).toBeVisible()
+      await expect(page.getByText("Run of Licence reader, ended: a criterion was not met").filter({visible: true}).first()).toBeVisible()
 
       const tooWide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(tooWide).toBeLessThanOrEqual(0)
