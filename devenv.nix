@@ -423,6 +423,17 @@ in
     entry = "scripts/mix-format-hook.sh";
   };
 
+  # The pre-push gate: hex.audit, the battery pins and the usage-rules check,
+  # before the push. Each cost a CI round trip after the push this week
+  # (see scripts/pre-push-gate.sh for the dated notes). Skippable with
+  # `git push --no-verify`.
+  git-hooks.hooks.pre-push-gate = {
+    enable = true;
+    stages = [ "pre-push" ];
+    pass_filenames = false;
+    entry = "scripts/pre-push-gate.sh";
+  };
+
   # devenv also ships a `devenv:git-hooks:run` task (`prek run -a`: every hook over every file),
   # ordered before `devenv:enterTest`, and devenv 2.4 runs that on every `devenv shell` too. Here
   # it formatted the whole tree on each shell entry (~27s), so every agent tool started through the
