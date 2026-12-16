@@ -105,20 +105,52 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
 
       assert %{"goal" => "SYNTHETIC: the note is kept"} = data["detail"]["mission"]
 
-      # What the check found is said in words, never as the rule recorded it.
+      # What the check found is said in words, never as the rule recorded it, and a verdict that
+      # is not known has why in its place: each row has the one or the other.
       assert [
-               %{"wording" => "SYNTHETIC: a", "found" => "It took at most 4 steps."},
-               %{"wording" => "SYNTHETIC: b", "found" => "It took more than 4 steps."},
-               %{"wording" => "SYNTHETIC: c", "found" => c}
+               %{
+                 "wording" => "SYNTHETIC: a",
+                 "found" => "It took at most 4 steps.",
+                 "why" => nil
+               },
+               %{
+                 "wording" => "SYNTHETIC: b",
+                 "found" => "It took more than 4 steps.",
+                 "why" => nil
+               },
+               %{"wording" => "SYNTHETIC: c", "found" => nil, "why" => c}
              ] = data["records"]["criteria"]
 
       assert c =~ "stopped at a criterion that was not met"
+
+      # The row leaves out the one it does not have, with its caption.
+      columns =
+        surface["components"]
+        |> Enum.find(
+          &(&1["component"] == "dataGrid" and
+              Enum.any?(&1["columns"], fn column -> column["path"] == "why" end))
+        )
+
+      assert %{"why" => true, "found" => true} =
+               Map.new(columns["columns"], &{&1["path"], &1["hideEmpty"]})
+               |> Map.take(["why", "found"])
+
       refute inspect(data, limit: :infinity) =~ "max_steps"
 
       # What happened in the run names no record, module or code.
       events = Enum.map(data["records"]["events"], & &1["what"])
       assert "Run of #{Runs.agent()}, ended: a criterion was not met" in events
       refute Enum.any?(events, &(&1 =~ ~r/run:|AshEnterprise|criteria_not_met|stream_text/))
+
+      # What happened is a timeline, each row led by its moment, written as the page's other
+      # dates are.
+      assert Enum.any?(data["records"]["events"], &(&1["_timeline_at"] != ""))
+
+      assert %{
+               "variant" => "caption",
+               "@metadata" => %{"extensions" => %{"ash_a2ui" => %{"format" => "datetime"}}}
+             } =
+               Enum.find(surface["components"], &(&1["text"] == %{"@path" => "_timeline_at"}))
 
       drawn = inspect(surface["components"], limit: :infinity)
 
@@ -150,7 +182,7 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
       assert [
                %{"found" => "Il a pris au plus 4 étapes."},
                %{"found" => "Il a pris plus de 4 étapes."},
-               %{"found" => "Non mesuré : " <> _}
+               %{"why" => "Non mesuré : " <> _}
              ] = data["records"]["criteria"]
 
       assert "Exécution de #{Runs.agent()}, terminée : un critère n’a pas été rempli" in Enum.map(

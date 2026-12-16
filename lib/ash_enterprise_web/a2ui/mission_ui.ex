@@ -77,28 +77,29 @@ defmodule AshEnterpriseWeb.A2ui.MissionUI do
       resource AshEnterprise.Execution.MissionCriterion
       heading "Criteria"
       description "What must hold for the mission to be done, as its newest run was judged."
-      # GAP: leaving an empty value out of a row (lukegalea/ash_a2ui#335). Until then why a
-      # verdict is not known and what the check found are one field, which always has a value.
-      fields [:wording, :found, :check]
+      # A criterion has either a reason its verdict is not known or what its check found.
+      fields [:wording, :why, :found, :check]
+      hide_empty [:why, :found]
       query :criteria
       context_filter mission_id: :mission
       require_context [:mission]
 
       row_layout do
         title :wording
-        meta [:found, :check]
+        meta [:why, :found, :check]
         columns 2
       end
     end
 
     component :table, :events do
       resource AshEnterprise.Execution.MissionEvent
-      heading "What happened"
+      # A timeline is drawn from basic components, which head it with its label.
+      label "What happened"
       description "The newest run, oldest first, as far as you may read it."
       hide_when_empty true
-      # GAP: a timeline's moment in the reader's date format (lukegalea/ash_a2ui#333). Until
-      # then a list in time order shows `at` as the page's other dates are shown.
-      fields [:at, :what, :status]
+      display :timeline
+      date_field :at
+      fields [:what, :status]
       query :events
       context_filter mission_id: :mission
       require_context [:mission]
@@ -106,7 +107,6 @@ defmodule AshEnterpriseWeb.A2ui.MissionUI do
       row_layout do
         title :what
         badge :status
-        meta [:at]
 
         badge_text waiting: "Waiting",
                    running: "Running",
@@ -145,10 +145,12 @@ defmodule AshEnterpriseWeb.A2ui.MissionUI do
     field :wording do
       label "Criterion"
       mark {:calc, :mark}
-      # GAP: an unknown sign beside an unknown mark draws a second "?" (lukegalea/ash_a2ui#334).
-      # The sign stays: it is what tells met from not met.
       sign {:calc, :met?}
       mark_words admitted: [yes: "Met", no: "Not met"], proposed: "Needs a person"
+    end
+
+    field :why do
+      label "Why it is not known"
     end
 
     field :found do

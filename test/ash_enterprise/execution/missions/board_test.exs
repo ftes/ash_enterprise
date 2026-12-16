@@ -136,10 +136,10 @@ defmodule AshEnterprise.Execution.Missions.BoardTest do
         assert %{standing: :ended_unknown} = board = board(mission, reader)
         assert why(board) == [{:unknown, :evidence_hidden}]
 
-        assert [%{mark: :unknown, met?: nil, found: found}] =
+        assert [%{mark: :unknown, met?: nil, why: why, found: nil}] =
                  rows(MissionCriterion, mission, reader)
 
-        assert found =~ "hidden"
+        assert why =~ "hidden"
       end
 
       # What happened in it, oldest first.

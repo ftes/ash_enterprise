@@ -1655,7 +1655,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Events"
 msgstr ""
 
@@ -4982,6 +4981,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
 msgid "Why it is asked"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Why it is not known"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1

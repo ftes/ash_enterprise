@@ -5196,6 +5196,11 @@ msgstr "Pourquoi cela a échoué"
 msgid "Why it is asked"
 msgstr "Pourquoi c'est demandé"
 
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Why it is not known"
+msgstr "Pourquoi ce n’est pas connu"
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Why it matched"
 msgstr "Pourquoi cela correspond"

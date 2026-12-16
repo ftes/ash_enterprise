@@ -168,7 +168,8 @@ defmodule AshEnterprise.Execution.Missions.Rows do
         state: row.state,
         mark: mark(row.state),
         met?: row.met?,
-        found: Words.found(row, call),
+        why: row.why && Words.why(row.state, row.why),
+        found: unless(row.why, do: Words.found(row, call)),
         check: Words.check(row.check)
       }
     end

@@ -336,6 +336,14 @@ topics for the full contracts.
   byte-identical to the pre-layout encoder when undeclared, so adding one
   never breaks existing renderers.
 
+- Admin catalog 3.87: a field that most records leave empty is left out of
+  the row where it is empty, with its caption, when the table lists it in
+  `hide_empty`: `hide_empty [:cancelled_by]`. A card or a list row then has
+  no "Cancelled by: —"; a table's cell stays blank. A reason the row gives
+  (`empty_text {:calc, name}`) is still drawn, and so is a field with a
+  mark. Not the layout's `title`, and not with `display :board`,
+  `:calendar`, `:timeline` or `:matrix`.
+
 ## List rows (`display :rows`)
 
 - A record page's related lines (an order's items and prices, its
@@ -1679,7 +1687,10 @@ end
   `date_field` (a public date or datetime attribute). Without a declared or
   requested sort it reads oldest first. Rows carry `_timeline_at` and
   `_timeline_when` (both `""` with no value) and each basic row leads with a
-  caption bound to `_timeline_when`. No `sections`.
+  caption bound to `_timeline_when`. On an admin surface the caption is
+  bound to `_timeline_at` and, like the row's datetime fields, says
+  `format: "datetime"` in its `ash_a2ui` metadata, so the renderer writes
+  it in the reader's language and time zone. No `sections`.
 - A matrix is a `:table` laid out as a grid: `display :matrix` with
   distinct `row_field`, `column_field` and `cell_field` attributes. The
   server serves the grid at `/_matrix_<table>`; a cell with no value is

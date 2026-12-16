@@ -5058,6 +5058,10 @@ msgstr ""
 msgid "Why it is asked"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Why it is not known"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Why it matched"
 msgstr ""

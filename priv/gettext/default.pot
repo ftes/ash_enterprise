@@ -2805,7 +2805,7 @@ msgstr ""
 msgid "Missions"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:335
+#: lib/ash_enterprise/execution/missions/rows.ex:336
 #, elixir-autogen, elixir-format
 msgid "More happened than is listed here."
 msgstr ""
@@ -2925,7 +2925,7 @@ msgstr ""
 msgid "Waiting for a person"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:216
+#: lib/ash_enterprise/execution/missions/rows.ex:217
 #, elixir-autogen, elixir-format
 msgid "What happened in the run could not be read."
 msgstr ""
@@ -3217,8 +3217,8 @@ msgstr ""
 msgid "a call failed at every attempt"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:301
-#: lib/ash_enterprise/execution/missions/rows.ex:325
+#: lib/ash_enterprise/execution/missions/rows.ex:302
+#: lib/ash_enterprise/execution/missions/rows.ex:326
 #: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
@@ -3254,7 +3254,7 @@ msgstr ""
 msgid "a run it started went past its limits"
 msgstr ""
 
-#: lib/ash_enterprise/execution/missions/rows.ex:285
+#: lib/ash_enterprise/execution/missions/rows.ex:286
 #, elixir-autogen, elixir-format
 msgid "another agent"
 msgstr ""
