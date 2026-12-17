@@ -14,6 +14,7 @@ defmodule AshEnterprise.Durability.RunStepClaimTest do
   use AshEnterprise.DurabilityCase, async: false
 
   import AshEnterprise.Test.Execution.Runs
+  import Ecto.Query, only: [from: 2]
 
   alias AshEnterprise.Durability.Gate
   alias AshEnterprise.Execution.Run
@@ -63,27 +64,47 @@ defmodule AshEnterprise.Durability.RunStepClaimTest do
     assert Gate.next() == name
     :ok = Gate.close()
 
-    # The first job has started and has claimed nothing, so the sweep adds a second one.
+    # The first job has started and has claimed nothing, so the sweep adds a second one. The
+    # queue's own sweep may have done so already: one the cron added, started before the queue
+    # paused. The worker is unique per run while a job waits, so there is one either way.
     assert run(run).lease_epoch == 0
-    assert step_jobs(run) == []
+    refute Enum.any?(step_jobs(run), &(&1.id == first.id))
     assert :ok = StepScheduler.perform(%Oban.Job{args: %{}})
     assert [second] = step_jobs(run)
     assert second.id != first.id
 
     # The second takes the step.
-    assert %{success: 1, failure: 0} = Oban.drain_queue(queue: :agent_runs)
+    assert %{failure: 0} = Oban.drain_queue(queue: :agent_runs)
+    assert ran(run) == %{first.id => "executing", second.id => "completed"}
     taken = run(run)
     assert %{status: :waiting, blocked_on: :tools, lease_epoch: 1} = taken
 
     # The first goes on, and ends having done nothing.
     :ok = Gate.release()
-    assert %{success: 1, failure: 0} = Task.await(slow)
+    assert %{failure: 0} = Task.await(slow)
     await_job(first.id, :success)
+    assert ran(run) == %{first.id => "completed", second.id => "completed"}
 
     assert run(run) |> Map.take([:status, :lease_epoch, :step_seq, :version_number]) ==
              Map.take(taken, [:status, :lease_epoch, :step_seq, :version_number])
 
     assert model_calls(run) == [{"run:#{run.id}:1", :ok}]
     assert [%{status: :ready}] = invocations(run)
+  end
+
+  # Every `:step` job of `run`, in any state, by id: what a drain did for this run. A drain
+  # runs every job available in the queue, and at each minute Oban's cron adds `Run`'s three
+  # sweeps there (the tier empties the application's crontab, not AshOban's), so its count
+  # is not this run's whenever a minute turns during the test.
+  defp ran(run) do
+    worker = inspect(StepWorker)
+
+    Repo.all(
+      from(j in Oban.Job,
+        where: j.worker == ^worker and fragment("?->'primary_key'->>'id' = ?", j.args, ^run.id),
+        select: {j.id, j.state}
+      )
+    )
+    |> Map.new()
   end
 end
