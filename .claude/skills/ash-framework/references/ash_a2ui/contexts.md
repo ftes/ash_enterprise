@@ -138,6 +138,11 @@ end
   of acting in place.
 - A `select_context` on a related table must name a context over its
   own resource.
+- To act on a context's child rows, make them the surface's resource
+  (`for_resource`) and read the parent through the context: the rows'
+  `row_actions` are then the surface's. A `field` override may name a
+  field of a context's resource, so the `:detail` cards and page header
+  that show the parent keep their labels.
 
 ## Deep links
 

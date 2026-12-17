@@ -19,6 +19,11 @@ msgstr ""
 msgid "Abstention reason"
 msgstr ""
 
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Accept"
+msgstr ""
+
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
 msgid "Accepted"
@@ -846,6 +851,7 @@ msgstr ""
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -937,6 +943,11 @@ msgstr ""
 msgid "Credentialing"
 msgstr ""
 
+#: AshEnterprise.Execution.CriterionReview
+msgid "Criterion review"
+msgstr ""
+
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Quality.CertificationReviewItem
 msgid "Criterion version"
 msgstr ""
@@ -1364,6 +1375,7 @@ msgstr ""
 
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -2416,6 +2428,7 @@ msgstr ""
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -3303,6 +3316,10 @@ msgctxt "one_of:basis"
 msgid "Review task"
 msgstr ""
 
+#: AshEnterprise.Execution.CriterionReview
+msgid "Reviewed at"
+msgstr ""
+
 #: AshEnterprise.Induction.Rederivation
 msgid "Reviewed run ref"
 msgstr ""
@@ -4168,6 +4185,11 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
 msgid "Waiting token"
+msgstr ""
+
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Waive"
 msgstr ""
 
 #: AshEnterprise.Forecast.ForecastReview

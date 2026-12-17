@@ -38,8 +38,14 @@ msgid "About"
 msgstr "À propos"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Accept"
 msgstr "Accepter"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Accept: it holds, as its check found or proposes"
+msgstr "Accepter : il tient, comme sa vérification l’a trouvé ou le propose"
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Access"
@@ -3515,6 +3521,7 @@ msgstr "Lectures"
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Reason"
@@ -3830,6 +3837,7 @@ msgstr "Nouvelle tentative"
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Review"
 msgstr "Revue"
 
@@ -5043,6 +5051,16 @@ msgstr "En attente depuis"
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "Waits for"
 msgstr "Attend"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Waive"
+msgstr "Dispenser"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Waive: it is not known, and why that is accepted"
+msgstr "Dispenser : il n’est pas connu, et pourquoi on l’accepte"
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"

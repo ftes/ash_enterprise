@@ -6,8 +6,9 @@ defmodule AshEnterprise.Execution.Missions.Rows do
     * `of: :missions`: the missions, those that wait for a person first
       (`AshEnterprise.Execution.MissionReading`). A read filtered on one id answers that
       mission alone, whether or not the list would hold it;
-    * `of: :criteria`: the criteria of the mission the read is filtered on
-      (`AshEnterprise.Execution.MissionCriterion`);
+    * `of: :criteria`: the criteria of the mission the read is filtered on, or of the one
+      criterion its id names (`AshEnterprise.Execution.MissionCriterion`), each with its review
+      and whether the reader may accept or waive it;
     * `of: :events`: what happened in its newest run, from the run's trace
       (`AshEnterprise.Execution.MissionEvent`, `AshEnterprise.Execution.Entry`).
 
@@ -17,10 +18,13 @@ defmodule AshEnterprise.Execution.Missions.Rows do
   use Ash.Resource.Preparation
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
+  alias AshAgent.Mission.Review
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{MissionCriterion, MissionEvent, MissionReading}
+  alias AshEnterprise.Execution.{CriterionReview, MissionCriterion, MissionEvent, MissionReading}
   alias AshEnterprise.Execution.Missions.{Board, Words}
   alias AshEnterprise.Explore.Labels
+  alias AshEnterprise.Provenance.Labels, as: People
+  alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.ActionName
 
@@ -57,14 +61,18 @@ defmodule AshEnterprise.Execution.Missions.Rows do
   end
 
   defp rows(:criteria, query, opts, locale) do
-    with {:ok, boards} <- one(about(query, :mission_id), opts),
-         do: {:ok, Enum.flat_map(boards, &criteria(&1, locale))}
+    with {:ok, boards} <- one(about(query, :mission_id) || mission_of(about(query, :id)), opts),
+         do: {:ok, Enum.flat_map(boards, &criteria(&1, opts, locale))}
   end
 
   defp rows(:events, query, opts, locale) do
     with {:ok, boards} <- one(about(query, :mission_id), opts),
          do: {:ok, Enum.flat_map(boards, &events(&1, opts, locale))}
   end
+
+  # A criterion's row id is "<mission id>/<position>" (`criteria/3`).
+  defp mission_of(id) when is_binary(id), do: id |> String.split("/", parts: 2) |> hd()
+  defp mission_of(_no_id), do: nil
 
   defp about(query, field) do
     case Ash.Filter.fetch_simple_equality_predicate(query.filter, field) do
@@ -155,10 +163,14 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # --- its criteria ----------------------------------------------------------------------------
 
-  defp criteria(%{mission: mission, criteria: criteria}, locale) do
+  defp criteria(%{mission: mission, criteria: criteria}, opts, locale) do
     call = &call_by_tool(&1, locale)
+    people = %{actor: opts[:actor], tenant: opts[:tenant], cache: %{}}
+    may_review? = may_review?(mission, opts[:actor])
 
     for row <- criteria do
+      open? = may_review? and not row.review_holds?
+
       %MissionCriterion{
         id: "#{mission.id}/#{row.position}",
         mission_id: mission.id,
@@ -166,14 +178,45 @@ defmodule AshEnterprise.Execution.Missions.Rows do
         position: row.position,
         wording: Words.said(row.wording),
         state: row.state,
-        mark: mark(row.state),
-        met?: row.met?,
+        counts_as: row.counts_as,
+        mark: mark(row.counts_as),
+        met?: met?(row.counts_as),
         why: row.why && Words.why(row.state, row.why),
         found: unless(row.why, do: Words.found(row, call)),
-        check: Words.check(row.check)
+        check: Words.check(row.check),
+        reviewed: Words.reviewed(row.review, row.review_holds?, reviewer(row.review, people)),
+        acceptable: open? and Review.acceptable?(Atom.to_string(row.state)),
+        waivable: open? and Review.waivable?(Atom.to_string(row.state))
       }
     end
   end
+
+  defp met?(:met), do: true
+  defp met?(:not_met), do: false
+  defp met?(_not_known), do: nil
+
+  defp reviewer(nil, _people), do: nil
+
+  defp reviewer(review, people) do
+    case People.user_label(review.reviewed_by["id"], people) do
+      {:ok, label} -> label
+      :not_recorded -> dgettext("provenance", "a person")
+    end
+  end
+
+  # Whether to offer the reader a review: a person who holds the right to review
+  # (`create` on `CriterionReview`, from the grants their context already holds) on an approved
+  # mission they did not approve. Only an offer: the action checks it all again.
+  defp may_review?(%{status: :approved, approved_by: approved_by}, actor) do
+    context = ActorContext.for_actor(actor)
+    grant = ActorContext.grant(context, CriterionReview, :create)
+
+    is_binary(context.user_id) and not context.system? and is_nil(context.automation) and
+      context.user_id != (approved_by || %{})["id"] and
+      (grant.global? or grant.basic? or MapSet.size(grant.business_unit_ids) > 0)
+  end
+
+  defp may_review?(_not_approved, _actor), do: false
 
   defp call_by_tool(name, locale) do
     case ActionName.of_tool(name) do
@@ -184,6 +227,7 @@ defmodule AshEnterprise.Execution.Missions.Rows do
 
   # Settled either way is in force: that a criterion is not met is as much an answer as that
   # it is. `:none` is for one that no longer counts, and said on purpose: nil is unknown.
+  # A waived criterion is not known: a waiver does not say it was met.
   defp mark(state) when state in [:met, :not_met], do: :admitted
   defp mark(:review), do: :proposed
   defp mark(:stale), do: :stale

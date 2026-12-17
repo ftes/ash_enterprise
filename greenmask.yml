@@ -327,6 +327,17 @@ dump:
           params:
             column: "criteria"
             value: "{}"
+    - name: "exec_criterion_reviews"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "reason"
+            value: "SYNTHETIC: a reason"
+        - name: "Replace"
+          params:
+            column: "reviewed_by"
+            value: "{}"
     - name: "exec_agent_runs"
       schema: "public"
       transformers:

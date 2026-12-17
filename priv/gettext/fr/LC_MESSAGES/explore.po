@@ -21,6 +21,12 @@ msgstr "Abstention"
 msgid "Abstention reason"
 msgstr "Motif d’abstention"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Accept"
+msgstr "Accepter"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
@@ -1017,6 +1023,7 @@ msgstr "Créé par"
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -1109,7 +1116,13 @@ msgstr "Créé le"
 msgid "Credentialing"
 msgstr "Justificatifs"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgid "Criterion review"
+msgstr "Revue de critère"
+
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Quality.CertificationReviewItem
 msgid "Criterion version"
 msgstr "Version du critère"
@@ -1627,6 +1640,7 @@ msgstr "En cours d’exécution"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -2887,6 +2901,7 @@ msgstr "Version du modèle"
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -3947,6 +3962,11 @@ msgctxt "one_of:basis"
 msgid "Review task"
 msgstr "Tâche de revue"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgid "Reviewed at"
+msgstr "Revu le"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Induction.Rederivation
 msgid "Reviewed run ref"
@@ -5000,6 +5020,12 @@ msgstr "Consulté le"
 #: AshEnterprise.Bpmn.Dispatch
 msgid "Waiting token"
 msgstr "Jeton en attente"
+
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Waive"
+msgstr "Dispenser"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastReview

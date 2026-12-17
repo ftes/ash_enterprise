@@ -41,7 +41,9 @@ defmodule AshEnterprise.Execution do
 
   A mission (`AshEnterprise.Execution.Mission`, ADR 0089) binds a goal held as acceptance
   criteria to an agent version under an envelope; a person approves it, and a run started
-  under it is done when its criteria are met (`AshEnterprise.Execution.Missions`).
+  under it is done when its criteria are met (`AshEnterprise.Execution.Missions`). A person
+  who did not approve it may accept a criterion or waive one that is not known, with a
+  reason (`AshEnterprise.Execution.CriterionReview`, ADR 0099).
 
   `trace/2` follows one piece of work through every record it left, in order and as the
   caller may read them (`AshEnterprise.Execution.Entry`, over the sources registered in
@@ -114,6 +116,11 @@ defmodule AshEnterprise.Execution do
       define :retire_mission, action: :retire
       define :get_mission, action: :read, get_by: [:id]
       define :list_missions, action: :read
+    end
+
+    resource AshEnterprise.Execution.CriterionReview do
+      define :review_criterion, action: :review
+      define :list_criterion_reviews, action: :read
     end
 
     # What the mission pages read: computed for the reader, never stored.

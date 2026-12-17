@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>15 resources"]
+    ctx_execution["Execution<br/>16 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
@@ -1132,7 +1132,7 @@ What a tenant's recipes react to when the thing that happened is not an audited 
 
 <!-- domain-map:context:execution:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Execution` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 89](adr/0089-missions-goal-bound-agent-work.md) (accepted)
+Plane: **Orchestration** · Domain: `AshEnterprise.Execution` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 89](adr/0089-missions-goal-bound-agent-work.md) (accepted), [ADR 99](adr/0099-a-person-reviews-a-criterion-and-never-their-own-approval.md) (accepted)
 
 Identity resolution and the governed-invocation lease/job handoff every consequential act runs through.
 
@@ -1148,12 +1148,13 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
 | **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
 
-**Resources** — 15 introspected
+**Resources** — 16 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Execution.AgentVersion` | — | 0 | 1 |
 | `AshEnterprise.Execution.Comment` | — | 0 | 2 |
+| `AshEnterprise.Execution.CriterionReview` | — | 0 | 0 |
 | `AshEnterprise.Execution.Entry` | — | 0 | 0 |
 | `AshEnterprise.Execution.HumanInput` | — | 0 | 0 |
 | `AshEnterprise.Execution.Intervention` | — | 0 | 0 |
@@ -1628,9 +1629,9 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 847551ff | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ 5bedc359 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ ce7f70c4 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
-| `ash_a2ui` | first-party | git @ ae8f2514 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
+| `ash_a2ui` | first-party | git @ 0cab3b56 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ cd122991 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |

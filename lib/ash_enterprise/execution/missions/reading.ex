@@ -31,9 +31,20 @@ defmodule AshEnterprise.Execution.Missions.Reading do
 
   A person who accepts a run's result ends the run. That does not say a criterion was met, so
   it changes none of them: the mission is then `:accepted`, and its count stays as it was.
+
+  ## A person's review of a criterion
+
+  A criterion can be reviewed (`AshEnterprise.Execution.CriterionReview`, ADR 0099): accepted
+  where its check found it met or proposes it, or waived with a reason where it is not known.
+  Its `state` stays what the check found. What it counts as (`counts_as`) is
+  `AshAgent.Mission.Review.counts_as/2` of that state and of its review while the review
+  holds: an accepted one is `:met`, a waived one `:waived`, never `:met`. A review that has
+  lapsed (`AshAgent.Mission.Review.lapsed?/3`: the criteria lock or the criterion's version
+  changed, or a later run was judged) is kept on the row as out of date and counts for
+  nothing.
   """
 
-  alias AshAgent.Mission.{Approval, Verdict}
+  alias AshAgent.Mission.{Approval, Review, Verdict}
 
   @type seen :: :none | :hidden | :unread | {:run, map(), :seen | :hidden | :unread}
 
@@ -75,6 +86,9 @@ defmodule AshEnterprise.Execution.Missions.Reading do
 
   @checks [:observed, :journey, :judged]
 
+  # What a criterion can count as: its state, or `:waived` where a person waived it.
+  @counted (@states -- [:retired]) ++ [:waived]
+
   @type row :: %{
           id: String.t(),
           position: non_neg_integer(),
@@ -84,7 +98,10 @@ defmodule AshEnterprise.Execution.Missions.Reading do
           met?: boolean() | nil,
           why: atom() | nil,
           recorded: [String.t()],
-          observe: [map()]
+          observe: [map()],
+          counts_as: atom(),
+          review: map() | nil,
+          review_holds?: boolean()
         }
 
   @doc "Every state a criterion can be in."
@@ -103,12 +120,20 @@ defmodule AshEnterprise.Execution.Missions.Reading do
   @spec checks() :: [atom()]
   def checks, do: @checks
 
-  @doc "The mission's criteria in their order, each with what is known of it."
-  @spec criteria(map(), seen()) :: [row()]
-  def criteria(mission, seen) do
+  @doc """
+  The mission's criteria in their order, each with what is known of it and, of `reviews` (its
+  `AshEnterprise.Execution.CriterionReview` rows), the newest of each criterion's.
+  """
+  @spec criteria(map(), seen(), [map()]) :: [row()]
+  def criteria(mission, seen, reviews \\ []) do
+    run_id = judged_run_id(seen)
+    newest = newest_reviews(reviews)
+
     for {criterion, position} <- Enum.with_index(mission.criteria || []) do
       check = check(criterion)
       {state, why, recorded} = judge(criterion, check, mission, seen)
+      review = Map.get(newest, to_string(criterion["id"]))
+      holds? = not is_nil(review) and not Review.lapsed?(review, mission, run_id)
 
       %{
         id: to_string(criterion["id"]),
@@ -119,8 +144,35 @@ defmodule AshEnterprise.Execution.Missions.Reading do
         met?: met?(state),
         why: why,
         recorded: recorded,
-        observe: observations(criterion)
+        observe: observations(criterion),
+        counts_as: counts_as(state, if(holds?, do: review)),
+        review: review,
+        review_holds?: holds?
       }
+    end
+  end
+
+  @doc """
+  The run whose verdict the criteria are judged on now: the newest run, where the reader may
+  read it and it has a verdict, else nil. A review binds it.
+  """
+  @spec judged_run_id(seen()) :: String.t() | nil
+  def judged_run_id({:run, %{id: id, verdict: verdict}, _evidence}) when is_map(verdict), do: id
+  def judged_run_id(_no_judged_run), do: nil
+
+  defp newest_reviews(reviews) do
+    reviews
+    |> Enum.sort_by(& &1.reviewed_at, {:desc, DateTime})
+    |> Enum.reduce(%{}, fn review, newest -> Map.put_new(newest, review.criterion, review) end)
+  end
+
+  defp counts_as(:retired, _review), do: :retired
+
+  defp counts_as(state, review) do
+    case Review.counts_as(Atom.to_string(state), review) do
+      "met" -> :met
+      "waived" -> :waived
+      _as_checked -> state
     end
   end
 
@@ -219,7 +271,9 @@ defmodule AshEnterprise.Execution.Missions.Reading do
   defp last_act?(_went_on), do: false
 
   @doc """
-  How many criteria are in each state, `of` those that count: a retired one is in none.
+  How many criteria count as each of met, not met, waived and so on, `of` those that count: a
+  retired one is in none. Met, waived, not known and out of date are kept apart: a waived
+  criterion is never met, and a review that has lapsed changes nothing.
   """
   @spec count([row()]) :: %{
           required(:of) => non_neg_integer(),
@@ -227,10 +281,9 @@ defmodule AshEnterprise.Execution.Missions.Reading do
         }
   def count(rows) do
     counted = Enum.reject(rows, &(&1.state == :retired))
-    by = Enum.frequencies_by(counted, & &1.state)
+    by = Enum.frequencies_by(counted, &Map.get(&1, :counts_as, &1.state))
 
-    @states
-    |> List.delete(:retired)
+    @counted
     |> Map.new(&{&1, Map.get(by, &1, 0)})
     |> Map.put(:of, length(counted))
   end
@@ -246,17 +299,18 @@ defmodule AshEnterprise.Execution.Missions.Reading do
   Where the mission stands. `reading` is its run's (`AshAgent.Run.Reading`) while the run has
   not ended, or nil where there is none.
   """
-  @spec standing(map(), seen(), AshAgent.Run.Reading.t() | nil) :: atom()
-  def standing(%{status: :retired}, _seen, _reading), do: :retired
-  def standing(%{status: :draft}, _seen, _reading), do: :needs_approval
+  @spec standing(map(), seen(), AshAgent.Run.Reading.t() | nil, [map()]) :: atom()
+  def standing(mission, seen, reading, reviews \\ [])
+  def standing(%{status: :retired}, _seen, _reading, _reviews), do: :retired
+  def standing(%{status: :draft}, _seen, _reading, _reviews), do: :needs_approval
 
-  def standing(mission, seen, reading) do
+  def standing(mission, seen, reading, reviews) do
     cond do
       lapsed?(mission) -> :approval_lapsed
       seen == :none -> :not_started
       seen == :hidden -> :hidden
       seen == :unread -> :not_known
-      true -> of_run(elem(seen, 1), mission, seen, reading)
+      true -> of_run(elem(seen, 1), mission, {seen, reviews}, reading)
     end
   end
 
@@ -266,14 +320,14 @@ defmodule AshEnterprise.Execution.Missions.Reading do
 
   defp of_run(%{status: :cancelled}, _mission, _seen, _reading), do: :cancelled
 
-  defp of_run(%{status: :failed} = run, mission, seen, _reading) do
-    rows = criteria(mission, seen)
+  defp of_run(%{status: :failed} = run, mission, {seen, reviews}, _reading) do
+    rows = criteria(mission, seen, reviews)
     if last_act?(run) and Enum.any?(rows, &(&1.state == :not_met)), do: :not_met, else: :failed
   end
 
-  defp of_run(%{status: :completed} = run, mission, seen, _reading) do
+  defp of_run(%{status: :completed} = run, mission, {seen, reviews}, _reading) do
     cond do
-      mission |> criteria(seen) |> all_met?() -> :met
+      mission |> criteria(seen, reviews) |> all_met?() -> :met
       match?(%{"decision" => %{"decision" => "accept"}}, run.verdict) -> :accepted
       true -> :ended_unknown
     end

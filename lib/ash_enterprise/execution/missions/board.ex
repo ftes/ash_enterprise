@@ -23,6 +23,14 @@ defmodule AshEnterprise.Execution.Missions.Board do
   A read that fails is said to have failed (`:unread`). It does not make the mission look as if
   nothing had happened.
 
+  ## Its reviews
+
+  The reviews of each mission's criteria (`AshEnterprise.Execution.CriterionReview`, ADR 0099)
+  are part of the mission's account: whoever may read the mission reads them, so they are read
+  by mission id, without authorization, like the comparison above. Who made one is named on the
+  page only as far as the reader may read that person
+  (`AshEnterprise.Provenance.Labels.user_label/2`).
+
   ## Which run
 
   The newest one started under the mission, which is the one its criteria are judged on now. A
@@ -41,7 +49,16 @@ defmodule AshEnterprise.Execution.Missions.Board do
   require Ash.Query
   require Logger
 
-  alias AshEnterprise.Execution.{AgentVersion, Invocation, Mission, Run, RunReadings, Step}
+  alias AshEnterprise.Execution.{
+    AgentVersion,
+    CriterionReview,
+    Invocation,
+    Mission,
+    Run,
+    RunReadings,
+    Step
+  }
+
   alias AshEnterprise.Execution.Missions.Reading
 
   @bound 100
@@ -69,6 +86,7 @@ defmodule AshEnterprise.Execution.Missions.Board do
           seen: Reading.seen(),
           reading: AshAgent.Run.Reading.t() | nil,
           criteria: [Reading.row()],
+          reviews: [Ash.Resource.record()],
           standing: atom(),
           labels: %{optional(String.t()) => String.t()}
         }
@@ -111,6 +129,13 @@ defmodule AshEnterprise.Execution.Missions.Board do
     end
   end
 
+  defp reviews(ids, opts) do
+    CriterionReview
+    |> Ash.Query.filter(mission_id in ^ids)
+    |> Ash.read!(authorize?: false, tenant: opts[:tenant])
+    |> Enum.group_by(& &1.mission_id)
+  end
+
   # A person in no tenant: every mission is some tenant's, so there is nothing to ask.
   defp missions(query, opts) do
     if opts[:tenant] do
@@ -126,17 +151,20 @@ defmodule AshEnterprise.Execution.Missions.Board do
     seen = seen(Enum.map(missions, & &1.id), opts)
     readings = readings(seen, opts)
     labels = labels(missions, seen, opts)
+    reviews = reviews(Enum.map(missions, & &1.id), opts)
 
     for mission <- missions do
       run = Map.get(seen, mission.id, :none)
       reading = reading(run, readings)
+      its_reviews = Map.get(reviews, mission.id, [])
 
       %{
         mission: mission,
         seen: run,
         reading: reading,
-        criteria: Reading.criteria(mission, run),
-        standing: Reading.standing(mission, run, reading),
+        criteria: Reading.criteria(mission, run, its_reviews),
+        reviews: its_reviews,
+        standing: Reading.standing(mission, run, reading, its_reviews),
         labels: labels
       }
     end

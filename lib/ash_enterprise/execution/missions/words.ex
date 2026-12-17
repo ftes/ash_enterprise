@@ -81,12 +81,47 @@ defmodule AshEnterprise.Execution.Missions.Words do
           met: count.met
         ),
         count.not_met > 0 && gettext("%{n} not met", n: count.not_met),
+        count.waived > 0 && gettext("%{n} waived", n: count.waived),
         count.review > 0 && gettext("%{n} to review", n: count.review),
         count.stale > 0 && gettext("%{n} out of date", n: count.stale),
         count.unknown > 0 && gettext("%{n} not known", n: count.unknown)
       ]
       |> Enum.filter(&is_binary/1)
       |> Enum.join(", ")
+    end
+  end
+
+  @doc """
+  What a person's review of a criterion says, or nil where there is none: who accepted or
+  waived it, and why, or that it is out of date and no longer counts. `who` names the person.
+  """
+  @spec reviewed(map() | nil, boolean(), String.t()) :: String.t() | nil
+  def reviewed(nil, _holds?, _who), do: nil
+
+  def reviewed(review, true, who) do
+    case {review.decision, review.reason} do
+      {:accept, reason} when reason in [nil, ""] ->
+        gettext("Accepted by %{who}.", who: who)
+
+      {:accept, reason} ->
+        gettext("Accepted by %{who}: %{reason}", who: who, reason: reason)
+
+      {:waive, reason} ->
+        gettext("Waived by %{who}: %{reason}", who: who, reason: reason)
+    end
+  end
+
+  def reviewed(review, false, who) do
+    case review.decision do
+      :accept ->
+        gettext("Out of date: accepted by %{who} before the criteria or the run changed.",
+          who: who
+        )
+
+      :waive ->
+        gettext("Out of date: waived by %{who} before the criteria or the run changed.",
+          who: who
+        )
     end
   end
 

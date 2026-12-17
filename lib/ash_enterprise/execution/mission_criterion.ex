@@ -10,7 +10,15 @@ defmodule AshEnterprise.Execution.MissionCriterion do
   decide, what the check proposes in `found`)
   (`AshEnterprise.Execution.Missions.Reading`).
 
-  Self-service (ADR 0052), as `AshEnterprise.Execution.MissionReading` is.
+  A person may review a criterion (ADR 0099): `accept` and `waive` write an
+  `AshEnterprise.Execution.CriterionReview` as the person asking, which is where the right to
+  review, the separation of duties and every rule are checked. `acceptable` and `waivable` only
+  say whether to offer them. `counts_as` is what the criterion counts as with its review, and
+  `reviewed` says who reviewed it and why, or that the review is out of date.
+
+  Self-service (ADR 0052), as `AshEnterprise.Execution.MissionReading` is: reading a row and
+  asking for a review need nothing more than being a person, and the review asked for is
+  authorized on its own resource.
   """
 
   use AshEnterprise.Platform.Resource,
@@ -21,9 +29,9 @@ defmodule AshEnterprise.Execution.MissionCriterion do
     lifecycle?: false,
     archival?: false,
     audit?: false,
-    self_service: [:read]
+    self_service: [:read, :accept, :waive]
 
-  alias AshEnterprise.Execution.Missions.{Reading, Rows}
+  alias AshEnterprise.Execution.Missions.{Reading, ReviewCriterion, Rows}
 
   policies do
     default_access_type :strict
@@ -52,6 +60,12 @@ defmodule AshEnterprise.Execution.MissionCriterion do
       description "What is known of it."
     end
 
+    attribute :counts_as, :atom do
+      public? true
+      constraints one_of: Reading.states() ++ [:waived]
+      description "What it counts as with a person's review that holds: met, waived or its state."
+    end
+
     attribute :mark, :atom do
       public? true
       constraints one_of: [:admitted, :proposed, :stale, :unknown, :none]
@@ -78,6 +92,22 @@ defmodule AshEnterprise.Execution.MissionCriterion do
       public? true
       description "How it is checked, in the reader's language."
     end
+
+    attribute :reviewed, :string do
+      public? true
+
+      description "Who accepted or waived it and why, or that the review is out of date, in the reader's language; nil when it has none."
+    end
+
+    attribute :acceptable, :boolean do
+      public? true
+      description "Whether the reader may be offered to accept it."
+    end
+
+    attribute :waivable, :boolean do
+      public? true
+      description "Whether the reader may be offered to waive it."
+    end
   end
 
   actions do
@@ -85,6 +115,20 @@ defmodule AshEnterprise.Execution.MissionCriterion do
       primary? true
       description "The criteria of one mission, in their order."
       prepare {Rows, of: :criteria}
+    end
+
+    action :accept do
+      description "Accept the criterion: met, or proposed by its check and confirmed by a person."
+      argument :record_id, :string, allow_nil?: false
+      argument :reason, :string, constraints: [max_length: 2000]
+      run {ReviewCriterion, decision: :accept}
+    end
+
+    action :waive do
+      description "Waive a criterion that is not known, with a written reason. It never counts as met."
+      argument :record_id, :string, allow_nil?: false
+      argument :reason, :string, constraints: [max_length: 2000]
+      run {ReviewCriterion, decision: :waive}
     end
   end
 end

@@ -102,6 +102,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"paper_draft", AshEnterprise.Documents.PaperDraft},
     {"paper_run", AshEnterprise.Documents.PaperRun},
     {"agent_version", AshEnterprise.Execution.AgentVersion},
+    {"criterion_review", AshEnterprise.Execution.CriterionReview},
     {"intervention", AshEnterprise.Execution.Intervention},
     {"invocation", AshEnterprise.Execution.Invocation},
     {"mission", AshEnterprise.Execution.Mission},
