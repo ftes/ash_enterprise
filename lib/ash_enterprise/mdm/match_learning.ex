@@ -32,13 +32,26 @@ defmodule AshEnterprise.Mdm.MatchLearning do
   The seed is this host's, not `ash_mdm`'s default. A pair keeps the side it had
   in every earlier proposal, so no proposal learns from a pair an earlier one
   was measured on.
+
+  ## The walk
+
+  The search that invents rules is kept as a walk of the `"match_rules"` review
+  space (`walk/5`, `AshEnterprise.Mdm.MatchRulesReview`), one per rule set and
+  set of verdicts, so the review reads can say which waiting pair a steward
+  should decide next. It holds the best 100 candidates and the rules it started
+  from (among the candidates, as the baseline), never a value and never a
+  held-out pair. Only the finished walk is kept: it is read, never resumed, so the
+  generations before it are not saved. Keeping it is advice: a walk that cannot
+  be kept is logged and leaves the proposal as it is.
   """
 
   @behaviour AshMdm.Learning.Source
 
   require Ash.Query
+  require Logger
 
   alias AshEnterprise.Canonical.Person
+  alias AshEnterprise.Induction.Research
   alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchRuleSet}
 
   @split [
@@ -79,6 +92,78 @@ defmodule AshEnterprise.Mdm.MatchLearning do
       {:ok, %{id: table.id, band: {score, &Banding.preview(&1, tenant, pinned: table.id)}}}
     end
   end
+
+  @kept 100
+
+  @doc """
+  Keeps the finished walk of the match-rule search, for review. See "The walk"
+  above. A generation on the way is ignored.
+  """
+  @impl true
+  def walk(golden_resource, scope, tenant, rule_set, %{stop_reason: _} = snapshot) do
+    run_ref = "match_rules:#{rule_set.id}:#{snapshot.verdicts_digest}"
+
+    Research.keep!(
+      "match_rules",
+      run_ref,
+      kept(snapshot, golden_resource, scope, rule_set),
+      tenant
+    )
+  rescue
+    error ->
+      Logger.warning("match-rule walk not kept: #{Exception.message(error)}")
+      :not_kept
+  end
+
+  # A generation on the way: only the finished walk is kept.
+  def walk(_golden_resource, _scope, _tenant, _rule_set, _snapshot), do: :not_finished
+
+  # What a review reads of the walk: the best candidates, as the rules they
+  # are, and the rules the walk started from, which stay among them as the
+  # baseline. Not what each pair scored.
+  defp kept(snapshot, golden_resource, scope, rule_set) do
+    walked =
+      snapshot.evaluated
+      |> Enum.sort_by(&{&1.total_score, &1.generation})
+      |> Enum.uniq_by(&same_rules(&1.candidate))
+
+    best = Enum.take(walked, @kept)
+    root = Enum.find(walked, &(same_rules(&1.candidate) == same_rules(rule_set.rules)))
+
+    evaluated =
+      if(root && root not in best, do: best ++ [root], else: best)
+      |> Enum.map(fn result ->
+        %{
+          "candidate" => result.candidate,
+          "proposer" => to_string(result.proposer),
+          "total_score" => result.total_score,
+          "error_score" => result.error_score,
+          "complexity_score" => result.complexity_score
+        }
+      end)
+
+    %{
+      evaluated: evaluated,
+      generations_run: snapshot.generations_run,
+      seed: Map.get(snapshot, :seed, 0),
+      verdicts_digest: snapshot.verdicts_digest,
+      base: %{
+        "id" => rule_set.id,
+        "golden_resource" => golden_resource,
+        "scope" => scope,
+        "combine" => rule_set.combine || "weighted_mean",
+        "rules" => rule_set.rules
+      }
+    }
+    |> then(fn kept ->
+      case Map.get(snapshot, :stop_reason) do
+        nil -> kept
+        reason -> Map.put(kept, :stop_reason, reason)
+      end
+    end)
+  end
+
+  defp same_rules(rules), do: Enum.sort_by(rules, & &1["name"])
 
   @impl true
   def verdicts(golden_resource, _scope, tenant) do

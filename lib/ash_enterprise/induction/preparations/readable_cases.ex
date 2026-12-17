@@ -16,6 +16,7 @@ defmodule AshEnterprise.Induction.Preparations.ReadableCases do
 
   require Ash.Query
 
+  alias AshEnterprise.Mdm.MatchCandidate
   alias AshEnterprise.SystemOne.{GateCallOutcome, InductionCheckpoint, LawDetectorOutcome}
 
   @impl true
@@ -26,7 +27,8 @@ defmodule AshEnterprise.Induction.Preparations.ReadableCases do
       query,
       exists(InductionCheckpoint, space == parent(space) and run_ref == parent(run_ref)) and
         ((space == "laws" and exists(LawDetectorOutcome, id == parent(case_ref))) or
-           (space == "gate" and exists(GateCallOutcome, id == parent(case_ref))))
+           (space == "gate" and exists(GateCallOutcome, id == parent(case_ref))) or
+           (space == "match_rules" and exists(MatchCandidate, id == parent(case_ref))))
     )
   end
 end

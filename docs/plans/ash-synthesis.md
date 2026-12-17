@@ -296,7 +296,8 @@ obligation to B is the handoff document and a cold-clone CI proof of the kernel 
 **Application C — resolution.** `ash_mdm` ships resolution and survivorship
 (`deps/ash_mdm/lib/ash_mdm/{resolution.ex,survivorship.ex}`); match-rule structure is already searched
 (`AshMdm.Induction.Space`, **started 2026-12-14**: the match-rule half of S5, with a caller in this host, ADR
-0054's addendum of that date). The rest of a resolution Space (survivorship rules, merge policies) is sequenced
+0054's addendum of that date; rules over two fields from the separator search and the reviewable walk followed
+2026-12-16). The rest of a resolution Space (survivorship rules, merge policies) is sequenced
 **after** decision tables and only on a named caller — the same brake the induction plan put on Phase 5. Phase 1's closure
 stands: rules do not chain, and composition beyond one operator is a package change in `ash_mdm`, not a
 host workaround.
@@ -431,7 +432,10 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   through the checkpoint resource, the facade and the Oban queue.* *Kill:* any
   nondeterminism across resume or concurrency; any run started from a serving path.
 - **S5 — resolution spaces (Application C).** **Started 2026-12-14** with match rules (`AshMdm.Induction.Space`, caller:
-  `AshEnterprise.Mdm.MatchRuleProposal`); survivorship and merge policies still wait. Only on a named caller. *Pass bar:* set when the caller names
+  `AshEnterprise.Mdm.MatchRuleProposal`). **2026-12-16:** the separator search reads the stored comparisons as
+  three-valued facts and proposes rules over two fields (`AshMdm.Induction.Separate`), and the walk is kept as the
+  `"match_rules"` review space, so the review reads say which waiting pair a steward should decide next
+  (`AshEnterprise.Mdm.MatchRulesReview`, AST-209). Survivorship and merge policies still wait. Only on a named caller. *Pass bar:* set when the caller names
   itself. *Kill/brake:* ADR 0070.
 - **Deferred or rejected outright:** the recognition policy (Mechanism 2); new packages (§9 rows 17–18); the
   chain synthesizer (Phase 1's closure stands — composition beyond one operator is an `ash_mdm` package

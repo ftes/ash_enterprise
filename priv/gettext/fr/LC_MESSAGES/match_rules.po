@@ -436,3 +436,33 @@ msgstr "Paires qui auraient fusionné automatiquement, vérifiées par un gestio
 #, elixir-autogen, elixir-format
 msgid "Pairs that would have merged on their own, waiting for a check: %{waiting}."
 msgstr "Paires qui auraient fusionné automatiquement, en attente de vérification : %{waiting}."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-17
+#: lib/ash_enterprise/mdm/match_rules_review.ex:94
+#, elixir-autogen, elixir-format
+msgid "A merge somebody undid"
+msgstr "Une fusion qu'une personne a annulée"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-17
+#: lib/ash_enterprise/mdm/match_rules_review.ex:95
+#, elixir-autogen, elixir-format
+msgid "Decided by a steward"
+msgstr "Décidé par un gestionnaire"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-17
+#: lib/ash_enterprise/mdm/match_rules_review.ex:156
+#, elixir-autogen, elixir-format
+msgid "Pair %{ref}"
+msgstr "Paire %{ref}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-17
+#: lib/ash_enterprise/mdm/match_rules_review.ex:58
+#, elixir-autogen, elixir-format
+msgid "Rules: %{count}"
+msgstr "Règles : %{count}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-17
+#: lib/ash_enterprise/mdm/match_rules_review.ex:109
+#, elixir-autogen, elixir-format
+msgid "Waiting for a steward"
+msgstr "En attente d'un gestionnaire"

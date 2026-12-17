@@ -61,14 +61,14 @@ defmodule AshEnterprise.Induction.Preparations.CandidateOutcomes do
 
   # The newest proposal of a key says how it stands.
   defp filed(space, opts) do
-    {resource, key} = ReviewSpace.proposals(space)
+    %{resource: resource, key: key, at: at, status: status} = ReviewSpace.proposals(space)
 
     with {:ok, proposals} <-
            resource
-           |> Ash.Query.select([key, :status, :proposed_at])
-           |> Ash.Query.sort(proposed_at: :asc, id: :asc)
+           |> Ash.Query.select([key, :status, at])
+           |> Ash.Query.sort([{at, :asc}, {:id, :asc}])
            |> Ash.read(opts),
-         do: {:ok, Map.new(proposals, &{Map.fetch!(&1, key), &1.status})}
+         do: {:ok, Map.new(proposals, &{Map.fetch!(&1, key), Map.fetch!(status, &1.status)})}
   end
 
   defp cell(walk, entry, review_case, refutations, filed) do
