@@ -1200,6 +1200,26 @@ defmodule AshBrowserTests.Fixture.WhoamiLive do
   def render(assigns), do: ~H(<p id="whoami">{@user}</p>)
 end
 
+defmodule AshBrowserTests.Fixture.JoinLive do
+  @moduledoc false
+  # A page whose LiveView takes `?ms=` to join, the way a loaded server answers
+  # late, or whose join crashes with `?crash=1`.
+  use Phoenix.LiveView
+
+  @impl true
+  def mount(params, _session, socket) do
+    if connected?(socket) do
+      if params["crash"] == "1", do: raise("fixture join crash")
+      Process.sleep(String.to_integer(params["ms"] || "0"))
+    end
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def render(assigns), do: ~H(<div id="joined">Joined page</div>)
+end
+
 defmodule AshBrowserTests.Fixture.PlainLive do
   @moduledoc false
   use Phoenix.LiveView
@@ -1242,6 +1262,7 @@ defmodule AshBrowserTests.Fixture.Router do
     live("/busy", BusyLive)
     live("/whoami", WhoamiLive)
     live("/plain", PlainLive)
+    live("/join", JoinLive)
     live("/console-error", PlainLive)
     live("/page-error", PlainLive)
     live("/fetches-500", PlainLive)

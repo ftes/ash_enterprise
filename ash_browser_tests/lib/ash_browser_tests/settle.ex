@@ -10,6 +10,17 @@ defmodule AshBrowserTests.Settle do
   disabled and busy until the answer lands, a round trip later; with
   animations stopped, that "Working…" frame is perfectly stable.
 
+  The wait has two parts, both read from the page. Until every LiveView root
+  (`[data-phx-session]`) is `phx-connected`, the page is waiting on its server
+  to answer its join, and the `:timeout` is not spent: before this split a
+  loaded host spent the whole budget on the join, on a page that settled
+  moments later. A join LiveView gave up on (the root shows `phx-error`, for a
+  crash and for a timeout alike) still counts as joining, because LiveView
+  reloads the page and joins again by itself, and under load the second join
+  is the one that answers. Those retries have no end of their own, so the join
+  has `:join_timeout`; the failure then says whether the root showed
+  `phx-error`. Once every root has joined, the page has `:timeout` to settle.
+
   The page is settled when every one of these holds for `:frames`
   consecutive animation frames:
 
@@ -39,6 +50,10 @@ defmodule AshBrowserTests.Settle do
   alias PhoenixTest.Playwright
   alias PlaywrightEx.Frame
 
+  # What the wait throws when the page joined and did not settle, before the
+  # state it read.
+  @unsettled "ash_browser_tests:unsettled:"
+
   @probe """
   () => {
     const all = []
@@ -54,6 +69,7 @@ defmodule AshBrowserTests.Settle do
       "phx-keyup-loading", "phx-keydown-loading", "phx-focus-loading",
       "phx-blur-loading", "phx-hook-loading"
     ]
+    const errorClasses = ["phx-error", "phx-client-error", "phx-server-error"]
     const views = [...document.querySelectorAll("[data-phx-session]")]
     const surfaces = all
       .filter((el) => el.localName === "a2ui-surface" && el.surface && el.surface.dataModel)
@@ -71,6 +87,7 @@ defmodule AshBrowserTests.Settle do
       fonts: document.fonts ? document.fonts.status : "loaded",
       views: views.length,
       unconnected: views.filter((el) => !el.classList.contains("phx-connected")).length,
+      errored: views.filter((el) => errorClasses.some((c) => el.classList.contains(c))).length,
       lv_loading: all.filter((el) => loadingClasses.some((c) => el.classList.contains(c))).length,
       skeleton: all.filter((el) => el.hasAttribute("data-ash-a2ui-skeleton")).length,
       pending_marks: all.filter((el) => el.hasAttribute("data-a2ui-pending")).length,
@@ -93,15 +110,27 @@ defmodule AshBrowserTests.Settle do
 
   # The predicate `wait_for_function` polls once per animation frame: settled
   # for `frames` frames in a row, counted under a token so two waits never
-  # share a count.
+  # share a count. The budget runs from the moment every LiveView root has
+  # joined, and starts again if one leaves or LiveView reloads the page; when it
+  # runs out the wait throws, with the state, for `wait!/2` to report.
   @wait """
-  ({token, frames}) => {
+  ({token, frames, budget}) => {
     const probe = (#{@probe})
     const state = probe()
-    const mark = window.__ashBrowserTestsSettle
-    const count = state.settled ? (mark && mark.token === token ? mark.count + 1 : 1) : 0
-    window.__ashBrowserTestsSettle = {token, count}
-    return count >= frames ? state : false
+    const now = performance.now()
+    const prior = window.__ashBrowserTestsSettle
+    const mark = prior && prior.token === token ? prior : {token, count: 0, joinedAt: null}
+    window.__ashBrowserTestsSettle = mark
+    if (state.unconnected > 0) {
+      mark.joinedAt = null
+      mark.count = 0
+      return false
+    }
+    if (mark.joinedAt === null) mark.joinedAt = now
+    mark.count = state.settled ? mark.count + 1 : 0
+    if (mark.count >= frames) return state
+    if (now - mark.joinedAt > budget) throw new Error(#{inspect(@unsettled)} + JSON.stringify(state))
+    return false
   }
   """
 
@@ -124,30 +153,63 @@ defmodule AshBrowserTests.Settle do
   once it was. Raises with the last state read when it does not settle: a page
   that never settles is a failure to report, never one to shoot anyway.
 
-  Options: `:timeout` (ms, default 15 000), `:frames` (consecutive settled
-  frames, default 3).
+  Options: `:timeout` (ms, default 15 000), the time the page has to settle
+  once its LiveView roots have joined; `:join_timeout` (ms, default 60 000),
+  the time its LiveView has to join, retries included (see the module doc);
+  `:frames` (consecutive settled frames, default 3).
   """
   @spec wait!(struct(), keyword()) :: {struct(), state()}
   def wait!(conn, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 15_000)
+    join_timeout = Keyword.get(opts, :join_timeout, 60_000)
     frames = Keyword.get(opts, :frames, 3)
     token = Integer.to_string(System.unique_integer([:positive]))
 
     case Frame.wait_for_function(frame_id(conn),
            expression: @wait,
            is_function: true,
-           arg: %{token: token, frames: frames},
+           arg: %{token: token, frames: frames, budget: timeout},
            polling: "raf",
-           timeout: timeout
+           timeout: timeout + join_timeout
          ) do
       {:ok, _handle} ->
         {conn, probe(conn)}
 
       {:error, error} ->
-        raise ExUnit.AssertionError,
-          message:
-            "the page did not settle within #{timeout}ms; last state: " <>
-              inspect(safe_probe(conn)) <> "\n" <> inspect(error, limit: 3)
+        raise ExUnit.AssertionError, message: failure(error, timeout, join_timeout, conn)
+    end
+  end
+
+  defp failure(error, timeout, join_timeout, conn) do
+    case thrown(error) do
+      {@unsettled, state} ->
+        "the page did not settle within #{timeout}ms of joining; last state: " <>
+          inspect(state)
+
+      nil ->
+        state = safe_probe(conn)
+
+        shows =
+          if is_map(state) and state["errored"] > 0,
+            do: " (it shows phx-error: LiveView gave up on a join and is trying again)",
+            else: ""
+
+        "the page's LiveView did not join within #{join_timeout}ms#{shows}; last state: " <>
+          inspect(state) <> "\n" <> inspect(error, limit: 3)
+    end
+  end
+
+  # The state the wait threw when the page joined and did not settle, from
+  # Playwright's error message.
+  defp thrown(error) do
+    message = get_in(error, [Access.key(:error, %{}), Access.key(:message)]) || ""
+
+    with [_before, rest] <- String.split(message, @unsettled, parts: 2),
+         [json | _] <- String.split(rest, "\n", parts: 2),
+         {:ok, state} <- Jason.decode(json) do
+      {@unsettled, stringify(state)}
+    else
+      _other -> nil
     end
   end
 

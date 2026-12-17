@@ -334,7 +334,10 @@ capture per context). Then, step by step, as the step's persona:
   (`created/2`, by its audit row, say): a page shows no record's id;
 - every figure, every expectation and every `back` in the browser's history first waits
   for the page to settle (`Settle.wait!/2`); a page that does not settle fails the step
-  with the state it saw, and is never captured. `back` waits because the pages of a test
+  with the state it saw, and is never captured. The time a page has to settle starts
+  once its LiveView has joined; the join, LiveView's own retries included, has a
+  time of its own (`:join_timeout`), and its failure says whether the root showed
+  `phx-error`. `back` waits because the pages of a test
   share one sandboxed connection, and a read cut off while it holds it ends it for them all;
 - a figure is captured under one fixed framing (`Journeys.framing/1`), masked, with its
   file and raster hashes and the highlighted row's box;
