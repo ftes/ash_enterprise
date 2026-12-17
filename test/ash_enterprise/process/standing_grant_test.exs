@@ -74,6 +74,32 @@ defmodule AshEnterprise.Process.StandingGrantTest do
   </bpmn2:definitions>
   """
 
+  # One review whose exclusion names the subject's field FIELD.
+  @excluding """
+  <?xml version="1.0" encoding="UTF-8"?>
+  <bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                     xmlns:ash="https://github.com/lukegalea/ash_bpmn/ns"
+                     id="Definitions_standing_excluding" targetNamespace="https://example.com/bpmn">
+    <bpmn2:process id="Process_standing_excluding" isExecutable="true">
+      <bpmn2:startEvent id="Start"><bpmn2:outgoing>F1</bpmn2:outgoing></bpmn2:startEvent>
+      <bpmn2:userTask id="Review" name="Review the credential">
+        <bpmn2:extensionElements>
+          <ash:taskConfig>
+            <ash:candidates><ash:candidate kind="role" of="Administrator"/></ash:candidates>
+            <ash:exclusions><ash:exclusion who="subject.FIELD"/></ash:exclusions>
+            <ash:outcomes><ash:outcome name="done"/></ash:outcomes>
+          </ash:taskConfig>
+        </bpmn2:extensionElements>
+        <bpmn2:incoming>F1</bpmn2:incoming>
+        <bpmn2:outgoing>F2</bpmn2:outgoing>
+      </bpmn2:userTask>
+      <bpmn2:endEvent id="End"><bpmn2:incoming>F2</bpmn2:incoming></bpmn2:endEvent>
+      <bpmn2:sequenceFlow id="F1" sourceRef="Start" targetRef="Review"/>
+      <bpmn2:sequenceFlow id="F2" sourceRef="Review" targetRef="End"/>
+    </bpmn2:process>
+  </bpmn2:definitions>
+  """
+
   @parent """
   <?xml version="1.0" encoding="UTF-8"?>
   <bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
@@ -365,6 +391,37 @@ defmodule AshEnterprise.Process.StandingGrantTest do
                Subscription.publish_granted(draft, actor: ctx.publisher.actor, tenant: ctx.tenant)
 
       assert message(result) =~ "it has no tenant"
+    end
+
+    # A credential has no `filed_by_id`: an exclusion naming it would exclude nobody.
+    test "an exclusion naming a field the subject does not have is refused, naming it", ctx do
+      key = process!(ctx.tenant, String.replace(@excluding, "FIELD", "filed_by_id"))
+      draft = draft!(ctx.tenant, key)
+
+      assert {:error, _} =
+               result =
+               Subscription.publish_granted(draft, actor: ctx.publisher.actor, tenant: ctx.tenant)
+
+      assert message(result) =~
+               "userTask 'Review' excludes 'subject.filed_by_id', and no subject resource " <>
+                 "of this process has a field 'filed_by_id' " <>
+                 "(AshEnterprise.Credentialing.Credential)"
+
+      assert Ash.reload!(draft, authorize?: false).status == :draft
+
+      # A field the credential has publishes.
+      ok = process!(ctx.tenant, String.replace(@excluding, "FIELD", "clinician_id"))
+      assert publish_granted!(draft!(ctx.tenant, ok), ctx.publisher).status == :published
+
+      # The next version of the process is refused too, now a draft names its subject.
+      next =
+        Definition.create!(
+          %{key: key, name: key, xml: String.replace(@excluding, "FIELD", "filed_by_id")},
+          system(ctx.tenant)
+        )
+
+      assert {:error, error} = Definition.publish(next, system(ctx.tenant))
+      assert Exception.message(error) =~ "excludes 'subject.filed_by_id'"
     end
   end
 
