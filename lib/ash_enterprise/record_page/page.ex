@@ -154,7 +154,7 @@ defmodule AshEnterprise.RecordPage.Page do
 
   defp list_crumb(key, resource, actor) do
     case Surfaces.fetch(key) do
-      %{path: path, label: label} when is_binary(path) ->
+      %{path: path, label: label} ->
         %{label: Surfaces.translate(label), href: path, live: :navigate}
 
       nil ->
@@ -165,9 +165,6 @@ defmodule AshEnterprise.RecordPage.Page do
           _not_explorable ->
             nil
         end
-
-      _no_page ->
-        nil
     end
   end
 

@@ -53,8 +53,8 @@ defmodule AshEnterprise.Explore.Labels do
   def locale(%{__metadata__: %{explore_locale: locale}}) when is_binary(locale), do: locale
   def locale(_actor), do: Gettext.get_locale(Backend)
 
-  @doc "What a person calls `resource`, in `locale`."
-  @spec type(Ash.Resource.t(), String.t()) :: String.t()
+  @doc "What a person calls `resource`, in `locale`; `nil` is the process's Gettext locale."
+  @spec type(Ash.Resource.t(), String.t() | nil) :: String.t()
   def type(resource, locale), do: say(type_name(resource), nil, locale)
 
   @doc """
