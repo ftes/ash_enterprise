@@ -452,7 +452,7 @@ incomplete backfill produces missing rows, not an error.
 
 34. **A tenant is derived from the legacy row, never accepted from the host.** Declare `tenant :organization_id, derive: expr(client_party.organization_id)` on the source. The structural lens is read-only and joins are discovered from the expression. It configures no Ash multitenancy; the host declares its own. A cross-tenant relationship whose destination tenant is not proven must be named in `allow_unproven: [...]`, and `mix ash_strangler.check` prints every exemption.
 
-35. **Every collapse state declares the answer for its legacy encoding.** Ordinary states have `when:` + `set:`. Unrepresentable states choose `{:extension, column}`, `{:refuse, reason: ...}`, `{:lossy, to: ..., loss: ...}`, or `derived: true`; the verifier rejects mixed shapes. Loss text is printed under "Declared losses". Omitted legacy columns in a partial `set:` are held -- preserved on update, fallback on insert -- never silently set to NULL.
+35. **Every collapse state declares the answer for its legacy encoding.** Ordinary states have `when:` + `set:`. Unrepresentable states choose `{:extension, column}`, `{:refuse, reason: ...}`, `{:lossy, to: ..., loss: ...}`, or `derived: true`; the verifier rejects mixed shapes. Loss text is printed under "Declared losses". Omitted legacy columns in a partial `set:` are held -- preserved on update, fallback on insert -- never silently set to NULL. Declare the `{:extension, column}` states before every `when:` guard, and each value once, or as an extension state followed by its legacy-encoded clause: the read tries the clauses in declared order and a write takes the first clause of a value, so the verifier refuses anything else.
 
 36. **Observers are outbox consumers, not action replay.** `observers: [Mod]` implements `AshStrangler.Observer`; effects in the same database go through `ctx.repo` and commit with the receipt. Delivery is at-least-once, never exactly-once, and ledger id order is not commit order. Idempotence is by `source_event_id`. `:error` retries to the configured max; `:quarantine` stops immediately; only replaying receipts re-opens delivery.
 
@@ -511,10 +511,11 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
 - A column read from legacy flags that a host's state machine moves is a `collapse :col do state ...
   end` on the branch, the same decision table as a `strangler.source`, never a `map` expression
   that cannot be written. `{:extension, column}` states (beside the branch's `extension` block) hold
-  what the legacy table cannot encode and are read first; at `:dual_write` a write of the column
-  stores an extension state there, holding the legacy columns, and a legacy-encoded state writes its
-  `set:` (over any `insert_through` constant) and clears it. Refused, derived and unanswered
-  values, and an update to NULL, raise `BranchWriteRefused`.
+  what the legacy table cannot encode, come before every `when:` guard (the compiler refuses one
+  below) and so are read first; at `:dual_write` a write of the column stores an extension state
+  there, holding the legacy columns, and a legacy-encoded state writes its `set:` (over any
+  `insert_through` constant) and clears it. Refused, derived and unanswered values, and an update
+  to NULL, raise `BranchWriteRefused`.
 - A branch shows every row of its twin unless it has a `filter expr(...)` over the twin's columns;
   rows the filter excludes belong to no branch.
 - Host checks read `AshStrangler.Union.Info` (`lens_kinds/2`, `phase/2`), not the
