@@ -18,7 +18,8 @@
   },
   "overrides": {
     "@a2ui/web_core": "file:vendor/a2ui/a2ui-web_core-0.15.0-main.8bf644a.tgz",
-    "dompurify": "3.5.0"
+    "dompurify": "3.5.0",
+    "katex": "0.18.10"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
