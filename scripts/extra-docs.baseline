@@ -12,26 +12,6 @@
 # The ash-framework and phoenix-web skills, built by usage_rules.sync from the
 # packages' mix task lists. The list includes each installer's hidden `.docs`
 # companion module and other @moduledoc false tasks, which ex_doc cannot link.
-documentation references module "mix ash_a2ui.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_admin.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_ai.gen.chat.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix spark.cheat_sheets.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_ai.gen.mcp.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_ai.gen.mcp_oauth.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_ai.gen.usage_rules" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_ai.gen.usage_rules.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_ai.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_authentication.upgrade" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_authentication_phoenix.upgrade" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_oban.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_oban.set_default_module_names.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_oban.upgrade" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_postgres.setup_vector.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix ash_state_machine.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
-documentation references module "mix compile.phoenix" but it is hidden	.claude/skills/phoenix-web/SKILL.md
-documentation references module "mix phx.gen.auth.hashing_library" but it is hidden	.claude/skills/phoenix-web/SKILL.md
-documentation references module "mix phx.gen.auth.injector" but it is hidden	.claude/skills/phoenix-web/SKILL.md
-documentation references module "mix phx.gen.auth.migration" but it is hidden	.claude/skills/phoenix-web/SKILL.md
 
 # AGENTS.md, from the ash_induction usage-rules section (inlined by
 # usage_rules.sync). usage_rules builds every link as deps/<app>/usage-rules.md,

@@ -114,11 +114,17 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
 `assent` is pinned `~> 0.3.2` with `override: true` (added 2026-10-31). `ash_authentication` 4.x, this app's
 `~> 4.0`, requires `assent` `> 0.2.0 and < 0.3.0`, and
 [EEF-CVE-2026-117656](https://osv.dev/vulnerability/EEF-CVE-2026-117656) (Sign in with Apple callback parameters
-overriding verified ID-token claims) is fixed only in 0.3.2, so `mix hex.audit` fails without it. The app configures
-no OAuth strategy (provider OAuth goes through Nango), so `assent` is only loaded, never called.
+overriding verified ID-token claims) is fixed only in 0.3.2, so `mix hex.audit` fails without it. OIDC sign-in
+(ADR 0071) runs through it: `AshEnterprise.Accounts.OidcHttp` is its HTTP adapter, and
+`AshEnterprise.Security.AuthenticationAudit` reads its errors.
 
-- **Path back:** `ash_authentication` 5.0 requires `~> 0.3.0` (5.0.0-rc.15 as of 2026-10-31). Move to the first 5.x
-  release, then drop the override and run `mix deps.update assent`.
+`assent` 0.4 is held back (2026-12-17). It renames those errors, replaces `HTTPResponse.request_url` and removes the
+Finch adapter that `ash_authentication` 4.x still defaults to, and no released `ash_authentication` is built for it.
+`.github/dependabot.yml` keeps it out of the weekly group (#462).
+
+- **Path back:** `ash_authentication` 5.0 requires `~> 0.4.0` (5.0.0-rc.22 as of 2026-12-16). Move to the first 5.x
+  release and `assent` 0.4 in one change, port `OidcHttp` and `AuthenticationAudit` to 0.4, then drop the override
+  and the Dependabot ignore.
 
 ## 2. Unreleased first-party packages
 
