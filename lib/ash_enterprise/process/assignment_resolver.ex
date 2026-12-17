@@ -295,6 +295,30 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     end
   end
 
+  # `"changed_by"`: the people who made the change that started the instance, as its audit
+  # event records the actor (`AshEnterprise.Process.ChangedBy`): never read from the subject,
+  # so it answers for a subject that names no person, such as a team or a role's privilege.
+  # A change the platform made names nobody. When the event says nothing of who acted, the
+  # person who made the change is unknown and could be anyone, so everyone a candidate clause
+  # can resolve to in the tenant is excluded: the task has nobody eligible, and a finding
+  # says so (`AshEnterprise.Bpmn.Changes.RecordUnassignableFinding`).
+  defp resolve_exclusion(%{"who" => "changed_by"}, ctx) do
+    case AshEnterprise.Process.ChangedBy.people(ctx) do
+      {:ok, ids} ->
+        ids
+
+      :unknown ->
+        instance_id = get_in(ctx, [:instance, Access.key(:id)])
+
+        Logger.warning(
+          "assignment resolver: who made the change that started instance #{instance_id} " <>
+            "is not recorded; excluding everyone in the tenant"
+        )
+
+        everyone(ctx)
+    end
+  end
+
   defp resolve_exclusion(%{"who" => path}, ctx) do
     case principal_from_path(path, ctx) do
       nil -> []
@@ -354,6 +378,39 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     AshEnterprise.Accounts.TeamMembership
     |> Ash.Query.for_read(:read)
     |> Ash.Query.filter(team_id == ^team_id)
+    |> Ash.Query.select([:user_id])
+    |> Ash.read!(read_opts(ctx))
+    |> Enum.map(& &1.user_id)
+  end
+
+  # Everyone a candidate clause can resolve to in the tenant: every person who holds a role
+  # there, every team, and every team's members. `User` is not a tenant's, so it is not read.
+  defp everyone(ctx) do
+    opts = read_opts(ctx)
+
+    holders =
+      UserRole
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.select([:user_id])
+      |> Ash.read!(opts)
+      |> Enum.map(& &1.user_id)
+
+    teams =
+      AshEnterprise.Accounts.Team
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(opts)
+      |> Enum.map(& &1.id)
+
+    Enum.uniq(holders ++ teams ++ team_members(teams, ctx))
+  end
+
+  defp team_members([], _ctx), do: []
+
+  defp team_members(team_ids, ctx) do
+    AshEnterprise.Accounts.TeamMembership
+    |> Ash.Query.for_read(:read)
+    |> Ash.Query.filter(team_id in ^team_ids)
     |> Ash.Query.select([:user_id])
     |> Ash.read!(read_opts(ctx))
     |> Enum.map(& &1.user_id)

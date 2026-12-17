@@ -46,6 +46,7 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
   }
 
   alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Process.{AssignmentResolver, ChangedBy}
 
   alias AshEnterprise.Security.{
     ActorContext,
@@ -741,6 +742,120 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
       publish!(ctx)
       ctx |> grant!(role, UserRole, :create) |> end!(ctx)
       one_review!(ctx, "security_alerts.held_role_made_privileged", [ctx.admin, person])
+    end
+  end
+
+  # The administrator who makes each change is the changer; a second administrator, who
+  # changed nothing, is offered the review. `changed_by` alone names the changer, read from
+  # the event that started the review and not from the subject, which for a team, a team's
+  # role and a role's privilege names no person.
+  describe "the person whose change raised the alert does not review it, for" do
+    setup do
+      %{ctx: installed!()}
+    end
+
+    test "a role assigned to a team", %{ctx: ctx} do
+      team = owner_team!(ctx)
+      join!(ctx, team, ctx.newcomer.user)
+      publish!(ctx)
+      ctx |> assign_to_team!(team, administrator_role!(ctx)) |> end!(ctx)
+
+      changer_left_out!(ctx, "security_alerts.privileged_role_assigned_to_team")
+    end
+
+    test "a team that holds one restored", %{ctx: ctx} do
+      team = owner_team!(ctx)
+      assign_to_team!(ctx, team, administrator_role!(ctx))
+      opts = [actor: ctx.admin.actor, tenant: ctx.tenant]
+      Ash.destroy!(team, opts)
+      publish!(ctx)
+
+      team.id
+      |> AshEnterprise.Accounts.get_archived_team!(opts)
+      |> AshEnterprise.Accounts.restore_team!(opts)
+      |> end!(ctx)
+
+      changer_left_out!(ctx, "security_alerts.privileged_team_restored")
+    end
+
+    test "a privileged privilege granted to a role people hold", %{ctx: ctx} do
+      role = role!(ctx, "Report Reader #{unique()}")
+      assign!(ctx, ctx.newcomer.user, role)
+      publish!(ctx)
+      ctx |> grant!(role, UserRole, :create) |> end!(ctx)
+
+      changer_left_out!(ctx, "security_alerts.held_role_made_privileged")
+    end
+
+    test "a role assigned to a person, as before", %{ctx: ctx} do
+      publish!(ctx)
+      ctx |> assign!(ctx.newcomer.user, administrator_role!(ctx)) |> end!(ctx)
+
+      changer_left_out!(ctx, "security_alerts.privileged_role_assigned")
+    end
+  end
+
+  defp changer_left_out!(ctx, recipe) do
+    task = one_review!(ctx, recipe, [ctx.admin])
+    assert [%{instance_id: instance_id}] = started(ctx.tenant)
+    instance = Ash.get!(Instance, instance_id, authorize?: false, tenant: ctx.tenant)
+
+    assert ChangedBy.people(%{instance: instance, tenant: ctx.tenant}) ==
+             {:ok, [ctx.admin.user.id]}
+
+    assert {:ok, [changer]} =
+             AssignmentResolver.exclusions([%{"who" => "changed_by"}], %{
+               instance: instance,
+               tenant: ctx.tenant
+             })
+
+    assert changer == ctx.admin.user.id
+    task
+  end
+
+  describe "who made a change, as its event records the actor" do
+    test "the person, the operator acting as them and the person an automation acted for" do
+      [person, operator, principal] = Enum.map(1..3, fn _ -> Ash.UUID.generate() end)
+
+      assert ChangedBy.from_event(%{user_id: person, metadata: %{}}) == {:ok, [person]}
+
+      assert ChangedBy.from_event(%{
+               user_id: person,
+               metadata: %{"impersonator_id" => operator}
+             }) == {:ok, [person, operator]}
+
+      assert ChangedBy.from_event(%{
+               user_id: nil,
+               metadata: %{"automation_principal" => "agent", "on_behalf_of_id" => principal}
+             }) == {:ok, [principal]}
+    end
+
+    test "nobody, for a change the platform made" do
+      assert ChangedBy.from_event(%{user_id: nil, metadata: %{"system_actor" => "seed"}}) ==
+               {:ok, []}
+
+      assert ChangedBy.from_event(%{user_id: nil, metadata: %{"automation_principal" => "a"}}) ==
+               {:ok, []}
+    end
+
+    test "unknown, for an event that records no actor" do
+      assert ChangedBy.from_event(%{user_id: nil, metadata: %{}}) == :unknown
+      assert ChangedBy.from_event(%{user_id: nil, metadata: nil}) == :unknown
+    end
+
+    test "unknown leaves everyone out: an instance no recorded event started" do
+      ctx = installed!()
+      instance = %{id: Ash.UUID.generate(), organization_id: ctx.tenant}
+
+      assert ChangedBy.people(%{instance: instance, tenant: ctx.tenant}) == :unknown
+
+      assert {:ok, excluded} =
+               AssignmentResolver.exclusions([%{"who" => "changed_by"}], %{
+                 instance: instance,
+                 tenant: ctx.tenant
+               })
+
+      for person <- [ctx.admin, ctx.reviewer], do: assert(person.user.id in excluded)
     end
   end
 
