@@ -1130,6 +1130,28 @@ end
   `/detail/<context>`. A host that reloads its page afterwards catches that
   message in its own `handle_event("a2ui:message", ...)`. A pinned (`as_of`)
   surface offers none.
+- `inputs digest: :shown_digest` sends arguments of the `run` action, each
+  from a public field of the record as the page shows it, when the button is
+  pressed. Use it where an action must refuse a record that changed since the
+  person saw it: an approval that binds what it approves, a signature, a
+  version check. The page reads the field with the record and redraws it with
+  everything else, so the value sent is the one beside the words the person
+  read. The action compares it with the record as it is, and its refusal is
+  shown in its own words. A value the client does not send is not sent, and
+  the client cannot send an argument the button does not declare.
+
+  ```elixir
+  act :approve do
+    run :approve
+    inputs digest: :shown_digest   # an argument of :approve, a public field of the record
+    variant :primary
+  end
+  ```
+
+  - ❌ Compute the value in the action instead. It would bind what the record
+    is when the action runs, not what was shown.
+  - ❌ Treat the value as proof. The client sends it: the action checks it
+    against the record, and its policies decide who may run it.
 - A button that refuses, removes or stops is drawn red with `tone :danger`,
   declared on the `action` it runs. A link, which runs none, declares it on the
   `header_action` or `step_action` itself. See "Tone" in
@@ -1857,7 +1879,7 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
   ```
 
   An `act` takes what a `header_action` takes: `run` (an update action) or `href` (a field), with `visible`, `label`,
-  `variant` and `title`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
+  `variant`, `title` and `inputs`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
   page: this one covers neither the last row nor the control that has the focus.
 - One job for each control. Two buttons that do the same are one too many, and a button that does two things is
   two.

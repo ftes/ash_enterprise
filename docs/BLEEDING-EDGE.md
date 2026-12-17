@@ -210,7 +210,7 @@ listed gets forgotten.
 | File | Source | Pinned | Used by |
 |---|---|---|---|
 | `priv/quality/inspect/inspect-log-schema.json` | the output of `inspect log schema` (Inspect AI, [inspect.aisi.org.uk](https://inspect.aisi.org.uk/eval-logs.html.md)) | `inspect-ai` 0.3.287, 2026-11-04 | `AshEnterprise.Quality.Interchange.EvalLog.validate/1`, which checks every EvalLog this app exports against its `components.schemas.EvalLog` |
-| `assets/vendor/a2ui/a2ui-web_core-0.15.0-main.8bf644a.tgz`, `assets/vendor/a2ui/a2ui-lit-0.15.0-main.8bf644a.tgz` | the `@a2ui/web_core` and `@a2ui/lit` packages built from [a2ui-project/a2ui](https://github.com/a2ui-project/a2ui) at commit `8bf644a37d680a227296b8c0849a7f4b328b8b73` (package version `0.15.0-main.8bf644a`) | that commit; sha256 `47523d89...0e31fe5` (web_core), `255a3446...20f09840` (lit) | `assets/package.json` (`file:` dependencies and an `overrides` entry): the browser renderer of every A2UI surface |
+| `assets/vendor/a2ui/a2ui-{web_core-0.18.0,lit-0.17.1,markdown-it-0.2.6,react-0.17.1,agent-0.4.0}-zod4.6823f1c.tgz` | the `@a2ui/web_core`, `@a2ui/lit`, `@a2ui/markdown-it`, `@a2ui/react` and `@a2ui/agent` packages built by `assets/vendor/a2ui/build.sh` from the `zod4` branch of [lukegalea/a2ui](https://github.com/lukegalea/a2ui) at commit `6823f1c9b8d10d5396a9ea7410cdc8d9c5b08a5d`: upstream [a2ui-project/a2ui](https://github.com/a2ui-project/a2ui) main `6f588cb61bc807e4bb9a9fd408b782941514c6cf` plus a port that runs `@a2ui/web_core`'s internals on `zod/v4` | that commit; sha256 `ec69edba...0ea69d99` (web_core), `86f99250...3596b3f0` (lit), `f9a96fd5...bfdf141e` (markdown-it), `9addbd81...718ae67f` (react), `3dfd2dcb...1611d1a6` (agent) | `assets/package.json` (`file:` dependencies): the browser renderer of every A2UI surface |
 
 Inspect makes no compatibility promise for its log format, and this is an OpenAPI document of the whole of its
 viewer API, 340 KB of which `EvalLog` is a part. The mapping is one module (`EvalLog`), so a format change is one
@@ -219,13 +219,18 @@ and run `test/ash_enterprise/quality/interchange_test.exs`: it exports a suite r
 the schema that refuses the export fails it. Never parse Inspect's binary `.eval` format natively: convert it with
 `inspect log convert --to json` first.
 
-The A2UI tarballs exist because no published `@a2ui` release renders A2UI 1.0 as `ash_a2ui` emits it. npm `0.15.0`
-rejects the `@checks`, `@accessibility` and `@catalogId` component keys of the 1.0 spec text and drops the surface;
-`8bf644a` is the spec commit `ash_a2ui` vendors, and it accepts them. The packages are built with upstream's own
-`prepare-publish` transform (so `@a2ui/web_core/catalogs/basic/v1` and the other subpaths resolve as they do from npm),
-tests left out, and `@a2ui/lit`'s `@a2ui/web_core` dependency pinned to the exact prerelease. The `overrides` entry
-makes npm take the tarball for `@a2ui/markdown-it`'s `^0.10.6` peer as well. `lit` is `^3.3.3` and `zod` is `^3.25.76`
-(v3, not v4). **Path back:** the first `@a2ui/lit` and `@a2ui/web_core` npm release after 0.15.0 that renders the pinned
-spec text. Then set `"@a2ui/web_core": "<release>"` and `"@a2ui/lit": "<release>"` in `assets/package.json`, delete
-`overrides` and `assets/vendor/a2ui/`, run `npm install --prefix assets` and rebuild with `mix assets.build`. Read
-upstream's changelog, not just the version number: the release must accept the keys above.
+The A2UI tarballs exist because no published `@a2ui` release runs on zod 4. npm's latest (`@a2ui/web_core` 0.18.0)
+pins `zod ^3.25.76`, and every zod before 4.6.6 carries GHSA-mrhx-c7xc-m3w5, which is reachable through web_core's own
+validation of agent payloads; the `zod/v3` entry point inside zod 4 keeps the old behaviour, so it would only quiet the
+scanner. The fork is upstream main `6f588cb` plus a port, proposed upstream as
+[a2ui-project/a2ui#4884](https://github.com/a2ui-project/a2ui/pull/4884) (issue
+[#2160](https://github.com/a2ui-project/a2ui/issues/2160), tracker #4192): web_core's schemas are
+built with `zod/v4`, `zod` is a peer dependency (`^3.25.76 || ^4.6.6`), and catalogs authored with zod 3 or zod 4 are
+both accepted. The packages are built with upstream's own `prepare-publish` transform (so
+`@a2ui/web_core/catalogs/basic/v1` and the other subpaths resolve as they do from npm), tests left out, and every
+`@a2ui` dependency and peer dependency pinned to the exact build made together. `assets/package.json` has no
+`overrides` entry for `@a2ui/web_core`: all three `@a2ui` packages are `file:` dependencies, so npm resolves one copy.
+`zod` is `^4.6.6` and `lit` is `^3.3.3`. **Path back:** the first `@a2ui` npm release on zod 4.6.6 or later (it must
+also accept the 1.0 envelope keys `@checks`, `@accessibility` and `@catalogId`). Then set the npm versions in
+`assets/package.json`, delete `assets/vendor/a2ui/`, run `npm install --prefix assets` and rebuild with
+`mix assets.build`. Read upstream's changelog, not just the version number.

@@ -55,7 +55,7 @@ in
 
   languages.javascript = {
     enable = true;
-    package = pkgs.nodejs_22;
+    package = pkgs.nodejs_24;
   };
 
   # Used only by the offline CDM resolver in priv/cdm/tools. Python never enters

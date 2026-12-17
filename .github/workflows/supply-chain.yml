@@ -62,7 +62,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       # MIX_ENV unset is dev, the environment hex.audit below reads.
       - id: deps

@@ -33,11 +33,11 @@ import topbar from "../vendor/topbar"
 // components that exist. See docs/manifesto/05-agents-are-users.md.
 //
 // Version note: ash_a2ui speaks A2UI 1.0 only, and no published @a2ui release
-// renders the 1.0 spec text yet (0.15.0 drops a surface that carries an
-// `@checks`, `@accessibility` or `@catalogId` key). @a2ui/lit and
-// @a2ui/web_core are therefore vendored tarballs built from upstream commit
-// 8bf644a (assets/vendor/a2ui/, docs/BLEEDING-EDGE.md). The root entry points
-// carry the 1.0 runtime; the hook feeds them 1.0 messages directly.
+// runs on zod 4 (zod before 4.6.6 carries GHSA-mrhx-c7xc-m3w5). @a2ui/lit,
+// @a2ui/web_core and @a2ui/markdown-it are therefore vendored tarballs built
+// from the zod 4 fork of upstream main (assets/vendor/a2ui/,
+// docs/BLEEDING-EDGE.md). The root entry points carry the 1.0 runtime; the
+// hook feeds them 1.0 messages directly.
 import "@a2ui/lit"
 
 // The BPMN designer and instance viewer. Imported from the package's own `priv/js` -- the same

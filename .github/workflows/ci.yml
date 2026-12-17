@@ -431,7 +431,7 @@ jobs:
       # also writes the colocated hooks that esbuild resolves from _build.
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: assets/package-lock.json
 
@@ -1192,7 +1192,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: assets/package-lock.json
 
@@ -1347,7 +1347,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             site/package-lock.json

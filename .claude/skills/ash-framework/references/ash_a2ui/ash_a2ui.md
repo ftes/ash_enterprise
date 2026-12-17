@@ -313,9 +313,10 @@ end
   carry (sections, inline editing, bulk actions, nested forms, wizard
   steps, boards) falls back to the basic composition for that subtree. A
   table's `export` keeps its `dataGrid`; the basic export controls (Export
-  CSV Button, column CheckBoxes) follow the grid. The catalog's binding schemas are built from `@a2ui/web_core`'s
-  own exported schema builders, so a host zod 4 does not break
-  reserved-path bindings. Hosts pin matching `@a2ui/lit` /
+  CSV Button, column CheckBoxes) follow the grid. The admin catalog builds static props with the host's `zod`
+  and binding props with `@a2ui/web_core`'s exported schemas; the host must
+  resolve the same zod major as `@a2ui/web_core` (a mismatch throws at
+  catalog creation). Hosts pin matching `@a2ui/lit` /
   `@a2ui/web_core` versions (both catalogs are verified against 0.15.0).
   The Lit renderer registration ships in `priv/js/ash_admin_catalog.js`
   (`createAshAdminCatalog(deps)`, built with `basicCatalog.derive`).

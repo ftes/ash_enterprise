@@ -3,26 +3,25 @@
   "private": true,
   "description": "Client-side dependencies. Kept minimal: everything else is Phoenix + Tailwind, vendored via mix. bpmn-js and dmn-js are the exception -- a process designer and a decision-table editor are real editors with no server-rendered equivalent; the ash_bpmn and ash_decisions hooks import them, the host owns the dependency. Both carry the bpmn.io licence, whose texts are byte-identical: the watermark must stay visible and unoverlapped, which constrains CSS and screenshot cropping alike. See docs/manifesto/06-reversibility.md for the cost this represents.",
   "dependencies": {
-    "@a2ui/lit": "file:vendor/a2ui/a2ui-lit-0.15.0-main.8bf644a.tgz",
-    "@a2ui/markdown-it": "^0.1.1",
-    "@a2ui/web_core": "file:vendor/a2ui/a2ui-web_core-0.15.0-main.8bf644a.tgz",
+    "@a2ui/lit": "file:vendor/a2ui/a2ui-lit-0.17.1-zod4.6823f1c.tgz",
+    "@a2ui/markdown-it": "file:vendor/a2ui/a2ui-markdown-it-0.2.6-zod4.6823f1c.tgz",
+    "@a2ui/web_core": "file:vendor/a2ui/a2ui-web_core-0.18.0-zod4.6823f1c.tgz",
     "@lit/context": "^1.1.6",
     "@observablehq/plot": "0.6.19",
-    "bpmn-js": "^18.0.0",
-    "cytoscape": "^3.34.3",
-    "dmn-js": "^17.10.1",
-    "driver.js": "1.4.0",
+    "bpmn-js": "^18.33.1",
+    "cytoscape": "^3.35.1",
+    "dmn-js": "^18.2.0",
+    "driver.js": "1.14.0",
     "lit": "^3.3.3",
     "mermaid": "^11.17.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.6"
   },
   "overrides": {
-    "@a2ui/web_core": "file:vendor/a2ui/a2ui-web_core-0.15.0-main.8bf644a.tgz",
     "dompurify": "3.5.0",
     "katex": "0.18.10"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.10.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.65.0",
     "playwright": "1.65.0"
   },
