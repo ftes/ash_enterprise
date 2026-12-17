@@ -47,8 +47,9 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     verdict = to_string(changeset.action.name)
 
     judgment = AshEnterprise.Mdm.MatchObservation.record!(candidate, tenant)
-    human = record_human_verdict!(candidate, judgment, verdict, actor, tenant)
-    second = label_second_opinion!(candidate, verdict, actor, tenant)
+    reason = AshEnterprise.Mdm.StewardTask.reason(changeset)
+    human = record_human_verdict!(candidate, judgment, verdict, reason, actor, tenant)
+    second = label_second_opinion!(candidate, verdict, reason, actor, tenant)
     candidate = promote(candidate, act(verdict, candidate, tenant), actor, tenant)
 
     ref =
@@ -129,7 +130,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
 
   # -- the person's answer ----------------------------------------------------
 
-  defp record_human_verdict!(candidate, judgment, verdict, actor, tenant) do
+  defp record_human_verdict!(candidate, judgment, verdict, reason, actor, tenant) do
     AshEnterprise.SystemOne.HumanVerdict
     |> Ash.Changeset.for_create(
       :record,
@@ -138,6 +139,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
         question_hash: judgment.question_hash,
         model_answer: AshEnterprise.Mdm.MatchObservation.model_answer(judgment),
         human_value: AshEnterprise.Mdm.MatchObservation.human_value(verdict),
+        reason: reason,
         reviewer: to_string(actor.email),
         basis: basis(candidate)
       },
@@ -153,14 +155,20 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
   # The model's second opinion, when it was asked, gets the same answer: the
   # ledger row is read as the system (the steward cited it by deciding the
   # pair it is about), and the verdict is the steward's.
-  defp label_second_opinion!(%{second_opinion: %{"judgment_id" => id}}, verdict, actor, tenant)
+  defp label_second_opinion!(
+         %{second_opinion: %{"judgment_id" => id}},
+         verdict,
+         reason,
+         actor,
+         tenant
+       )
        when is_binary(id) do
     judgment = Ash.get!(AshEnterprise.SystemOne.Judgment, id, tenant: tenant, authorize?: false)
-    human = record_human_verdict!(nil, judgment, verdict, actor, tenant)
+    human = record_human_verdict!(nil, judgment, verdict, reason, actor, tenant)
     %{"second_opinion_verdict_id" => human.id}
   end
 
-  defp label_second_opinion!(_candidate, _verdict, _actor, _tenant), do: %{}
+  defp label_second_opinion!(_candidate, _verdict, _reason, _actor, _tenant), do: %{}
 
   # -- the act ----------------------------------------------------------------
 

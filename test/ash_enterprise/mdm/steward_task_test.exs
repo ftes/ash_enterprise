@@ -239,6 +239,15 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
     end
   end
 
+  defp verdict_reason(candidate, org) do
+    %{"verdict_id" => id} = reload(candidate, org).human_verdict_ref
+
+    AshEnterprise.SystemOne.HumanVerdict
+    |> Ash.Query.filter(id == ^id)
+    |> Ash.read_one!(tenant: org, authorize?: false)
+    |> Map.fetch!(:reason)
+  end
+
   # -- the surfaces, as the clicking person ------------------------------------
 
   defp board(person, action, task, values \\ nil) do
@@ -312,6 +321,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     assert reload(ctx.candidate, ctx.org).status == :confirmed
     assert verdict_value(ctx.candidate, ctx.org) == "true"
+    assert verdict_reason(ctx.candidate, ctx.org) == "Same person"
 
     task = reload(ctx.task, ctx.org)
     assert task.status == :completed
@@ -326,6 +336,8 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     assert reload(ctx.candidate, ctx.org).status == :rejected
     assert verdict_value(ctx.candidate, ctx.org) == "false"
+    # Approvals asks for no comment, so there is no reason to keep.
+    assert verdict_reason(ctx.candidate, ctx.org) == nil
 
     task = reload(ctx.task, ctx.org)
     assert task.status == :completed
@@ -347,8 +359,21 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     assert reload(ctx.candidate, ctx.org).status == :pending
     assert verdict_value(ctx.candidate, ctx.org) == "unsure"
+    assert verdict_reason(ctx.candidate, ctx.org) =~ "senior steward"
     assert %{status: :claimed, assignee_id: id} = reload(ctx.task, ctx.org)
     assert id == ctx.steward.user.id
+  end
+
+  test "an escalation keeps the steward's own reason, not the standard one", ctx do
+    assert {:ok, _} = board(ctx.steward, "claim_task", ctx.task)
+
+    assert {:ok, _} =
+             board(ctx.steward, "complete_task", ctx.task, %{
+               "outcome" => "escalate",
+               "comment" => "  Two people share this address  "
+             })
+
+    assert verdict_reason(ctx.candidate, ctx.org) == "Two people share this address"
   end
 
   for {verdict, status} <- [confirm: :confirmed, reject: :rejected] do
