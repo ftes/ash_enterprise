@@ -48,6 +48,12 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     |> Enum.each(&Ash.destroy!(&1, authorize?: false, tenant: tenant))
   end
 
+  defp name_of(credential, ctx) do
+    credential
+    |> Ash.load!(:title, actor: actor(ctx.coordinator, ctx.tenant), tenant: ctx.tenant)
+    |> Map.fetch!(:title)
+  end
+
   # What the card of the chosen licence calls it, to the coordinator.
   defp said_name(ctx) do
     opts = [
@@ -143,8 +149,9 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
       view = ctx.coordinator |> open_launcher!() |> find(ctx.credential.number)
 
       assert has_element?(view, @header, "Records")
-      assert has_element?(view, "#a2ui-shell-item-0", ctx.credential.number)
       assert has_element?(view, "#a2ui-shell-item-0", "matched on Number")
+      # Called as its own page and its links call it, not by the text typed.
+      assert has_element?(view, "#a2ui-shell-item-0", name_of(ctx.credential, ctx))
 
       view |> element("#a2ui-shell-item-0") |> render_click()
       assert_redirect(view, "/app/r/credentials/#{ctx.credential.id}")
@@ -260,6 +267,32 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     end
   end
 
+  test "a hit's name leaves out what the reader may not read", ctx do
+    blind =
+      AshEnterprise.Test.DailyFixtures.member!(ctx.admin, "Credentials only", [
+        {AshEnterprise.Credentialing.Credential, :read, :global},
+        {AshPlatform.Security.Checks.RoleGrant.field_key(
+           AshEnterprise.Credentialing.Credential,
+           :number
+         ), :read, :global}
+      ])
+
+    clinician =
+      Ash.load!(ctx.credential, :clinician, authorize?: false, tenant: ctx.tenant).clinician
+
+    %{hits: hits} = Search.find(ctx.credential.number, blind.actor)
+    assert [%{label: label}] = Enum.filter(hits, &(&1.id == ctx.credential.id))
+    assert label =~ "Licence"
+    refute label =~ clinician.last_name
+
+    # In the palette as well: the type's word, and no part of the clinician's name.
+    view = blind.user |> open_launcher!() |> find(ctx.credential.number)
+    assert has_element?(view, "#a2ui-shell-item-0", "Licence")
+    item = view |> element("#a2ui-shell-item-0") |> render()
+    refute item =~ clinician.last_name
+    refute item =~ clinician.first_name
+  end
+
   test "a lookup is one read for each surface the text can name a record of, at most", ctx do
     actor = ctx.admin.actor
     entries = Search.entries(actor)
@@ -267,8 +300,10 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     # A licence number is no id; a run id is text as well.
     by_text = Enum.count(entries, fn entry -> entry.fields -- [:id] != [] end)
 
+    # A credential found is named as its page names it: its clinician is read, and the key
+    # that opens the clinician's name.
     {_found, reads} = queries(fn -> Search.find(ctx.credential.number, actor) end)
-    assert reads in 1..by_text
+    assert reads in 1..(by_text + 2)
 
     {_found, reads} = queries(fn -> Search.find(Ash.UUID.generate(), actor) end)
     assert reads in 1..length(entries)

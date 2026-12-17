@@ -35,8 +35,17 @@ defmodule AshEnterprise.Surfaces.Search do
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Surface
 
-  @typedoc "One record found: the surface it opens on, its id, the attribute that matched."
-  @type hit :: %{surface: Surface.t(), id: String.t(), field: atom(), path: String.t()}
+  @typedoc """
+  One record found: the surface it opens on, its id, the attribute that matched, and what
+  its type calls it (nil where the reader may not see it).
+  """
+  @type hit :: %{
+          surface: Surface.t(),
+          id: String.t(),
+          field: atom(),
+          path: String.t(),
+          label: String.t() | nil
+        }
 
   @type result :: %{hits: [hit()], failed: [Surface.t()]}
 
@@ -58,7 +67,16 @@ defmodule AshEnterprise.Surfaces.Search do
 
     %{
       hits:
-        Enum.map(hits, &%{surface: &1.entry.surface, id: &1.id, field: &1.field, path: &1.path}),
+        Enum.map(
+          hits,
+          &%{
+            surface: &1.entry.surface,
+            id: &1.id,
+            field: &1.field,
+            path: &1.path,
+            label: &1.label
+          }
+        ),
       failed: Enum.map(failed, & &1.surface)
     }
   end
@@ -88,6 +106,8 @@ defmodule AshEnterprise.Surfaces.Search do
           key: key,
           resource: resource,
           fields: fields,
+          # What a hit is called: the name the type's own pages and links give it.
+          label: Columns.naming(resource),
           path: &"/app/r/#{key}/#{&1}",
           surface: surface
         }
