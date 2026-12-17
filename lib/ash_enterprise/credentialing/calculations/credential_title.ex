@@ -1,8 +1,9 @@
 defmodule AshEnterprise.Credentialing.Calculations.CredentialTitle do
   @moduledoc """
   `Credential.title`: what tells one credential from another, in the reader's language: its
-  kind, the body that issued it and whose it is, such as "Licence, Example Physiotherapy
-  Board, Imogen Hale". Not its number: that is a secured column, and a name is in places a
+  kind, whose it is and the body that issued it, such as "Licence, Imogen Hale, Example
+  Physiotherapy Board". The person comes before the body, so a name cut short to fit a row
+  still says whose it is. Not its number: that is a secured column, and a name is in places a
   secured value never is, such as the browser's title.
 
   The clinician is read as the reader, so one they may not read, or a part of the name they
@@ -41,7 +42,7 @@ defmodule AshEnterprise.Credentialing.Calculations.CredentialTitle do
         end
 
       Labels.joined(
-        [kind, credential.issuer, if(opts[:whose?], do: name(credential.clinician))],
+        [kind, if(opts[:whose?], do: name(credential.clinician)), credential.issuer],
         ", "
       )
     end)

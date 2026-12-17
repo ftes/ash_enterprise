@@ -564,7 +564,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
     test "a record is called by what tells it from others of its type, everywhere", ctx do
       {view, sent} = opened(ctx.sees, at("credentials", ctx.credential.id))
-      assert page_title(view) =~ "Licence, Board of North, Synthia Person"
+      assert page_title(view) =~ "Licence, Synthia Person, Board of North"
       # The clinician's link says the full name.
       assert text(sent["record"]) =~ "Synthia Person"
 
@@ -582,7 +582,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     test "the details do not say again what the title says", ctx do
       {_view, sent} = opened(ctx.sees, at("credentials", ctx.credential.id))
       said = detail(sent["record"])
-      # "Licence, Board of North, Synthia Person": its kind and its issuer are in the title.
+      # "Licence, Synthia Person, Board of North": its kind and its issuer are in the title.
       refute Map.has_key?(said, "kind") or Map.has_key?(said, "issuer")
       assert Map.has_key?(said, "expires_on")
 
@@ -639,8 +639,8 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
       for person <- [ctx.sees, ctx.reader],
           {credential, name} <- [
-            {ctx.credential, "Licence, Board of North, Synthia Person"},
-            {other, "Licence, Board of South, Synthia Person"}
+            {ctx.credential, "Licence, Synthia Person, Board of North"},
+            {other, "Licence, Synthia Person, Board of South"}
           ] do
         {view, _sent} = opened(person, at("credentials", credential.id))
         assert page_title(view) =~ name
@@ -672,7 +672,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
     test "in French, the name is the same name", ctx do
       {view, _sent} = opened(ctx.sees, at("credentials", ctx.credential.id), "fr")
-      assert page_title(view) =~ "Licence, Board of North, Synthia Person · Justificatif"
+      assert page_title(view) =~ "Licence, Synthia Person, Board of North · Justificatif"
     end
 
     test "a part of a name the reader may not read is in no name, title or link", ctx do

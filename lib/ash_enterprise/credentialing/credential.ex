@@ -219,7 +219,7 @@ defmodule AshEnterprise.Credentialing.Credential do
     calculate :title, :string, AshEnterprise.Credentialing.Calculations.CredentialTitle do
       public? true
 
-      description "Its kind, who issued it and whose it is, such as Licence, Example Physiotherapy Board, Imogen Hale: what tells it from another."
+      description "Its kind, whose it is and who issued it, such as Licence, Imogen Hale, Example Physiotherapy Board: what tells it from another."
     end
 
     calculate :short_title,
