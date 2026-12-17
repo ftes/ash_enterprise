@@ -646,7 +646,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | **golden record** | The survived, merged record the operational store reads; merges are non-destructive. |
 | **match rule set** | A tenant's versioned matching rules, as data. A person activates each version; a learned one merges on its own only once a band table is certified for its content hash. |
 | **match rule proposal** | Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject. |
-| **audited pair** | A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured. |
+| **audited pair** | A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured. A blocking key on trial draws pairs the same way, to measure what blocking misses. |
 
 **Resources** — 12 introspected
 

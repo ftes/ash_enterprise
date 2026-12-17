@@ -370,3 +370,21 @@ every reader in between. Drawing by score or by record: the sample would no long
 
 **Costs.** A drawn pair waits for a person, where it would have merged at once. The rate is a deployment setting, not
 yet a tenant's: a tenant that wants more checks cannot ask for them, and there is no minimum count per month.
+
+## Addendum, 2026-12-17 — blocking keys are measured before they are used (AST-207)
+
+A pair blocking never shortlists can never match, and nobody sees it, so the missed matches were unknown.
+
+- **Keys on trial** (`AshEnterprise.Mdm.ShadowKeys`) look wider than blocking does, on a random 5% of the imported
+  rows about to become a new golden record. A person one finds goes to a steward exactly as a pair drawn for a random
+  check does, and `shadow_keys` names the keys. A confirm merges; the confirms are matches blocking would have missed.
+- **Those verdicts measure blocking only.** Rule learning and calibration are fit on pairs blocking produces, so
+  these are left out of both and out of the band audit's findings.
+- **Turning a key on is a person's act in code**, once the findings show it finds real matches. A screen and a
+  switch are not built.
+
+**Rejected.** Widening blocking first: nothing would say whether a key helps, and the queue would grow. Reporting
+likely duplicates without asking a steward: the counts would be guesses.
+
+**Costs.** A held row waits for a person. The keys read names only, because an address is encrypted and found by
+exact match alone, and they scan the tenant's people for each drawn row. The people sweep is not checked.

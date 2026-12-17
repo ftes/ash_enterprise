@@ -167,8 +167,12 @@ defmodule AshEnterprise.Mdm.MatchLearning do
 
   @impl true
   def verdicts(golden_resource, _scope, tenant) do
+    # Pairs checking a blocking key measure blocking only: rules are fit on
+    # the pairs blocking produces (`AshEnterprise.Mdm.ShadowKeys`).
     decided =
-      candidates(Ash.Query.filter(MatchCandidate, status in [:confirmed, :rejected]), tenant)
+      MatchCandidate
+      |> Ash.Query.filter(status in [:confirmed, :rejected] and is_nil(shadow_keys))
+      |> candidates(tenant)
 
     undone = undone(tenant)
     overridden = MapSet.new(undone, & &1.id)

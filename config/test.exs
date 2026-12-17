@@ -401,3 +401,7 @@ config :ash_enterprise, :planning, sweep_orphans_on_boot?: false
 # on every run: tests that are not about it draw nothing, and the audit tests set
 # their own rate (`AshEnterprise.Mdm.Audit`).
 config :ash_enterprise, AshEnterprise.Mdm.Audit, per_10_000: [admit: 0, omit: 0]
+
+# Nor does any row go looking under the blocking keys on trial; the tests that
+# want one set the rate (`AshEnterprise.Mdm.ShadowKeys`).
+config :ash_enterprise, AshEnterprise.Mdm.ShadowKeys, per_10_000: 0

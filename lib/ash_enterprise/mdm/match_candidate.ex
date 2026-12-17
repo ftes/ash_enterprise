@@ -113,6 +113,8 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
 
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
   greenmask do
+    keep(:shadow_keys, because: "names of blocking keys; no values")
+
     keep(:comparisons,
       because: "agreed, differed or missing per compared field, and similarity scores; no values"
     )
@@ -358,6 +360,12 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
   end
 
   attributes do
+    attribute :shadow_keys, {:array, :string} do
+      public? true
+
+      description "The blocking keys on trial that found this pair, which blocking did not. Nil otherwise."
+    end
+
     attribute :second_opinion, :map do
       public? true
 

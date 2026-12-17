@@ -596,7 +596,7 @@
         },
         {
           "term": "audited pair",
-          "definition": "A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured."
+          "definition": "A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured. A blocking key on trial draws pairs the same way, to measure what blocking misses."
         }
       ],
       "edges": [

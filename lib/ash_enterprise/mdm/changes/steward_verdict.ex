@@ -149,6 +149,9 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     |> Ash.create!()
   end
 
+  # A pair checking a blocking key was not drawn from anything calibration
+  # measures, so the sample writer skips it.
+  defp basis(%{shadow_keys: [_ | _]}), do: :override
   defp basis(%{audit_of: audit_of}) when not is_nil(audit_of), do: :audit_sample
   defp basis(_candidate), do: :review_task
 
