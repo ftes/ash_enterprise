@@ -26,25 +26,15 @@ defmodule AshBrowserTests.RowActionsMenuTest do
     |> Browser.sign_in(%{"user" => "alice"}, Endpoint.session_options())
     |> visit("/widgets")
     |> assert_connected()
-    |> click("#create-widget")
+    |> Fluffy.click(Fluffy.Locator.by_css("#create-widget"))
     |> assert_deep("[data-a2ui-row-id]", text: "Widget")
   end
 
   defp row_id(conn) do
-    parent = self()
-    ref = make_ref()
-
-    PhoenixTest.Playwright.evaluate(
+    Fluffy.Playwright.evaluate(
       conn,
-      "document.querySelector('[data-a2ui-row-id]').getAttribute('data-a2ui-row-id')",
-      &send(parent, {ref, &1})
+      "document.querySelector('[data-a2ui-row-id]').getAttribute('data-a2ui-row-id')"
     )
-
-    receive do
-      {^ref, answer} -> answer
-    after
-      5_000 -> flunk("the fixture page did not answer")
-    end
   end
 
   test "the first action runs from the row directly", %{conn: conn} do
@@ -64,20 +54,14 @@ defmodule AshBrowserTests.RowActionsMenuTest do
 
     # The archive control is genuinely hidden until the reveal opens: two
     # visible actions precede it, and the span starts hidden.
-    parent = self()
-    ref = make_ref()
 
-    PhoenixTest.Playwright.evaluate(
-      conn,
-      "document.querySelector('[data-a2ui-more-actions]').hidden",
-      &send(parent, {ref, &1})
-    )
+    hidden =
+      Fluffy.Playwright.evaluate(
+        conn,
+        "document.querySelector('[data-a2ui-more-actions]').hidden"
+      )
 
-    receive do
-      {^ref, hidden} -> assert hidden == true, "the archive control starts visible"
-    after
-      5_000 -> flunk("the fixture page did not answer")
-    end
+    assert hidden == true, "the archive control starts visible"
 
     row = %{id: id, text: "Widget", inputs: %{}}
 
@@ -85,20 +69,14 @@ defmodule AshBrowserTests.RowActionsMenuTest do
 
     # The reveal opened through the page (the server holds open_menu), not a
     # programmatic click on a still-hidden control.
-    parent = self()
-    ref = make_ref()
 
-    PhoenixTest.Playwright.evaluate(
-      conn,
-      ~s{document.querySelector('[data-a2ui-reveal="actions"]').getAttribute('aria-expanded')},
-      &send(parent, {ref, &1})
-    )
+    expanded =
+      Fluffy.Playwright.evaluate(
+        conn,
+        ~s{document.querySelector('[data-a2ui-reveal="actions"]').getAttribute('aria-expanded')}
+      )
 
-    receive do
-      {^ref, expanded} -> assert expanded == "true", "the reveal never opened"
-    after
-      5_000 -> flunk("the fixture page did not answer")
-    end
+    assert expanded == "true", "the reveal never opened"
 
     assert Browser.assert_deep(
              conn,

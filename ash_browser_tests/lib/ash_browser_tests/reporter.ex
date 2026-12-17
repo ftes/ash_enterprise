@@ -3,15 +3,9 @@ defmodule AshBrowserTests.Reporter do
   An ExUnit formatter that records what each browser test did, so the media it
   left behind can be presented as a report.
 
-  `phoenix_test_playwright` writes a screenshot and a trace per test, named from
-  the ExUnit context — `Module.test_name_<unix seconds>` with everything outside
-  `[a-zA-Z0-9.]` replaced by `_`. Those files are all a reader gets: the names
-  carry no outcome, no duration and no failure message, and nothing says whether
-  the twenty screenshots in a directory are twenty passes or nineteen passes and
-  the one you are looking for.
-
-  This formatter records the outcome under the same key the driver names files
-  with (`key/2`), which is what lets `mix ash_browser_tests.report` join them.
+  Playwright keeps each test's screenshots and traces in its own output
+  directory. The directory name joins that media to the result, duration and
+  failure message that `mix ash_browser_tests.report` displays.
 
   ## Using it
 
@@ -39,13 +33,7 @@ defmodule AshBrowserTests.Reporter do
   @default_path "tmp/playwright/results.json"
 
   @doc """
-  The media name the Playwright driver derives for a test, without the timestamp
-  it appends.
-
-  Kept identical to `PhoenixTest.Playwright.Case`'s private `file_name/2` — the
-  join depends on it, and there is no public function to call instead. If a
-  driver upgrade changes the convention, the report shows tests with no media
-  rather than failing, and `AshBrowserTests.ReporterTest` pins the format.
+  Fallback key for results without a source file and for flat media directories.
   """
   @spec key(module(), atom() | String.t()) :: String.t()
   def key(module, test_name) do
@@ -76,9 +64,18 @@ defmodule AshBrowserTests.Reporter do
   @impl GenServer
   def handle_cast(_event, state), do: {:noreply, state}
 
+  defp media_key(%{tags: %{file: file} = tags} = test) when is_binary(file) do
+    tags
+    |> Map.merge(%{test: test.name, module: test.module})
+    |> Playwright.Test.TestInfo.output_dir()
+    |> Path.basename()
+  end
+
+  defp media_key(test), do: key(test.module, test.name)
+
   defp record(%ExUnit.Test{} = test) do
     %{
-      key: key(test.module, test.name),
+      key: media_key(test),
       module: test.module |> to_string() |> String.replace_prefix("Elixir.", ""),
       name: to_string(test.name),
       status: status(test.state),

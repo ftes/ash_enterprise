@@ -302,8 +302,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                 AshA2ui.Manifest,
                 AshBrowserTests.Journeys.Candidates,
                 AshBrowserTests.Journeys.Evidence,
-                AshStateMachine.Info,
-                PhoenixTest.Playwright
+                AshStateMachine.Info
               ]}
 
     @correlation_id "ash.correlation_id"
@@ -346,7 +345,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
         # A journey's figures are its own, under the runner's names; the driver's
         # end-of-test screenshot would add one more file per browser context.
-        @moduletag screenshot: false
+        @moduletag Playwright.Test.use(screenshot: :off)
 
         @journeys_host unquote(host)
 
@@ -1354,11 +1353,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp new_context(context, persona) do
-      [conn: conn] = PhoenixTest.Playwright.Case.do_setup(context)
+      conn =
+        Fluffy.start_session(:playwright, browser_context: context[:browser_context_opts] || [])
+
       capture = FailureCapture.start!(conn)
       strict? = not Map.get(context, :allow_browser_failures, false)
 
-      ExUnit.Callbacks.on_exit(fn ->
+      Playwright.Test.on_exit(fn ->
         failures = FailureCapture.stop(capture)
 
         if strict? and failures != [] do
@@ -1606,7 +1607,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp take_failures(conn, capture) do
-      _ = conn && PhoenixTest.Playwright.evaluate(conn, "1")
+      _ = conn && Fluffy.Playwright.evaluate(conn, "1")
       FailureCapture.take(capture, ~r//)
     catch
       :exit, _closed -> FailureCapture.take(capture, ~r//)
@@ -1660,8 +1661,14 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     def seal(_run, manifest), do: manifest
 
     defp close_capture(conn, capture) do
-      _ = conn && PhoenixTest.Playwright.evaluate(conn, "1")
+      _ = conn && Fluffy.Playwright.evaluate(conn, "1")
       FailureCapture.close(capture)
+    rescue
+      # On exit Fluffy may already have closed the test process's session.
+      error in ArgumentError ->
+        if error.message == "session is closed",
+          do: FailureCapture.close(capture),
+          else: reraise(error, __STACKTRACE__)
     catch
       :exit, _closed -> FailureCapture.close(capture)
     end
@@ -2031,7 +2038,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         if expect.lands_on do
           path = Apps.url(acc.run.host, acc.app, expect.lands_on, acc.run.bindings)
           path = if acc.app.default?, do: path, else: URI.parse(path).path
-          conn = PhoenixTest.assert_path(conn(acc), path, timeout: 15_000)
+          conn = Fluffy.Assert.assert(conn(acc), Fluffy.Assert.page_path(path), timeout: 15_000)
           %{put_conn(acc, conn) | on: expect.lands_on}
         else
           acc
@@ -3208,24 +3215,19 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp browser(context) do
-      playwright = Application.get_env(:phoenix_test, :playwright, [])
-
-      pool =
-        Enum.find(playwright[:browser_pools] || [], &(&1[:id] == playwright[:browser_pool])) || []
-
-      Map.put(browser_build(context.browser_id), :executable, pool[:executable_path] || "bundled")
+      opts = Playwright.Test.config()[:launch_options] || []
+      Map.put(browser_build(context.browser_id), :executable, opts[:executable_path] || "bundled")
     end
 
-    # The name and version of the browser `browser_id` is, as the lock pins one.
     @doc false
-    @spec browser_build(String.t()) :: %{name: String.t(), version: String.t()}
-    def browser_build(browser_id) do
-      initializer =
-        PlaywrightEx.Connection.initializer!(PlaywrightEx.Supervisor.Connection, browser_id)
-
+    def browser_build(browser) do
       %{
-        name: to_string(initializer[:name] || "chromium"),
-        version: to_string(initializer[:version])
+        name:
+          browser
+          |> Playwright.Browser.browser_type()
+          |> Playwright.BrowserType.name()
+          |> to_string(),
+        version: Playwright.Browser.version(browser)
       }
     end
 

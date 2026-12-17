@@ -12,8 +12,8 @@ if Code.ensure_loaded?(AshJourneys.Run) do
     """
 
     alias AshBrowserTests.Settle
-    alias PlaywrightEx.ElementHandle
-    alias PlaywrightEx.Frame
+    alias Playwright.JSHandle
+    alias Playwright.Frame
 
     @word ~r/[A-Za-z]{2,}/
 
@@ -56,15 +56,10 @@ if Code.ensure_loaded?(AshJourneys.Run) do
     def texts(conn, selector, masks) do
       frame_id = Settle.ids(conn).frame_id
 
-      with {:ok, %{guid: root}} <-
-             Frame.wait_for_selector(frame_id, selector: selector || "body", timeout: 5_000),
+      with {:ok, root} <-
+             Frame.wait_for_selector(frame_id, selector || "body", timeout: 5_000),
            {:ok, texts} <-
-             ElementHandle.evaluate(root,
-               expression: @collect,
-               arg: masks,
-               is_function: true,
-               timeout: 5_000
-             ) do
+             JSHandle.evaluate(root, @collect, masks) do
         texts
       else
         other ->

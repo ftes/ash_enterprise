@@ -22,8 +22,7 @@ defmodule AshBrowserTests.Fixture.AppPersonas do
 
   @impl true
   def sign_in(conn, %{actor: actor}, :second) do
-    {:ok,
-     PhoenixTest.visit(conn, SecondApp.url() <> "/sign-in?as=" <> URI.encode_www_form(actor))}
+    {:ok, Fluffy.visit(conn, SecondApp.url() <> "/sign-in?as=" <> URI.encode_www_form(actor))}
   end
 end
 

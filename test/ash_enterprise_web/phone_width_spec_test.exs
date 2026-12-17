@@ -1,6 +1,6 @@
 defmodule AshEnterpriseWeb.PhoneWidthSpecTest do
   @moduledoc """
-  `assets/e2e/phone_width.spec.ts` measures every page on a phone. It reads the surfaces from
+  `test/playwright/phone_width_test.exs` measures every page on a phone. It reads the surfaces from
   /app, so a page that is no surface has to be named there, and so does every page that takes
   an id. This fails for one that is not.
   """
@@ -8,7 +8,7 @@ defmodule AshEnterpriseWeb.PhoneWidthSpecTest do
 
   alias AshEnterprise.Surfaces
 
-  @spec_file "assets/e2e/phone_width.spec.ts"
+  @spec_file "test/playwright/phone_width_test.exs"
 
   # They draw nothing: each sends the reader on to /app.
   @redirects ["/app/demo", "/app/hub"]

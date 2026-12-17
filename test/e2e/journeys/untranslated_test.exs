@@ -9,7 +9,6 @@ defmodule AshEnterpriseWeb.E2E.Journeys.UntranslatedTest do
 
   use AshBrowserTests.Case, async: true
 
-  alias AshBrowserTests.Browser
   alias AshBrowserTests.Journeys
   alias AshBrowserTests.Journeys.Untranslated
   alias AshEnterprise.Test.DailyFixtures
@@ -23,16 +22,18 @@ defmodule AshEnterpriseWeb.E2E.Journeys.UntranslatedTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/users")
-      |> Browser.assert_connected()
-      |> PhoenixTest.assert_has("html[lang=en-XA]")
+      |> visit("/app/users")
+      |> assert_has(by_css("html[lang=en-XA]"))
 
     %{conn: conn}
   end
 
   @tag browser_context_opts: Journeys.framing("en-XA")
   test "the pseudo-locale answers a message accented", %{conn: conn} do
-    PhoenixTest.assert_has(conn, "h1", text: "⟦Ûšéŕš")
+    assert_has(
+      conn,
+      by_css("h1") |> filter(has_text: "⟦Ûšéŕš")
+    )
   end
 
   @tag browser_context_opts: Journeys.framing("en-XA")
@@ -88,9 +89,6 @@ defmodule AshEnterpriseWeb.E2E.Journeys.UntranslatedTest do
   end
 
   defp probe(conn, html, extra \\ "null") do
-    parent = self()
-    ref = make_ref()
-
     expression = """
     (() => {
       document.body.insertAdjacentHTML("beforeend", #{Jason.encode!(html)})
@@ -99,12 +97,7 @@ defmodule AshEnterpriseWeb.E2E.Journeys.UntranslatedTest do
     })()
     """
 
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, true} -> :ok
-    after
-      5_000 -> flunk("the page did not take the probe")
-    end
+    true = Fluffy.Playwright.evaluate(conn, expression)
+    :ok
   end
 end

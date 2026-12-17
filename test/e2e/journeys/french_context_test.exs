@@ -20,10 +20,12 @@ defmodule AshEnterpriseWeb.E2E.Journeys.FrenchContextTest do
 
     context.conn
     |> Login.as(admin)
-    |> PhoenixTest.visit("/app/users")
-    |> Browser.assert_connected()
-    |> PhoenixTest.assert_has("html[lang=fr]")
-    |> PhoenixTest.assert_has("h1", text: "Utilisateurs")
+    |> visit("/app/users")
+    |> assert_has(by_css("html[lang=fr]"))
+    |> assert_has(
+      by_css("h1")
+      |> filter(has_text: "Utilisateurs")
+    )
     |> Browser.assert_deep("[data-a2ui-row-id] button, [data-a2ui-row-id] atlas-button",
       text: "Désactiver",
       timeout: 15_000
@@ -36,9 +38,11 @@ defmodule AshEnterpriseWeb.E2E.Journeys.FrenchContextTest do
 
     context.conn
     |> Login.as(admin)
-    |> PhoenixTest.visit("/app/users")
-    |> Browser.assert_connected()
-    |> PhoenixTest.assert_has("html[lang=en]")
-    |> PhoenixTest.assert_has("h1", text: "Users")
+    |> visit("/app/users")
+    |> assert_has(by_css("html[lang=en]"))
+    |> assert_has(
+      by_css("h1")
+      |> filter(has_text: "Users")
+    )
   end
 end

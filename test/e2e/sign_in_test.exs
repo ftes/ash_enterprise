@@ -12,6 +12,7 @@ defmodule AshEnterpriseWeb.E2E.SignInTest do
   use AshBrowserTests.Case, async: true
 
   alias AshEnterprise.Test.DailyFixtures
+  alias AshEnterpriseWeb.E2E.Login
 
   test "a password sign-in lands signed in, and its submit is traced", %{
     conn: conn,
@@ -20,12 +21,7 @@ defmodule AshEnterpriseWeb.E2E.SignInTest do
     %{user: user} = DailyFixtures.tenant!()
 
     conn
-    |> visit("/sign-in")
-    |> assert_connected()
-    |> fill_in("Email", with: to_string(user.email))
-    |> fill_in("Password", with: "password1234")
-    |> click_button("Sign in")
-    |> refute_path("/sign-in", timeout: 15_000)
+    |> Login.through_form(to_string(user.email), "password1234")
     |> assert_connected()
 
     # Server-side only. The natural assertion here is

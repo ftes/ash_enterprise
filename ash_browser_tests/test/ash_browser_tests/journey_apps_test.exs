@@ -267,22 +267,25 @@ defmodule AshBrowserTests.JourneyAppsTest do
       }
 
       pid = Requests.start!(conn, [app], run_id: "fallback")
-      {:ok, _} = PlaywrightEx.BrowserContext.unroute_all(conn.context_id, timeout: 5_000)
 
-      conn = PhoenixTest.visit(conn, SecondApp.url() <> "/sign-in?as=admin")
+      :ok =
+        Playwright.BrowserContext.unroute_all(
+          Fluffy.unwrap_and_return(conn, &Playwright.Page.context/1)
+        )
+
+      conn = Fluffy.visit(conn, SecondApp.url() <> "/sign-in?as=admin")
       :ok = Requests.step(pid, conn, "01-fallback")
       item = SecondApp.put_item("Ladle")
 
       {:ok, 200} =
-        PlaywrightEx.Frame.evaluate(AshBrowserTests.Settle.ids(conn).frame_id,
-          expression: """
+        Playwright.Frame.evaluate(
+          AshBrowserTests.Settle.ids(conn).frame_id,
+          """
           (id) => fetch(`/api/items/${id}`, {method: "PATCH",
             headers: {"content-type": "application/json"}, body: JSON.stringify({status: "done"})})
             .then((r) => r.status)
           """,
-          is_function: true,
-          arg: item.id,
-          timeout: 5_000
+          item.id
         )
 
       assert [request] = Requests.take(pid, conn, true)

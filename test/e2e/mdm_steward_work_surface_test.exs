@@ -24,7 +24,6 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
 
   require Ash.Query
 
-  alias AshBrowserTests.Browser
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
@@ -65,7 +64,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     %{admin: admin, candidates: candidates, escalated: escalated}
   end
 
-  defp eval_js(conn, expression, parent, ref) do
+  defp eval_js(conn, expression) do
     # The surface hydrates after the LiveView connects, so the probe retries
     # until it stops answering {error: ...} — one pass per 250ms, ten seconds.
     wrapped = """
@@ -80,13 +79,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     })()
     """
 
-    PhoenixTest.Playwright.evaluate(conn, wrapped, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, answer} -> atomize(answer)
-    after
-      25_000 -> flunk("the page did not answer evaluate")
-    end
+    atomize(Fluffy.Playwright.evaluate(conn, wrapped))
   end
 
   defp atomize(%{} = map),
@@ -95,17 +88,14 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
   defp atomize(list) when is_list(list), do: Enum.map(list, &atomize/1)
   defp atomize(other), do: other
 
+  @tag browser_context_opts: [viewport: @desk]
   test "at desk width the three panes sit side by side and no tab strip is drawn", context do
     %{admin: admin} = queue()
 
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/mdm")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/mdm")
 
     answer =
       eval_js(
@@ -177,9 +167,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
             },
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{increasing: true, positive: true, tabStripShown: false} = answer
@@ -206,18 +194,14 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     assert scroll_width <= client_width
   end
 
-  @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
+  @tag browser_context_opts: [viewport: @phone]
   test "at phone width the queue is the first tab while nothing is selected", context do
     %{admin: admin} = queue()
 
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/mdm")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/mdm")
 
     answer =
       eval_js(
@@ -237,9 +221,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
           if (!split) return {error: "no split view"}
           return {active: split.getAttribute("data-active")}
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     # Nothing is selected: the surface rests on its list column
@@ -253,11 +235,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/mdm")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/mdm")
 
     answer =
       eval_js(
@@ -289,16 +267,14 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
             address: String(location.search),
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
-    assert %{first: %{current: "true"}, second: %{current: nil}, address: address} = answer
+    assert %{first: %{current: "true"}, second: %{current: :null}, address: address} = answer
     assert address =~ ~r/ctx(\[|%5B)candidate(\]|%5D)=/
   end
 
-  @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
+  @tag browser_context_opts: [viewport: @phone]
   test "at phone width the tab strip shows, Record activates focused on selection, Queue returns",
        context do
     %{admin: admin, candidates: [candidate | _]} = queue()
@@ -306,11 +282,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/mdm")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/mdm")
 
     answer =
       eval_js(
@@ -343,9 +315,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
             focusedInside: activePanel && (focused === activePanel || activePanel.contains(focused)),
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{active: "record", focusedInside: true} = answer
@@ -359,11 +329,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/mdm?ctx%5Bcandidate%5D=#{escalated.id}")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/mdm?ctx%5Bcandidate%5D=#{escalated.id}")
 
     answer =
       eval_js(
@@ -386,9 +352,7 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
           if (!reviewStage || !secondOpinion) return {error: "evidence not rendered yet"}
           return {reviewStage, secondOpinion}
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{reviewStage: true, secondOpinion: true} = answer

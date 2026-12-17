@@ -39,7 +39,6 @@ defmodule AshEnterpriseWeb.E2E.NoRecordTextTest do
     conn
     |> Login.as(ctx)
     |> visit("/app/deliveries")
-    |> assert_connected()
     |> assert_deep(~s([data-a2ui-row-id="#{delivery.id}"]), text: "act-chosen", timeout: 15_000)
     |> assert_deep(@none, text: "Choose a delivery to see it here.", timeout: 15_000)
     |> deep_click(~s([data-a2ui-row-id="#{delivery.id}"]))
@@ -56,7 +55,6 @@ defmodule AshEnterpriseWeb.E2E.NoRecordTextTest do
     conn
     |> Login.as(ctx)
     |> visit("/app/judgments")
-    |> assert_connected()
     |> assert_deep(~s([data-a2ui-row-id="#{banding.id}"]), timeout: 15_000)
     |> assert_deep(@none, text: "Choose a judgment to see it here.", timeout: 15_000)
     |> deep_click(~s([data-a2ui-row-id="#{banding.id}"]))

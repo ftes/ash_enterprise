@@ -47,8 +47,7 @@ defmodule AshBrowserTests.Settle do
   declared live (a LiveView navigation), whatever the page is doing.
   """
 
-  alias PhoenixTest.Playwright
-  alias PlaywrightEx.Frame
+  alias Playwright.Frame
 
   # What the wait throws when the page joined and did not settle, before the
   # state it read.
@@ -139,7 +138,7 @@ defmodule AshBrowserTests.Settle do
   @doc "The page's state now, as the settle wait reads it (`\"settled\"` among it)."
   @spec probe(struct()) :: state()
   def probe(conn) do
-    case Frame.evaluate(frame_id(conn), expression: @probe, is_function: true, timeout: 5_000) do
+    case Frame.evaluate(frame_id(conn), @probe) do
       {:ok, state} ->
         stringify(state)
 
@@ -165,15 +164,18 @@ defmodule AshBrowserTests.Settle do
     frames = Keyword.get(opts, :frames, 3)
     token = Integer.to_string(System.unique_integer([:positive]))
 
-    case Frame.wait_for_function(frame_id(conn),
-           expression: @wait,
-           is_function: true,
-           arg: %{token: token, frames: frames, budget: timeout},
-           polling: "raf",
+    case Frame.wait_for_function(
+           frame_id(conn),
+           @wait,
+           %{token: token, frames: frames, budget: timeout},
            timeout: timeout + join_timeout
          ) do
-      {:ok, _handle} ->
-        {conn, probe(conn)}
+      {:ok, handle} ->
+        try do
+          {conn, Playwright.JSHandle.json_value!(handle)}
+        after
+          Playwright.JSHandle.dispose!(handle)
+        end
 
       {:error, error} ->
         raise ExUnit.AssertionError, message: failure(error, timeout, join_timeout, conn)
@@ -202,7 +204,7 @@ defmodule AshBrowserTests.Settle do
   # The state the wait threw when the page joined and did not settle, from
   # Playwright's error message.
   defp thrown(error) do
-    message = get_in(error, [Access.key(:error, %{}), Access.key(:message)]) || ""
+    message = Exception.message(error)
 
     with [_before, rest] <- String.split(message, @unsettled, parts: 2),
          [json | _] <- String.split(rest, "\n", parts: 2),
@@ -226,16 +228,11 @@ defmodule AshBrowserTests.Settle do
   defp stringify(value), do: value
 
   @doc false
-  # The Playwright ids behind a session.
-  @spec ids(struct()) :: %{page_id: String.t(), frame_id: String.t()}
-  def ids(conn) do
-    parent = self()
-    ref = make_ref()
-    Playwright.unwrap(conn, &send(parent, {ref, &1}))
+  def ids(%Playwright.Page{} = page),
+    do: %{page_id: page, frame_id: Playwright.Page.main_frame(page)}
 
-    receive do
-      {^ref, ids} -> ids
-    end
+  def ids(conn) do
+    Fluffy.unwrap_and_return(conn, &ids/1)
   end
 
   defp frame_id(conn), do: ids(conn).frame_id

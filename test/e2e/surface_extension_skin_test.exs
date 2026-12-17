@@ -38,41 +38,33 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
   end
 
   defp eval_js(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, value} -> value
-    after
-      5_000 -> flunk("the page did not answer evaluate")
-    end
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 
   defp enter(conn) do
     conn
-    |> PhoenixTest.Playwright.click("#launch-field_board")
-    |> assert_path("/field/board")
-    |> assert_has("#field-page")
+    |> click(by_css("#launch-field_board"))
+    |> Fluffy.Assert.assert(page_path("/field/board"))
+    |> assert_has(by_css("#field-page"))
     |> assert_connected()
   end
 
   defp leave(conn) do
     conn
-    |> PhoenixTest.Playwright.click("#field-leave")
-    |> assert_path("/app")
-    |> assert_has("#launch-field_board")
+    |> click(by_css("#field-leave"))
+    |> Fluffy.Assert.assert(page_path("/app"))
+    |> assert_has(by_css("#launch-field_board"))
     |> assert_connected()
   end
 
   test "comes and goes with the extension's pages, in both directions", %{conn: conn} do
-    conn = conn |> visit("/app") |> assert_connected()
+    conn = conn |> visit("/app")
 
     own = %{
-      "skin" => nil,
+      "skin" => :null,
       "theme" => "dark",
       "source" => "default",
-      "stored" => nil,
+      "stored" => :null,
       "marked" => false
     }
 
@@ -86,19 +78,25 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
     conn =
       conn
       |> mark()
-      |> PhoenixTest.Playwright.click("#field-teams")
-      |> assert_path("/field/teams")
+      |> click(by_css("#field-teams"))
+      |> Fluffy.Assert.assert(page_path("/field/teams"))
       |> assert_connected()
 
     assert page(conn) == %{skinned | "marked" => true}
 
     # The browser's own Back out of the extension and into it again.
-    conn = conn |> visit("/field/board") |> assert_connected() |> mark() |> leave()
+    conn = conn |> visit("/field/board") |> mark() |> leave()
     assert page(conn) == own
 
     conn = Anchors.back(conn)
-    conn = conn |> assert_path("/field/board") |> assert_has("#field-page") |> assert_connected()
-    assert %{"skin" => "field", "theme" => "light", "stored" => nil} = page(conn)
+
+    conn =
+      conn
+      |> Fluffy.Assert.assert(page_path("/field/board"))
+      |> assert_has(by_css("#field-page"))
+      |> assert_connected()
+
+    assert %{"skin" => "field", "theme" => "light", "stored" => :null} = page(conn)
   end
 
   test "the skin's default theme is there before the page has a body, and nothing else was", %{
@@ -106,20 +104,20 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
   } do
     # Every theme <html> is given, with whether the page had a body or had painted by then.
     {:ok, _} =
-      PlaywrightEx.BrowserContext.add_init_script(conn.context_id,
-        source: """
+      Playwright.BrowserContext.add_init_script(
+        Fluffy.unwrap_and_return(conn, &Playwright.Page.context/1),
+        """
         window.__themes = []
         new MutationObserver(() => window.__themes.push({
           theme: document.documentElement.getAttribute("data-theme"),
           body: document.body !== null,
           painted: performance.getEntriesByType("paint").length > 0
         })).observe(document, {subtree: true, attributes: true, attributeFilter: ["data-theme"]})
-        """,
-        timeout: 5_000
+        """
       )
 
     for {path, theme} <- [{"/field/board", "light"}, {"/app", "dark"}] do
-      conn = conn |> visit(path) |> assert_connected()
+      conn = conn |> visit(path)
 
       assert eval_js(conn, "window.__themes") ==
                [%{"theme" => theme, "body" => false, "painted" => false}]
@@ -127,7 +125,7 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
   end
 
   test "the chosen theme's icon takes the ink of the accent it stands on", %{conn: conn} do
-    conn = conn |> visit("/field/board") |> assert_connected()
+    conn = conn |> visit("/field/board")
 
     # A skin whose accent is dark in light, with light ink on it.
     eval_js(conn, """
@@ -138,7 +136,7 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
     """)
 
     for theme <- ~w(light system) do
-      conn = PhoenixTest.Playwright.click(conn, "button[data-phx-theme=#{theme}]")
+      conn = Fluffy.unwrap(conn, &Playwright.Page.click!(&1, "button[data-phx-theme=#{theme}]"))
 
       # The browser's preference is light, so "system" is the light palette too.
       assert %{"skin" => "field", "theme" => "light"} = page(conn)
@@ -155,8 +153,8 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
 
   test "a person's own choice wins over the skin's default, and clearing it restores it",
        %{conn: conn} do
-    conn = conn |> visit("/app") |> assert_connected()
-    conn = PhoenixTest.Playwright.click(conn, "button[data-phx-theme=dark]")
+    conn = conn |> visit("/app")
+    conn = Fluffy.unwrap(conn, &Playwright.Page.click!(&1, "button[data-phx-theme=dark]"))
     assert %{"stored" => "dark", "source" => "user"} = page(conn)
 
     conn = enter(conn)
@@ -177,6 +175,6 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
     assert %{"theme" => "dark", "source" => "user"} = page(conn)
 
     conn = leave(conn)
-    assert %{"skin" => nil, "theme" => "dark", "source" => "user"} = page(conn)
+    assert %{"skin" => :null, "theme" => "dark", "source" => "user"} = page(conn)
   end
 end

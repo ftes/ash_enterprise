@@ -39,7 +39,6 @@ defmodule AshEnterpriseWeb.E2E.ApprovalReasonTest do
     conn
     |> Login.as(ctx)
     |> visit("/app/r/approvals/#{task.id}")
-    |> assert_connected()
     |> assert_deep("ash-admin-field-display", text: "Why it was asked", timeout: 15_000)
     |> assert_deep("dd.field-value", text: @reason)
     |> refute_deep("dd.field-value script")

@@ -34,11 +34,12 @@ defmodule AshBrowserTests.Journeys.Requests do
 
   use GenServer
 
-  alias PlaywrightEx.BrowserContext
-  alias PlaywrightEx.Frame
-  alias PlaywrightEx.Route
+  alias Playwright.BrowserContext
+  alias Playwright.Frame
+  alias Playwright.Route
 
-  @connection PlaywrightEx.Supervisor.Connection
+  alias Playwright.Request
+  alias Playwright.Response
   @timeout 5_000
 
   @uuid ~r/\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\z/
@@ -149,23 +150,22 @@ defmodule AshBrowserTests.Journeys.Requests do
     if origins == %{} do
       nil
     else
-      {:ok, pid} = GenServer.start(__MODULE__, %{conn: conn, origins: origins})
+      context = Fluffy.unwrap_and_return(conn, &Playwright.Page.context/1)
+      {:ok, pid} = GenServer.start(__MODULE__, %{context: context, origins: origins})
       ExUnit.Callbacks.on_exit(fn -> stop(pid) end)
 
       source = String.replace(@page_script, "__ORIGINS__", JSON.encode!(Map.keys(origins)))
 
       {:ok, _} =
-        BrowserContext.add_init_script(conn.context_id, source: source, timeout: @timeout)
+        BrowserContext.add_init_script(context, source)
 
       run_id = Keyword.get(opts, :run_id)
 
       {:ok, _} =
         BrowserContext.route(
-          conn.context_id,
+          context,
           glob(origins),
-          fn route, request -> route(route, request, pid, origins, run_id) end,
-          timeout: @timeout,
-          on_error: :message
+          fn route, request -> route(route, request, pid, origins, run_id) end
         )
 
       pid
@@ -213,13 +213,8 @@ defmodule AshBrowserTests.Journeys.Requests do
   def take(pid, conn, all?), do: GenServer.call(pid, {:take, drain(conn, all?), all?})
 
   defp drain(conn, all?) do
-    case Frame.evaluate(AshBrowserTests.Settle.ids(conn).frame_id,
-           expression: @drain,
-           is_function: true,
-           arg: all?,
-           timeout: @timeout
-         ) do
-      {:ok, entries} when is_list(entries) -> entries
+    case Frame.evaluate(AshBrowserTests.Settle.ids(conn).frame_id, @drain, all?) do
+      {:ok, entries} when is_list(entries) -> AshBrowserTests.Browser.json_value(entries)
       _no_page -> []
     end
   catch
@@ -229,31 +224,31 @@ defmodule AshBrowserTests.Journeys.Requests do
   # --- The route -------------------------------------------------------------------
 
   defp route(route, request, pid, origins, run_id) do
-    case Map.get(origins, origin(request.url)) do
+    case Map.get(origins, origin(Request.url(request))) do
       nil ->
-        {:ok, _} = Route.continue(route)
+        :ok = Route.continue(route)
 
       app ->
         label = GenServer.call(pid, :label)
-        headers = Map.new(request.headers, &{String.downcase(&1.name), &1.value})
+        headers = Request.headers(request)
         {headers, trace_id} = if app.trace?, do: trace(headers, label, run_id), else: {nil, nil}
 
         send(
           pid,
           {:routed,
            %{
-             guid: request.guid,
+             guid: request,
              app: app,
-             method: request.method,
-             url: request.url,
-             body: request[:post_data],
-             trace_id: trace_id || existing_trace_id(request.headers),
+             method: Request.method(request),
+             url: Request.url(request),
+             body: Request.post_data(request),
+             trace_id: trace_id || trace_id(Request.headers(request)["traceparent"]),
              at: DateTime.utc_now(),
              started: System.monotonic_time(:millisecond)
            }}
         )
 
-        {:ok, _} =
+        :ok =
           if headers, do: Route.continue(route, headers: headers), else: Route.continue(route)
     end
 
@@ -287,12 +282,6 @@ defmodule AshBrowserTests.Journeys.Requests do
     {headers, trace_id}
   end
 
-  defp existing_trace_id(headers) do
-    Enum.find_value(headers, fn %{name: name, value: value} ->
-      if String.downcase(name) == "traceparent", do: trace_id(value)
-    end)
-  end
-
   defp trace_id("00-" <> <<trace_id::binary-size(32), "-", _rest::binary>>), do: trace_id
   defp trace_id(_other), do: nil
 
@@ -312,18 +301,18 @@ defmodule AshBrowserTests.Journeys.Requests do
   # --- The collector ---------------------------------------------------------------
 
   @impl GenServer
-  def init(%{conn: conn, origins: origins}) do
-    PlaywrightEx.subscribe(conn.context_id, pid: self())
+  def init(%{context: context, origins: origins}) do
+    collector = self()
 
-    for event <- [:response, :request_finished] do
-      {:ok, _} =
-        BrowserContext.update_subscription(conn.context_id,
-          event: event,
-          enabled: true,
-          timeout: @timeout
-        )
-    end
+    BrowserContext.on(context, :response, fn response ->
+      send(collector, {:answer, Response.request(response), %{status: Response.status(response)}})
+    end)
 
+    BrowserContext.on(context, :request_finished, fn request ->
+      send(collector, {:answer, request, %{timing: Request.timing(request)[:response_end]}})
+    end)
+
+    BrowserContext.on(context, :request_failed, &send(collector, {:answer, &1, %{failed: true}}))
     {:ok, %{origins: origins, label: nil, entries: [], seen: []}}
   end
 
@@ -349,35 +338,10 @@ defmodule AshBrowserTests.Journeys.Requests do
     {:noreply, %{state | entries: state.entries ++ [entry]}}
   end
 
-  def handle_info({:playwright_msg, msg}, state), do: {:noreply, record(state, msg)}
+  def handle_info({:answer, request, answer}, state),
+    do: {:noreply, put_answer(state, request, answer)}
+
   def handle_info(_other, state), do: {:noreply, state}
-
-  defp record(state, %{method: :response, params: %{response: %{guid: guid}}}) do
-    case PlaywrightEx.Connection.initializer!(@connection, guid) do
-      %{request: %{guid: request}, status: status} ->
-        put_answer(state, request, %{status: status})
-
-      _other ->
-        state
-    end
-  rescue
-    _gone -> state
-  end
-
-  defp record(state, %{method: :request_finished, params: %{request: %{guid: request}} = params}) do
-    case params[:response_end_timing] do
-      timing when is_number(timing) and timing >= 0 ->
-        put_answer(state, request, %{timing: timing})
-
-      _none ->
-        put_answer(state, request, %{finished: true})
-    end
-  end
-
-  defp record(state, %{method: :request_failed, params: %{request: %{guid: request}}}),
-    do: put_answer(state, request, %{failed: true})
-
-  defp record(state, _msg), do: state
 
   # An answer about a request the route never saw is about something else the
   # page loaded: the route hears of every API request before it goes out, so

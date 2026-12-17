@@ -19,6 +19,7 @@ defmodule AshEnterpriseWeb.E2E.OperatedRunTest do
   """
 
   use ExUnit.Case, async: false
+  use Playwright.Test, trace: :off, screenshot: :off
 
   alias AshBrowserTests.Journeys.Operated
   alias AshBrowserTests.SandboxHook

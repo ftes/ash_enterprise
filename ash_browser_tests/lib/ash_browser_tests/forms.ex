@@ -23,7 +23,7 @@ defmodule AshBrowserTests.Forms do
 
   alias AshBrowserTests.Browser
   alias AshBrowserTests.Settle
-  alias PlaywrightEx.Frame
+  alias Playwright.Frame
 
   # The waits below poll the page with `Process.sleep/1` between reads, as
   # `AshBrowserTests.RowActions` does: the state waited on lives in Chromium,
@@ -100,15 +100,15 @@ defmodule AshBrowserTests.Forms do
               "#{inspect(value)} (it offers #{inspect(Enum.map(field.options || [], & &1.value))})"
     end
 
-    run!(conn, form, field, &Frame.select_option/2, options: [%{value: value}])
+    run!(conn, form, field, &Frame.select_option/4, [[%{value: value}]])
   end
 
   defp fill_field(conn, form, %{widget: :check_box} = field, value) do
-    run!(conn, form, field, if(value, do: &Frame.check/2, else: &Frame.uncheck/2), [])
+    run!(conn, form, field, if(value, do: &Frame.check/3, else: &Frame.uncheck/3), [])
   end
 
   defp fill_field(conn, form, field, value) do
-    run!(conn, form, field, &Frame.fill/2, value: to_string(value))
+    run!(conn, form, field, &Frame.fill/4, [to_string(value)])
   end
 
   # The native input under the marked element (or the element itself, when the
@@ -119,8 +119,11 @@ defmodule AshBrowserTests.Forms do
     selector =
       ":is(#{field.selector}) #{native}, #{native}:is(#{field.selector}) >> visible=true"
 
-    case fun.(conn.frame_id, [selector: selector, timeout: @wait_ms] ++ opts) do
-      {:ok, _result} ->
+    case apply(
+           fun,
+           [AshBrowserTests.Settle.ids(conn).frame_id, selector] ++ opts ++ [[timeout: @wait_ms]]
+         ) do
+      result when result == :ok or elem(result, 0) == :ok ->
         conn
 
       {:error, error} ->
@@ -274,8 +277,8 @@ defmodule AshBrowserTests.Forms do
     selector =
       ":is(#{table.search.selector}) input, input:is(#{table.search.selector}) >> visible=true"
 
-    case Frame.fill(conn.frame_id, selector: selector, value: text, timeout: @wait_ms) do
-      {:ok, _} ->
+    case Frame.fill(AshBrowserTests.Settle.ids(conn).frame_id, selector, text, timeout: @wait_ms) do
+      :ok ->
         apply_search(conn, table)
 
       {:error, error} ->
@@ -516,14 +519,6 @@ defmodule AshBrowserTests.Forms do
   defp error_message(error), do: inspect(error, limit: 5)
 
   defp eval(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, result} -> result
-    after
-      5_000 -> raise ExUnit.AssertionError, message: "the page did not answer evaluate"
-    end
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 end

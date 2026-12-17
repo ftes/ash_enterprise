@@ -13,11 +13,8 @@ defmodule AshBrowserTests.FigureTest do
   defp page(conn, html, script \\ "null") do
     conn =
       conn
-      |> PhoenixTest.visit("/plain")
+      |> Fluffy.visit("/plain")
       |> assert_connected()
-
-    parent = self()
-    ref = make_ref()
 
     expression = """
     (() => {
@@ -27,13 +24,8 @@ defmodule AshBrowserTests.FigureTest do
     })()
     """
 
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, true} -> conn
-    after
-      5_000 -> flunk("the page did not take the probe")
-    end
+    true = Fluffy.Playwright.evaluate(conn, expression)
+    conn
   end
 
   defp path, do: Path.join(["tmp", "figure", "#{System.unique_integer([:positive])}.png"])

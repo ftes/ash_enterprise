@@ -9,7 +9,7 @@ defmodule AshBrowserTests.Trace.Cursor do
       Trace.assert_chain(step_one, [live_mount(), query()])
 
       step_two = Trace.cursor(key, "02-approve")
-      conn = click_button(conn, "Approve")
+      conn = Fluffy.click(conn, Fluffy.Locator.Roles.button("Approve", exact: true))
       Trace.assert_chain(step_two, [handle_event(), ash_action(action: :approve)])
 
   A test key selects every span of the test, so without a cursor the second

@@ -258,9 +258,10 @@ defmodule AshBrowserTests.Surfaces do
   defp open(host, surface, context) do
     context.conn
     |> host.sign_in(surface.actor, context)
-    |> PhoenixTest.visit(surface.path)
-    |> Browser.assert_connected()
-    |> PhoenixTest.assert_has(surface.mounted || "[data-phx-main]", timeout: 15_000)
+    |> Fluffy.visit(surface.path)
+    |> Fluffy.Assert.assert_has(Fluffy.Locator.by_css(surface.mounted || "[data-phx-main]"),
+      timeout: 15_000
+    )
   end
 
   defp fetch_surface!(host, id) do

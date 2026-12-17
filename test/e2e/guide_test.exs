@@ -33,12 +33,11 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     conn
     |> Login.as(member())
     |> visit("/app")
-    |> assert_connected()
-    |> press("body", "Control+p")
-    |> assert_has("#a2ui-shell-form")
-    |> type("#a2ui-shell-form input", line)
-    |> press("#a2ui-shell-form input", "Enter")
-    |> assert_path(@path)
+    |> press(by_css("body"), "Control+p")
+    |> assert_has(by_css("#a2ui-shell-form"))
+    |> fill(by_css("#a2ui-shell-form input"), line)
+    |> press(by_css("#a2ui-shell-form input"), "Enter")
+    |> Fluffy.Assert.assert(page_path(@path))
     |> assert_connected()
   end
 
@@ -67,15 +66,7 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
   end
 
   defp eval_js(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, value} -> value
-    after
-      5_000 -> flunk("the page did not answer evaluate")
-    end
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 
   defp assert_guide(conn, texts) do
@@ -150,7 +141,6 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     conn
     |> Login.as(member())
     |> visit(@path)
-    |> assert_connected()
     |> assert_guide(["Open Users and find the person who is leaving."])
     |> then(fn {_conn, layout} ->
       # The full-page captures are scaled down to the phone's column.
@@ -160,14 +150,19 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
   end
 
   # The tour the player draws: its popover, and the element it highlights.
-  defp popover(conn, text), do: assert_has(conn, ".driver-popover", text: text, timeout: 15_000)
+  defp popover(conn, text),
+    do:
+      assert_has(
+        conn,
+        by_css(".driver-popover") |> filter(has_text: text),
+        timeout: 15_000
+      )
 
   test "Show me opens the surface the steps start on and plays the tour there", %{conn: conn} do
     conn =
       conn
       |> Login.as(administrator())
       |> visit(@path)
-      |> assert_connected()
       |> assert_deep("li", text: "Open Users", timeout: 15_000)
 
     eval_js(conn, """
@@ -179,11 +174,19 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     """)
 
     conn
-    |> assert_path("/app/users", query_params: %{"tour" => "revoke_a_leavers_access"})
+    |> Fluffy.Assert.assert(
+      page_path("/app/users", params: %{"tour" => "revoke_a_leavers_access"})
+    )
     |> popover("Open Users and find the person who is leaving.")
-    |> click("button.driver-popover-next-btn", "Next")
+    |> click(
+      by_css("button.driver-popover-next-btn")
+      |> filter(has_text: "Next")
+    )
     |> popover("Choose Deactivate on their row, and confirm.")
-    |> assert_has(".driver-popover", text: "2 of 2")
+    |> assert_has(
+      by_css(".driver-popover")
+      |> filter(has_text: "2 of 2")
+    )
 
     # The tour points at the row's control, and nothing of it is left once it is closed.
     highlighted =
@@ -198,8 +201,11 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     assert highlighted == "deactivate"
 
     conn
-    |> click("button.driver-popover-next-btn", "Done")
-    |> refute_has(".driver-popover")
+    |> click(
+      by_css("button.driver-popover-next-btn")
+      |> filter(has_text: "Done")
+    )
+    |> refute_has(by_css(".driver-popover"))
   end
 
   @tag browser_context_opts: [locale: "fr-FR"]
@@ -207,7 +213,6 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     conn
     |> Login.as(member())
     |> visit("/app/guide/revoke_a_leavers_access")
-    |> assert_connected()
     |> assert_deep("li", text: "Ouvrez Utilisateurs", timeout: 15_000)
     |> then(fn conn ->
       assert_deep(conn, "[data-a2ui-action=show_tour] button", text: "Montrez-moi")
@@ -219,7 +224,6 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
       conn
       |> Login.as(member())
       |> visit(@path)
-      |> assert_connected()
       |> assert_deep("li", text: "Open Users", timeout: 15_000)
 
     # The guide's own surface, with the version the browser refuses.

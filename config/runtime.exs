@@ -628,6 +628,11 @@ if config_env() == :dev do
       ]
     ]
 
+  # A live reload can interrupt a Playwright navigation during a parallel asset build.
+  if System.get_env("E2E_PLAYWRIGHT") == "1" do
+    config :ash_enterprise, AshEnterpriseWeb.Endpoint, watchers: [], live_reload: [patterns: []]
+  end
+
   # The crypto-shredding master key (ADR 0024, AshEnterprise.Erasure.Crypto).
   # ERASURE_MASTER_KEY wins when set. Otherwise one is generated on first use
   # into the devenv state directory, beside the Postgres data directory whose

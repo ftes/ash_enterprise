@@ -39,8 +39,6 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @behaviour AshBrowserTests.Journeys.Host
 
   import ExUnit.Assertions
-  import PhoenixTest
-  import AshBrowserTests.Browser, only: [assert_connected: 1]
 
   require Ash.Query
 
@@ -232,12 +230,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       credentials["personas"][Atom.to_string(name)]
 
     conn
-    |> visit("/sign-in")
-    |> assert_connected()
-    |> fill_in(auth_label(context.locale, "Email"), with: email)
-    |> fill_in(auth_label(context.locale, "Password"), with: password)
-    |> click_button(auth_label(context.locale, "Sign in"))
-    |> refute_path("/sign-in", timeout: 15_000)
+    |> Login.through_form(email, password, context.locale)
     |> landed()
   end
 
@@ -272,13 +265,6 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       {:error, reason} ->
         {:error, reason}
     end
-  end
-
-  # The sign-in form's labels, in the run's language: the `auth` Gettext domain.
-  defp auth_label(locale, msgid) do
-    Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn ->
-      Gettext.dgettext(AshEnterpriseWeb.Gettext, "auth", msgid)
-    end)
   end
 
   defp operated_api(context, path, credentials, body, ok_status) do

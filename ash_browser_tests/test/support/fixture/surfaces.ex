@@ -12,7 +12,8 @@ end
 
 defmodule AshBrowserTests.Fixture.Actions do
   @moduledoc false
-  def create(conn, _context), do: PhoenixTest.click_button(conn, "Create widget")
+  def create(conn, _context),
+    do: Fluffy.click(conn, Fluffy.Locator.Roles.button("Create widget", exact: true))
 end
 
 defmodule AshBrowserTests.Fixture.Surfaces do

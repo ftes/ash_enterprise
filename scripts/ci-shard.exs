@@ -203,7 +203,15 @@ defmodule CiShard do
   defp timings_path(:suite), do: "test/support/ci_timings.json"
   defp timings_path(:durability), do: "test/support/ci_durability_timings.json"
 
-  defp all_files(:suite), do: Path.wildcard("test/**/*_test.exs") |> Enum.sort()
+  # test/playwright is the Playwright tier's, which runs in dev against the dev server
+  # (`mix test.playwright`, the e2e job), never in a shard.
+  defp test_files,
+    do:
+      Path.wildcard("test/**/*_test.exs")
+      |> Enum.reject(&String.starts_with?(&1, "test/playwright/"))
+      |> Enum.sort()
+
+  defp all_files(:suite), do: test_files()
 
   # What marks a file as the durability tier's is wider than the ways it is written today: a
   # file caught by mistake costs a shard nothing, and one that is missed never runs in CI.

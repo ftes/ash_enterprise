@@ -11,14 +11,12 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
 
   use AshBrowserTests.Case, async: false
 
-  alias AshBrowserTests.Browser
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Execution
   alias AshEnterprise.Test.AssistantFixtures
   alias AshEnterprise.Test.AssistantFixtures.ScriptedModel
   alias AshEnterprise.Test.Execution.{NoteTaker, Runs}
   alias AshEnterpriseWeb.E2E.Login
-  alias PhoenixTest.Playwright
 
   test "a reason being written for Recovery survives the request moving, and a simulation",
        %{conn: conn} do
@@ -35,10 +33,9 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
       conn
       |> Login.as(admin)
       |> visit("/app/recovery/#{id}")
-      |> Browser.assert_connected()
-      |> assert_has("#cancel-reason")
-      |> Playwright.type("#cancel-reason", "Asked twice by mistake")
-      |> Playwright.click("#status")
+      |> assert_has(by_css("#cancel-reason"))
+      |> Fluffy.Playwright.press_sequentially(by_css("#cancel-reason"), "Asked twice by mistake")
+      |> click(by_css("#status"))
       |> moved("#status", "text")
 
     # A colleague approves the request while the reason is being written.
@@ -59,11 +56,11 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
 
     # Cancelled with that reason; the rerun's own reason survives Simulate.
     conn
-    |> Playwright.click("#cancel")
-    |> assert_has("#rerun-reason", timeout: 10_000)
-    |> Playwright.type("#rerun-reason", "The registry is back")
-    |> Playwright.click("#simulate")
-    |> assert_has("#simulation", timeout: 10_000)
+    |> click(by_css("#cancel"))
+    |> assert_has(by_css("#rerun-reason"), timeout: 10_000)
+    |> Fluffy.Playwright.press_sequentially(by_css("#rerun-reason"), "The registry is back")
+    |> click(by_css("#simulate"))
+    |> assert_has(by_css("#simulation"), timeout: 10_000)
 
     assert value(conn, "#rerun-reason") == "The registry is back"
   end
@@ -79,13 +76,15 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
       conn
       |> Login.as(ctx)
       |> visit("/app/agent")
-      |> Browser.assert_connected()
-      |> assert_has("#ask-question")
-      |> Playwright.type("#ask-question", "SYNTHETIC: what is due today?")
-      |> Playwright.click("#ask-send")
-      |> assert_has("#live-turn", timeout: 10_000)
-      |> Playwright.type("#ask-question", "SYNTHETIC: and tomorrow?")
-      |> Playwright.click("#live-turn")
+      |> assert_has(by_css("#ask-question"))
+      |> Fluffy.Playwright.press_sequentially(
+        by_css("#ask-question"),
+        "SYNTHETIC: what is due today?"
+      )
+      |> click(by_css("#ask-send"))
+      |> assert_has(by_css("#live-turn"), timeout: 10_000)
+      |> Fluffy.Playwright.press_sequentially(by_css("#ask-question"), "SYNTHETIC: and tomorrow?")
+      |> click(by_css("#live-turn"))
       |> moved("#live-turn", "text")
 
     # A second of the answer running draws the page again.
@@ -97,8 +96,12 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
         do: AssistantFixtures.run_out!(run)
 
     conn
-    |> refute_has("#live-turn", timeout: 15_000)
-    |> assert_has("#turns article", text: "three tasks are due today", timeout: 10_000)
+    |> refute_has(by_css("#live-turn"), timeout: 15_000)
+    |> assert_has(
+      by_css("#turns article")
+      |> filter(has_text: "three tasks are due today"),
+      timeout: 10_000
+    )
 
     assert value(conn, "#ask-question") == "SYNTHETIC: and tomorrow?"
   end
@@ -111,7 +114,7 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
         do: "(el) => el && el.textContent",
         else: "(el) => el && el.getAttribute('#{what}')"
 
-    Playwright.evaluate(conn, """
+    Fluffy.Playwright.evaluate(conn, """
     (() => {
       const read = #{read}
       const before = read(document.querySelector('#{selector}'))
@@ -138,10 +141,6 @@ defmodule AshEnterpriseWeb.E2E.TypedTextBoxesTest do
     do: answer(conn, "document.querySelector('#{selector}').value")
 
   defp answer(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-    assert_receive {^ref, answer}, 20_000
-    answer
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 end

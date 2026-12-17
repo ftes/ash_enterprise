@@ -23,7 +23,8 @@ defmodule AshBrowserTests.SurfacesTest do
       |> Map.fetch!(:actions)
       |> Enum.filter(&(&1.id == "row:activate"))
 
-    assert first == AshBrowserTests.Trace.handle_event()
+    assert [name: pattern] = first
+    assert inspect(pattern) == inspect(AshBrowserTests.Trace.handle_event()[:name])
 
     Surfaces.run(
       ServerChainSurfaces,

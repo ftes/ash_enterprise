@@ -196,7 +196,7 @@ defmodule AshBrowserTests.Fixture.OperatedHost do
   # tells the test what each operated callback was asked.
   @behaviour AshBrowserTests.Journeys.Host
 
-  import PhoenixTest
+  import Fluffy, only: [visit: 2]
 
   alias AshBrowserTests.Fixture.JourneyHost
   alias AshJourneys.Manifest
@@ -238,10 +238,13 @@ defmodule AshBrowserTests.Fixture.OperatedHost do
 
     conn
     |> visit("/sign-in")
-    |> fill_in("User", with: user)
-    |> fill_in("Password", with: password)
-    |> click_button("Sign in")
-    |> assert_has("#whoami", text: user)
+    |> Fluffy.fill(Fluffy.Locator.by_label("User", exact: true), user)
+    |> Fluffy.fill(Fluffy.Locator.by_label("Password", exact: true), password)
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Sign in", exact: true))
+    |> Fluffy.Assert.assert_has(
+      Fluffy.Locator.by_css("#whoami")
+      |> Fluffy.Locator.filter(has_text: user)
+    )
   end
 
   @impl true

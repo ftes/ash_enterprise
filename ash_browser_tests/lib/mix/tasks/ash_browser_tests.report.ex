@@ -12,9 +12,8 @@ defmodule Mix.Tasks.AshBrowserTests.Report do
 
   Options:
 
-    * `--screenshots DIR` - default: the `:screenshot_dir` the host configured
-      for `:phoenix_test`, else `screenshots`
-    * `--traces DIR` - default: the configured `:trace_dir`, else `traces`
+    * `--screenshots DIR` and `--traces DIR` - default: Playwright's output
+      directory (`test-results` unless configured)
     * `--results PATH` - `AshBrowserTests.Reporter`'s output. Default:
       `:report_path`. Absent is fine; the report then lists media with no outcome
     * `--out DIR` - where `index.html` goes. Default: the nearest common parent
@@ -40,10 +39,8 @@ defmodule Mix.Tasks.AshBrowserTests.Report do
 
   ## Joining media to tests
 
-  The driver names files `Module.test_name_<unix seconds>` with everything
-  outside `[a-zA-Z0-9.]` replaced by `_`, and `AshBrowserTests.Reporter` records
-  outcomes under the same key. A test with several files — a retry, or two runs
-  into the same directory — shows the newest and counts the rest.
+  The formatter records the name of each test's Playwright output directory.
+  Flat media directories from older runs are also supported.
 
   Media with no matching result is still listed, so a run whose formatter was
   not installed produces a usable page.
@@ -65,8 +62,8 @@ defmodule Mix.Tasks.AshBrowserTests.Report do
         ]
       )
 
-    screenshots = Keyword.get(opts, :screenshots, configured(:screenshot_dir, "screenshots"))
-    traces = Keyword.get(opts, :traces, configured(:trace_dir, "traces"))
+    screenshots = Keyword.get(opts, :screenshots, Playwright.Test.Options.output_dir())
+    traces = Keyword.get(opts, :traces, Playwright.Test.Options.output_dir())
     out = Keyword.get(opts, :out, common_parent(screenshots, traces))
     title = Keyword.get(opts, :title, "Browser tests")
 
@@ -87,12 +84,6 @@ defmodule Mix.Tasks.AshBrowserTests.Report do
         File.write!(path, AshBrowserTests.Report.markdown(rows, title), [:append])
         Mix.shell().info("summary: #{path}")
     end
-  end
-
-  defp configured(key, default) do
-    :phoenix_test
-    |> Application.get_env(:playwright, [])
-    |> Keyword.get(key, default)
   end
 
   # The page's links are relative, so it has to sit above both directories. For
@@ -122,9 +113,15 @@ defmodule Mix.Tasks.AshBrowserTests.Report do
   # Newest first, so `hd/1` is the current attempt.
   defp media(dir, extension) do
     dir
-    |> Path.join("*" <> extension)
+    |> Path.join("{*,*/*}" <> extension)
     |> Path.wildcard()
-    |> Enum.group_by(&AshBrowserTests.Report.key_of(&1, extension))
+    |> Enum.group_by(fn path ->
+      if Path.dirname(path) == dir do
+        AshBrowserTests.Report.key_of(path, extension)
+      else
+        path |> Path.dirname() |> Path.basename() |> String.replace(~r/-retry\d+$/, "")
+      end
+    end)
     |> Map.new(fn {key, files} -> {key, Enum.sort(files, :desc)} end)
   end
 

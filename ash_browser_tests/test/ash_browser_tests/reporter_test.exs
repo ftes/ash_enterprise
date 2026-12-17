@@ -42,9 +42,6 @@ defmodule AshBrowserTests.ReporterTest do
 
   describe "key/2" do
     test "is the module and test name, with the punctuation the driver replaces" do
-      # This is the contract with PhoenixTest.Playwright.Case's private
-      # `file_name/2`. If it drifts, the report shows tests with no media rather
-      # than crashing — which is exactly why it needs pinning here.
       assert Reporter.key(My.AppTest, :"test signs in") == "My.AppTest.test_signs_in"
     end
 
@@ -69,6 +66,13 @@ defmodule AshBrowserTests.ReporterTest do
   end
 
   describe "the recorded run" do
+    test "a real ExUnit context joins the test's Playwright output directory", context do
+      test = test_struct(module: context.module, name: context.test, tags: context)
+      %{"tests" => [recorded]} = run([test], tmp("media"))
+      info = Playwright.Test.TestInfo.new(context, "test-results")
+      assert recorded["key"] == Path.basename(info.output_dir)
+    end
+
     test "a pass records its key, name, module and duration" do
       %{"tests" => [recorded]} =
         run([test_struct(time: 41_200)], tmp("pass"))

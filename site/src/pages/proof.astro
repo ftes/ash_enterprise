@@ -106,7 +106,7 @@ const gates = describe<string>({
     'The rest of the durability tier, split by file. The files are found by reading them, so a new one is run without being listed, and a shard that runs no test fails.',
   integration:
     'Two checks on one runner. The scale budget: 1,000 and then 50,000 audited teams in one tenant, and a page through JSON:API, GraphQL and a business-unit-depth role must issue the same queries at both sizes and stay under a time ceiling. The restore drill: a seeded database is backed up and restored into a fresh one, and every table’s row count and every audit chain are checked on the copy.',
-  e2e: 'Every Playwright spec in assets/e2e, in Chromium, against a seeded development server.',
+  e2e: 'Every browser test in test/playwright, in Chromium, against a seeded development server.',
   quick:
     'Five checks on one runner. A cold clone fetches every dependency with no credentials, so every git dependency has to be public. The telemetry package’s own suite and the test-only browser package’s suite (Chromium against a small fixture application) run in their own mix projects. The battery runs flows that span two or more first-party packages, after checking its pins match mix.lock. This site is built (docs sync, link check, Astro), and what it would publish is scanned for private terms.',
   journeys:

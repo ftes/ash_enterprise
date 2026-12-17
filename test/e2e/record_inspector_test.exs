@@ -9,7 +9,6 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
 
   use AshBrowserTests.Case, async: false
 
-  alias AshBrowserTests.Browser
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
@@ -33,7 +32,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
     {"/app/webhook-endpoints", ["list", "record"], "list"}
   ]
 
-  defp eval_js(conn, expression, parent, ref) do
+  defp eval_js(conn, expression) do
     # The surface hydrates after the LiveView connects, so the probe retries
     # until it stops answering {error: ...} — one pass per 450ms, ~20s. A
     # settled answer returns at once: a probe that arms a click must not
@@ -50,26 +49,20 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
     })()
     """
 
-    PhoenixTest.Playwright.evaluate(conn, wrapped, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, answer} -> atomize(answer)
-    after
-      25_000 -> flunk("the page did not answer evaluate")
-    end
+    atomize(Fluffy.Playwright.evaluate(conn, wrapped))
   end
 
   defp atomize(%{} = map),
     do: Map.new(map, fn {k, v} -> {atomize_key(k), atomize(v)} end)
+
+  defp atomize(list) when is_list(list), do: Enum.map(list, &atomize/1)
+  defp atomize(other), do: other
 
   defp atomize_key(k) do
     String.to_existing_atom(k)
   rescue
     ArgumentError -> k
   end
-
-  defp atomize(list) when is_list(list), do: Enum.map(list, &atomize/1)
-  defp atomize(other), do: other
 
   # The probes all walk composed shadow roots the same way.
   @deep """
@@ -95,11 +88,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
       conn =
         context.conn
         |> Login.as(admin)
-        |> PhoenixTest.visit(@path)
-        |> Browser.assert_connected()
-
-      parent = self()
-      ref = make_ref()
+        |> visit(@path)
 
       answer =
         eval_js(
@@ -119,9 +108,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
             if (!grid) return {error: "no data grid in the list panel"}
             return {panels: drawn, compact: grid.getAttribute("data-grid-layout")}
           })()
-          """,
-          parent,
-          ref
+          """
         )
 
       assert %{panels: drawn_panels, compact: "compact"} = answer
@@ -136,11 +123,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/users")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/users")
 
     # The users surface rewrites the whole address on a selection
     # (`query_in_url`): the click is armed but the evaluation resolves
@@ -167,18 +150,13 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
           setTimeout(() => control.click(), 30)
           return {armed: true, email}
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{armed: true, email: email} = answer
     assert is_binary(email) and email != ""
 
     Process.sleep(1_500)
-
-    parent = self()
-    ref = make_ref()
 
     answer =
       eval_js(
@@ -204,9 +182,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
             recordText: recordPanel ? recordPanel.textContent : "",
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{
@@ -223,9 +199,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
     encoded =
       address |> String.trim_leading("?") |> URI.encode_www_form() |> String.replace("%3D", "=")
 
-    conn = PhoenixTest.visit(conn, "/app/users?" <> encoded)
-    parent = self()
-    ref = make_ref()
+    conn = visit(conn, "/app/users?" <> encoded)
 
     answer =
       eval_js(
@@ -245,9 +219,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
             current: row ? row.getAttribute("aria-current") : null,
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{recordText: record_text, current: "true"} = answer
@@ -261,11 +233,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/users")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/users")
 
     # Read-only probe: cards take the phone window. The selection click is
     # armed but not awaited — the users surface rewrites the whole address
@@ -301,17 +269,12 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
           setTimeout(() => control.click(), 30)
           return {armed: true}
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{armed: true} = answer
 
     Process.sleep(1_500)
-
-    parent = self()
-    ref = make_ref()
 
     answer =
       eval_js(
@@ -338,9 +301,7 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
             afterReturn: {active: split.getAttribute("data-active")},
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert %{focusedInside: true, afterReturn: %{active: "list"}} = answer

@@ -1,29 +1,33 @@
 import Config
 
+# Chromium comes from devenv (`pkgs.chromium`) by default, `E2E_CHROMIUM=<path>` for
+# another binary, or `E2E_CHROMIUM=bundled` for the one `mix playwright.install chromium`
+# installs, which is what CI uses.
 chromium =
-  System.get_env("E2E_CHROMIUM") || System.find_executable("chromium") ||
-    raise """
-    ash_browser_tests needs a Chromium binary: enter the devenv shell, which provides
-    it, or set E2E_CHROMIUM. Playwright's own browser download is not used.
-    """
+  case System.get_env("E2E_CHROMIUM") do
+    "bundled" -> nil
+    nil -> System.find_executable("chromium")
+    path -> path
+  end
 
-config :phoenix_test,
-  otp_app: :ash_browser_tests,
+config :ash_browser_tests, :assets_dir, "./test/playwright"
+
+config :fluffy,
   endpoint: AshBrowserTests.Fixture.Endpoint,
-  playwright: [
-    browser_pool: :chromium_pool,
-    browser_pools: [[id: :chromium_pool, browser: :chromium, size: 2, executable_path: chromium]],
-    # A module holds its browser from setup_all to its last test, and the pool has two, so a
-    # module queues behind every other one. The library's default checkout bound is one
-    # minute, which a suite that outlasts it on a slow runner turns into "failure on
-    # setup_all" for the modules still waiting (CI run 46550367491). The bound that means
-    # anything is the whole suite's run, as in the host's own config (config/test.exs).
-    browser_pool_checkout_timeout: 10 * 60_000,
-    assets_dir: "./test/playwright",
-    timeout: 30_000,
-    browser_launch_timeout: 90_000,
-    trace: System.get_env("PW_TRACE") == "1"
-  ]
+  ecto_repos: [AshBrowserTests.Fixture.Repo]
+
+# `AshBrowserTests.SandboxHook` reads the sandbox metadata from the user agent.
+config :fluffy, Fluffy.Sandbox, header: "user-agent"
+
+config :playwright, :test,
+  browser_name: :chromium,
+  workers: 2,
+  launch_options: [timeout: 90_000] ++ if(chromium, do: [executable_path: chromium], else: []),
+  action_timeout: 30_000,
+  navigation_timeout: 30_000,
+  expect: [timeout: 30_000],
+  trace: if(System.get_env("PW_TRACE") == "1", do: :on, else: :retain_on_failure),
+  screenshot: :only_on_failure
 
 config :ash_browser_tests, AshBrowserTests.Fixture.Endpoint,
   url: [host: "127.0.0.1"],

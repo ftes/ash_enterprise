@@ -37,19 +37,11 @@ defmodule AshEnterpriseWeb.E2E.PageRailTest do
   end
 
   defp eval_js(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, value} -> value
-    after
-      5_000 -> flunk("the page did not answer evaluate")
-    end
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 
   test "the rail is beside the page on a wide screen", %{conn: conn} do
-    at = conn |> visit("/field/board") |> assert_connected() |> boxes()
+    at = conn |> visit("/field/board") |> boxes()
 
     assert at["rail"]["right"] <= at["content"]["left"]
     # The page's own width (max-w-2xl), not shrunk to fit its text.
@@ -62,7 +54,7 @@ defmodule AshEnterpriseWeb.E2E.PageRailTest do
     conn: conn,
     person: person
   } do
-    at = conn |> visit("/field/board") |> assert_connected() |> boxes()
+    at = conn |> visit("/field/board") |> boxes()
 
     assert at["rail"]["bottom"] <= at["content"]["top"]
     assert at["scroll"] == at["page"]
@@ -70,8 +62,10 @@ defmodule AshEnterpriseWeb.E2E.PageRailTest do
     conn =
       conn
       |> visit("/app/time-travel/people/#{person.id}?as_of=#{DateTime.to_iso8601(@at)}")
-      |> assert_connected()
-      |> assert_has("#context-as-of", text: LocalTime.dated(@at))
+      |> assert_has(
+        by_css("#context-as-of")
+        |> filter(has_text: LocalTime.dated(@at))
+      )
 
     assert eval_js(conn, """
            document.getElementById("context-as-of").getBoundingClientRect().right <=

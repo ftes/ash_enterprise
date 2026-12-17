@@ -796,8 +796,7 @@
       "battery": false,
       "distribution": "git only: a sparse git dependency on this repository (sparse: \"ash_browser_tests\")",
       "builds_on": [
-        "phoenix_test",
-        "phoenix_test_playwright",
+        "fluffy",
         "playwright_ex"
       ],
       "hex_name": "free",

@@ -14,7 +14,6 @@ defmodule AshEnterpriseWeb.E2E.AccessibilityTest do
 
   require Ash.Query
 
-  alias AshBrowserTests.Browser
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
@@ -68,42 +67,33 @@ defmodule AshEnterpriseWeb.E2E.AccessibilityTest do
     conn =
       context.conn
       |> Login.as(actor)
-      |> PhoenixTest.visit(path)
-      |> Browser.assert_connected()
+      |> visit(path)
 
-    parent = self()
-    ref = make_ref()
     axe = File.read!(@axe_source)
 
-    PhoenixTest.Playwright.evaluate(
-      conn,
-      """
-      (async () => {
-        // Let any in-flight LiveView patch settle, so the sweep reads a
-        // finished DOM rather than a mid-update one.
-        await new Promise((done) => setTimeout(done, 2000))
-        #{axe}
-        const results = await axe.run(document, {resultTypes: ["violations"]})
-        return {
-          violations: results.violations.map((v) => ({
-            id: v.id,
-            impact: v.impact,
-            help: v.help,
-            nodes: v.nodes.map((n) => n.html.slice(0, 160))
-          })),
-          rendered: document.body.innerText.includes(#{inspect(must_render)})
-        }
-      })()
-      """,
-      &send(parent, {ref, &1})
-    )
-
     answer =
-      receive do
-        {^ref, answer} -> atomize(answer)
-      after
-        60_000 -> flunk("axe did not answer within a minute")
-      end
+      Fluffy.Playwright.evaluate(
+        conn,
+        """
+        (async () => {
+          // Let any in-flight LiveView patch settle, so the sweep reads a
+          // finished DOM rather than a mid-update one.
+          await new Promise((done) => setTimeout(done, 2000))
+          #{axe}
+          const results = await axe.run(document, {resultTypes: ["violations"]})
+          return {
+            violations: results.violations.map((v) => ({
+              id: v.id,
+              impact: v.impact,
+              help: v.help,
+              nodes: v.nodes.map((n) => n.html.slice(0, 160))
+            })),
+            rendered: document.body.innerText.includes(#{inspect(must_render)})
+          }
+        })()
+        """
+      )
+      |> atomize()
 
     assert answer.rendered, "the sweep ran before #{path} drew its content"
 

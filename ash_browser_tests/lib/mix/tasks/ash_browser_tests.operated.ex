@@ -91,16 +91,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp start_playwright do
-      case PhoenixTest.Playwright.Supervisor.start_link() do
-        {:ok, _pid} ->
-          :ok
-
-        {:error, {:already_started, _pid}} ->
-          :ok
-
-        {:error, reason} ->
-          raise "the Playwright driver did not start: #{inspect(reason, limit: 5)}"
-      end
+      {:ok, _} = Application.ensure_all_started(:playwright)
     end
 
     defp escaped(reason) do
@@ -146,6 +137,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         AshBrowserTests.Journeys.OperatedRun,
         quote do
           use ExUnit.Case
+          use Playwright.Test, trace: :off, screenshot: :off
 
           test "operated run" do
             {caller, host, opts} = :persistent_term.get(unquote(__MODULE__))

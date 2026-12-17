@@ -88,3 +88,6 @@ devenv.local.yaml
 
 # Slide decks are not kept in docs/
 docs/*.pptx
+
+# Playwright traces and screenshots of the browser tier.
+/test-results/

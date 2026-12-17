@@ -212,7 +212,7 @@ defmodule AshBrowserTests.JourneysRunTest do
 
     test "a page that does not settle is not captured", %{conn: conn} do
       path = Path.join(["tmp", "settle", "#{System.unique_integer([:positive])}.png"])
-      conn = PhoenixTest.visit(conn, "/busy")
+      conn = Fluffy.visit(conn, "/busy")
 
       error =
         assert_raise ExUnit.AssertionError, fn ->
@@ -228,18 +228,14 @@ defmodule AshBrowserTests.JourneysRunTest do
   # The runner seals a passed run's manifest when the test exits, after the last
   # step's check, and each capture's own exit check runs after that seal (exit
   # callbacks run last in, first out). A browser failure must never fail the test
-  # while the manifest says passed. These deliver a console error to the first
+  # while the manifest says passed. These deliver a page error to the first
   # persona's capture, the way the browser does, on either side of the seal.
   describe "a browser failure after the last step" do
-    defp console_error(capture, text) do
-      send(capture, {:playwright_msg, console_message(text)})
+    defp page_error(capture, text) do
+      send(capture, {:playwright_event, RuntimeError.exception(text)})
       # The capture has handled it, if it is still recording.
       _ = :sys.get_state(capture)
       :ok
-    end
-
-    defp console_message(text) do
-      %{method: :console, params: %{type: "error", text: text, location: %{url: "/late"}}}
     end
 
     # The manifest this test's run left on disk: the run hands its directory over,
@@ -265,7 +261,7 @@ defmodule AshBrowserTests.JourneysRunTest do
       # Registered before the run: it runs after the seal and before the capture's
       # own check, the window the seal used to miss.
       on_exit(fn ->
-        console_error(capture, "after the seal")
+        page_error(capture, "after the seal")
         assert left_behind(run).status == :passed
       end)
 
@@ -294,7 +290,7 @@ defmodule AshBrowserTests.JourneysRunTest do
       Agent.update(run, fn _ -> manifest end)
 
       # Registered after the run: it runs before the seal.
-      on_exit(fn -> console_error(capture, "before the seal") end)
+      on_exit(fn -> page_error(capture, "before the seal") end)
     end
   end
 
@@ -521,11 +517,10 @@ defmodule AshBrowserTests.Journeys.UntranslatedTest do
 
       body = fn html ->
         {:ok, _} =
-          PlaywrightEx.Frame.evaluate(frame_id,
-            expression: "(html) => { document.body.innerHTML = html }",
-            arg: html,
-            is_function: true,
-            timeout: 5_000
+          Playwright.Frame.evaluate(
+            frame_id,
+            "(html) => { document.body.innerHTML = html }",
+            html
           )
 
         conn

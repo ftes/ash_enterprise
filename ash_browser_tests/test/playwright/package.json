@@ -1,9 +1,5 @@
 {
-  "name": "ash-browser-tests-playwright",
-  "private": true,
-  "description": "The Playwright driver, and Driver.js for the runner's tour check. Browsers are never downloaded: Chromium comes from devenv through executable_path.",
   "dependencies": {
-    "driver.js": "1.4.0",
-    "playwright": "1.65.0"
+    "driver.js": "1.4.0"
   }
 }

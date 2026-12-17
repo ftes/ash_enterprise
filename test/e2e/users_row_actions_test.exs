@@ -32,8 +32,7 @@ defmodule AshEnterpriseWeb.E2E.UsersRowActionsTest do
     conn =
       context.conn
       |> Login.as(row.admin)
-      |> PhoenixTest.visit("/app/users")
-      |> Browser.assert_connected()
+      |> visit("/app/users")
       |> RowActions.perform(%{id: row.id, text: row.text, inputs: %{}}, deactivate,
         confirm: false
       )

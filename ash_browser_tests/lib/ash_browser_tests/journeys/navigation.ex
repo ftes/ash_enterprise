@@ -25,13 +25,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         and a step with one is flaky: it is never evidence and never approvable.
 
     An app that declares none of these opens its pages as it always has
-    (`PhoenixTest.visit/2`).
+    (`Fluffy.visit/2`).
     """
 
     alias AshBrowserTests.Journeys.Apps
     alias AshBrowserTests.Journeys.Requests
-    alias PlaywrightEx.BrowserContext
-    alias PlaywrightEx.Frame
+    alias Playwright.BrowserContext
+    alias Playwright.Frame
 
     @poll_ms 100
     @network ~r/net::ERR_|chrome-error:|NS_ERROR_|interrupted by another navigation/
@@ -75,7 +75,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       cond do
         not driven?(app) ->
-          {:ok, PhoenixTest.visit(conn, url), %{outcome | booted?: true}}
+          {:ok, Fluffy.visit(conn, url), %{outcome | booted?: true}}
 
         app.navigation == :in_app and booted? and on_origin?(conn, app) ->
           push(conn, url, outcome)
@@ -88,7 +88,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # --- In-app ----------------------------------------------------------------------
 
     defp on_origin?(conn, app) do
-      case Frame.evaluate(frame_id(conn), expression: "location.origin", timeout: 5_000) do
+      case Frame.evaluate(frame_id(conn), "location.origin") do
         {:ok, origin} -> origin == app.origin
         _no_page -> false
       end
@@ -101,12 +101,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       path = (uri.path || "/") <> if(uri.query, do: "?" <> uri.query, else: "")
       path = path <> if(uri.fragment, do: "#" <> uri.fragment, else: "")
 
-      case Frame.evaluate(frame_id(conn),
-             expression: @push,
-             is_function: true,
-             arg: path,
-             timeout: 5_000
-           ) do
+      case Frame.evaluate(frame_id(conn), @push, path) do
         {:ok, _} ->
           {:ok, conn, outcome}
 
@@ -153,10 +148,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     # A load that fails on the network may be made again; any other failure may not.
     defp goto(conn, app, url, outcome) do
-      opts = [url: url, timeout: load_timeout()]
-      opts = if app.boot, do: Keyword.put(opts, :wait_until, "domcontentloaded"), else: opts
+      opts = [timeout: load_timeout()]
+      opts = if app.boot, do: Keyword.put(opts, :wait_until, :domcontentloaded), else: opts
 
-      case Frame.goto(frame_id(conn), opts) do
+      case Frame.goto(frame_id(conn), url, opts) do
         {:ok, _} ->
           {:ok, conn}
 
@@ -175,7 +170,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp load_timeout do
-      Application.get_env(:phoenix_test, :playwright, [])[:timeout] || 30_000
+      Playwright.Test.config()[:navigation_timeout] || 30_000
     end
 
     # --- The boot gate ---------------------------------------------------------------
@@ -191,9 +186,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
          ) do
       locator = Apps.locator!(app, surface, id, Keyword.get(opts, :locale, "en"))
 
-      case Frame.wait_for_selector(frame_id(conn),
-             selector: Apps.selector(locator),
-             state: "attached",
+      case Frame.wait_for_selector(frame_id(conn), Apps.selector(locator),
+             state: :attached,
              timeout: within
            ) do
         {:ok, _} ->
@@ -252,7 +246,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp await_cookie(conn, app, name, deadline, outcome) do
       found? =
-        case BrowserContext.cookies(conn.context_id, timeout: 5_000) do
+        case BrowserContext.cookies(Fluffy.unwrap_and_return(conn, &Playwright.Page.context/1)) do
           {:ok, cookies} -> Enum.any?(cookies, &named?(&1.name, name))
           _error -> false
         end

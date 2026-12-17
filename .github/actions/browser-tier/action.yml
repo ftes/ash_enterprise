@@ -1,9 +1,8 @@
 name: Set up the browser tier
 description: >
   Everything a job needs before it runs `mix test.browser`: the BEAM, the
-  dependency and build cache (restore only), the Playwright driver with the
-  Chromium build its release bundles, and the built assets. The caller checks the
-  repository out and sets E2E_CHROMIUM=bundled.
+  dependency and build cache (restore only), the Playwright driver, the Chromium
+  build pinned by the approved journeys, and the asset dependencies.
 
 runs:
   using: composite
@@ -40,14 +39,15 @@ runs:
         cache: npm
         cache-dependency-path: assets/package-lock.json
 
-    # The Playwright driver the browser tier drives (assets/node_modules), and
-    # the Chromium build that release bundles.
-    - name: Install the Playwright driver and its Chromium
+    - name: Install asset dependencies and the approved Chromium build
       shell: bash
-      working-directory: assets
       run: |
-        npm ci
-        npx playwright install --with-deps chromium
+        npm ci --prefix assets
+        mix playwright.cli install-deps chromium
+        version=$(jq -er '.browser.version | select(test("^[0-9]+(\\.[0-9]+){3}$"))' priv/journeys/journeys.lock.json)
+        curl -fsSL --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chrome-headless-shell-linux64.zip" -o "$RUNNER_TEMP/chromium.zip"
+        unzip -qo "$RUNNER_TEMP/chromium.zip" -d "$RUNNER_TEMP"
+        echo "E2E_CHROMIUM=$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" >> "$GITHUB_ENV"
 
     - run: mix assets.setup
       shell: bash

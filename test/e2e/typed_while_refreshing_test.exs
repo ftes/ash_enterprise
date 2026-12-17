@@ -21,7 +21,6 @@ defmodule AshEnterpriseWeb.E2E.TypedWhileRefreshingTest do
   alias AshEnterprise.Ledger.UserAnnouncer
   alias AshEnterprise.Platform.Seeder
   alias AshEnterpriseWeb.E2E.Login
-  alias PhoenixTest.Playwright
 
   @typed "Send Dana the Q3 deck"
   @create ~s([data-a2ui-action="start_create"])
@@ -62,7 +61,7 @@ defmodule AshEnterpriseWeb.E2E.TypedWhileRefreshingTest do
     |> Login.as(ctx)
     |> visit("/app/action-items")
     |> typed()
-    |> Playwright.click(~s([data-a2ui-action="submit_form"] button >> nth=0))
+    |> click(Fluffy.Locator.first(by_css(~s([data-a2ui-action="submit_form"] button))))
     |> assert_deep("*", text: @typed, timeout: 15_000)
     |> assert_closed()
 
@@ -93,11 +92,10 @@ defmodule AshEnterpriseWeb.E2E.TypedWhileRefreshingTest do
       conn
       |> Login.as(Seeder.seed_legacy_estate())
       |> visit("/agent")
-      |> assert_connected()
-      |> Playwright.click("#open-legacy_users")
+      |> click(by_css("#open-legacy_users"))
       |> assert_deep(search, timeout: 15_000)
-      |> Playwright.type("#agent-request input", request)
-      |> Playwright.type(search <> " input", "whit")
+      |> Fluffy.Playwright.press_sequentially(by_css("#agent-request input"), request)
+      |> Fluffy.Playwright.press_sequentially(by_css(search <> " input"), "whit")
       |> listen()
 
     %{rows: [[id]]} =
@@ -121,9 +119,9 @@ defmodule AshEnterpriseWeb.E2E.TypedWhileRefreshingTest do
       conn
       |> assert_connected()
       |> assert_deep(@create, timeout: 15_000)
-      |> Playwright.click(@create <> " button >> nth=0")
+      |> click(Fluffy.Locator.first(by_css(@create <> " button")))
       |> assert_deep(@title, timeout: 10_000)
-      |> Playwright.type(@title <> " input", @typed)
+      |> Fluffy.Playwright.press_sequentially(by_css(@title <> " input"), @typed)
 
     assert title(conn) == @typed
     listen(conn)
@@ -131,7 +129,7 @@ defmodule AshEnterpriseWeb.E2E.TypedWhileRefreshingTest do
 
   # The next refresh, once the page has drawn it.
   defp listen(conn) do
-    Playwright.evaluate(conn, """
+    Fluffy.Playwright.evaluate(conn, """
     (() => {
       window.__refreshed = new Promise((done) =>
         window.addEventListener("phx:a2ui:messages", () =>
@@ -177,10 +175,6 @@ defmodule AshEnterpriseWeb.E2E.TypedWhileRefreshingTest do
   end
 
   defp answer(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-    assert_receive {^ref, answer}, 15_000
-    answer
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 end

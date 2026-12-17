@@ -12,11 +12,10 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
 
   use AshBrowserTests.Case, async: true
 
-  alias AshBrowserTests.Browser
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
-  defp eval_js(conn, expression, parent, ref) do
+  defp eval_js(conn, expression) do
     # The surface hydrates after the LiveView connects, so the probe retries
     # until it stops answering {error: ...} — one pass per 250ms, ten seconds.
     wrapped = """
@@ -31,13 +30,7 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
     })()
     """
 
-    PhoenixTest.Playwright.evaluate(conn, wrapped, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, answer} -> atomize(answer)
-    after
-      15_000 -> flunk("the page did not answer evaluate")
-    end
+    atomize(Fluffy.Playwright.evaluate(conn, wrapped))
   end
 
   defp atomize(%{} = map),
@@ -52,16 +45,12 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/today")
-      |> Browser.assert_connected()
+      |> visit("/app/today")
 
     # Run the chart's action once so the plot has points to draw, by
     # pressing the chart's Run button; then read the figure.
     # The pulse chart declares no params, so it runs on arrival (like the
     # report beside it): no Run button exists, the figure draws itself.
-
-    parent = self()
-    ref = make_ref()
 
     answer =
       eval_js(
@@ -93,9 +82,7 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
           const figure = deep(document, "ash-admin-chart") && deep(document, "figure[role='img']")
           return {label: figure?.getAttribute("aria-label")?.slice(0, 60) ?? "no figure", svg: false}
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert answer.svg, "the chart's svg never drew (answer: #{inspect(answer)})"
@@ -112,11 +99,7 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
     conn =
       context.conn
       |> Login.as(admin)
-      |> PhoenixTest.visit("/app/users")
-      |> Browser.assert_connected()
-
-    parent = self()
-    ref = make_ref()
+      |> visit("/app/users")
 
     answer =
       eval_js(
@@ -145,9 +128,7 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
             token: getComputedStyle(root.host ?? grid).getPropertyValue("--ash-admin-grid-row-size"),
           }
         })()
-        """,
-        parent,
-        ref
+        """
       )
 
     assert answer.rows >= 2

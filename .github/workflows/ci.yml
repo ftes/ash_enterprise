@@ -1135,9 +1135,10 @@ jobs:
     needs: route
     if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'e2e') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
-    # Every Playwright spec in assets/e2e, in chromium, against the dev server
-    # the specs drive locally. It gates like the others: it was advisory until
-    # three runs in a row were green (42295888081, 42299104023, 42307413088).
+    # Every browser test in test/playwright, in chromium, against the dev
+    # server, which `mix test.playwright` starts in the test node. It gates like
+    # the others: it was advisory until three runs in a row were green
+    # (42295888081, 42299104023, 42307413088).
 
     # pgvector on pg18, for the reasons given on the main job's service. The
     # dev config connects to `ash_enterprise_dev`, created below.
@@ -1166,7 +1167,6 @@ jobs:
       SHOWCASE_FAULT_CONTROLS: "true"
       LOG_LEVEL: info
       E2E_PORT: "4100"
-      E2E_SERVER_COMMAND: mix phx.server
 
     steps:
       - uses: actions/checkout@v7
@@ -1197,7 +1197,8 @@ jobs:
           cache-dependency-path: assets/package-lock.json
 
       # The server's esbuild and tailwind watchers rebuild on change; the
-      # first build happens here so the first page a spec loads is styled.
+      # first build happens here so the first page a test loads is styled.
+      # npm also installs the axe-core the accessibility checks inject.
       - name: Build assets
         run: |
           npm ci --prefix assets
@@ -1205,36 +1206,22 @@ jobs:
           mix assets.build
 
       - name: Install chromium
-        working-directory: assets
-        run: npx playwright install --with-deps chromium
+        run: mix playwright.install chromium --with-deps
 
       # The order of `mix setup`, then the tenants the specs sign in to: the
       # seeder's example tenant (admin@example.com), the baseline processes
       # the flight view draws, the clinic-demo tenant, where the receipts
-      # beside values (value_receipts.spec.ts) and the missions (missions.spec.ts)
+      # beside values (value_receipts_test.exs) and the missions (missions_test.exs)
       # are turned on, and the legacy estate, where the record page is
-      # (record_page.spec.ts): the other specs follow the links it replaces.
+      # (record_page_test.exs): the other specs follow the links it replaces.
       # The legacy estate also gets the compliance rule sets, whose pages
-      # phone_width.spec.ts measures. The demo people get
+      # phone_width_test.exs measures. The demo people get
       # a random password, written to E2E_DEMO_PASSWORD_FILE for the specs to
-      # read (assets/e2e/support/demo.ts) and never printed.
+      # read (test/playwright/support/demo.ex) and never printed.
       - name: Create and seed the database
         env:
           E2E_DEMO_PASSWORD_FILE: ${{ runner.temp }}/e2e/demo-password
-        run: |
-          mix ecto.create --quiet
-          mix ash_enterprise.legacy.setup
-          mix ash.setup
-          mix ash_enterprise.seed
-          mix ash_enterprise.bpmn.publish
-          mix ash_enterprise.demo --password-file "$E2E_DEMO_PASSWORD_FILE"
-          for flag in ont_why ont_steward_why ont_missions; do
-            mix ash_enterprise.flags --org clinic-demo --as demo-admin@example.com on "$flag"
-          done
-          for flag in ont_explore ont_record_page; do
-            mix ash_enterprise.flags --org legacy --as admin@legacy.example on "$flag"
-          done
-          mix ash_enterprise.compliance.seed
+        run: bash scripts/setup-playwright.sh
 
       # Measures the strangler mappings against the legacy fixture this job just
       # built (priv/legacy/schema.sql and seed.sql): the twins against the
@@ -1247,19 +1234,19 @@ jobs:
       - name: Check the strangler mappings against the legacy fixture
         run: mix ash_strangler.check --strict
 
-      # Playwright's webServer starts the app (E2E_SERVER_COMMAND) and stops
-      # it when the run ends.
+      # `mix test.playwright` serves the endpoint in the test node, as
+      # `mix phx.server` would, and runs test/playwright against it.
       - name: Playwright
         env:
           E2E_DEMO_PASSWORD_FILE: ${{ runner.temp }}/e2e/demo-password
-        run: npm --prefix assets run test:e2e
+        run: mix test.playwright
 
       - name: Upload the Playwright results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-results
-          path: assets/test-results
+          path: test-results
           retention-days: 7
 
   quick:
@@ -1288,9 +1275,8 @@ jobs:
     # - Browser tests: ash_browser_tests/ is a test-only package with its own
     #   mix project and lock, consumed through a sparse git dep or by path. Its
     #   suite drives a real Chromium against a tiny fixture application, so
-    #   nothing else in this workflow exercises it. The browser comes from the
-    #   runner image (locally it comes from devenv), never from Playwright's own
-    #   download.
+    #   nothing else in this workflow exercises it. The browser is the one
+    #   `mix playwright.install` installs (locally it comes from devenv).
     # - Battery: battery/ is a mix project of its own (README there): the flows
     #   that span two or more substrates, run against its own reference
     #   instantiation and its own database. The suite never compiles it, so
@@ -1424,8 +1410,7 @@ jobs:
           path: |
             ash_browser_tests/deps
             ash_browser_tests/_build
-            ash_browser_tests/test/playwright/node_modules
-          key: ${{ runner.os }}-browser-tests-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('ash_browser_tests/mix.lock', 'ash_browser_tests/test/playwright/package-lock.json') }}
+          key: ${{ runner.os }}-browser-tests-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('ash_browser_tests/mix.lock') }}
           restore-keys: ${{ runner.os }}-browser-tests-${{ steps.beam.outputs.elixir-version }}-
 
       - name: "Browser tests: fetch dependencies"
@@ -1457,25 +1442,20 @@ jobs:
         working-directory: ash_browser_tests
         run: mix compile --warnings-as-errors
 
-      - name: "Browser tests: install the Playwright driver"
-        id: browser-tests-driver
+      - name: "Browser tests: install the Playwright driver and Chromium"
+        id: browser-tests-chromium
         if: ${{ !cancelled() && steps.browser-tests-setup.outcome == 'success' }}
         working-directory: ash_browser_tests
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-        run: npm ci --prefix test/playwright
-
-      - name: "Browser tests: locate Chromium"
-        id: browser-tests-chromium
-        if: ${{ !cancelled() && steps.browser-tests-driver.outcome == 'success' }}
-        run: echo "E2E_CHROMIUM=$(command -v chromium || command -v chromium-browser || command -v google-chrome)" >> "$GITHUB_ENV"
+        run: |
+          npm ci --ignore-scripts --prefix test/playwright
+          mix playwright.install chromium --with-deps
 
       - name: "Browser tests: test"
         id: browser-tests-test
         if: ${{ !cancelled() && steps.browser-tests-chromium.outcome == 'success' }}
         working-directory: ash_browser_tests
         env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          E2E_CHROMIUM: bundled
         run: mix test
 
       # The anchor-manifest tool is plain Node with three small dependencies: no
@@ -1491,12 +1471,12 @@ jobs:
         working-directory: ash_browser_tests/tools/anchor-manifest
         run: npm test
 
-      - name: "Browser tests: upload screenshots from a failure"
+      - name: "Browser tests: upload traces and screenshots from a failure"
         if: ${{ !cancelled() && steps.browser-tests-test.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
         with:
-          name: browser-tests-screenshots
-          path: ash_browser_tests/screenshots/
+          name: browser-tests-results
+          path: ash_browser_tests/test-results/
           retention-days: 7
 
       # ---- Cross-substrate integration battery -------------------------------
@@ -1605,9 +1585,7 @@ jobs:
     # figures under tmp/journeys/runs/ci-<run id>/, uploaded below
     # whether it passed or not: figures are approved only from this artifact
     # (`gh run download`, then `mix ash_journeys.approve`), because the lock pins
-    # the browser build they were shot on, and that build is the Chromium the
-    # Playwright release in assets/package-lock.json bundles (E2E_CHROMIUM=bundled
-    # below), not the runner image's own, which changes under it.
+    # the browser build they were shot on. The browser-tier action installs it.
     # `approve` looks this job up by its name, `config :ash_journeys, ci_job:`
     # in config/config.exs, and takes a run only when it passed on its first
     # attempt: rename both together.
@@ -1631,7 +1609,6 @@ jobs:
           --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
 
     env:
-      E2E_CHROMIUM: bundled
       # One run id for every attempt: a re-run job counts its earlier attempts as
       # retries, so a pass after a failure is never approvable.
       JOURNEYS_RUN_ID: ci-${{ github.run_id }}
@@ -1680,9 +1657,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
-
-    env:
-      E2E_CHROMIUM: bundled
 
     steps:
       - uses: actions/checkout@v7

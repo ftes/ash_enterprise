@@ -19,7 +19,6 @@ defmodule AshBrowserTests.Anchors do
   alias AshBrowserTests.Browser
   alias AshBrowserTests.Settle
 
-  @connection PlaywrightEx.Supervisor.Connection
   @wait_ms 15_000
   @poll_ms 100
 
@@ -138,7 +137,7 @@ defmodule AshBrowserTests.Anchors do
         {:error, "the data model of surface #{inspect(surface_id)} could not be read: #{error}"}
 
       %{"found" => 1, "href" => href, "value" => value} ->
-        {:ok, %{href: href, value: value}}
+        {:ok, %{href: href, value: AshBrowserTests.Browser.json_value(value)}}
 
       %{"found" => 0, "href" => href} when is_nil(path) ->
         {:ok, %{href: href, value: nil}}
@@ -228,15 +227,7 @@ defmodule AshBrowserTests.Anchors do
   """
   @spec back(struct()) :: struct()
   def back(conn) do
-    message = %{guid: conn.page_id, method: :go_back, params: %{wait_until: :commit}}
-
-    case PlaywrightEx.Connection.send(@connection, message, @wait_ms) do
-      %{error: error} ->
-        raise ExUnit.AssertionError, message: "the browser did not go back: #{inspect(error)}"
-
-      _went_back ->
-        conn
-    end
+    Fluffy.unwrap(conn, &Playwright.Page.go_back!(&1, wait_until: :commit, timeout: @wait_ms))
   end
 
   defp helpers_js do
@@ -263,15 +254,7 @@ defmodule AshBrowserTests.Anchors do
   # A page that is navigating (a history back, a live redirect) has no context to
   # evaluate in: that reads as nothing yet, and the callers' polls read again.
   defp eval(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, result} -> result
-    after
-      5_000 -> raise ExUnit.AssertionError, message: "the page did not answer evaluate"
-    end
+    Fluffy.Playwright.evaluate(conn, expression)
   rescue
     error ->
       if Exception.message(error) =~ ~r/context was destroyed|navigat/i,

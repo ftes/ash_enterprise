@@ -46,8 +46,7 @@ else
   # sandbox follows the host's.
   Ecto.Adapters.SQL.Sandbox.mode(AshEvidence.Repo, :manual)
 
-  # Starts the Playwright supervisor, points PhoenixTest at the endpoint and
-  # attaches the sandbox hook. Only for the tier that needs a browser.
+  # Points Fluffy at the endpoint and attaches the sandbox hook. Only for the tier that needs a browser.
   if e2e? do
     # The privilege catalogue is global, and every tenant a test seeds upserts it
     # (`Seeder.seed_tenant/1` -> `seed_privileges/0`). Inside a sandbox each test's

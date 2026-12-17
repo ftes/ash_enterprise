@@ -9,10 +9,12 @@ defmodule AshBrowserTests.SettleTest do
   alias AshBrowserTests.Settle
 
   test "a page whose LiveView joins late still settles within a short budget", %{conn: conn} do
-    conn = PhoenixTest.visit(conn, "/join?ms=1500")
+    # Fluffy.visit waits for the join that Settle itself needs to observe.
+    page = Settle.ids(conn).page_id
+    Playwright.Page.goto!(page, "/join?ms=1500")
     started = System.monotonic_time(:millisecond)
 
-    {_conn, state} = Settle.wait!(conn, timeout: 500)
+    {^page, state} = Settle.wait!(page, timeout: 500)
 
     assert state["settled"] == true
     assert state["unconnected"] == 0
@@ -21,7 +23,7 @@ defmodule AshBrowserTests.SettleTest do
   end
 
   test "a page that does not settle once joined fails on the budget", %{conn: conn} do
-    conn = PhoenixTest.visit(conn, "/busy")
+    conn = Fluffy.visit(conn, "/busy")
 
     error = assert_raise ExUnit.AssertionError, fn -> Settle.wait!(conn, timeout: 500) end
 
@@ -33,11 +35,12 @@ defmodule AshBrowserTests.SettleTest do
   test "a page whose LiveView never joins fails on the join timeout, naming phx-error",
        %{conn: conn} do
     capture_log(fn ->
-      conn = PhoenixTest.visit(conn, "/join?crash=1")
+      page = Settle.ids(conn).page_id
+      Playwright.Page.goto!(page, "/join?crash=1")
 
       error =
         assert_raise ExUnit.AssertionError, fn ->
-          Settle.wait!(conn, timeout: 500, join_timeout: 3_000)
+          Settle.wait!(page, timeout: 500, join_timeout: 3_000)
         end
 
       assert error.message =~ "did not join within 3000ms (it shows phx-error"

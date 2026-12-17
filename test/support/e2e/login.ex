@@ -1,6 +1,7 @@
 defmodule AshEnterpriseWeb.E2E.Login do
   @moduledoc """
-  Signs a browser test in without driving the sign-in form: the actor's token
+  Signs in through the form for operated journeys and the sign-in test.
+  For sandboxed surface tests the actor's token
   goes into the signed session cookie, where `ash_authentication`'s live
   sessions read it.
 
@@ -11,6 +12,28 @@ defmodule AshEnterpriseWeb.E2E.Login do
   """
 
   alias AshEnterpriseWeb.Endpoint
+  alias Fluffy.Locator
+
+  def through_form(conn, email, password, locale \\ "en") do
+    # The hidden registration and reset forms use the same labels.
+    form = Locator.by_css("#user-password-sign-in-with-password")
+
+    conn
+    |> Fluffy.visit("/sign-in")
+    |> Fluffy.fill(Locator.by_label(form, auth_label(locale, "Email"), exact: true), email)
+    |> Fluffy.fill(Locator.by_label(form, auth_label(locale, "Password"), exact: true), password)
+    |> Fluffy.click(
+      Locator.by_role(form, :button, name: auth_label(locale, "Sign in"), exact: true)
+    )
+    |> Fluffy.Assert.refute(Fluffy.Assert.page_path("/sign-in"), timeout: 15_000)
+  end
+
+  # The sign-in form's labels, in the run's language: the `auth` Gettext domain.
+  defp auth_label(locale, msgid) do
+    Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn ->
+      Gettext.dgettext(AshEnterpriseWeb.Gettext, "auth", msgid)
+    end)
+  end
 
   @doc "`conn`, signed in as `ctx.user` (an `AshEnterprise.Test.DailyFixtures` context)."
   # Deliberately unspecced. Two attempts at a `@spec` here both made Dialyzer

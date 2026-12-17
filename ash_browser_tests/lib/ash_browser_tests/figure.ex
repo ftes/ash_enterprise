@@ -30,10 +30,8 @@ defmodule AshBrowserTests.Figure do
   """
 
   alias AshBrowserTests.Settle
-  alias PhoenixTest.Playwright.Config
-  alias PlaywrightEx.ElementHandle
-  alias PlaywrightEx.Frame
-  alias PlaywrightEx.Page
+  alias Playwright.JSHandle
+  alias Playwright.Frame
 
   # Applied by Playwright for the capture only, through shadow roots and into
   # frames: no caret, no transition or animation mid-flight, no smooth scroll.
@@ -131,9 +129,14 @@ defmodule AshBrowserTests.Figure do
     %{page_id: page_id, frame_id: frame_id} = Settle.ids(conn)
     {conn, settled} = Settle.wait!(conn, Keyword.get(opts, :settle, []))
     masks = Enum.map(Keyword.get(opts, :mask, []), &mask/1)
-    timeout = Keyword.get_lazy(opts, :timeout, fn -> Config.global(:timeout) end)
+
+    timeout =
+      Keyword.get_lazy(opts, :timeout, fn ->
+        Playwright.Test.config()[:action_timeout] || 30_000
+      end)
+
     Enum.each(masks, &assert_matches!(&1, frame_id, timeout, path))
-    repaint!(frame_id, timeout, path)
+    repaint!(frame_id, path)
 
     params =
       [
@@ -146,9 +149,13 @@ defmodule AshBrowserTests.Figure do
       |> put_if(:locator, locator(Keyword.get(opts, :selector), frame_id))
       |> put_if(:mask, masks != [] && Enum.map(masks, &locator(elem(&1, 0), frame_id)))
 
-    case Page.expect_screenshot(page_id, params) do
-      {:ok, base64} when is_binary(base64) ->
-        png = Base.decode64!(base64)
+    # The comparison assertion writes a baseline. Its capture-only operation
+    # returns the stable image without storing a snapshot in the test suite.
+    case Playwright.Client.Page._expect_screenshot(page_id, Map.new(params)) do
+      %{errorMessage: message} when is_binary(message) ->
+        raise ExUnit.AssertionError, message: "figure #{path} could not be captured: #{message}"
+
+      %{actual: png} when is_binary(png) ->
         File.mkdir_p!(Path.dirname(path))
         File.write!(path, png)
         {conn, %{path: path, png: png, sha256: sha256(png), settled: settled}}
@@ -167,15 +174,13 @@ defmodule AshBrowserTests.Figure do
   def box(conn, selector) do
     frame_id = Settle.ids(conn).frame_id
 
-    with {:ok, %{guid: element}} <-
-           Frame.wait_for_selector(frame_id, selector: selector, timeout: 5_000),
+    with {:ok, element} <-
+           Frame.wait_for_selector(frame_id, selector, timeout: 5_000),
          {:ok, box} <-
-           ElementHandle.evaluate(element,
-             expression:
-               "(el) => { const r = el.getBoundingClientRect(); " <>
-                 "return {x: r.x, y: r.y, width: r.width, height: r.height} }",
-             is_function: true,
-             timeout: 5_000
+           JSHandle.evaluate(
+             element,
+             "(el) => { const r = el.getBoundingClientRect(); " <>
+               "return {x: r.x, y: r.y, width: r.width, height: r.height} }"
            ) do
       box = Map.new(box, fn {key, value} -> {to_string(key), value} end)
       %{x: box["x"], y: box["y"], width: box["width"], height: box["height"]}
@@ -186,8 +191,8 @@ defmodule AshBrowserTests.Figure do
     end
   end
 
-  defp repaint!(frame_id, timeout, path) do
-    case Frame.evaluate(frame_id, expression: @repaint_js, is_function: true, timeout: timeout) do
+  defp repaint!(frame_id, path) do
+    case Frame.evaluate(frame_id, @repaint_js) do
       {:ok, true} ->
         :ok
 
@@ -204,9 +209,8 @@ defmodule AshBrowserTests.Figure do
   # what it was meant to hide. Playwright's own selector engine finds the element,
   # as the mask does, through open shadow roots.
   defp assert_matches!({selector, _width}, frame_id, timeout, path) do
-    case Frame.wait_for_selector(frame_id,
-           selector: selector,
-           state: "attached",
+    case Frame.wait_for_selector(frame_id, selector,
+           state: :attached,
            strict: false,
            timeout: timeout
          ) do
@@ -231,7 +235,7 @@ defmodule AshBrowserTests.Figure do
   end
 
   defp locator(nil, _frame_id), do: nil
-  defp locator(selector, frame_id), do: %{frame: %{guid: frame_id}, selector: selector}
+  defp locator(selector, frame_id), do: Frame.locator(frame_id, selector)
 
   defp put_if(params, _key, value) when value in [nil, false], do: params
   defp put_if(params, key, value), do: Keyword.put(params, key, value)

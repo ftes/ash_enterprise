@@ -87,7 +87,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     `:failed`. A run whose finish the deployment refuses is `:errored`.
 
     It requires the browser build `journeys.lock.json` pins, from a browser pool
-    (`config :phoenix_test, playwright: [browser_pool: ...]`).
+    (`config :playwright, :test, launch_options: ...`).
     """
 
     alias AshBrowserTests.Callbacks
@@ -305,7 +305,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp browser(pinned) do
-      [browser_id: browser_id] = PhoenixTest.Playwright.Case.do_setup_all(%{})
+      browser_id = Playwright.Test.BrowserPool.browser()
       build = Journeys.browser_build(browser_id)
 
       if build == pinned,
@@ -444,54 +444,20 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # A browser context on the deployment's base URL, framed for the journey's
     # locale, with no sandbox: the deployment's own users' kind of session.
     defp session!(run) do
-      config = PhoenixTest.Playwright.Config.validate!(%{})
-      timeout = config[:timeout]
-
-      opts =
-        run.locale
-        |> Journeys.framing()
-        |> Keyword.merge(base_url: run.context.base_url, timeout: timeout)
-
-      {:ok, context} = PlaywrightEx.Browser.new_context(run.context.browser_id, opts)
-      ExUnit.Callbacks.on_exit(fn -> close_context(context.guid, timeout) end)
-
-      for {name, source} <- PhoenixTest.Playwright.Selector.Engines.custom() do
-        {:ok, _} =
-          PlaywrightEx.BrowserContext.register_selector_engine(context.guid,
-            selector_engine: [name: to_string(name), source: source],
-            timeout: timeout
-          )
-      end
-
-      {:ok, page} = PlaywrightEx.BrowserContext.new_page(context.guid, timeout: timeout)
-
-      for event <- [:console, :dialog] do
-        {:ok, _} =
-          PlaywrightEx.Page.update_subscription(page.guid,
-            event: event,
-            enabled: true,
-            timeout: timeout
-          )
-      end
-
       conn =
-        PhoenixTest.Playwright.build(%{
-          context_id: context.guid,
-          page_id: page.guid,
-          frame_id: page.main_frame.guid,
-          tracing_id: context.tracing.guid,
-          config: config
-        })
+        Fluffy.start_session(:playwright,
+          browser: run.context.browser_id,
+          base_url: run.context.base_url,
+          browser_context: Journeys.framing(run.locale)
+        )
+
+      # Strip Fluffy's local sandbox metadata before the first deployment request.
+      context = Fluffy.unwrap_and_return(conn, &Playwright.Page.context/1)
+      Playwright.BrowserContext.set_extra_http_headers!(context, %{})
 
       capture = FailureCapture.start!(conn)
       ExUnit.Callbacks.on_exit(fn -> FailureCapture.stop(capture) end)
       {conn, capture}
-    end
-
-    defp close_context(guid, timeout) do
-      PlaywrightEx.BrowserContext.close(guid, timeout: timeout)
-    catch
-      :exit, _closed -> :ok
     end
 
     defp finish(run, manifest, token, credentials, dir, failure) do

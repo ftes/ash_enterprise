@@ -30,7 +30,6 @@ defmodule AshEnterpriseWeb.E2E.ApprovalStandingTest do
     conn
     |> Login.as(ctx)
     |> visit("/app/r/approvals/#{task.id}")
-    |> assert_connected()
     |> assert_deep("ash-admin-alert-banner [role=alert]",
       text:
         "You asked for this. Under the standard posture another holder of the Administrator role decides it.",

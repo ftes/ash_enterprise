@@ -59,8 +59,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     alias AshBrowserTests.Callbacks
     alias AshJourneys.Info
-    alias PlaywrightEx.ElementHandle
-    alias PlaywrightEx.Frame
+    alias Playwright.JSHandle
+    alias Playwright.Frame
 
     @keys ~w(origin api_origins graphql_paths ignore_https_errors backend trace boot cookie
              navigation network_retries session session_refresh_ms)a
@@ -385,9 +385,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       Enum.flat_map(ids, fn id ->
         locator = locator!(app, surface, id, locale)
 
-        case Frame.wait_for_selector(frame_id,
-               selector: selector(locator),
-               state: "attached",
+        case Frame.wait_for_selector(frame_id, selector(locator),
+               state: :attached,
                strict: true,
                timeout: @wait_ms
              ) do
@@ -451,9 +450,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> Enum.scan([], &(&2 ++ [&1]))
       |> Enum.find_value(:missing, fn prefix ->
         found =
-          Frame.wait_for_selector(frame_id,
-            selector: Enum.map_join(prefix, " >> ", &testid_selector/1),
-            state: "attached",
+          Frame.wait_for_selector(frame_id, Enum.map_join(prefix, " >> ", &testid_selector/1),
+            state: :attached,
             strict: false,
             timeout: 100
           )
@@ -467,7 +465,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     @doc "Clicks the element `selector` names."
     @spec click!(struct(), String.t(), String.t()) :: :ok
     def click!(conn, selector, what) do
-      conn |> frame_id() |> Frame.click(selector: selector, timeout: @wait_ms) |> ok!(what)
+      conn |> frame_id() |> Frame.click(selector, timeout: @wait_ms) |> ok!(what)
     end
 
     @doc "Types `value` into the field `selector` names."
@@ -475,7 +473,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     def fill!(conn, selector, value, what) do
       conn
       |> frame_id()
-      |> Frame.fill(selector: selector, value: value, timeout: @wait_ms)
+      |> Frame.fill(selector, value, timeout: @wait_ms)
       |> ok!(what)
     end
 
@@ -484,19 +482,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     def select!(conn, selector, option, what) do
       frame_id = frame_id(conn)
 
-      case Frame.select_option(frame_id,
-             selector: selector,
-             options: [%{value: option}],
-             timeout: @wait_ms
-           ) do
+      case Frame.select_option(frame_id, selector, [%{value: option}], timeout: @wait_ms) do
         {:ok, [_ | _]} ->
           :ok
 
         _not_by_value ->
           frame_id
           |> Frame.select_option(
-            selector: selector,
-            options: [%{label: option}],
+            selector,
+            [%{label: option}],
             timeout: @wait_ms
           )
           |> ok!(what)
@@ -541,13 +535,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp read_text(frame_id, selector) do
-      with {:ok, %{guid: element}} <- wait_for_one(frame_id, selector),
+      with {:ok, element} <- wait_for_one(frame_id, selector),
            {:ok, text} when is_binary(text) <-
-             ElementHandle.evaluate(element,
-               expression:
-                 "(el) => (el.matches('input, textarea, select') ? el.value : el.textContent) || ''",
-               is_function: true,
-               timeout: @wait_ms
+             JSHandle.evaluate(
+               element,
+               "(el) => (el.matches('input, textarea, select') ? el.value : el.textContent) || ''"
              ) do
         collapse(text)
       else
@@ -558,9 +550,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp wait_for_one(frame_id, selector) do
       found =
-        Frame.wait_for_selector(frame_id,
-          selector: selector,
-          state: "attached",
+        Frame.wait_for_selector(frame_id, selector,
+          state: :attached,
           strict: true,
           timeout: 250
         )
@@ -574,6 +565,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp collapse(text), do: text |> String.split() |> Enum.join(" ")
 
+    defp ok!(:ok, _what), do: :ok
     defp ok!({:ok, _result}, _what), do: :ok
 
     defp ok!(error, what) do

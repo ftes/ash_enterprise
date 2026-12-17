@@ -5,6 +5,7 @@ defmodule AshBrowserTests.OperatedTest do
   # (`AshBrowserTests.Fixture.OperatedServer`). Not async: the credentials file is
   # named by an environment variable, which is the whole VM's.
   use ExUnit.Case, async: false
+  use Playwright.Test, trace: :off, screenshot: :off
 
   alias AshBrowserTests.Fixture.FormJourneys
   alias AshBrowserTests.Fixture.JourneyHost
@@ -28,15 +29,7 @@ defmodule AshBrowserTests.OperatedTest do
     {peer, base_url} = OperatedServer.start!(@accounts, @key)
     on_exit(fn -> stop(peer) end)
 
-    # The build this suite's browsers are, which each test's lock pins. Read in a
-    # process of its own, so the browser it checks out goes back to the pool: a
-    # run checks out its own, and the retry test makes two runs.
-    build =
-      Task.async(fn ->
-        [browser_id: browser_id] = PhoenixTest.Playwright.Case.do_setup_all(%{})
-        Journeys.browser_build(browser_id)
-      end)
-      |> Task.await(60_000)
+    build = Journeys.browser_build(Playwright.Test.BrowserPool.browser())
 
     %{peer: peer, base_url: base_url, build: build}
   end

@@ -16,8 +16,8 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     alias AshBrowserTests.Journeys.Evidence
     alias AshBrowserTests.Journeys.Secrets
     alias AshJourneys.Manifest.Measurement
-    alias PlaywrightEx.Frame
-    alias PlaywrightEx.Page
+    alias Playwright.Frame
+    alias Playwright.Page
 
     @timeout 5_000
 
@@ -51,7 +51,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     defp page(conn) do
       ids = AshBrowserTests.Settle.ids(conn)
 
-      case Frame.evaluate(ids.frame_id, expression: "1", timeout: @timeout) do
+      case Frame.evaluate(ids.frame_id, "1") do
         {:ok, _} -> ids
         _closed -> nil
       end
@@ -67,7 +67,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
 
       case Page.screenshot(ids.page_id, timeout: @timeout) do
         {:ok, base64} when is_binary(base64) ->
-          bytes = Base.decode64!(base64)
+          bytes = base64
           File.mkdir_p!(dir)
           File.write!(Path.join(dir, name), bytes)
           Measurement.file(name, bytes)
@@ -85,7 +85,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     end
 
     defp url(ids) do
-      case Frame.evaluate(ids.frame_id, expression: "location.href", timeout: @timeout) do
+      case Frame.evaluate(ids.frame_id, "location.href") do
         {:ok, "http" <> _ = href} -> Measurement.url(href)
         {:ok, other} -> Measurement.unmeasured("no_page", "the page is #{inspect(other)}")
         error -> Measurement.unmeasured("errored", String.slice(inspect(error), 0, 300))

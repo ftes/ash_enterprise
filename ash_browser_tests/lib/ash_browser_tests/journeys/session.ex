@@ -183,8 +183,6 @@ defmodule AshBrowserTests.Journeys.Session do
   })()
   """
 
-  @timeout 5_000
-
   @doc """
   Installs `session` into the browser context of `conn`: its cookies, and its
   `localStorage` entries on every page of their origins from now on and on the
@@ -193,14 +191,14 @@ defmodule AshBrowserTests.Journeys.Session do
   """
   @spec install!(struct(), t()) :: :ok
   def install!(conn, %__MODULE__{} = session) do
-    context_id = conn.context_id
+    context_id = Fluffy.unwrap_and_return(conn, &Playwright.Page.context/1)
 
     if session.cookies != [] do
-      case PlaywrightEx.BrowserContext.add_cookies(context_id,
-             cookies: session.cookies,
-             timeout: @timeout
+      case Playwright.BrowserContext.add_cookies(
+             context_id,
+             session.cookies
            ) do
-        {:ok, _} -> :ok
+        :ok -> :ok
         _refused -> raise "the browser refused the session's #{length(session.cookies)} cookie(s)"
       end
     end
@@ -218,9 +216,9 @@ defmodule AshBrowserTests.Journeys.Session do
         )
         |> String.replace("__ENTRIES__", Jason.encode!(entries))
 
-      case PlaywrightEx.BrowserContext.add_init_script(context_id,
-             source: source,
-             timeout: @timeout
+      case Playwright.BrowserContext.add_init_script(
+             context_id,
+             source
            ) do
         {:ok, _} -> :ok
         _refused -> raise "the browser refused the session's localStorage entries"
@@ -228,7 +226,7 @@ defmodule AshBrowserTests.Journeys.Session do
 
       # The page already open on one of the origins gets them now, too.
       frame_id = AshBrowserTests.Settle.ids(conn).frame_id
-      _ = PlaywrightEx.Frame.evaluate(frame_id, expression: source, timeout: @timeout)
+      _ = Playwright.Frame.evaluate(frame_id, source)
     end
 
     :ok

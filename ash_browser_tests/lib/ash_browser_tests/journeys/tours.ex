@@ -45,7 +45,7 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
 
     Driver.js (the npm package `driver.js`, the version ash_a2ui's
     `priv/js/package.json` names), installed in the `node_modules` of the
-    Playwright assets directory (`config :phoenix_test, playwright:
+    Playwright assets directory (`config :ash_browser_tests,
     [assets_dir: ...]`), and ash_a2ui with its tour player. A run without them
     errors before its first step, naming the file it looked for.
     """
@@ -105,8 +105,7 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
     @doc false
     @spec scripts!() :: %{driver: String.t(), css: String.t(), player: String.t()}
     def scripts! do
-      playwright = Application.get_env(:phoenix_test, :playwright, [])
-      assets = Keyword.get(playwright, :assets_dir, "./assets")
+      assets = Application.get_env(:ash_browser_tests, :assets_dir, "./assets")
       dist = Path.join([assets, "node_modules", "driver.js", "dist"])
       what = "Driver.js (npm driver.js, installed in #{assets}, the Playwright assets directory)"
 
@@ -277,7 +276,7 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
       where = where(tour, tour_step)
 
       case eval(conn, verdict_js()) do
-        nil ->
+        missing when missing in [nil, :null] ->
           fail!(where, "the page lost what the step acted on, so it cannot be compared")
 
         [] ->
@@ -601,15 +600,7 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
     end
 
     defp eval(conn, expression) do
-      parent = self()
-      ref = make_ref()
-      PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-      receive do
-        {^ref, result} -> result
-      after
-        5_000 -> raise ExUnit.AssertionError, message: "tours: the page did not answer evaluate"
-      end
+      Fluffy.Playwright.evaluate(conn, expression)
     end
   end
 end

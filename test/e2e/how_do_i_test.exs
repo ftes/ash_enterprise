@@ -33,15 +33,7 @@ defmodule AshEnterpriseWeb.E2E.HowDoITest do
   end
 
   defp eval_js(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, value} -> value
-    after
-      5_000 -> flunk("the page did not answer evaluate")
-    end
+    Fluffy.Playwright.evaluate(conn, expression)
   end
 
   @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
@@ -50,8 +42,10 @@ defmodule AshEnterpriseWeb.E2E.HowDoITest do
       conn
       |> Login.as(member())
       |> visit("/app")
-      |> assert_connected()
-      |> assert_has("#launch-users-how", text: "How do I…")
+      |> assert_has(
+        by_css("#launch-users-how")
+        |> filter(has_text: "How do I…")
+      )
 
     line = line(conn)
 
@@ -62,8 +56,11 @@ defmodule AshEnterpriseWeb.E2E.HowDoITest do
     assert line["scroll"] <= 390
 
     conn
-    |> click_link("#launch-users-how-guide_revoke_a_leavers_access", "Revoke a leaver's access")
-    |> assert_path("/app/guide/revoke_a_leavers_access")
+    |> click(
+      by_css("#launch-users-how-guide_revoke_a_leavers_access")
+      |> filter(has_text: "Revoke a leaver's access")
+    )
+    |> Fluffy.Assert.assert(page_path("/app/guide/revoke_a_leavers_access"))
   end
 
   test "the palette's Show me, on users, plays the guide's tour on the page", %{conn: conn} do
@@ -73,11 +70,19 @@ defmodule AshEnterpriseWeb.E2E.HowDoITest do
     conn
     |> Login.as(admin)
     |> visit("/app/users")
-    |> assert_connected()
     |> assert_deep("[data-a2ui-action=deactivate]", timeout: 15_000)
-    |> press("body", "Control+p")
-    |> assert_has("#a2ui-shell-here", text: "How do I…")
-    |> click("#a2ui-shell-list [role=option]", "Show me: Revoke a leaver's access")
-    |> assert_has(".driver-popover", text: "Open Users and find the person who is leaving.")
+    |> press(by_css("body"), "Control+p")
+    |> assert_has(
+      by_css("#a2ui-shell-here")
+      |> filter(has_text: "How do I…")
+    )
+    |> click(
+      by_css("#a2ui-shell-list [role=option]")
+      |> filter(has_text: "Show me: Revoke a leaver's access")
+    )
+    |> assert_has(
+      by_css(".driver-popover")
+      |> filter(has_text: "Open Users and find the person who is leaving.")
+    )
   end
 end
