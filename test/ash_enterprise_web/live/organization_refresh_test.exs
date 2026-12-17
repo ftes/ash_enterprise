@@ -4,9 +4,11 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
   (`AshEnterprise.Surfaces.topics/2`). Every page with a live mark is asked both, with a real
   write through the action that makes it. SYNTHETIC data only.
 
-  "Not" is proven without waiting: what a page's process receives is traced, a broadcast is in
-  its mailbox before the write returns, and `:erlang.trace_delivered/1` says the trace is
-  complete.
+  "Not" is proven without waiting: what a page's process receives is traced. The write sends its
+  broadcast before it returns, from the test's process; the trace records it only once the page
+  takes it into its mailbox, which a busy page does later. A call from the test's process is
+  answered after that (two processes' messages arrive in order), and then
+  `:erlang.trace_delivered/1` says the trace is complete.
   """
 
   use AshEnterpriseWeb.ConnCase, async: false
@@ -185,8 +187,11 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
     view
   end
 
-  # The broadcasts `view` has received since it was last asked.
+  # The broadcasts `view` has received since it was last asked. `:sys.get_state/1` first: a
+  # page still handling what came before (the launcher's three reads answer just after
+  # `render_async/2`) has not yet taken the broadcast in, so nothing is traced to deliver.
   defp heard(%{pid: pid}) do
+    _ = :sys.get_state(pid)
     ref = :erlang.trace_delivered(pid)
     assert_receive {:trace_delivered, ^pid, ^ref}, 5_000
     received(pid, [])
