@@ -273,9 +273,12 @@ mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acc
 - `mix ash_a2ui.gettext.extract_metadata` - Extracts your A2UI surfaces' display labels into a .pot file
 - `mix ash_a2ui.install` - Installs AshA2ui
 - `mix ash_a2ui.install.docs`
+- `mix ash_acceptance.certify` - Compiles a certification candidate from recorded runs, with no database
+- `mix ash_acceptance.chain` - Appends or verifies an acceptance certification hash chain
 - `mix ash_acceptance.export` - Generates, or checks, the .sdlc/acceptance YAML from the criteria
 - `mix ash_acceptance.lock` - Writes, or checks, the acceptance lock
-- `mix ash_acceptance.plan` - Reports, or checks, which journey steps can evidence each acceptance criterion
+- `mix ash_acceptance.packet` - Builds the self-contained HTML ceremony packet and optional PDF record
+- `mix ash_acceptance.plan` - Reports journey and host-check plans for acceptance criteria
 - `mix ash_acp.stdio` - Runs the ash_acp ACP server on stdio
 - `mix ash_admin.install` - Installs AshAdmin
 - `mix ash_admin.install.docs`

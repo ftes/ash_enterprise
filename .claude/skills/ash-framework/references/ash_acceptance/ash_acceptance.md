@@ -4,8 +4,8 @@
   `world:` and `gettext:` modules the host's journeys (`AshJourneys.Journeys`) use.
   Never give a spec its own copies: the point is that a rename fails both sides.
 - A criterion never names a journey, and a journey never names a criterion. Do not
-  add a journey id, step name or test path to a criterion (not in `source`, not in
-  `wording`). Which steps evidence it is computed by `mix ash_acceptance.plan`.
+  put journey ids or step names in criteria. Host test paths belong in `check.test`,
+  never in `source` or `wording`; journey matches are computed by `mix ash_acceptance.plan`.
 - Ids are `"<item>/AC-<n>"` and immutable. Changing a criterion's wording or what
   it observes needs `version` bumped and `mix ash_acceptance.lock` run. Never edit
   `priv/acceptance/acceptance.lock.json` by hand. To drop a criterion, add
@@ -21,6 +21,14 @@
 - Prefer deterministic observations (`rows`, `cell`, `text`, `untranslated`,
   `lands_on`, `record`). Use `judged` only for what is genuinely visual or
   semantic, always with a `question`. A judged answer is never a pass on its own.
+- Use `check suite: :unit | :integration | :static | :script | :manual | :ci` for
+  evidence from a host verification job rather than a journey. Set `test:` to an
+  exact `file::test name` when applicable. Missing or skipped results are
+  `insufficient`, failed results are `not_met`, and a check criterion plans as
+  `check`, not as journey coverage.
+- Put manual reproduction steps in `procedure: ["…", "…"]`. They are part of the
+  criterion hash and are printed in the packet; do not rely on a test reference as
+  a human procedure.
 - Declare `deterministic true` on a criterion whose every claim is one of its
   deterministic observations: it is then decided by its facts alone, with no
   judged contradiction search, and compiles without a judge. Do not declare it
@@ -36,6 +44,10 @@
   in the request's own trace) or `record` (the stored state), never `request`:
   the browser's capture of a request proves the client sent it, nothing more.
   Do not read a capture-only `served` that is `unknown` as a pass.
+- `request ..., within: ms` bounds the browser-captured `duration_ms`; `served
+  ..., within: ms` bounds the backend span's `server.duration_ms`. A missing
+  duration is `unknown`, never a pass. Client acknowledgement under injected RTT
+  is checked by the A2UI conformance suite, not by an E2E wall-clock threshold.
 - Prove cross-app visibility with `visible {kind, fixture}, within: ms` over the
   journey's `await`; never with a sleep or a retried screen check. A timed-out
   or unrecorded await is `unknown`.
@@ -50,6 +62,10 @@
   `mix ash_acceptance.export --sdlc --check` in CI. `unreachable` and `partial`
   fail the plan check: unknown is not pass. Fix them by adding or changing a
   journey, never by weakening the criterion without a version bump.
+- Configure `ASH_ACCEPTANCE_CHECKS_OUT` and `ASH_ACCEPTANCE_SUITE` in test jobs,
+  then register `AshAcceptance.ExUnitFormatter` beside `ExUnit.CLIFormatter`.
+  Compile with `checks: AshAcceptance.Checks.load!(path)`; the formatter records
+  only test file/name, `ac` tag, suite and status, never assertion output.
 - Compile with `--warnings-as-errors`: references the host does not declare are
   Spark verifier errors, reported as warnings otherwise.
 - Compile evidence with `AshAcceptance.Compile.run/4`, never by reading
@@ -79,6 +95,15 @@
   compile a new candidate.
 - A deploy asks `AshAcceptance.Certification.gate/3` for exactly its tree. Pass
   `nil` when no certification exists: the gate fails closed.
+- Build the review artifact from the candidate and the exact run manifests with
+  `mix ash_acceptance.packet --candidate PATH --runs DIR --out DIR --pdf`.
+  `packet.html` is the primary review surface; the PDF is read-back-verified by
+  ash_paper. A candidate run or figure with a missing/mismatched digest refuses
+  the packet.
+- Anchor signed statements and packet digests with `AshAcceptance.Chain`; verify
+  the chain before release, commit its head through protected Git history, and
+  attest the packet artifact with GitHub's artifact attestation. The chain is
+  tamper-evident, not self-authenticating: an unanchored head can be replaced.
 - Read agent runs into `AshAcceptance.AgentRun` through a host module
   implementing `AshAcceptance.AgentRun.Source` (or `AgentRun.Records` over run,
   step and invocation rows). Leave a field the host did not record `nil`: `[]`
