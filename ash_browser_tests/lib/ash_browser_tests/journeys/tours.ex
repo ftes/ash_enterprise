@@ -405,20 +405,12 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
       if row_selector do
         eval(conn, """
         (() => {
-          const deep = (root, selector, found = []) => {
-            for (const el of root.querySelectorAll("*")) {
-              if (el.matches(selector)) found.push(el)
-              if (el.shadowRoot) deep(el.shadowRoot, selector, found)
-            }
-            return found
-          }
-          const native = (el) => el.matches("button, a")
-            ? el
-            : [el, ...(el.shadowRoot ? [el.shadowRoot] : [])].flatMap((root) => deep(root, "button, a"))[0]
+          #{Browser.walker()}
+          #{Browser.native()}
           const rows = deep(document, #{Jason.encode!(row_selector)})
           for (const row of rows) {
             const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
-            const button = reveal && (native(reveal) || reveal)
+            const button = reveal && native(reveal)
             if (!button || button.getAttribute("aria-expanded") === "true") continue
             button.click()
             const found = window.#{@global}.resolveAnchor(#{Jason.encode!(anchor)})

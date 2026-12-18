@@ -991,16 +991,38 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
         <div id="cards">
           <%= for card <- ~w(open closed) do %>
             <% anchor = @anchors["gizmos.card." <> card] %>
-            <span {attr(anchor.selector)}>
-              <button
-                type="button"
-                phx-click="card"
-                phx-value-card={card}
-                disabled={@fault == "disabled_card"}
+            <%!-- The open card as a host draws a summary card over a table: a
+                custom element whose own link lives in its shadow root, with
+                sub-links slotted into it, each with a link of its own. The
+                closed card stays a plain wrapper around a button, so both
+                shapes a card anchor lands on share the page. --%>
+            <%= if card == "open" do %>
+              <stat-card
+                {attr(anchor.selector)}
+                href={card_href(assigns, anchor)}
+                aria-disabled={if @fault == "disabled_card", do: "true"}
               >
-                {anchor.label}
-              </button>
-            </span>
+                <span slot="label">{anchor.label}</span>
+                <card-link
+                  href={card_href(assigns, @anchors["gizmos.card.closed"])}
+                  data-phx-link="patch"
+                  data-phx-link-state="push"
+                >
+                  1 stashed
+                </card-link>
+              </stat-card>
+            <% else %>
+              <span {attr(anchor.selector)}>
+                <button
+                  type="button"
+                  phx-click="card"
+                  phx-value-card={card}
+                  disabled={@fault == "disabled_card"}
+                >
+                  {anchor.label}
+                </button>
+              </span>
+            <% end %>
           <% end %>
         </div>
         <div data-a2ui-id={@table.component_id}>
@@ -1098,6 +1120,17 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
       [name, value] -> [{name, value}]
       [name] -> [{name, true}]
     end
+  end
+
+  # The address a summary card links to: the list filtered to what the card
+  # selects, as a host's card link does. The fault rides along, so a journey
+  # that clicks through stays on its broken page.
+  defp card_href(assigns, anchor) do
+    params =
+      %{"q" => %{"preset" => "current", "filters" => anchor.filters, "page" => 1}}
+      |> then(&if(f = assigns.fault, do: Map.put(&1, "fault", f), else: &1))
+
+    "/journey/gizmos?" <> Plug.Conn.Query.encode(params)
   end
 
   defp model(shown) do
@@ -1220,6 +1253,52 @@ defmodule AshBrowserTests.Fixture.JoinLive do
   def render(assigns), do: ~H(<div id="joined">Joined page</div>)
 end
 
+defmodule AshBrowserTests.Fixture.ShapesLive do
+  @moduledoc false
+  # The shapes `AshBrowserTests.Browser.native/0` must resolve, static markup
+  # over the probe elements the page's `app.js` defines: a slot's fallback
+  # button with something slotted over it, a hidden first control ahead of a
+  # drawn one, a link inside the button that is the control, a closed shadow
+  # root, and a wrapper around a disabled button.
+  use Phoenix.LiveView
+
+  @impl true
+  def mount(_params, _session, socket), do: {:ok, socket}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <main id="shapes">
+      <x-fallback id="filled-fallback">
+        <button id="slotted" type="button">slotted</button>
+      </x-fallback>
+      <x-fallback id="empty-fallback"></x-fallback>
+      <x-hidden-first id="hidden-first"></x-hidden-first>
+      <x-link-first id="link-first"></x-link-first>
+      <x-closed id="closed-root">
+        <button id="light-button" type="button">light</button>
+      </x-closed>
+      <span id="disabled-wrapper">
+        <button id="disabled-button" type="button" disabled>wrapped</button>
+      </span>
+      <%!-- The card the anchors walk (an x-tip ahead of the card's own link,
+          a slotted sub-link), for the shapes test to pin native(): its own
+          link, never the tip's button, never the sub-link. --%>
+      <stat-card id="tipped-card" href="/shapes?tipped=own">
+        <span slot="label">Tipped</span>
+        <card-link
+          href="/shapes?tipped=sublink"
+          data-phx-link="patch"
+          data-phx-link-state="push"
+        >
+          a sub-link
+        </card-link>
+      </stat-card>
+    </main>
+    """
+  end
+end
+
 defmodule AshBrowserTests.Fixture.PlainLive do
   @moduledoc false
   use Phoenix.LiveView
@@ -1262,6 +1341,7 @@ defmodule AshBrowserTests.Fixture.Router do
     live("/busy", BusyLive)
     live("/whoami", WhoamiLive)
     live("/plain", PlainLive)
+    live("/shapes", ShapesLive)
     live("/join", JoinLive)
     live("/console-error", PlainLive)
     live("/page-error", PlainLive)

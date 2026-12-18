@@ -10,8 +10,9 @@ defmodule AshBrowserTests.Forms do
   through shadow roots (`AshBrowserTests.Browser.walker/0` for clicks and
   checks, Playwright's CSS engine for typing), so a catalog whose anchors sit in
   a shadow root (`locators`' `shadow: true`) is driven the same way as one
-  whose anchors do not. A click lands on the native button or link under the
-  marked element, as a person's would, and only on one that is shown: the
+  whose anchors do not. A click lands on the native button or link the marked
+  element stands for — its own, in its shadow root, before anything slotted
+  into it — and only on one that is shown: the
   admin grid draws each row twice (a table row and a narrow-layout card), and
   only one of them is visible.
 
@@ -427,9 +428,9 @@ defmodule AshBrowserTests.Forms do
     end)
   end
 
-  # Clicks the native control under a shown element matching `control` inside a
-  # shown `scope` (the whole document when `nil`), or the scope itself when
-  # `control` is `nil`, once one renders. The page settles first: a control a
+  # Clicks the native control a shown element matching `control` stands for,
+  # inside a shown `scope` (the whole document when `nil`), or the scope itself
+  # when `control` is `nil`, once one renders. The page settles first: a control a
   # LiveView's first, unconnected render draws does nothing when clicked.
   defp click!(conn, scope, control, what) do
     {conn, _state} = Settle.wait!(conn)
@@ -437,17 +438,15 @@ defmodule AshBrowserTests.Forms do
     expression = """
     (async () => {
       #{Browser.walker()}
+      #{Browser.native()}
       #{visible_js()}
       const scope = #{Jason.encode!(scope)}
       const control = #{Jason.encode!(control)}
-      const native = (el) => el.matches("button, a, input, select, textarea")
-        ? el
-        : [el, ...(el.shadowRoot ? [el.shadowRoot] : [])].flatMap((root) => deep(root, "button, a"))[0]
       const scopes = scope === null ? [document] : deep(document, scope).filter(shown)
       const hunt = (root) => {
         const candidates = control === null ? [root] : deep(root, control)
         for (const el of candidates) {
-          const target = control === null ? el : native(el) || el
+          const target = control === null ? el : native(el)
           if (shown(target)) {
             target.click()
             return true
@@ -464,7 +463,7 @@ defmodule AshBrowserTests.Forms do
       for (const root of scopes) {
         const reveal = deep(root, '[data-a2ui-reveal="actions"]')[0]
         if (reveal) {
-          const revealNative = native(reveal) || reveal
+          const revealNative = native(reveal)
           if (shown(revealNative)) {
             revealNative.click()
             await new Promise((done) => setTimeout(done, 60))

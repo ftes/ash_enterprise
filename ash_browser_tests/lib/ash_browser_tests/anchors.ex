@@ -81,8 +81,11 @@ defmodule AshBrowserTests.Anchors do
   end
 
   @doc """
-  Clicks the native control under the shown element `selector` names (inside a
-  shown `scope`, when given). Returns `false` when there is none to click.
+  Clicks the native control the shown element `selector` names stands for
+  (inside a shown `scope`, when given): the element itself when it is a native
+  control, else the control its own shadow root renders, else the first native
+  control under it — a summary card's own link, never a link slotted into it.
+  Returns `false` when there is none to click.
   """
   @spec click(struct(), String.t() | nil, String.t()) :: boolean()
   def click(conn, scope, selector) do
@@ -241,11 +244,9 @@ defmodule AshBrowserTests.Anchors do
 
   defp helpers_js do
     """
+    #{Browser.native()}
     const box = (el) => !!(el.offsetParent || el.getClientRects().length)
     const shown = (el) => box(el) || [...el.children, ...(el.shadowRoot ? el.shadowRoot.children : [])].some(shown)
-    const native = (el) => el.matches("button, a, input, select, textarea")
-      ? el
-      : [el, ...(el.shadowRoot ? [el.shadowRoot] : [])].flatMap((root) => deep(root, "button, a"))[0] || el
     const disabled = (el) => {
       const target = native(el)
       return !!(target.disabled || target.getAttribute("aria-disabled") === "true" ||
