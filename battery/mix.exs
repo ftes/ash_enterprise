@@ -92,7 +92,7 @@ defmodule AshEnterpriseBattery.MixProject do
       {:ash_planning, github: "lukegalea/ash_planning"},
       # --- Governed invocations (the agent runtime's fragments) ---------------
       {:ash_agent,
-       github: "lukegalea/ash_agent", ref: "ce7f70c41ebc6bbd0d3ee659590a1f6f92a43d95"},
+       github: "lukegalea/ash_agent", ref: "f5b4ddea0b8df5674a1d724eeba39f4577b93a9f"},
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
       {:ash_operations,
        github: "lukegalea/ash_operations",
