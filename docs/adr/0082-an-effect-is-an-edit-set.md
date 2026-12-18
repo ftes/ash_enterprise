@@ -1,6 +1,6 @@
 # ADR 0082 — An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted, not built (2026-12-18, amended): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) are accepted; their library half is open as ash_agent pull request 90 and becomes built here when it merges and this application pins it. Decisions 2 to 4 and 8 (pure previews, no rollback, the preview test, the review packet section) stay proposed. See the amendment at the end.
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation, the target digest),
@@ -211,3 +211,53 @@ record; it needs the separate record that decision 3 describes.
 - Revert and compensation; `compensate_with` stays reserved
   ([ADR 0057](0057-actions-declare-their-effects.md)).
 - Turning on AshCredo's `RepoCallInResource` check here.
+
+## Amendment 2026-12-18: what is settled, what is built, what is open
+
+Read against the code on 2026-12-18 (this repository at `630e677b`, `ash_agent` at `cde00b76`).
+
+**What the record had right, now shown by code.** Decisions 5 to 7 asked for `edits` on the effects declaration, a
+verifier, a test helper that reads Ash's write telemetry, and a telemetry event at run time that never refuses. Ash
+does emit `[:ash, domain, create | update | destroy | bulk_*]` events carrying the resource and action name
+(`Ash.Tracer.telemetry_span`), and Ash exposes how a `manage_relationship` change writes
+(`Ash.Changeset.ManagedRelationshipHelpers`). The library half is written in `ash_agent` pull request 90, with its
+tests. These parts of the record changed in the writing, and the record follows the code:
+
+- The helper is `AshAgent.Effects.Footprint.assert_within!/5` (with `observe/2`, `check/5`, `derive/2` and
+  `watch/4`), not a separate test module, and it raises `Footprint.Violation`.
+- What is derived without a declaration is the action's own resource and type and the destinations of its
+  `manage_relationship` changes, read through Ash's own helpers. **Inline signal listeners and foreign-key deletes or
+  nilifications are not derived yet**; decision 5's list is a target, and until they are derived they go in `edits`.
+- Observation sees the calling process only. Bulk update and destroy events carry no resource module, so it is
+  resolved from the domain and resource short names. A write that fails validation is still listed.
+- The run-time event is `[:ash_agent, :footprint, :undeclared]` (`count: 1`; `target`, `resource`, `action_type`; no
+  values). The platform's own machinery is the invocation section's `footprint_machinery`, a list of resources the
+  host sets once. This application sets none yet.
+- The domains observed are the target resource's domain and those of its OTP application. A host with domains in
+  another application does not see their writes.
+- `Effect.to_map/1` writes `"edits"` only when declared, so a target without it keeps its digest, as decision 5 wanted.
+  A target that gains `edits` goes stale once, as the Consequences already say.
+
+**What is not built here.** Nothing in this application declares `edits` yet, sets `footprint_machinery`, or runs its
+governed targets under `assert_within!` in CI (decision 6, third bullet). Previews (decisions 2 to 4) exist only as
+the planning and master-data computations the Context names; no target declares one. The review packet has no `edits`
+section (decision 8).
+
+**An edit set and a coder's changes are not the same thing.** Decision 1 defines an edit set as edits to Ash
+records. A coder child mission (ADR 0056) changes files in a workspace; its `ToolCall.paths` names the files and
+nothing holds a diff. Neither this record nor ADR 0056 says whether a mission's edit set is a list of file changes,
+a list of record edits, or both. Nothing was built for it, because a shape chosen here would be a guess. It is
+listed below.
+
+**Open, for the owner of this record.**
+
+1. The review packet gains an `edits` section (decision 8). That changes a documented contract: what an approver
+   is shown, and what the packet's readers can rely on.
+2. Whether an approval binds a digest of the edit set the approver saw (already under "Not decided here"). It would
+   change what an approval means.
+3. What a coder child mission carries: a file-level edit set (path, old and new content or a patch, a stated base),
+   record edits, or both, and whether it is stored on the mission or computed from the workspace when read.
+4. Whether a target's footprint, once declared, is shown to a reviewer in the packet's `target` section as it stands
+   (decision 8 says so; no packet reads it yet).
+5. Deriving signal listeners and foreign-key effects (decision 5), which needs a reader over the listener
+   declarations that does not exist in `ash_agent` yet.

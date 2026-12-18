@@ -577,8 +577,9 @@ variables a version's instructions already take). This application instantiates 
   a path, a reason, markers), which is not what the run held, and is not sealed.
 - **Ledgers are not audited.** Tool calls and checkpoints are append-only ledgers of their own (`audit?: false`), as
   steps are; workspaces and objections are audited.
-- **What is not built.** A coder child mission carrying an edit set (ADR 0082) waits on the declared write footprint
-  the ADR proposes; `AshAgent.Effects` has no such field yet. The roles are text a host writes into a version
+- **What is not built.** A coder child mission carrying an edit set (ADR 0082) waits on two things: the declared write footprint
+  (`edits` on `AshAgent.Effects`, open as `ash_agent` pull request 90) and a decision on what a mission's edit set is,
+  since ADR 0082's edits are record edits and a coder changes files (its amendment lists the question). The roles are text a host writes into a version
   (`AshAgent.Roles.instructions/1`); nothing yet publishes four role versions.
 
 `AshAgent.Install.execution_resources/2` writes the plain form of these four resources into a host with Igniter. This
