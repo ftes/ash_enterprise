@@ -294,9 +294,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     fuzzy =
       if name && String.trim(name) != "" do
         AshEnterprise.Canonical.Person
-        |> Ash.Query.filter(fragment("lower(?) % lower(?)", name, ^String.trim(name)))
-        |> Ash.Query.sort(name: :asc)
-        |> Ash.Query.limit(50)
+        |> AshEnterprise.Mdm.Blocking.name_shortlist(name)
         |> Ash.read!(tenant: tenant, actor: system, authorize?: true)
       else
         []

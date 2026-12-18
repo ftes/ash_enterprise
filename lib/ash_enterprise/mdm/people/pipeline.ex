@@ -378,9 +378,7 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
     fuzzy =
       if is_binary(name) and String.trim(name) != "" do
         Person
-        |> Ash.Query.filter(fragment("lower(?) % lower(?)", name, ^String.trim(name)))
-        |> Ash.Query.sort(name: :asc, id: :asc)
-        |> Ash.Query.limit(50)
+        |> AshEnterprise.Mdm.Blocking.name_shortlist(name)
         |> Ash.read!(tenant: tenant, actor: system, authorize?: true)
       else
         []
