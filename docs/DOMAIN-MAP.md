@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>16 resources"]
+    ctx_execution["Execution<br/>20 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
@@ -1148,11 +1148,12 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
 | **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
 
-**Resources** — 16 introspected
+**Resources** — 20 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Execution.AgentVersion` | — | 0 | 1 |
+| `AshEnterprise.Execution.Checkpoint` | — | 0 | 7 |
 | `AshEnterprise.Execution.Comment` | — | 0 | 2 |
 | `AshEnterprise.Execution.CriterionReview` | — | 0 | 0 |
 | `AshEnterprise.Execution.Entry` | — | 0 | 0 |
@@ -1163,11 +1164,14 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.MissionCriterion` | — | 0 | 0 |
 | `AshEnterprise.Execution.MissionEvent` | — | 0 | 0 |
 | `AshEnterprise.Execution.MissionReading` | — | 0 | 0 |
+| `AshEnterprise.Execution.Objection` | — | 0 | 0 |
 | `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 1 |
 | `AshEnterprise.Execution.Run` | — | 0 | 3 |
 | `AshEnterprise.Execution.RunFinished` | — | 0 | 0 |
 | `AshEnterprise.Execution.StartProcess` | — | 0 | 0 |
 | `AshEnterprise.Execution.Step` | — | 0 | 2 |
+| `AshEnterprise.Execution.ToolCall` | — | 0 | 2 |
+| `AshEnterprise.Execution.Workspace` | — | 0 | 0 |
 
 
 <!-- domain-map:context:execution:end -->
@@ -1629,7 +1633,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 847551ff | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ f5b4ddea | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ cde00b76 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 1d48bde5 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
@@ -1738,7 +1742,7 @@ table the day one does.
 | [Processes](#bpmn) |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Process instances](#process) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Automation](#automation) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| [Execution](#execution) |   |   |   |   |   | 4 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Execution](#execution) |   |   |   |   |   | 6 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Execution sources](#execution-sources) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Agents](#agents) |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [AI](#ai) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |

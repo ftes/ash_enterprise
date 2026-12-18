@@ -553,7 +553,8 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#89: after #88's checks of a
+      # `ref:` pins the merge of lukegalea/ash_agent#87 (`AshAgent.Install`), after #86's
+      # workspace, tool call, checkpoint and objection fragments, #89 and #88's checks of a
       # tool's result before the model reads it (`AshAgent.ResultCheck`), #82's
       # person's review of one mission criterion (`AshAgent.Mission.Review`),
       # #81's optional agent `label`, #74's mission account, #69's bounded delegation
@@ -564,7 +565,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "f5b4ddea0b8df5674a1d724eeba39f4577b93a9f",
+       ref: "cde00b76b53cc3c5d999c77b970aa49db08a6142",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------

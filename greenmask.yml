@@ -64,6 +64,15 @@
 #   - AshEnterprise.Execution.Run: :encrypted_output — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Run: :envelope — the mission's meters copied onto the run: token and tool-call limits and a deadline, numbers only
 #   - AshEnterprise.Execution.Step: :encrypted_parts — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.ToolCall: :encrypted_args — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.ToolCall: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_acceptance — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_changes — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_failed_hypotheses — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_goal — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_next_action — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_open_uncertainties — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_tests_run — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Comment: :encrypted_body — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Comment: :symbol_id — the name of a declaration in this application's own code, never a person's data
 #   - AshEnterprise.Assistant.Thread: :encrypted_title — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
@@ -351,6 +360,12 @@ dump:
             column: "verdict"
             value: "{}"
     - name: "exec_agent_steps"
+      schema: "public"
+      transformers: []
+    - name: "exec_agent_tool_calls"
+      schema: "public"
+      transformers: []
+    - name: "exec_agent_checkpoints"
       schema: "public"
       transformers: []
     - name: "exec_comments"

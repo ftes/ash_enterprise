@@ -2,14 +2,14 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 240,
+    "resources": 244,
     "global_tables": 46,
     "egress_paths": 24,
-    "tenant_scoped": 141,
+    "tenant_scoped": 145,
     "unclassified_personal_attributes": 0,
-    "with_sealed_attributes": 21,
+    "with_sealed_attributes": 23,
     "with_secured_attributes": 1,
-    "with_sensitive_attributes": 43
+    "with_sensitive_attributes": 45
   },
   "resources": [
     {
@@ -2374,6 +2374,62 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Execution.Checkpoint",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_checkpoints",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_acceptance",
+        "encrypted_changes",
+        "encrypted_failed_hypotheses",
+        "encrypted_goal",
+        "encrypted_next_action",
+        "encrypted_open_uncertainties",
+        "encrypted_tests_run"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_acceptance",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_changes",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_failed_hypotheses",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_goal",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_next_action",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_open_uncertainties",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_tests_run",
+          "sealing": "erasure_scope"
+        }
+      ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Execution.Comment",
       "domain": "AshEnterprise.Execution",
       "data_layer": "AshPostgres.DataLayer",
@@ -2589,6 +2645,25 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Execution.Objection",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_objections",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Execution.ReleaseManifest",
       "domain": "AshEnterprise.Execution",
       "data_layer": "AshPostgres.DataLayer",
@@ -2700,6 +2775,56 @@
           "sealing": "erasure_scope"
         }
       ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.ToolCall",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_tool_calls",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_args",
+        "encrypted_result"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_args",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_result",
+          "sealing": "erasure_scope"
+        }
+      ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.Workspace",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_workspaces",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },

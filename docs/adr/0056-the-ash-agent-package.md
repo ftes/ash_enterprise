@@ -10,7 +10,8 @@
   (decision D6) is allowed, bounded; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6). 2026-12-04 — a run
   can carry a mission ([ADR 0089](0089-missions-goal-bound-agent-work.md)); see
   [Amendment](#amendment-2026-12-04--missions-adr-0089). 2026-12-12 — a person may hold a run, and comment on it; see
-  [Amendment](#amendment-2026-12-12--a-person-may-hold-a-run-and-comment-on-it)
+  [Amendment](#amendment-2026-12-12--a-person-may-hold-a-run-and-comment-on-it). 2026-12-18 — a run's workspace, tool calls,
+  checkpoints and objections are rows; see [Amendment](#amendment-2026-12-18--a-workspace-is-a-row)
 - **Related:** [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) (first-party platform extensions),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (effects),
@@ -550,3 +551,35 @@ gathers the facts here, for a run and for every run under it:
 Nothing acts on a reading: no trigger, policy or notice asks for one. The attention list
 ([ADR 0092](0092-attention-is-state-and-advice-is-not-command.md)) does not use it either. It leaves out a run that waits
 on its own calls, and a stalled one would be an item it does not have today.
+
+## Amendment, 2026-12-18 — a workspace is a row
+
+Work an agent does in an isolated checkout leaves four kinds of record, and `ash_agent` now ships a fragment for each
+(`AshAgent.Workspace`, `AshAgent.ToolCall`, `AshAgent.Checkpoint`, `AshAgent.Objection`; with `AshAgent.Roles`, the
+instruction text of the planner, coder, reviewer and verifier roles, whose `{{variable}}` placeholders are the
+variables a version's instructions already take). This application instantiates them on the platform base in
+`AshEnterprise.Execution`, as `Workspace`, `ToolCall`, `Checkpoint` and `Objection` (tables `exec_agent_workspaces`,
+`exec_agent_tool_calls`, `exec_agent_checkpoints`, `exec_agent_objections`).
+
+- **The package records; the host does.** A workspace row says a checkout exists, was made ready, failed or was torn
+  down. Making and removing the checkout is the tool layer's, and nothing here runs git.
+- **Machinery writes, a person reads.** `provision`, `mark_ready`, `mark_failed`, `tear_down`, `record` (tool call and
+  checkpoint), `raise_objection` and `heed` are `machinery_only` (ADR 0059). Reads are self-service for what the person
+  can read through the run.
+- **Setting an objection aside is a person's act.** `override` is `human_only`, an update, so it takes a role grant
+  (Administrators hold it), needs a written `resolution_note`, and stamps `resolved_by` from the actor, never from
+  input. A block that is overridden stays on the record.
+- **Ownership follows the run.** Each row takes its owner from the run it names
+  (`AshEnterprise.Execution.Changes.FromRunId`); a workspace provisioned before its run takes its mission's. A row
+  that names neither, or a run outside the tenant, is refused.
+- **Content is sealed.** A tool call's `args` and `result`, and all seven checkpoint fields, are sealed under the
+  run's erasure scope (ADR 0024). Their place in the journal stays. An objection holds a gate's own text (its name,
+  a path, a reason, markers), which is not what the run held, and is not sealed.
+- **Ledgers are not audited.** Tool calls and checkpoints are append-only ledgers of their own (`audit?: false`), as
+  steps are; workspaces and objections are audited.
+- **What is not built.** A coder child mission carrying an edit set (ADR 0082) waits on the declared write footprint
+  the ADR proposes; `AshAgent.Effects` has no such field yet. The roles are text a host writes into a version
+  (`AshAgent.Roles.instructions/1`); nothing yet publishes four role versions.
+
+`AshAgent.Install.execution_resources/2` writes the plain form of these four resources into a host with Igniter. This
+application's are hand-written, because they add the run's ownership and the sealing above.
