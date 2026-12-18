@@ -63,7 +63,9 @@ force-pushed. Work in your own worktree, run the local checks and the tests you 
 `ci/<name>` branch and open a pull request from it. CI on the pull request runs the whole suite and every
 blocking check in about 25 minutes, where the whole suite run locally takes about two hours. When it is
 green, squash-merge the pull request. To bring in other work, merge `origin/main` into your branch;
-do not rebase a pushed branch. Do not run the whole suite locally to prove a change. The worktree
+do not rebase a pushed branch. Do not run the whole suite locally to prove a change: `mix precommit`
+runs the static checks and the tests your change affects (`mix test.changed`), and `mix precommit.full`,
+which runs the whole suite, is for a deliberate local run. The worktree
 pre-flight, the merge rules and how to share the host are in the `ship-a-change` skill
 (`.claude/skills/ship-a-change/SKILL.md`).
 

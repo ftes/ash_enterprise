@@ -279,6 +279,8 @@ defmodule AshEnterprise.MixProject do
     [
       preferred_envs: [
         precommit: :test,
+        "precommit.full": :test,
+        "test.changed": :test,
         "test.durability": :test,
         "test.browser": :test,
         # The report reads the `:phoenix_test` configuration for the screenshot
@@ -722,6 +724,27 @@ defmodule AshEnterprise.MixProject do
 
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
+    # What `test` does before it runs anything: the database exists, the legacy
+    # schema is there, Ash has migrated it. `test.changed` does the same so
+    # `ast.check` finds the database it boots the app against even when no test
+    # file is selected.
+    #
+    # `--no-ledger`: the legacy seed commits outside the sandbox on every run, and
+    # nothing would ever drain the change events it leaves.
+    prepare_test_db = [
+      "ecto.create --quiet",
+      "ash_enterprise.legacy.setup --no-ledger",
+      "ash.setup --quiet"
+    ]
+
+    # Everything `precommit` runs except the tests and the check after them.
+    precommit_static = [
+      "compile --warnings-as-errors",
+      "deps.unlock --unused",
+      "format",
+      "cmd scripts/iron-laws.sh"
+    ]
+
     [
       # `ash_enterprise.legacy.setup` before every migrate, and after the database
       # exists. The strangler migration declares a VIEW over `legacy.users`, so
@@ -747,14 +770,11 @@ defmodule AshEnterprise.MixProject do
         "run priv/repo/seeds.exs"
       ],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      # `--no-ledger`: this seed commits outside the sandbox on every run, and nothing would ever
-      # drain the change events it leaves.
-      test: [
-        "ecto.create --quiet",
-        "ash_enterprise.legacy.setup --no-ledger",
-        "ash.setup --quiet",
-        "test"
-      ],
+      test: prepare_test_db ++ ["test"],
+      # The test files this change affects (scripts/changed-tests.exs), not the
+      # suite. The suite is CI's job: sharded over 26 runners it takes about 25
+      # minutes, and on one machine it takes hours (ship-a-change skill).
+      "test.changed": prepare_test_db ++ [&test_changed/1],
       # The durability tier (docs/DURABILITY-TESTS.md): switch the run off the SQL sandbox onto
       # a database of its own, drop whatever a killed earlier run left of it, then run `test`,
       # which creates and migrates it. The suite drops it again when it ends.
@@ -774,20 +794,34 @@ defmodule AshEnterprise.MixProject do
       ],
       # ast.check gates the agent-facing surface: the usage-rules links in
       # AGENTS.md and the action contracts agents call.
-      # Last in the list so the suite has already prepared the database that
-      # booting the app for it needs. See docs/AST-CHECK.md.
+      # The local gate: the static checks, the tests this change affects, then
+      # ast.check. Not the suite, which is CI's (`mix precommit.full` runs it).
+      # ast.check is last so `test.changed` has already prepared the database
+      # that booting the app for it needs. See docs/AST-CHECK.md.
       #
       # scripts/iron-laws.sh runs the laws judge over what this change adds and
       # over the tree against its reviewed baseline. It sets MIX_ENV=dev for
       # the judge itself. See docs/IRON-LAWS.md.
-      precommit: [
-        "compile --warnings-as-errors",
-        "deps.unlock --unused",
-        "format",
-        "cmd scripts/iron-laws.sh",
-        "test",
-        "ast.check"
-      ]
+      precommit: precommit_static ++ ["test.changed", "ast.check"],
+      "precommit.full": precommit_static ++ ["test", "ast.check"]
     ]
+  end
+
+  # `mix test` on the files scripts/changed-tests.exs selects. Nothing selected is
+  # not a failure: the change touches nothing a test can be mapped to, and CI runs
+  # the suite.
+  defp test_changed(args) do
+    {files, 0} = System.cmd("elixir", ["scripts/changed-tests.exs"])
+
+    case String.split(files, "\n", trim: true) do
+      [] ->
+        Mix.shell().info(
+          "test.changed: no test file is affected by this change; CI runs the suite"
+        )
+
+      selected ->
+        Mix.shell().info("test.changed: #{length(selected)} test file(s)")
+        Mix.Task.run("test", selected ++ args)
+    end
   end
 end

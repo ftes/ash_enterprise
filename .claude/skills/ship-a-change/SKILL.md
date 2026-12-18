@@ -47,6 +47,7 @@ caught by it (Spark.Formatter returns a file it cannot parse unchanged); compili
 ```bash
 scripts/pre-ci                    # CI's static steps, in CI's order; --keep-going runs them all
 mix test <the test files you added or affected>
+mix precommit                     # the static checks, then the tests the change affects (mix test.changed), then ast.check
 mix test.durability <the durability files you added or affected>   # by file, see docs/DURABILITY-TESTS.md
 E2E_PORT=<a free port> npm --prefix assets run test:e2e -- <the specs you added or affected>
 ```
