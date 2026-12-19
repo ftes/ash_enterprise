@@ -461,6 +461,12 @@ msgctxt "one_of:phase"
 msgid "Bootstrap"
 msgstr "Amorçage"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Bounced"
+msgstr "Rejeté"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Process.Binding
 msgid "Bound at"
@@ -1295,6 +1301,12 @@ msgstr "Version de la définition"
 msgctxt "one_of:status"
 msgid "Delivered"
 msgstr "Livrée"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Delivered"
+msgstr "Livré"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Integration.Outbound.Delivery
@@ -3178,6 +3190,12 @@ msgctxt "one_of:kind"
 msgid "Notice undelivered"
 msgstr "Avis non remis"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Notified"
+msgstr "Notifié"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Signer
 msgid "Notified at"
@@ -4322,6 +4340,12 @@ msgstr "Expéditeur"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:status"
+msgid "Sent"
+msgstr "Envoyé"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
 msgid "Sent"
 msgstr "Envoyé"
 

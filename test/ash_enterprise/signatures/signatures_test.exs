@@ -27,7 +27,8 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
   alias AshEnterprise.Platform.{AutomationPrincipal, SystemActor}
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Signatures
-  alias AshEnterprise.Signatures.{ChainHead, Completion, Signer, SignerEvent}
+  alias AshEnterprise.Signatures.{ChainHead, Completion, RequestDocument, Signer, SignerEvent}
+  alias AshPlatform.Security.ActionReach
 
   @moduletag evidence: true
 
@@ -160,6 +161,95 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
                |> Ash.create()
     end
 
+    test "the package's consequences are closed to every grant on the host's resources" do
+      for {resource, fragment} <- [
+            {AshEnterprise.Signatures.Request, :request},
+            {RequestDocument, :request_document},
+            {Signer, :signer},
+            {SignerEvent, :signer_event},
+            {Completion, :completion}
+          ],
+          action <- AshSignatures.consequences(fragment) do
+        assert action in ActionReach.machinery_only(resource),
+               "#{inspect(resource)}.#{action} is not machinery-only"
+      end
+    end
+
+    test "no one holding writes can mark a signer signed on a copy or record their link's delivery",
+         ctx do
+      signer_row = sent!(ctx.admin, ctx.signer)
+      before = event_types(signer_row)
+      copy_sha256 = String.duplicate("a", 64)
+
+      # The tenant's Administrator holds every grant on signers; the person is the one the
+      # row names; the system actors other than the job runner hold no machinery path.
+      for actor <- [ctx.admin.actor, ctx.signer.actor | non_machinery_actors()] do
+        assert {:error, %Ash.Error.Forbidden{}} =
+                 signer_row
+                 |> Ash.Changeset.for_update(
+                   :sign_on_copy,
+                   %{sha256: copy_sha256},
+                   actor: actor,
+                   tenant: ctx.admin.tenant
+                 )
+                 |> Ash.update(),
+               "#{inspect(actor)} marked a signer signed on a copy"
+
+        for action <- [:record_send, :record_delivery, :record_bounce] do
+          assert {:error, %Ash.Error.Forbidden{}} =
+                   signer_row
+                   |> Ash.Changeset.for_update(action, %{},
+                     actor: actor,
+                     tenant: ctx.admin.tenant
+                   )
+                   |> Ash.update(),
+                 "#{inspect(actor)} ran #{action}"
+        end
+      end
+
+      for action <- [:sign_on_copy, :record_send, :record_delivery, :record_bounce] do
+        refute Ash.can?({Signer, action}, ctx.admin.actor, tenant: ctx.admin.tenant)
+      end
+
+      assert reload(signer_row).status == :notified
+      assert reload(signer_row).signed_at == nil
+      assert event_types(signer_row) == before
+    end
+
+    test "no one holding writes can set how a request document stands", ctx do
+      signer_row = sent!(ctx.admin, ctx.signer)
+
+      [document] =
+        RequestDocument
+        |> Ash.Query.filter(request_id == ^signer_row.request_id)
+        |> Ash.read!(authorize?: false, tenant: ctx.admin.tenant)
+
+      stamped = version!(ctx.admin, "SYNTHETIC policy A v1, stamped")
+
+      for actor <- [ctx.admin.actor, ctx.signer.actor | non_machinery_actors()] do
+        assert {:error, %Ash.Error.Forbidden{}} =
+                 document
+                 |> Ash.Changeset.for_update(
+                   :record_progress,
+                   %{current_version_id: stamped.id, current_sha256: stamped.sha256},
+                   actor: actor,
+                   tenant: ctx.admin.tenant
+                 )
+                 |> Ash.update(),
+               "#{inspect(actor)} set how a document stands"
+      end
+
+      refute Ash.can?({RequestDocument, :record_progress}, ctx.admin.actor,
+               tenant: ctx.admin.tenant
+             )
+
+      document =
+        Ash.get!(RequestDocument, document.id, authorize?: false, tenant: ctx.admin.tenant)
+
+      assert document.current_version_id == nil
+      assert document.current_sha256 == nil
+    end
+
     test "a signer must be an active user of the organization, and is never taken from a typed name or email",
          ctx do
       request = draft!(ctx.admin, [version!(ctx.admin, "SYNTHETIC policy A v1")])
@@ -203,7 +293,7 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
       end
 
       reminded = Signatures.remind_signer!(signer_row, oban(ctx))
-      assert [:reminded] == event_types(reminded)
+      assert [:notified, :reminded] == event_types(reminded)
 
       signed = acknowledge!(ctx.signer, reminded)
 
@@ -244,7 +334,7 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
       assert signed.shown_sha256 == shown
 
       events = events(signed)
-      assert Enum.map(events, & &1.type) == [:viewed, :consented, :signed]
+      assert Enum.map(events, & &1.type) == [:notified, :viewed, :consented, :signed]
       assert %{sha256: ^shown, route: :in_platform} = List.last(events)
 
       request = Signatures.get_signature_request!(signed.request_id, opts(ctx.admin))
@@ -260,7 +350,7 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
                Enum.map(events, & &1.event_hash)
 
       # The person reads their own events and the completion of the request they were on.
-      assert length(Signatures.list_signer_events!(opts(ctx.signer))) == 3
+      assert length(Signatures.list_signer_events!(opts(ctx.signer))) == 4
       assert [_] = Signatures.list_signature_completions!(opts(ctx.signer))
       assert Signatures.list_signer_events!(opts(ctx.colleague)) == []
     end
@@ -291,7 +381,7 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
       before_events = events(signed)
       assert Enum.all?(before_events, &(&1.erasure_scope_id == scope.id))
 
-      [%{type: :viewed} = viewed | _] =
+      [%{type: :notified}, %{type: :viewed} = viewed | _] =
         Ash.load!(before_events, [:ip_address, :user_agent],
           authorize?: false,
           tenant: ctx.admin.tenant
@@ -326,7 +416,10 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
           tenant: ctx.admin.tenant
         )
 
-      for event <- after_events, field <- [:ip_address, :user_agent] do
+      # The person's own acts carried the personal fields; `notified`, the package's, none.
+      assert %{type: :notified, ip_address: nil, user_agent: nil} = hd(after_events)
+
+      for event <- tl(after_events), field <- [:ip_address, :user_agent] do
         assert Shredded.shredded?(Map.fetch!(event, field)), "#{event.type} #{field}"
       end
 
@@ -352,7 +445,7 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
       before_events =
         signed
         |> events()
-        |> Ash.load!([:ip_address, :user_agent, :reason, :salt],
+        |> Ash.load!(AshSignatures.payload_fields(:signer_event),
           authorize?: false,
           tenant: ctx.admin.tenant
         )
@@ -407,6 +500,9 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
 
   defp opts(%{actor: actor, tenant: tenant}), do: [actor: actor, tenant: tenant]
   defp oban(ctx), do: [actor: SystemActor.oban(), tenant: ctx.admin.tenant]
+
+  defp non_machinery_actors,
+    do: Enum.reject(SystemActor.all(), &AshPlatform.SystemActor.machinery?/1)
 
   defp version!(admin, text) do
     bytes = "#{text}\n#{System.unique_integer([:positive])}"

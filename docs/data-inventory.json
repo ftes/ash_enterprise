@@ -4625,12 +4625,19 @@
       "cdm_entity": null,
       "api_type": null,
       "sensitive_attributes": [
+        "encrypted_authority",
         "encrypted_ip_address",
         "encrypted_reason",
         "encrypted_salt",
+        "encrypted_signed_name",
+        "encrypted_signed_title",
         "encrypted_user_agent"
       ],
       "sealed_attributes": [
+        {
+          "attribute": "encrypted_authority",
+          "sealing": "erasure_scope"
+        },
         {
           "attribute": "encrypted_ip_address",
           "sealing": "erasure_scope"
@@ -4641,6 +4648,14 @@
         },
         {
           "attribute": "encrypted_salt",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_signed_name",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_signed_title",
           "sealing": "erasure_scope"
         },
         {

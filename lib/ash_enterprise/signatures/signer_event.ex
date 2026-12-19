@@ -13,7 +13,8 @@ defmodule AshEnterprise.Signatures.SignerEvent do
 
   ## Sealing
 
-  `ip_address`, `user_agent` and `reason`, and the event's `salt`
+  `ip_address`, `user_agent` and `reason`, what a signer typed when signing (`signed_name`,
+  `signed_title` and `authority`), and the event's `salt`
   (`AshSignatures.payload_fields(:signer_event)`), are cloaked and sealed under the signer's
   erasure scope, copied from the signer row
   (`AshEnterprise.Signatures.Changes.ScopeFromSigner`). The event hash is taken from them
@@ -103,6 +104,21 @@ defmodule AshEnterprise.Signatures.SignerEvent do
     )
 
     keep(:encrypted_reason,
+      because:
+        "ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there"
+    )
+
+    keep(:encrypted_signed_name,
+      because:
+        "ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there"
+    )
+
+    keep(:encrypted_signed_title,
+      because:
+        "ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there"
+    )
+
+    keep(:encrypted_authority,
       because:
         "ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there"
     )

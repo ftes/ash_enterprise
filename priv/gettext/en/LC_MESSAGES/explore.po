@@ -385,6 +385,11 @@ msgctxt "one_of:phase"
 msgid "Bootstrap"
 msgstr ""
 
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Bounced"
+msgstr ""
+
 #: AshEnterprise.Process.Binding
 msgid "Bound at"
 msgstr ""
@@ -1105,6 +1110,11 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:status"
+msgid "Delivered"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
 msgid "Delivered"
 msgstr ""
 
@@ -2713,6 +2723,11 @@ msgctxt "one_of:kind"
 msgid "Notice undelivered"
 msgstr ""
 
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Notified"
+msgstr ""
+
 #: AshEnterprise.Signatures.Signer
 msgid "Notified at"
 msgstr ""
@@ -3679,6 +3694,11 @@ msgstr ""
 
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:status"
+msgid "Sent"
+msgstr ""
+
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
 msgid "Sent"
 msgstr ""
 

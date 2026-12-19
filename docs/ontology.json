@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:a58d3a77dc88dd1b81a080b82f0c57c44fd9106aa29cd0dcbdcae51f3f914e79",
-  "digest": "sha256:00990b9e549435bcfa20340b1fa0cbbb22b6e971e811be03f2ca413e4e3b3e80",
+  "manifest_digest": "sha256:70f135ff6c2a9ba5589b702d3a2e377b8e25a03b48e38972625a95f9095fa60f",
+  "digest": "sha256:7d362885115631abac45439baa1dfe6dd9981d5918e87b78ffc9f94f55fe8fa5",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -11524,6 +11524,12 @@
           "consequence": "read"
         },
         {
+          "name": "record_progress",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "record_result",
           "action_type": "update",
           "primary": false,
@@ -11605,6 +11611,24 @@
           "consequence": "read"
         },
         {
+          "name": "record_bounce",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "record_delivery",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "record_send",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "remind",
           "action_type": "update",
           "primary": false,
@@ -11621,6 +11645,12 @@
         },
         {
           "name": "sign",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "sign_on_copy",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"

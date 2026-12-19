@@ -884,7 +884,7 @@ Signature and acknowledgement requests: the five fragments on the platform base.
 | `AshEnterprise.Signatures.Request` | — | 0 | 0 |
 | `AshEnterprise.Signatures.RequestDocument` | — | 0 | 0 |
 | `AshEnterprise.Signatures.Signer` | — | 0 | 7 |
-| `AshEnterprise.Signatures.SignerEvent` | — | 0 | 5 |
+| `AshEnterprise.Signatures.SignerEvent` | — | 0 | 8 |
 
 
 <!-- domain-map:context:signatures:end -->
@@ -1640,7 +1640,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ 918877e3 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ 7638a227 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
-| `ash_signatures` | first-party | git @ cb192d44 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
+| `ash_signatures` | first-party | git @ 5b36977f | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ 15342776 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
 | `ash_journeys` | first-party | git @ 0a07d4c7 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
