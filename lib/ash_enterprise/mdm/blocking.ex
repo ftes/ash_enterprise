@@ -31,10 +31,18 @@ defmodule AshEnterprise.Mdm.Blocking do
 
     query
     |> Ash.Query.filter(fragment("lower(?) % lower(?)", name, ^wanted))
-    |> Ash.Query.sort([
+    |> by_similarity(wanted)
+    |> Ash.Query.limit(@limit)
+  end
+
+  @doc "`query` ordered by how similar each name is to `name`, ties by id."
+  @spec by_similarity(Ash.Query.t() | Ash.Resource.t(), String.t()) :: Ash.Query.t()
+  def by_similarity(query, name) when is_binary(name) do
+    wanted = String.trim(name)
+
+    Ash.Query.sort(query, [
       {calc(fragment("similarity(lower(?), lower(?))", name, ^wanted), type: :float), :desc},
       {:id, :asc}
     ])
-    |> Ash.Query.limit(@limit)
   end
 end

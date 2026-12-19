@@ -67,6 +67,34 @@ defmodule AshEnterprise.Mdm.ShadowKeysTest do
     |> Ash.update!()
   end
 
+  defp decide(candidate, action, ctx) do
+    candidate
+    |> Ash.Changeset.for_update(action, %{}, tenant: ctx.org, actor: ctx.admin)
+    |> Ash.update()
+  end
+
+  defp decide!(candidate, action, ctx) do
+    {:ok, decided} = decide(candidate, action, ctx)
+    decided
+  end
+
+  defp reload(candidate, ctx),
+    do: Ash.get!(MatchCandidate, candidate.id, tenant: ctx.org, authorize?: false)
+
+  defp review_status(candidate, ctx) do
+    AshEnterprise.Bpmn.Instance
+    |> Ash.Query.filter(subject_id == ^candidate.id)
+    |> Ash.read_one!(tenant: ctx.org, authorize?: false)
+    |> Map.fetch!(:status)
+  end
+
+  defp people_named(wanted, ctx) do
+    AshEnterprise.Canonical.Person
+    |> Ash.Query.filter(name == ^wanted)
+    |> Ash.read!(tenant: ctx.org, authorize?: false)
+    |> length()
+  end
+
   defp golden!(org, admin, name, email) do
     AshEnterprise.Canonical.Person
     |> Ash.Changeset.for_create(:upsert_from_source, %{
@@ -117,6 +145,88 @@ defmodule AshEnterprise.Mdm.ShadowKeysTest do
       |> Ash.read!(tenant: org, authorize?: false)
 
     {staged, candidates}
+  end
+
+  test "a key offers its five most similar, leaving out names trigram search reaches", ctx do
+    for i <- 1..30 do
+      golden!(ctx.org, ctx.admin, "Bxavier#{i} Quentin Montgomery Li", "d#{i}@example.com")
+    end
+
+    reachable = golden!(ctx.org, ctx.admin, "Bo Li", "bo@example.com")
+    closest = golden!(ctx.org, ctx.admin, "Bartholomew Li", "bart@example.com")
+
+    found = ShadowKeys.find("B Li", [], ctx.org)
+    ids = Enum.map(found, fn {person, _keys} -> person.id end)
+
+    assert length(ids) == 5
+    assert hd(ids) == closest.id
+    refute reachable.id in ids
+    assert Enum.all?(found, fn {_person, keys} -> keys == ["surname_initial"] end)
+  end
+
+  test "a person both keys find is listed under both", ctx do
+    both =
+      golden!(
+        ctx.org,
+        ctx.admin,
+        "Bart Quentin Montgomery Featherstonehaugh Li",
+        "bql@example.com"
+      )
+
+    assert [{found, ["first_name", "surname_initial"]}] = ShadowKeys.find("Bart Li", [], ctx.org)
+    assert found.id == both.id
+  end
+
+  test "a confirm ends the row's other pairs", ctx do
+    check_all!()
+    AshEnterprise.Mdm.DemoData.publish_steward_review!()
+    first = golden!(ctx.org, ctx.admin, "Bartholomew Li", "bart@example.com")
+    golden!(ctx.org, ctx.admin, "Bernadette Oyelaran Whitcombe Li", "bern@example.com")
+
+    {staged, [_, _] = candidates} = import!(ctx.org, ctx.admin, "B Li", "bl@example.org")
+    assert Enum.all?(candidates, &(&1.status == :pending and &1.audit_of == :omit))
+
+    right = Enum.find(candidates, &(&1.golden_id == first.id))
+    [other] = candidates -- [right]
+
+    assert %{"surname_initial" => %{waiting: 1, decided: 0}} = ShadowKeys.findings(ctx.org)
+
+    assert review_status(right, ctx) == :running
+    assert review_status(other, ctx) == :running
+
+    decide!(right, :confirm, ctx)
+
+    assert reload(other, ctx).status == :superseded
+    assert review_status(right, ctx) == :completed
+    assert review_status(other, ctx) == :cancelled
+    assert Ash.get!(StagedRecord, staged.id, tenant: ctx.org, authorize?: false).status == :merged
+    assert {:error, _} = decide(other, :confirm, ctx)
+
+    assert %{"surname_initial" => %{matched: 1, decided: 1, waiting: 0}} =
+             ShadowKeys.findings(ctx.org)
+  end
+
+  test "the row waits until every pair is rejected", ctx do
+    check_all!()
+    golden!(ctx.org, ctx.admin, "Bartholomew Li", "bart@example.com")
+    golden!(ctx.org, ctx.admin, "Bernadette Oyelaran Whitcombe Li", "bern@example.com")
+
+    {staged, [one, two]} = import!(ctx.org, ctx.admin, "B Li", "bl@example.org")
+
+    decide!(one, :reject, ctx)
+
+    assert Ash.get!(StagedRecord, staged.id, tenant: ctx.org, authorize?: false).status == :review
+    assert people_named("B Li", ctx) == 0
+
+    decide!(two, :reject, ctx)
+
+    assert Ash.get!(StagedRecord, staged.id, tenant: ctx.org, authorize?: false).status ==
+             :rejected
+
+    assert people_named("B Li", ctx) == 1
+
+    assert %{"surname_initial" => %{matched: 0, decided: 1, waiting: 0}} =
+             ShadowKeys.findings(ctx.org)
   end
 
   test "a key's find holds the row for a steward, who does not see its score", ctx do

@@ -444,9 +444,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   defp route_review({candidate, _band}, banded, batch, staged, tenant, audit_of \\ nil) do
     system = AshEnterprise.Platform.SystemActor.system()
     supersede_others!(banded, candidate, tenant, system)
-    candidate = set_band!(candidate, :review, tenant, system, audit_of)
-
-    start_steward_review!(batch, candidate, tenant)
+    review_pair!(candidate, batch, tenant, audit_of)
 
     # The staged row moves to the steward with its candidate: it is
     # neither merged nor a new golden yet.
@@ -458,6 +456,13 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     |> Ash.update!(tenant: tenant, authorize?: false)
 
     true
+  end
+
+  # Bands the pair for a steward and starts its review.
+  defp review_pair!(candidate, batch, tenant, audit_of) do
+    system = AshEnterprise.Platform.SystemActor.system()
+    candidate = set_band!(candidate, :review, tenant, system, audit_of)
+    start_steward_review!(batch, candidate, tenant)
   end
 
   @doc """
@@ -487,46 +492,50 @@ defmodule AshEnterprise.Mdm.BatchWorker do
 
   # A row about to become a new golden may be one blocking missed. A random few
   # are looked for under the keys on trial (`AshEnterprise.Mdm.ShadowKeys`);
-  # one found goes to a steward, as a pair the table omitted and drew for a
+  # those found go to a steward, as pairs the table omitted and drew for a
   # check. False when nothing was held.
   defp shadow_check(batch, staged, blocked, rule_set, tenant) do
-    case shadow_pair(staged, blocked, rule_set, tenant) do
-      nil ->
+    case shadow_pairs(staged, blocked, rule_set, tenant) do
+      [] ->
         false
 
-      candidate ->
+      [first | rest] ->
         others =
           AshEnterprise.Mdm.MatchCandidate
           |> Ash.Query.filter(
-            staged_record_id == ^staged.id and status == :pending and id != ^candidate.id
+            staged_record_id == ^staged.id and status == :pending and is_nil(shadow_keys)
           )
           |> Ash.read!(tenant: tenant, authorize?: false)
           |> Enum.map(&{&1, :omit})
 
-        route_review({candidate, :omit}, others, batch, staged, tenant, :omit)
+        route_review({first, :omit}, others, batch, staged, tenant, :omit)
+        Enum.each(rest, &review_pair!(&1, batch, tenant, :omit))
+        true
     end
   end
 
-  # The pair a key found for this row: the one an earlier run of this job made,
-  # or a new one if the row is drawn and a key finds somebody.
-  defp shadow_pair(staged, blocked, rule_set, tenant) do
+  # The pairs the keys found for this row, when it is drawn: those an earlier
+  # run of this job made, and any it did not get to.
+  defp shadow_pairs(staged, blocked, rule_set, tenant) do
     earlier =
       AshEnterprise.Mdm.MatchCandidate
       |> Ash.Query.filter(
         staged_record_id == ^staged.id and status == :pending and not is_nil(shadow_keys)
       )
-      |> Ash.read_first!(tenant: tenant, authorize?: false)
+      |> Ash.read!(tenant: tenant, authorize?: false)
 
     name = (staged.mapped || %{})["name"]
+    paired = MapSet.new(earlier, & &1.golden_id)
 
-    with nil <- earlier,
-         true <- ShadowKeys.draw?(staged),
-         {person, keys} <- ShadowKeys.find(name, Enum.map(blocked, & &1.id), tenant) do
-      score_candidate(staged, person, rule_set, tenant, keys)
-    else
-      false -> nil
-      pair -> pair
-    end
+    found =
+      if ShadowKeys.draw?(staged),
+        do: ShadowKeys.find(name, Enum.map(blocked, & &1.id), tenant),
+        else: []
+
+    earlier ++
+      for {person, keys} <- found, not MapSet.member?(paired, person.id) do
+        score_candidate(staged, person, rule_set, tenant, keys)
+      end
   end
 
   defp new_golden_omitted({candidate, _band}, staged, batch, tenant) do

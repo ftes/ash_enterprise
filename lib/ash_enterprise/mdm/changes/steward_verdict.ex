@@ -217,6 +217,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     |> Ash.Changeset.for_update(:update, %{status: :merged}, tenant: tenant, authorize?: false)
     |> Ash.update!(tenant: tenant, authorize?: false)
 
+    supersede_siblings!(candidate, tenant)
     candidate
   end
 
@@ -227,10 +228,6 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
         authorize?: false
       )
 
-    staged
-    |> Ash.Changeset.for_update(:update, %{status: :rejected}, tenant: tenant, authorize?: false)
-    |> Ash.update!(tenant: tenant, authorize?: false)
-
     # The reject is the row's verdict — and once no pending candidate needs
     # it, the staged row becomes a golden of its own. Reject is not a dead
     # end: "not that golden" is not "no golden". The deciding steward owns
@@ -240,7 +237,15 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
       |> Ash.Query.filter(staged_record_id == ^staged.id and status == :pending)
       |> Ash.exists?(tenant: tenant, authorize?: false)
 
+    # While another pair for this row waits, the row waits with it.
     unless still_pending? do
+      staged
+      |> Ash.Changeset.for_update(:update, %{status: :rejected},
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.update!(tenant: tenant, authorize?: false)
+
       # Pre-check, not rescue: this runs inside the reject's transaction,
       # and a unique_email violation would abort it wholesale. The
       # commonest review candidate is "same e-mail, different name" — only
@@ -263,6 +268,24 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     end
 
     candidate
+  end
+
+  # The row is merged, so no other pair for it is a question any more: a second
+  # confirm would merge it twice. Superseding ends each one's review.
+  defp supersede_siblings!(candidate, tenant) do
+    system = AshEnterprise.Platform.SystemActor.system()
+
+    AshEnterprise.Mdm.MatchCandidate
+    |> Ash.Query.filter(
+      staged_record_id == ^candidate.staged_record_id and status == :pending and
+        id != ^candidate.id
+    )
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> Enum.each(fn sibling ->
+      sibling
+      |> Ash.Changeset.for_update(:update, %{status: :superseded}, tenant: tenant, actor: system)
+      |> Ash.update!(tenant: tenant, actor: system)
+    end)
   end
 
   defp open_identity!(staged, candidate, _actor, tenant) do
