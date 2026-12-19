@@ -11,6 +11,8 @@ else
   ExUnit.start()
 end
 
+AshEnterprise.Test.FootprintGate.start()
+
 if AshEnterprise.Durability.enabled?() do
   # The durability tier: no sandbox, a dedicated database, a real Oban. It runs only the
   # `:durability` tests and drops its database when the suite ends. See

@@ -70,7 +70,8 @@ defmodule AshEnterprise.Accounts.Offboarding do
       destructive?: false,
       idempotent?: true,
       open_world?: false,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Accounts.Offboarding, [:create]}]
 
     action :revoke_credentials,
       kind: :edit,
@@ -78,7 +79,12 @@ defmodule AshEnterprise.Accounts.Offboarding do
       destructive?: true,
       idempotent?: true,
       open_world?: false,
-      intent: :execute
+      intent: :execute,
+      edits: [
+        {AshEnterprise.Accounts.Offboarding, [:update]},
+        {AshEnterprise.Accounts.ApiKey, [:destroy]},
+        {AshEnterprise.Accounts.Token, [:update]}
+      ]
   end
 
   attributes do

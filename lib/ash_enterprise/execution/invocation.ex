@@ -167,6 +167,16 @@ defmodule AshEnterprise.Execution.Invocation do
     digest_key(AshEnterprise.Execution.DigestKey)
     release_manifest(AshEnterprise.Execution.Manifests)
     run(AshEnterprise.Execution.Run)
+
+    # Written through Ash beside any action, so never a target's own write (ADR 0082): the
+    # audit log, and the execution journal's workspaces, tool calls, checkpoints and objections.
+    footprint_machinery([
+      AshEnterprise.Audit.EventLog,
+      AshEnterprise.Execution.Workspace,
+      AshEnterprise.Execution.ToolCall,
+      AshEnterprise.Execution.Checkpoint,
+      AshEnterprise.Execution.Objection
+    ])
   end
 
   # Whoever waits on one row hears it move: `invocations:<id>` carries every update

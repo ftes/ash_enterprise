@@ -773,7 +773,8 @@ defmodule AshEnterprise.Canonical.Task do
       idempotent?: true,
       open_world?: false,
       approval: :confirm,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Canonical.Task, [:update]}]
   end
 
   # The assistant's names for them (`AshEnterprise.Assistant.Agent`).

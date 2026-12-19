@@ -146,7 +146,8 @@ defmodule AshEnterprise.Execution.Run do
       kind: :execute,
       destructive?: false,
       open_world?: false,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Execution.Run, [:create, :update]}]
   end
 
   # Who follows a run: a page waiting on an answer

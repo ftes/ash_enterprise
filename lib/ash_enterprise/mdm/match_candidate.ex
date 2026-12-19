@@ -440,7 +440,12 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       destructive?: true,
       open_world?: false,
       approval: :confirm,
-      intent: :approve
+      intent: :approve,
+      edits: [
+        {AshEnterprise.Mdm.AttributeAssertion, [:create]},
+        {AshEnterprise.Mdm.SourceIdentity, [:create]},
+        {AshEnterprise.Mdm.StagedRecord, [:update]}
+      ]
 
     action :reject,
       kind: :edit,

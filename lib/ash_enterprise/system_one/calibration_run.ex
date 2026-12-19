@@ -153,7 +153,8 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
       approval: :confirm,
       approver_role: :judgment_certifier,
       preconditions: [:record_id],
-      intent: :approve
+      intent: :approve,
+      edits: [{AshEnterprise.SystemOne.BandTableCertification, [:create]}]
 
     action :certify_now,
       kind: :execute,

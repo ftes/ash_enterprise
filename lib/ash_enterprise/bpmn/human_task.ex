@@ -554,8 +554,31 @@ defmodule AshEnterprise.Bpmn.HumanTask do
   # confirms the exact task before it is recorded. It is final, so the hints
   # keep MCP's cautious defaults.
   effects do
-    action :approve, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
-    action :reject, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
+    action :approve,
+      kind: :execute,
+      open_world?: false,
+      approval: :confirm,
+      intent: :approve,
+      edits: [
+        {AshEnterprise.Bpmn.HumanTask, [:update]},
+        {AshEnterprise.Bpmn.Instance, [:update]},
+        {AshEnterprise.Bpmn.ProcessEvent, [:create]},
+        {AshEnterprise.Bpmn.Token, [:create, :update]},
+        {AshEnterprise.Bpmn.TimerJob, [:create]}
+      ]
+
+    action :reject,
+      kind: :execute,
+      open_world?: false,
+      approval: :confirm,
+      intent: :approve,
+      edits: [
+        {AshEnterprise.Bpmn.HumanTask, [:update]},
+        {AshEnterprise.Bpmn.Instance, [:update]},
+        {AshEnterprise.Bpmn.ProcessEvent, [:create]},
+        {AshEnterprise.Bpmn.Token, [:create, :update]}
+      ]
+
     action :request_info, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :resolve, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :answer, kind: :execute, open_world?: false, approval: :confirm, intent: :approve

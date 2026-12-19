@@ -265,7 +265,8 @@ defmodule AshEnterprise.Agents.MorningBrief do
       destructive?: false,
       idempotent?: true,
       approval: :confirm,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Agents.MorningBrief, [:create, :update]}]
   end
 
   calculations do
