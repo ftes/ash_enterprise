@@ -3,6 +3,9 @@
 - A spec module uses `AshAcceptance.Spec` with the SAME `surfaces:`, `personas:`,
   `world:` and `gettext:` modules the host's journeys (`AshJourneys.Journeys`) use.
   Never give a spec its own copies: the point is that a rename fails both sides.
+  Give it the journeys' `gettext_locales:` too (`[fr: "fr_CA"]`): a run's locale is
+  read from the catalog that option names, and a spec without it reads a `fr` run's
+  `t(msgid)` and `untranslated` as `unknown`.
 - A criterion never names a journey, and a journey never names a criterion. Do not
   put journey ids or step names in criteria. Host test paths belong in `check.test`,
   never in `source` or `wording`; journey matches are computed by `mix ash_acceptance.plan`.
@@ -82,7 +85,12 @@
   organisation has it enabled.
 - A judged result is `review` until a person certifies a band table
   (`AshAcceptance.Bands`). Do not lower `drop_at` or invent a band table to
-  turn `review` into `met`.
+  turn `review` into `met`. The person certifying writes it with
+  `mix ash_acceptance.bands`; pass it to `mix ash_acceptance.certify --bands
+  PATH`. Never write the file on that person's behalf, and never certify one
+  without them: `certified_by` is what the signed candidate says admitted
+  its judged results. `--family` is the model id the judge's decider and
+  verdicter report; certify refuses a table certified for another family.
 - `AshAcceptance.Gate.check/2` reads a candidate only. Waive an `insufficient`
   criterion only with a written reason. `review`, `not_met` and `unreachable`
   cannot be waived.

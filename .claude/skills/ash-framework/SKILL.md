@@ -271,6 +271,8 @@ mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acc
 - `mix ash_a2ui.gettext.extract` - Extracts ash_a2ui's translatable strings into a .pot file
 - `mix ash_a2ui.gettext.extract_metadata` - Extracts your A2UI surfaces' display labels into a .pot file
 - `mix ash_a2ui.install` - Installs AshA2ui
+- `mix ash_acceptance.attest` - Writes an attestation entry for a declared attested criterion
+- `mix ash_acceptance.bands` - Writes a certified band table file
 - `mix ash_acceptance.certify` - Compiles a certification candidate from recorded runs, with no database
 - `mix ash_acceptance.chain` - Appends or verifies an acceptance certification hash chain
 - `mix ash_acceptance.export` - Generates, or checks, the .sdlc/acceptance YAML from the criteria
