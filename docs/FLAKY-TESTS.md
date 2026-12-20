@@ -14,8 +14,10 @@ hide either: it reruns it, records it, and takes it out of the suite until someo
    `Flaky test: <file>: <test name>`, or comments on the open one with the run's link.
 3. **Quarantine.** The same job opens one pull request, branch `flaky-quarantine`, that adds the tests to
    `test/flaky_tests.tsv`, or adds to that pull request while it is open. The workflow's own token opens it, and
-   such a pull request starts no workflows, so the job dispatches `ci.yml` on the branch for its checks and arms
-   auto-merge: it lands once they pass. Opening it needs the repository setting that lets GitHub Actions create
+   such a pull request starts no workflows, so the job dispatches `ci.yml` on the branch for its checks. A person
+   reviews and merges it: a failure that shows only when the whole shard runs can pass the rerun alone, so read the
+   failure before you merge. Only push runs on `main` file flakes; on a pull request a flake is an annotation, so a
+   race a branch brings in quarantines nothing. Opening it needs the repository setting that lets GitHub Actions create
    pull requests; without it the job warns, with a link to open the pull request by hand. Once it lands, `test/test_helper.exs` excludes the listed tests from every run.
 4. **Nightly.** `Flaky tests nightly` (`.github/workflows/flaky-nightly.yml`) runs the quarantined tests every
    night and comments the result on each issue, with the number of green nights in a row.

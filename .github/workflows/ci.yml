@@ -688,16 +688,20 @@ jobs:
   # Files the flakes the suite's shards found (flaky-rerun uploads them as
   # flaky-tests-* artifacts): one issue per test, label flaky-test, and one
   # pull request, branch flaky-quarantine, adding them to test/flaky_tests.tsv.
-  # Not a required check, and it never changes a shard's result. The pull
-  # request is opened with this workflow's token, which starts no workflows, so
-  # the job dispatches this workflow on the branch for its checks and arms
-  # auto-merge. Opening it needs the repository setting that lets Actions
+  # Not a required check, and it never changes a shard's result. A person
+  # reviews and merges that pull request: a failure that shows only when the
+  # whole shard runs can pass the rerun, so nothing is quarantined unread. It
+  # files only from push runs on main: a pull request's own race would
+  # otherwise quarantine a test on main before, or without, that pull request
+  # merging. The pull request is opened with this workflow's token, which
+  # starts no workflows, so the job dispatches this workflow on the branch for
+  # its checks. Opening it needs the repository setting that lets Actions
   # create pull requests; without it the job warns with a link to open it by
-  # hand. A fork's run, which may not write, skips it.
+  # hand.
   flaky-report:
     name: Report flaky tests
     needs: [test-shards]
-    if: ${{ always() && needs.test-shards.result != 'skipped' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ always() && needs.test-shards.result != 'skipped' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -707,7 +711,6 @@ jobs:
     steps:
       - uses: lukegalea/ci-kit/flaky-report@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
         with:
-          auto-merge: "true"
           dispatch-workflow: ci.yml
 
   migrations-and-docs:
