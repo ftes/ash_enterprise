@@ -22,6 +22,10 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# An advisory published upstream does not stop a push: hex.audit reports it
+# and passes (scripts/pre-ci, PRE_CI_AUDIT). Main still fails on it.
+export PRE_CI_AUDIT="${PRE_CI_AUDIT:-advisory}"
+
 head="$(git rev-parse HEAD)"
 for sha in ${PRE_PUSH_SHAS:-}; do
   if [ "$sha" != "$head" ]; then

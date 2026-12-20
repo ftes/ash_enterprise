@@ -38,6 +38,13 @@
 # derived from MIX_TEST_PARTITION, so it never drops the suite's database.
 # "Changed" (the laws judge, the API contract's announcement rule) means since
 # origin/main unless IRON_LAWS_BASE and API_CONTRACT_BASE say otherwise.
+#
+# PRE_CI_AUDIT=advisory makes the hex.audit step report an advisory or a
+# retired package without failing: the pre-push hook and CI on a pull request
+# set it, since an advisory published upstream is news about the lock on main,
+# not about the change being pushed. Unset (or blocking), as on main and
+# everywhere else, it fails. PRE_CI_AUDIT_REPORT names a file that receives
+# the audit output when it found something in advisory mode, for CI to report.
 
 set -euo pipefail
 
@@ -60,6 +67,14 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+case "${PRE_CI_AUDIT:-blocking}" in
+  advisory | blocking) ;;
+  *)
+    echo "pre-ci: PRE_CI_AUDIT must be advisory or blocking, not '$PRE_CI_AUDIT'" >&2
+    exit 2
+    ;;
+esac
 
 # The push subset. Each has failed a CI run after the push (40 red runs before
 # 2026-12-20): domain-map 15, battery-pins 8, credo 3, usage-rules 2, format 2,
@@ -173,6 +188,15 @@ run() {
     echo "::endgroup::"
   else
     "$@" >"$log" 2>&1 || status=$?
+  fi
+
+  # PRE_CI_AUDIT=advisory: a hex.audit finding is reported, not failed.
+  if [ "$status" -ne 0 ] && [ "$name" = hex.audit ] && [ "${PRE_CI_AUDIT:-blocking}" = advisory ]; then
+    printf 'pre-ci: %-18s ADVISORY %ss  (PRE_CI_AUDIT=advisory; main fails on it. fix: %s)\n' \
+      "$name" $((SECONDS - start)) "${hint[$name]}"
+    [ -z "${GITHUB_ACTIONS:-}" ] && { grep -E '^  [a-z][a-z0-9_]* [0-9][^ ]* - ' "$log" | sort -u >&2 || true; }
+    if [ -n "${PRE_CI_AUDIT_REPORT:-}" ]; then cp "$log" "$PRE_CI_AUDIT_REPORT"; fi
+    return 0
   fi
 
   if [ "$status" -eq 0 ]; then

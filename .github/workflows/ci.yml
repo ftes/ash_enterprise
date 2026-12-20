@@ -212,6 +212,8 @@ jobs:
     name: Static checks before the suites
     needs: route
     if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    outputs:
+      audit-report: ${{ steps.audit-report.outputs.report }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'static') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
@@ -231,8 +233,32 @@ jobs:
       - name: Install xmllint
         run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
+      # hex.audit is advisory on a pull request (an advisory published upstream
+      # passes the step) and blocking on a push. The next step judges the
+      # finding: a warning, unless this pull request itself locks the flagged
+      # version and main does not; then this job fails, and the suites with it.
       - name: Static checks (scripts/pre-ci --only push)
+        env:
+          PRE_CI_AUDIT: ${{ github.event_name == 'pull_request' && 'advisory' || 'blocking' }}
+          PRE_CI_AUDIT_REPORT: ${{ runner.temp }}/hex-audit.txt
         run: scripts/pre-ci --keep-going --only push
+
+      - name: Dependency audit (a warning unless this pull request brings it in)
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        with:
+          report-file: ${{ runner.temp }}/hex-audit.txt
+          comment: "false"
+
+      - name: Hand the audit output to the comment job
+        id: audit-report
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        run: |
+          {
+            echo "report<<HEX_AUDIT_EOF"
+            if [ -f "$RUNNER_TEMP/hex-audit.txt" ]; then cat "$RUNNER_TEMP/hex-audit.txt"; fi
+            echo "HEX_AUDIT_EOF"
+          } >>"$GITHUB_OUTPUT"
 
       # Only a GitHub-hosted run saves: self-hosted runs read a seed (mix-build),
       # and the upload would cost the runner host's uplink.
@@ -244,6 +270,30 @@ jobs:
             deps
             _build
           key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+
+  # A pull request's hex.audit finding as one comment on the pull request,
+  # found again by a marker and marked clean once the advisory is gone. The
+  # static job judges the finding; this job only writes the comment, holds the
+  # only write token and checks out no code. Not a required check.
+  dep-audit:
+    name: Dependency audit (pull request comment)
+    needs: static
+    if: >-
+      !cancelled() && github.event_name == 'pull_request'
+      && (needs.static.result == 'success' || needs.static.outputs.audit-report != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: The static job's audit output
+        env:
+          REPORT: ${{ needs.static.outputs.audit-report }}
+        run: if [ -n "$REPORT" ]; then printf '%s\n' "$REPORT" >"$RUNNER_TEMP/hex-audit.txt"; fi
+      - uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        with:
+          report-file: ${{ runner.temp }}/hex-audit.txt
 
   test:
     name: Compile, test, and check generated code
@@ -330,6 +380,8 @@ jobs:
         env:
           API_CONTRACT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref == 'refs/heads/main' && github.event.before || 'origin/main') }}
           IRON_LAWS_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          # Advisory on a pull request, as in the static job, which judges it.
+          PRE_CI_AUDIT: ${{ github.event_name == 'pull_request' && 'advisory' || 'blocking' }}
         run: scripts/pre-ci --keep-going
 
       # Informational: the contexts an ADR change in this PR touches, so the
@@ -1316,10 +1368,14 @@ jobs:
         run: mix deps.get
 
       # Its lock is its own, so the main job's check does not read it.
+      # A warning on a pull request, unless it brings the flagged version in;
+      # a failure on a push.
       - name: "Telemetry: retired and insecure Hex packages"
         if: ${{ !cancelled() && steps.telemetry-deps.outcome == 'success' }}
-        working-directory: telemetry
-        run: mix hex.audit
+        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        with:
+          working-directory: telemetry
+          comment: "false"
 
       # Dependencies first, so a dependency's warning never fails the gate below.
       - name: "Telemetry: compile dependencies"
@@ -1372,10 +1428,14 @@ jobs:
         run: mix deps.get
 
       # Its lock is its own, so the main job's check does not read it.
+      # A warning on a pull request, unless it brings the flagged version in;
+      # a failure on a push.
       - name: "Browser tests: retired and insecure Hex packages"
         if: ${{ !cancelled() && steps.browser-tests-deps.outcome == 'success' }}
-        working-directory: ash_browser_tests
-        run: mix hex.audit
+        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        with:
+          working-directory: ash_browser_tests
+          comment: "false"
 
       # Dependencies first, so a dependency's warning never fails the gate below.
       - name: "Browser tests: compile dependencies"

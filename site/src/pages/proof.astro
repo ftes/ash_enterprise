@@ -97,6 +97,8 @@ const gates = describe<string>({
     'Decides which run is a commit’s gate. A push to a ci/ branch with an open pull request at the same commit skips every other job, and the pull request’s run, which tests the merge with main, counts instead. A push whose git tree an earlier green run already tested skips too, which is what happens when main takes a pull request that was up to date with it. A skipped check passes and a cancelled one blocks, so a run is skipped rather than cancelled. Every pull request runs everything.',
   static:
     'The fail-fast job: the push subset of scripts/pre-ci (formatting, compile with warnings as errors, lint, generated code, Hex advisories), the same list the pre-push hook runs. Every suite waits for it, so a static mistake costs minutes, not the suite.',
+  'dep-audit':
+    'On a pull request, one comment with the Hex advisories the static job found, updated on each push. A warning, not a failure: an advisory published upstream fails main and the daily schedule, not a pull request that did not bring it in.',
   test: 'Everything except the suite: all of scripts/pre-ci, the one list of static checks (compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems, check for retired Hex packages), then the asset build.',
   'test-shards': 'The main suite, split by file across 26 runners, each shard on a database of its own.',
   'migrations-and-docs':
