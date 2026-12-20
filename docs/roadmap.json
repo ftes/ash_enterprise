@@ -307,8 +307,8 @@
       "question": "How does the schema itself evolve without drifting from the model?",
       "answer": "Migrations are derived as a diff against committed resource snapshots, and the diff is a CI gate — so a resource change without a migration fails the build rather than surfacing at deploy time.",
       "status": "shipped",
-      "proof": ".github/workflows/ci.yml",
-      "test": "Check Ash-generated code is committed",
+      "proof": "scripts/pre-ci",
+      "test": "mix ash.codegen --check",
       "built": "10408cb5"
     },
     {

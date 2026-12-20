@@ -163,3 +163,29 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # A red scheduled run says so where someone will see it: one open issue,
+  # opened on the first red night and commented on after that, never a red run
+  # alone. Whoever fixes it closes the issue. A push run's red is on the push.
+  report-red:
+    name: Report a red scheduled run
+    needs: [sbom, image]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Supply chain: the scheduled run is red"
+          body="The scheduled supply-chain run failed: $RUN"
+          open="$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

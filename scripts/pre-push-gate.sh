@@ -1,50 +1,47 @@
 #!/usr/bin/env bash
 #
-# The fast local gate, before the push. Each check below has cost a CI round
-# trip after the push at least once this week:
+# The pre-push gate (.githooks/pre-push). The checks themselves are
+# `scripts/pre-ci --only push`, CI's own commands and the list CI runs before
+# it starts the suites, so there is one list. This script adds the two things
+# only a push hook knows:
 #
-#   hex.audit           the advisories go red on every branch at once; found
-#                       here, the bump travels with your change (2026-12-10,
-#                       the ash 3.40.1 / phoenix 1.8.18 / plv 1.2.16 round)
-#   battery-pins-check  the battery must resolve what the host resolves; the
-#                       skipped sync is a red battery-pins job (2026-12-10,
-#                       #303's part-14 failure)
-#   usage-rules         a mix.lock bump changes what AGENTS.md should say
-#                       (the usage-rules audit commit convention, checked)
+#   1. What is pushed is what is checked. The checks read the working tree, so
+#      a push of a commit other than HEAD (`git push origin other-branch`) is
+#      not checked: the gate says so and lets it through.
+#   2. Generated files on disk count only once committed. An untracked or
+#      modified migration, resource snapshot or catalog passes the checks here
+#      and fails in CI, so the gate fails first.
 #
-# Escape hatch: `git push --no-verify` skips the whole gate.
+# Every push passes this gate, a person's or an agent's: never skip it with
+# `git push --no-verify`. A checkout with no hook gets one from
+# bin/install-hooks; until then, run this script by hand before the push.
 #
 # Usage: scripts/pre-push-gate.sh
+#        (the pre-push hook passes PRE_PUSH_SHAS, the commits being pushed)
 
-set -o pipefail
+set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-fail=0
-step() { printf '\n=== %s\n' "$1"; }
+head="$(git rev-parse HEAD)"
+for sha in ${PRE_PUSH_SHAS:-}; do
+  if [ "$sha" != "$head" ]; then
+    echo "pre-push gate: skipped: the pushed commit ${sha:0:12} is not HEAD, and the checks read the working tree."
+    echo "  check out what you push and run scripts/pre-push-gate.sh to gate it."
+    exit 0
+  fi
+done
 
-step "hex.audit (advisories)"
-if ! MIX_ENV=test mix hex.audit; then
-  echo "  fix: mix deps.update <pkg> and re-run this gate"
-  fail=1
-fi
-
-step "battery pins (the battery resolves what the host resolves)"
-if ! MIX_ENV=test elixir scripts/battery-pins-check.exs; then
-  echo "  fix: MIX_ENV=test elixir scripts/battery-pins-check.exs --sync"
-  echo "       then (cd battery && MIX_ENV=test mix deps.get) and commit battery/mix.lock"
-  fail=1
-fi
-
-step "usage-rules (AGENTS.md matches the locked deps)"
-if MIX_ENV=test mix usage_rules.sync --check 2>/dev/null | grep -q . ; then
-  echo "  fix: mix usage_rules.sync --yes and commit AGENTS.md"
-  fail=1
-fi
-
-if [ "$fail" = "1" ]; then
-  echo
-  echo "pre-push gate: FAILED — fix the steps above, or push with --no-verify this once."
+loose="$(git status --porcelain -- priv/repo/migrations priv/resource_snapshots priv/gettext)"
+if [ -n "$loose" ]; then
+  echo "pre-push gate: FAILED: generated files are on disk but not committed, so CI will not see them:"
+  printf '%s\n' "$loose" | sed 's/^/  /'
+  echo "  commit them (or remove them), then push again."
   exit 1
 fi
-echo
+
+if ! scripts/pre-ci --keep-going --only push; then
+  echo
+  echo "pre-push gate: FAILED: fix the steps above, commit, then push again."
+  exit 1
+fi
 echo "pre-push gate: ok"

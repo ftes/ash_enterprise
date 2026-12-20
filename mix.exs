@@ -757,6 +757,9 @@ defmodule AshEnterprise.MixProject do
       # a migration that created `legacy.*` would make Ash the owner of a schema
       # the whole exercise depends on Ash NOT owning. See priv/legacy/README.md.
       setup: [
+        # First and instant: even a setup that fails later leaves the commit hook and the
+        # pre-push gate installed (.githooks/README.md).
+        "cmd bin/install-hooks",
         "deps.get",
         "ecto.create --quiet",
         "ash_enterprise.legacy.setup",

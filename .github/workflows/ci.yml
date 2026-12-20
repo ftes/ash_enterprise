@@ -7,6 +7,11 @@ on:
     # never cancels main's.
     branches: [main, master, "ci/**"]
   pull_request:
+  # A full run on demand: the tree dedupe in `route` never skips one. Certify
+  # (certify-homelab.yml) needs a commit of main whose checks all ran; when
+  # main's push run skipped because its tree was already green, dispatch this
+  # on main first: gh workflow run ci.yml --ref main
+  workflow_dispatch:
 
 # A failed run tells you nothing if a later push is already superseding it.
 concurrency:
@@ -34,8 +39,8 @@ concurrency:
 # his), the repository is lukegalea/ash_enterprise, and the job's id is in the
 # SELF_HOSTED_JOBS repository variable, a JSON array such as
 # ["test-shards","durability"]. Unset, the variable is `[]` and nothing moves.
-# The ids that can be listed are the jobs' keys below: test, test-shards, tests,
-# durability (durability-shards with it), e2e, quick, dialyzer. `integration` is
+# The ids that can be listed are the jobs' keys below: static, test, test-shards,
+# tests, durability (durability-shards with it), e2e, quick, dialyzer. `integration` is
 # not one of them: it always runs on ubuntu-latest (see that job). test-shards then needs a runner
 # labelled `shard` (the runner host's shard pool); every other routed job a
 # runner labelled `homelab`. A runner that takes them needs Docker (each job's
@@ -64,16 +69,26 @@ jobs:
   # first the job looks once more a minute later. A PR opened after that means
   # both runs go ahead in full, which costs the queue but blocks nothing.
   #
+  # Then the tree dedupe (lukegalea/ci-kit tree-dedupe): a push run skips every
+  # other job when an earlier run of this workflow tested the same git tree and
+  # succeeded, with the suites below all green. A squash merge of a pull
+  # request that was up to date with main has the tree its last pull-request
+  # run tested, so main's push run of it skips. Every run that does not skip
+  # leaves a marker artifact for its tree; a skipped run leaves none, so only
+  # a run that tested the tree can vouch for it. A tag, schedule or
+  # workflow_dispatch run never skips. The step summary names the vouching run.
+  #
   # Downstream jobs skip only on an explicit `false`, under `!cancelled()`: if
-  # this job fails, or the lookup errors, everything runs.
+  # this job fails, or a lookup errors, everything runs.
   route:
     name: Push or pull-request run
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: read
       actions: read
     outputs:
-      run: ${{ steps.decide.outputs.run }}
+      run: ${{ steps.verdict.outputs.run }}
       timings: ${{ steps.timings.outputs.timings }}
     steps:
       - id: decide
@@ -106,6 +121,44 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "route: run=$run"
 
+      # Only when the open-PR rule above did not skip: a run that skips for that
+      # reason must leave no marker, or it would vouch for a tree it never tested.
+      - uses: actions/checkout@v7
+        if: steps.decide.outputs.run == 'true'
+
+      - id: dedupe
+        if: steps.decide.outputs.run == 'true'
+        uses: lukegalea/ci-kit/tree-dedupe@fd2142af8698709de16d27d7eecb27ed181f5fc9 # v1.0.0
+        with:
+          workflow: .github/workflows/ci.yml
+          # The vouching run must also have concluded success, which covers the
+          # static, `test`, migrations and packages jobs; their names hold commas,
+          # which this list cannot.
+          jobs-required: |
+            Test suite (all shards)
+            Durability tier
+            Scale budget and restore drills
+            Browser end-to-end
+
+      # Only a push skips on the tree. A pull-request run that skipped would
+      # report its matrix jobs under one unexpanded name ("Durability tier
+      # (${{ matrix.file }})"), so the required checks named per file would never
+      # arrive on the PR's head and it would wait for them forever. A pull-request
+      # run still asks, because asking is what leaves the marker its tree's main
+      # push run looks for.
+      - id: verdict
+        if: always()
+        env:
+          DECIDE: ${{ steps.decide.outputs.run }}
+          SKIP: ${{ steps.dedupe.outputs.skip }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          run=true
+          if [ "$DECIDE" = false ]; then run=false; fi
+          if [ "$EVENT" = push ] && [ "$SKIP" = true ]; then run=false; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "route: run=$run (open pull request: run=${DECIDE:-unknown}; tree dedupe: skip=${SKIP:-not asked})"
+
       # The seconds every suite shard plans from, fetched once and handed on as
       # this job's output. Shards that each fetched the newest could get two
       # versions when a main run ended between two downloads, and a test file
@@ -117,24 +170,80 @@ jobs:
       # one more than the hosted plan runs at once.
       - id: timings
         name: Newest shard timings of a green main run
-        if: steps.decide.outputs.run == 'true'
+        if: steps.verdict.outputs.run == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           committed() { echo "shard timings: $*; every shard plans from the committed file"; exit 0; }
-          run="$(gh run list --workflow CI --branch main --event push --status success --limit 1 \
-            --json databaseId --jq '.[0].databaseId // empty')" || committed "cannot list runs"
-          [ -n "$run" ] || committed "no green main run"
+          # The newest of the last ten that has the artifact: a main run whose tree
+          # was already green skipped its suites and blended nothing.
+          runs="$(gh run list --workflow CI --branch main --event push --status success --limit 10 \
+            --json databaseId --jq '.[].databaseId')" || committed "cannot list runs"
+          [ -n "$runs" ] || committed "no green main run"
           dir="$RUNNER_TEMP/shard-timings"
-          gh run download "$run" -n ci-timings -D "$dir" || committed "no ci-timings artifact on run $run"
+          run=""
+          for candidate in $runs; do
+            if gh run download "$candidate" -n ci-timings -D "$dir" 2>/dev/null; then run="$candidate"; break; fi
+          done
+          [ -n "$run" ] || committed "no ci-timings artifact on the last ten green main runs"
           timings="$(jq -ce 'select(type == "object" and length > 0 and all(.[]; type == "number"))' \
             "$dir/ci_timings.json")" || committed "run $run's timings are not a map of seconds"
           # The shards read it from one environment variable, which Linux caps at 128 KiB.
           [ "${#timings}" -lt 120000 ] || committed "run $run's timings are too long to hand on"
           echo "timings=$timings" >> "$GITHUB_OUTPUT"
           echo "shard timings: every shard plans from the timings blended by run $run"
+
+  # The fail-fast job: the push subset of scripts/pre-ci (formatting, the
+  # compile gate, Credo, the generated-code and domain-map checks, Hex
+  # advisories, the usage rules, the battery pins and the packages.json refs),
+  # the same list the pre-push hook runs. Every suite below waits for it, so a
+  # static miss costs this job, not 26 shards and a dozen suites. No database.
+  #
+  # When it fails the suites skip, and a skipped required check counts as
+  # passed, so the required checks are kept red by other means: `test` runs the
+  # whole of scripts/pre-ci (a superset of this job) and fails too, and `Test
+  # suite (all shards)` fails because its shards did not succeed.
+  #
+  # It saves the dependency and build cache on a miss, so the suites that start
+  # after it restore a warm one.
+  static:
+    name: Static checks before the suites
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'static') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      - name: Restore dependency and build cache
+        id: build
+        uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      # See the `test` job's step of the same name.
+      - name: Install xmllint
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
+
+      - name: Static checks (scripts/pre-ci --only push)
+        run: scripts/pre-ci --keep-going --only push
+
+      # Only a GitHub-hosted run saves: self-hosted runs read a seed (mix-build),
+      # and the upload would cost the runner host's uplink.
+      - name: Save dependency and build cache
+        if: runner.environment != 'self-hosted' && steps.build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
 
   test:
     name: Compile, test, and check generated code
@@ -209,136 +318,20 @@ jobs:
       - name: Install xmllint
         run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
-      - run: mix deps.get
-
-      # Dependencies compile in their own invocation, before the gate below.
-      # `mix compile --warnings-as-errors` is the static-analysis gate for THIS
-      # repository's code -- a dependency left uncompiled here would otherwise
-      # compile inside it, and a cold cache (new mix.lock hash, first run on a
-      # new branch) would turn a dependency's own warning into a red build:
-      # oban carries a dead clause for the engines we do not use, toml still
-      # has single-quoted charlists. Their warnings stay visible in this log;
-      # they stop pretending to be ours. On an exact cache hit the saved build
-      # already holds every dependency compiled, and mix's re-walk of each
-      # rebar3 dep (unconditional banner, nothing rewritten) buys no bytes, so
-      # the step runs only on a miss.
-      - if: steps.build.outputs.cache-hit != 'true'
-        run: mix deps.compile
-
-      - name: Check formatting
-        run: mix format --check-formatted
-
-      - name: Check for unused dependencies
-        run: mix deps.unlock --check-unused
-
-      # --warnings-as-errors is the real static-analysis gate in this project.
-      # Elixir's type checker catches more than Dialyzer manages against
-      # Spark-generated code -- see docs/manifesto/07-what-we-do-not-have.md.
-      - name: Compile with warnings as errors
-        run: mix compile --warnings-as-errors
-
-      - name: Credo
-        run: mix credo --strict
-
-      # Ash derives migrations as a diff against resource snapshots. Without
-      # this gate the schema silently drifts from the resources, and the failure
-      # surfaces at deploy time in the worst possible place.
-      - name: Check Ash-generated code is committed
-        run: mix ash.codegen --check
-
-      # ADR 0032: greenmask.yml is generated from the `greenmask` blocks, and strict:
-      # a stored resource with a `sensitive?` attribute and no position refuses
-      # generation. A copy's config that drifted from the resources fails here.
-      - name: Check the greenmask config is generated
-        run: mix ash_greenmask.gen.config --check
-
-      # The A2UI catalogs are derived too: the surfaces' labels
-      # (`mix ash_a2ui.gettext.extract_metadata`) and the library's strings
-      # (`mix ash_a2ui.gen.gettext`).
-      - name: Check the A2UI catalogs are extracted
-        run: mix ash_a2ui.gettext.extract_metadata --check-up-to-date
-
-      # priv/gettext/explore.pot holds the labels only the Explore page shows: the
-      # names of types, areas, columns and choices no declared surface has. They
-      # come from the resources, so a new resource, column or choice would read in
-      # English there, silently, until the file is written again.
-      - name: Check the Explore labels are extracted
-        run: mix ash_enterprise.explore.labels --check
-
-      # The journeys' titles and narration are msgids in the `journeys` domain,
-      # derived from the declarations like the catalogs above. And a journey's
-      # published pages may show only what an approved run of the same
-      # declaration recorded: the lock check fails when a declaration has changed
-      # since its run was approved (priv/journeys/journeys.lock.json), and for
-      # nothing else. Re-run the journey and approve it from the `journeys` job's
-      # artifact. Every text a journey says has a translation in each of its
-      # locales, or its page publishes in English, silently. The administrators'
-      # manual is derived from the approved runs, never approved: its check
-      # renders each PDF again and fails when a journey was approved again, or
-      # the manual, its theme, layout, schema or ash_paper's pins moved, or a
-      # PDF or priv/journeys/manuals.lock.json was edited (ADR 0086, amendment
-      # of 2026-12-01). Re-run `mix ash_journeys.manual` and commit the result.
-      - name: Check the journeys catalog is extracted, translated and the journeys and manual are current
-        run: |
-          mix ash_journeys.gettext.extract --check-up-to-date
-          mix ash_journeys.gettext.extract --check-translated
-          mix ash_journeys.lock --check
-          mix ash_journeys.manual --check
-
-      # This application's acceptance criteria (lib/ash_enterprise/acceptance/), in the
-      # journeys' vocabulary. The plan check fails when a criterion has no journey step
-      # that can evidence it (unreachable) or misses a locale (partial): a journey whose
-      # step a criterion needs was deleted or changed. The lock check fails when a
-      # criterion changed at the same version (priv/acceptance/acceptance.lock.json), and
-      # the export check when .sdlc/acceptance/ no longer matches the criteria.
-      - name: Check every acceptance criterion has a journey step, is locked, and is exported
-        run: |
-          mix ash_acceptance.plan --check
-          mix ash_acceptance.lock --check
-          mix ash_acceptance.export --sdlc --check
-
-      # docs/roadmap.json is the single source for every status table in the
-      # README and in docs/. Same reasoning as the gate above: a derived artifact
-      # that can drift from its source will, and a status table that silently
-      # disagrees with itself is worse than no status table.
-      - name: Check the roadmap tables are rendered
-        run: mix ash_enterprise.roadmap --check
-
-      # priv/api/ pins the public API (the OpenAPI document and the GraphQL schema).
-      # A resource change that moves what callers see fails here until the pin is
-      # moved on purpose. A breaking one fails until it was announced, judged against
-      # the pin the change started from (the PR's base, the commit a push to main
-      # started from, or main for a ci/** branch), not against files the change
-      # itself rewrote (docs/runbooks/changing-the-api.md).
-      - name: Check the API contract is pinned
+      # The static checks, all of them: scripts/pre-ci is the one list, which the
+      # `static` job (its push subset) and the pre-push hook run too. Each step's
+      # output is a group of this step's log; --keep-going reports every failing
+      # check at once. Why each check exists is written beside it there.
+      #
+      # The API contract is judged against the pin the change started from (the
+      # PR's base, the commit a push to main started from, or main for a ci/**
+      # branch), and the laws judge reads the lines added since the same base.
+      - name: Static checks (scripts/pre-ci)
         env:
           API_CONTRACT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref == 'refs/heads/main' && github.event.before || 'origin/main') }}
-        run: mix ash_enterprise.api.contract --check --base "$API_CONTRACT_BASE"
+          IRON_LAWS_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: scripts/pre-ci --keep-going
 
-      # docs/data-inventory.json is generated from the resource declarations and
-      # the egress register. A resource added or changed without regenerating it
-      # fails here, and so does a personal-looking attribute with no class.
-      - name: Check the data inventory is generated
-        run: mix ash_enterprise.data_inventory --check
-
-      # docs/ontology.json is the generated overlay of the model: each
-      # resource's backing kind and declared relation, its actions and
-      # relationships, keyed by the semantic manifest's digest. A resource
-      # added or changed without regenerating it fails here, and an overlay
-      # that drifted is a model map that disagrees with the code.
-      - name: Check the ontology overlay is generated
-        run: mix ash_ontology.overlay --check
-
-      # docs/adr/README.md indexes every ADR and each ADR carries its own
-      # status. Same reasoning as the gates above: an index that can disagree
-      # with the record it points at will, and an ADR that says `proposed`
-      # while its siblings cite it as decided is how a reader acts on a
-      # reversed decision. Also checks that every ADR link and `ADR NNNN`
-      # mention resolves, that a superseded record names its successor and
-      # Supersedes/Amends targets exist, and that the numbers have no gaps.
-      # The domain map derives each ADR link's status from these records.
-      - name: Check the ADR set agrees with itself
-        run: mix ash_agent.adr --check --contiguous
       # Informational: the contexts an ADR change in this PR touches, so the
       # author and reviewer can check their missions and citations moved too.
       - name: List the contexts the changed ADRs touch
@@ -360,68 +353,6 @@ jobs:
       - name: Report the control ownership gaps
         run: mix ash_compliance.controls.check --report --require-producer-proof --categories security,availability,processing_integrity,confidentiality,privacy
 
-      # docs/domain-map.json is the editorial source of docs/DOMAIN-MAP.md, as
-      # roadmap.json is for the status tables — but the domain map's regions
-      # also render what the registered domains introspect (resources,
-      # relationships, the declared signal graph), so drift here can mean the
-      # map disagrees with the code, not only with the JSON.
-      - name: Check the domain map is rendered
-        run: mix ash_agent.domain_map --check
-
-      # `--skip` honours the `@sobelow_skip` attributes in the source. There is
-      # exactly one, on `AshEnterprise.Audit.Export`, and it says why next to
-      # itself -- which is the point of the attribute over a config file.
-      - name: Security scan
-        run: mix sobelow --config --skip --exit
-
-      - name: Retired Hex packages
-        run: mix hex.audit
-
-      # The suite itself runs in the `test-shards` jobs below, the durability
-      # tier, the scale budget and the restore drills in the `integration` job,
-      # and the packages, battery, site and cold clone in the `quick` job, all
-      # alongside this one.
-
-      # The suite migrates into `public`. The private workspace hosts this app
-      # in a schema of its own (ASH_SCHEMA), and a regenerated migration that
-      # bakes in `prefix: "public"` only fails there. Replay into `canonical`
-      # here so it fails in this repository first.
-      - name: Migrations replay into a non-public schema
-        run: scripts/schema-portable-migrations.sh
-
-      # The agent-facing gate: every relative link in the composed AGENTS.md
-      # still resolves, and the semantic manifests (once any exist) still parse
-      # with valid ash:v0 symbol ids. The contract step inside it needs
-      # ash_agent_tools, a dev and test dependency, so it runs here too.
-      # See docs/AST-CHECK.md.
-      - name: Agent contracts and rules links
-        run: mix ast.check
-
-      # The laws judge runs under MIX_ENV=dev (its script sets it); compiling the
-      # dev dependencies gets its own step so its log stays out of the checks'
-      # output. See docs/IRON-LAWS.md for the check and its baseline. The agent
-      # docs step and the migration/catalog checks moved to the
-      # `migrations-and-docs` job below, off the suite's critical path.
-      - name: Compile dev-only dependencies
-        run: MIX_ENV=dev mix deps.compile
-
-      # Blocking from the start. The usual case for landing a new linter as
-      # advisory is false positives against existing code; here the existing
-      # hits are reviewed one by one in scripts/iron-laws.baseline.json, and
-      # the diff mode only judges lines the change adds.
-      - name: Iron laws judge
-        env:
-          IRON_LAWS_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: scripts/iron-laws.sh
-
-      # AGENTS.md and .claude/skills are generated from the usage-rules.md
-      # files the locked dependencies ship. A mix.lock bump without
-      # `mix usage_rules.sync` leaves them describing the old versions, and
-      # nothing else notices. Dev env, the environment AGENTS.md is generated
-      # in.
-      - name: Usage rules synced with mix.lock
-        run: scripts/usage-rules-check.sh
-
       # app.js imports first-party hooks straight out of deps/ (ash_a2ui,
       # ash_bpmn, ash_decisions), so bumping a dependency can break the bundle
       # without touching a line in this repository. ash_a2ui 9b67282 did
@@ -441,21 +372,11 @@ jobs:
           MIX_ENV=dev mix assets.setup
           MIX_ENV=dev mix assets.build
 
-      # Only a GitHub-hosted run saves: self-hosted runs read a seed (mix-build),
-      # and the upload would cost the runner host's uplink.
-      - name: Save dependency and build cache
-        if: runner.environment != 'self-hosted' && steps.build.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            deps
-            _build
-          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
 
   test-shards:
     name: Test shard ${{ matrix.partition }} of ${{ strategy.job-total }}
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'test-shards') && fromJSON('["self-hosted","shard"]') || 'ubuntu-latest' }}
     # `strategy` is legal in outputs; every matrix leg computes the same number.
     outputs:
@@ -603,7 +524,7 @@ jobs:
     # the suite's files had none: twenty of them, weighed at about ten seconds
     # each, took forty minutes in one shard. These steps never decide the
     # result; the last step does.
-    needs: [route, test-shards, durability-shards]
+    needs: [route, static, test-shards, durability-shards]
     # Not always(): a run that was cancelled (superseded by a newer push) would
     # then post a red "Test suite (all shards)" on that commit, under a
     # required check's name, while the run that counts is still going. And it
@@ -701,8 +622,10 @@ jobs:
       - name: Every shard passed
         if: always()
         run: |
+          echo "static checks: ${{ needs.static.result }}"
           echo "suite shards: ${{ needs.test-shards.result }}"
           echo "durability shards: ${{ needs.durability-shards.result }}"
+          test "${{ needs.static.result }}" = success
           test "${{ needs.test-shards.result }}" = success
           test "${{ needs.durability-shards.result }}" = success
 
@@ -754,18 +677,8 @@ jobs:
 
       - run: mix deps.compile
 
-      # ex_doc, which `Validate agent docs` builds with, is a dev-only
-      # dependency: compiled here into the restored _build.
-      - name: Compile dev-only dependencies
-        run: MIX_ENV=dev mix deps.compile
-
-      # ADR 0060: the POT templates are derived from the gettext calls in the
-      # source, like the migrations above are from the resources. A catalog
-      # that has drifted from the code is copy nobody can translate. This
-      # never calls a model; machine translation is `mix l10n.generate`, run
-      # by a person, and its output arrives through review like any change.
-      - name: Check the Gettext catalogs are extracted
-        run: mix gettext.extract --check-up-to-date
+      # The Gettext extraction check and the agent docs are scripts/pre-ci steps,
+      # run by the `test` job.
 
       # Machine translations are served at once and wait for a fluent reviewer
       # in one queue (ADR 0060, amendment 2026-12-03). Its size is information:
@@ -793,16 +706,11 @@ jobs:
       - name: Migration SQL lint (Squawk)
         run: scripts/migration-lint.sh
 
-      # EXTRA_DOCS=1 routes AGENTS.md, CLAUDE.md and every skill through ex_doc's
-      # extras pipeline (elixir-lang/ex_doc#2272), so a reference that stopped
-      # resolving fails here instead of misleading the next agent that reads it.
-      - name: Validate agent docs (EXTRA_DOCS)
-        run: scripts/extra-docs.sh
 
   durability:
     name: Durability tier (${{ matrix.file }})
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'durability') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     # The durability tier (docs/DURABILITY-TESTS.md): races between connections,
     # jobs killed between two commits, leases taken over. The suite excludes it,
@@ -872,8 +780,8 @@ jobs:
 
   durability-shards:
     name: Durability shard ${{ matrix.partition }} of ${{ strategy.job-total }}
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'durability') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     # `strategy` is legal in outputs; every matrix leg computes the same number.
     outputs:
@@ -961,8 +869,8 @@ jobs:
 
   integration:
     name: Scale budget and restore drills
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     # Always GitHub-hosted, never routed by SELF_HOSTED_JOBS. The scale budget's
     # wall-clock ceilings are three times a measurement taken on ubuntu-latest
     # (test/ash_enterprise/scale/fifty_thousand_test.exs), so they only mean
@@ -1132,8 +1040,8 @@ jobs:
 
   e2e:
     name: Browser end-to-end
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'e2e') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     # Every Playwright spec in assets/e2e, in chromium, against the dev server
     # the specs drive locally. It gates like the others: it was advisory until
@@ -1264,8 +1172,8 @@ jobs:
 
   quick:
     name: Packages, battery, site and cold clone
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'quick') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
     # Five blocking checks that each ran in about a minute, and each paid for a
     # runner of its own, its own setup and its own place in the queue. They were
@@ -1596,8 +1504,8 @@ jobs:
 
   journeys:
     name: Journeys (advisory)
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ubuntu-latest
     # The journeys this application declares (lib/ash_enterprise/journeys/),
     # walked in a real browser in each of their locales by the browser tier
@@ -1656,8 +1564,8 @@ jobs:
 
   browser-tier:
     name: Browser tier E2E (advisory)
-    needs: route
-    if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
+    needs: [route, static]
+    if: ${{ !cancelled() && needs.route.outputs.run != 'false' && needs.static.result == 'success' }}
     runs-on: ubuntu-latest
     # The generated surface suites and the /guide browser tests under test/e2e,
     # run against a live server (`mix test.browser`, which sets E2E=1), minus the

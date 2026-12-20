@@ -223,25 +223,11 @@ in
     done
     unset _key
 
-    # Point the shared pre-commit hook at the main checkout's config.
-    #
-    # devenv's git-hooks:install task runs before this block. It installs the
-    # hook into the git COMMON dir, which every worktree shares, with the
-    # absolute path of whichever checkout entered devenv last. Each new worktree
-    # rewrites it to its own path. Once that worktree is removed, every commit
-    # in every checkout fails with "config file not found" (seen 2026-11-04,
-    # pointing at a deleted .claude/worktrees/ checkout). The main checkout
-    # lives as long as the repository does, so pin the hook to its config.
-    if command -v git >/dev/null; then
-      _common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
-      _hook="$_common/hooks/pre-commit"
-      _cfg="$(dirname "$_common")/.pre-commit-config.yaml"
-      if [ -n "$_common" ] && [ -f "$_hook" ] && [ -e "$_cfg" ] \
-        && ! grep -qF -- "--config=\"$_cfg\"" "$_hook"; then
-        sed -i "s|--config=\"[^\"]*\"|--config=\"$_cfg\"|" "$_hook"
-      fi
-      unset _common _hook _cfg
-    fi
+    # The git hooks are committed in .githooks/ (bin/install-hooks, .githooks/README.md).
+    # They used to be generated into the git COMMON dir by devenv's git-hooks module,
+    # naming the config of whichever checkout entered devenv last, so a removed or stale
+    # checkout broke or silently dropped every other checkout's hooks.
+    if [ -x bin/install-hooks ]; then bin/install-hooks --quiet || true; fi
 
     # Name the interpreter model after whichever provider actually has a key, so
     # nobody has to pass AI_INTERPRETER_MODEL on the command line to use the
@@ -371,29 +357,10 @@ in
     description = "Run the full local quality gate (what CI runs)";
     exec = ''
       set -euo pipefail
-      mix format --check-formatted
-      mix compile --warnings-as-errors
-      mix credo --strict
-      mix sobelow --config --skip --exit
-      mix ash.codegen --check
-      mix ash_greenmask.gen.config --check
-      mix gettext.extract --check-up-to-date
-      mix ash_a2ui.gettext.extract_metadata --check-up-to-date
-      mix ash_enterprise.explore.labels --check
-      mix ash_journeys.gettext.extract --check-up-to-date
-      mix ash_journeys.gettext.extract --check-translated
-      mix ash_journeys.lock --check
-      mix ash_journeys.manual --check
-      mix ash_acceptance.plan --check
-      mix ash_acceptance.lock --check
-      mix ash_acceptance.export --sdlc --check
-      mix ash_enterprise.data_inventory --check
+      "$(git rev-parse --show-toplevel)"/scripts/pre-ci
       mix test
       mix test.durability
       mix test --only scale test/ash_enterprise/scale
-      "$DEVENV_ROOT"/scripts/iron-laws.sh
-      "$DEVENV_ROOT"/scripts/extra-docs.sh
-      "$DEVENV_ROOT"/scripts/usage-rules-check.sh
     '';
   };
 
@@ -405,41 +372,10 @@ in
   # ---------------------------------------------------------------------------
   # Git hooks
   # ---------------------------------------------------------------------------
-  # The hook runs scripts/mix-format-hook.sh, which formats inside devenv (directly from a
-  # devenv shell, otherwise through `devenv shell` of the main checkout) in the checkout
-  # being committed, with that checkout's own deps/ and _build/. It skips, saying that
-  # formatting was NOT checked, only when devenv or deps/ is missing; an unformatted file, a
-  # failing `mix format` or one that does not finish in time refuses the commit.
-  #
-  # It used to run the pinned `mix format` outside devenv, into a _build/hook tree of its own.
-  # That tree went stale when the lock moved and then failed to compile dependencies in
-  # fresh worktrees, and the run could hang on the build lock. Inside devenv the hook shares
-  # the toolchain and build with every other mix command, so there is no second tree. The
-  # entry is relative: the hook runner runs it from the root of the checkout being committed.
-  git-hooks.hooks.mix-format = {
-    enable = true;
-    files = "\\.(ex|exs|heex)$";
-    pass_filenames = true;
-    entry = "scripts/mix-format-hook.sh";
-  };
-
-  # The pre-push gate: hex.audit, the battery pins and the usage-rules check,
-  # before the push. Each cost a CI round trip after the push this week
-  # (see scripts/pre-push-gate.sh for the dated notes). Skippable with
-  # `git push --no-verify`.
-  git-hooks.hooks.pre-push-gate = {
-    enable = true;
-    stages = [ "pre-push" ];
-    pass_filenames = false;
-    entry = "scripts/pre-push-gate.sh";
-  };
-
-  # devenv also ships a `devenv:git-hooks:run` task (`prek run -a`: every hook over every file),
-  # ordered before `devenv:enterTest`, and devenv 2.4 runs that on every `devenv shell` too. Here
-  # it formatted the whole tree on each shell entry (~27s), so every agent tool started through the
-  # environment (Expert, serena) paid it, and serena missed the 30s MCP start timeout. Detach it
-  # from the startup graph; it still runs on demand with `devenv tasks run devenv:git-hooks:run`.
-  tasks."devenv:git-hooks:run".before = lib.mkForce [ ];
+  # None from devenv's git-hooks module: the hooks are committed in .githooks/ and
+  # installed by bin/install-hooks (enterShell above runs it). The pre-push hook is
+  # scripts/pre-push-gate.sh, which runs `scripts/pre-ci --only push`: the list CI runs
+  # before its suites. Every push passes it; never `git push --no-verify`.
 
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.
 }

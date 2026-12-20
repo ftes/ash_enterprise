@@ -16,7 +16,7 @@ import { statusLabel } from '../components/status';
 import { inlineMarkdown } from '../components/inline';
 import { items, counts, withBase, adrHref, repoHref, type Item } from '../lib/roadmap';
 import { numberWord } from '../lib/facts';
-import { ciStep } from '../lib/ci';
+import { preCiStep } from '../lib/ci';
 
 const cap = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
@@ -54,8 +54,8 @@ const corrections: { claim: string; correction: string }[] = [
   },
 ];
 
-// The closing section names this CI step; the build fails if it is renamed or removed.
-const roadmapCheck = ciStep('test', 'Check the roadmap tables are rendered');
+// The closing section names this check of scripts/pre-ci, which CI runs; the build fails if it is renamed or removed.
+const roadmapCheck = preCiStep('roadmap');
 ---
 
 <Base

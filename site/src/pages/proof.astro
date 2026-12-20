@@ -32,7 +32,7 @@ import {
   repoHref,
 } from '../lib/roadmap';
 import { facts, snippet, packageByName, numberWord, overrides } from '../lib/facts';
-import { describe, jobTitle, ciStep, ciPath, ciPushBranches, ciOnPullRequests, type CiStep } from '../lib/ci';
+import { describe, jobTitle, ciStep, preCiStep, ciPath, ciPushBranches, ciOnPullRequests, type CiStep } from '../lib/ci';
 import capabilitiesJson from '../../../docs/capabilities.json';
 import controlsJson from '../../../docs/controls.json';
 
@@ -94,11 +94,13 @@ const capabilityAreas = capabilitiesData.areas.map((area) => ({
 
 const gates = describe<string>({
   route:
-    'Decides which run is a commit’s gate. A push to a ci/ branch with an open pull request at the same commit skips every other job, and the pull request’s run, which tests the merge with main, counts instead. A skipped check passes and a cancelled one blocks, so the push run is skipped rather than cancelled. Every other push and every pull request runs everything.',
-  test:'Everything except the suite: compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems and check for retired Hex packages.',
+    'Decides which run is a commit’s gate. A push to a ci/ branch with an open pull request at the same commit skips every other job, and the pull request’s run, which tests the merge with main, counts instead. A push whose git tree an earlier green run already tested skips too, which is what happens when main takes a pull request that was up to date with it. A skipped check passes and a cancelled one blocks, so a run is skipped rather than cancelled. Every pull request runs everything.',
+  static:
+    'The fail-fast job: the push subset of scripts/pre-ci (formatting, compile with warnings as errors, lint, generated code, Hex advisories), the same list the pre-push hook runs. Every suite waits for it, so a static mistake costs minutes, not the suite.',
+  test: 'Everything except the suite: all of scripts/pre-ci, the one list of static checks (compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems, check for retired Hex packages), then the asset build.',
   'test-shards': 'The main suite, split by file across 26 runners, each shard on a database of its own.',
   'migrations-and-docs':
-    'The migration round-trip and its Squawk SQL lint, the Gettext catalog check and the agent docs build, moved off the suite’s critical path into a job of their own.',
+    'The migration round-trip and its Squawk SQL lint, moved off the suite’s critical path into a job of their own.',
   tests: 'One result for the whole suite and the durability tier’s shards. It fails when any shard failed or was cancelled.',
   durability:
     'The durability tier: races between connections, jobs killed between two commits and leases taken over, which the SQL sandbox in the suite cannot show. Six of its files, one per runner.',
@@ -206,9 +208,9 @@ const rows = frameworks.map((framework) => ({
 // ---------------------------------------------------------------------------
 
 const securityChecks = [
-  { label: 'Security scan', step: ciStep('test', 'Security scan') },
-  { label: 'Retired Hex packages', step: ciStep('test', 'Retired Hex packages') },
-  { label: 'Iron laws judge', step: ciStep('test', 'Iron laws judge') },
+  { label: 'Security scan', step: preCiStep('sobelow') },
+  { label: 'Retired Hex packages', step: preCiStep('hex.audit') },
+  { label: 'Iron laws judge', step: preCiStep('iron-laws') },
   { label: 'Fetch dependencies with no credentials', step: ciStep('quick', 'Cold clone: fetch dependencies with no credentials') },
 ];
 const assent = overrides.find((o) => o.name === 'assent');

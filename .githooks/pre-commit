@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The commit hook: `mix format` on the staged Elixir files (scripts/mix-format-hook.sh).
+# Installed by bin/install-hooks; see .githooks/README.md.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+mapfile -t files < <(git diff --cached --name-only --diff-filter=ACMR -- '*.ex' '*.exs' '*.heex')
+[ "${#files[@]}" -gt 0 ] || exit 0
+exec scripts/mix-format-hook.sh "${files[@]}"

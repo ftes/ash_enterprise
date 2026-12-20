@@ -35,6 +35,12 @@ Before the first test run, do the pre-flight:
   a full disk has crashed both the cluster and the runs that depended on it.
 - **Deps.** If `mix.lock` changed since the worktree was seeded, run `mix deps.get`.
 
+**Hooks.** The hooks are committed in `.githooks/`; `bin/install-hooks` turns them on (`mix setup` and
+entering a devenv shell run it; it needs neither). The pre-push hook runs `scripts/pre-push-gate.sh`:
+`scripts/pre-ci --only push`, the same list CI's `static` job runs before it starts any suite. Every push
+passes it, a person's or an agent's: never `git push --no-verify`. In a checkout with no hook, run
+`scripts/pre-push-gate.sh` by hand before every push.
+
 The pre-commit hook (`scripts/mix-format-hook.sh`) formats the staged Elixir files inside devenv, in the
 worktree being committed, using that worktree's `deps/` and `_build/`. It refuses the commit for an
 unformatted file, a failing `mix format` (a dependency that does not compile, a stale lock: run
@@ -46,13 +52,16 @@ caught by it (Spark.Formatter returns a file it cannot parse unchanged); compili
 
 ```bash
 scripts/pre-ci                    # CI's static steps, in CI's order; --keep-going runs them all
+scripts/pre-ci --only push        # the push subset: what the pre-push hook and CI's `static` job run
 mix test <the test files you added or affected>
 mix precommit                     # the static checks, then the tests the change affects (mix test.changed), then ast.check
 mix test.durability <the durability files you added or affected>   # by file, see docs/DURABILITY-TESTS.md
 E2E_PORT=<a free port> npm --prefix assets run test:e2e -- <the specs you added or affected>
 ```
 
-`scripts/pre-ci` runs the main job's checks that need no test run (format, the compile gate, Credo,
+`scripts/pre-ci` is the one list of static checks: CI's `test` job runs all of it, CI's `static` job and the
+pre-push hook its push subset, and `devenv shell -- check` all of it before the tests. Add a check there,
+never to one of them alone. It runs the checks that need no test run (format, the compile gate, Credo,
 the codegen, Gettext and roadmap checks, Sobelow, the migration replay into a non-public schema, the
 agent docs, the laws judge, the usage rules), the shard assignment and the battery pins check. It
 prints one line per step, stops at the first failure with the end of that step's output, and keeps
@@ -109,6 +118,16 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
 ```bash
 gh pr merge <n> --squash --delete-branch          # never --admin to get past a red or missing check
 ```
+
+**Fail fast.** Every suite waits for the `static` job (`scripts/pre-ci --only push`, a few minutes). When it
+fails, the suites skip and the run is red in minutes: `Compile, test, and check generated code` and `Test
+suite (all shards)` both fail. Fix it locally; the pre-push gate would have caught it.
+
+**Tree dedupe.** A run whose git tree a green run of `ci.yml` already tested skips its jobs (the `route`
+job's summary names the vouching run). A squash merge of a pull request that was up to date with `main`
+has the tree its last pull-request run tested, so `main`'s push run of it skips. That is why merging
+`main` in before the last green run saves a whole run. Dispatch (`gh workflow run ci.yml --ref main`)
+never skips.
 
 With a pull request open on the branch, the push run skips its jobs and the pull-request run is the
 gate (the `route` job in `ci.yml` says why).

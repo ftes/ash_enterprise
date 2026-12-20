@@ -96,15 +96,17 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "en")), inspect(problems)
   end
 
-  test "check, scripts/pre-ci and CI run the manual check beside the journeys lock check" do
-    for file <- ["devenv.nix", "scripts/pre-ci", ".github/workflows/ci.yml"] do
-      text = File.read!(file)
-      {lock_at, _} = :binary.match(text, "mix ash_journeys.lock --check")
+  test "scripts/pre-ci runs the manual check beside the journeys lock check, and check and CI run it" do
+    text = File.read!("scripts/pre-ci")
+    {lock_at, _} = :binary.match(text, "mix ash_journeys.lock --check")
 
-      assert {manual_at, _} = :binary.match(text, "mix ash_journeys.manual --check"),
-             "#{file} does not run mix ash_journeys.manual --check"
+    assert {manual_at, _} = :binary.match(text, "mix ash_journeys.manual --check"),
+           "scripts/pre-ci does not run mix ash_journeys.manual --check"
 
-      assert manual_at > lock_at, "#{file} runs the manual check before the lock check"
+    assert manual_at > lock_at, "scripts/pre-ci runs the manual check before the lock check"
+
+    for file <- ["devenv.nix", ".github/workflows/ci.yml"] do
+      assert File.read!(file) =~ ~r{scripts/pre-ci(\s|$)}m, "#{file} does not run scripts/pre-ci"
     end
   end
 

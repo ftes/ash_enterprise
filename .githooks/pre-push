@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# The push hook: scripts/pre-push-gate.sh, told which commits are being pushed.
+# Installed by bin/install-hooks; see .githooks/README.md.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+shas=()
+# git writes one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
+while read -r _ local_sha _ _; do
+  case "$local_sha" in
+    "" | *[!0]*) [ -n "$local_sha" ] && shas+=("$local_sha") ;;
+    *) ;; # all zeros: a branch deletion, nothing to check
+  esac
+done
+PRE_PUSH_SHAS="${shas[*]:-}" exec scripts/pre-push-gate.sh

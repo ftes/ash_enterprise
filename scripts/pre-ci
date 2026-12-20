@@ -1,19 +1,29 @@
 #!/usr/bin/env bash
 #
-# Run CI's static checks locally, in the order and with the commands of
-# .github/workflows/ci.yml, before pushing to a ci/** branch. It runs what
-# needs no test suite: formatting, the compile gate, Credo, the generated-code
-# and catalog checks, Sobelow, the migration replay, the agent docs, the laws
-# judge, the usage rules, the battery pins and the packages.json refs. The
-# suite, the durability tier, the browser specs, the battery itself and the
+# The static checks: the one list. CI runs it (.github/workflows/ci.yml: the
+# `static` job runs `--only push`, the `test` job runs it all), the pre-push
+# hook runs `--only push` (scripts/pre-push-gate.sh), and `devenv shell --
+# check` runs it all before the tests. A check added here runs in all three;
+# a check added to one of them alone drifts.
+#
+# It runs what needs no test suite: formatting, the compile gate, Credo, the
+# generated-code and catalog checks, the ADR set, Sobelow, the migration
+# replay, the agent docs, the laws judge, the usage rules, the shard plans,
+# the battery pins and the packages.json refs. The suite, the durability tier,
+# the browser specs, the battery itself, the migration round trip and the
 # asset build stay with CI (see the ship-a-change skill for which of those to
 # run by file).
 #
-# Usage: scripts/pre-ci [--keep-going]
+# Usage: scripts/pre-ci [--keep-going] [--only push]
 #
 # Prints one line per step and stops at the first failure, showing the end of
 # that step's output; --keep-going runs every step and fails at the end if any
-# did. Full output of each step is kept in the log directory it prints.
+# did. Full output of each step is kept in the log directory it prints. Under
+# GitHub Actions each step's output is a collapsible group of the job's log.
+#
+# --only push runs the named subset below: the checks that have each cost a CI
+# round trip after a push and need no database. It is what CI runs before it
+# starts the suites, and what the pre-push hook runs.
 #
 # Outside the project environment it re-runs itself under `devenv shell`,
 # from the main checkout when called in a worktree (devenv lives there, and so
@@ -22,25 +32,60 @@
 #
 # The migration replay needs the database. It uses a partition of its own,
 # derived from MIX_TEST_PARTITION, so it never drops the suite's database.
+# "Changed" (the laws judge, the API contract's announcement rule) means since
+# origin/main unless IRON_LAWS_BASE and API_CONTRACT_BASE say otherwise.
 
 set -euo pipefail
 
+usage() {
+  echo "usage: scripts/pre-ci [--keep-going] [--only push]" >&2
+  exit 2
+}
+
 keep_going=false
-case "${1:-}" in
-  "") ;;
-  --keep-going) keep_going=true ;;
-  *)
-    echo "usage: scripts/pre-ci [--keep-going]" >&2
-    exit 2
-    ;;
-esac
+only=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --keep-going) keep_going=true ;;
+    --only)
+      [ "${2:-}" = push ] || usage
+      only="$2"
+      shift
+      ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+# The push subset. Each has failed a CI run after the push (40 red runs before
+# 2026-12-20): domain-map 15, battery-pins 8, credo 3, usage-rules 2, format 2,
+# ash.codegen 2, compile 1. hex.audit: a new advisory turns every branch red at
+# once (2026-12-10). package-refs: a pin bump that left docs/packages.json
+# behind is red only after the whole suite ran. The rest are what they need.
+push_steps=" deps.get deps.compile format unused-deps compile credo ash.codegen domain-map hex.audit usage-rules battery-pins package-refs "
+
+# The fix for a failed push-subset step, printed under its FAIL line.
+declare -A hint=(
+  [format]="mix format, then commit the result"
+  [unused-deps]="mix deps.unlock --unused, then commit mix.lock"
+  [credo]="fix what the log names; mix credo --strict shows it"
+  [ash.codegen]="MIX_ENV=test mix ash.codegen <name>, then commit the migrations and snapshots"
+  [domain-map]="mix ash_agent.domain_map, then commit docs/DOMAIN-MAP.md"
+  [hex.audit]="bump the named packages (mix deps.update <pkg>) and commit mix.lock"
+  [usage-rules]="mix usage_rules.sync --yes, then commit AGENTS.md and .claude/skills"
+  [battery-pins]="MIX_ENV=test elixir scripts/battery-pins-check.exs --sync, then (cd battery && MIX_ENV=test mix deps.get) and commit battery/mix.lock"
+  [package-refs]="mix ash_enterprise.package_refs, then commit docs/packages.json"
+)
 
 root="$(git rev-parse --show-toplevel)"
 
 if [ -z "${DEVENV_ROOT:-}" ] && command -v devenv >/dev/null; then
   main="$(dirname "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)")"
   cd "$main"
-  exec devenv shell -- bash -c 'cd "$1" && shift && exec scripts/pre-ci "$@"' pre-ci "$root" "$@"
+  args=()
+  $keep_going && args+=(--keep-going)
+  [ -n "$only" ] && args+=(--only "$only")
+  exec devenv shell -- bash -c 'cd "$1" && shift && exec scripts/pre-ci "$@"' pre-ci "$root" "${args[@]}"
 fi
 
 cd "$root"
@@ -52,13 +97,27 @@ failed=()
 step() {
   local name="$1"
   shift
-  local log="$logs/$name.log" start=$SECONDS
+  local log="$logs/$name.log" start=$SECONDS status=0
 
-  if "$@" >"$log" 2>&1; then
-    printf 'pre-ci: %-16s ok    %4ss\n' "$name" $((SECONDS - start))
+  if [ "$only" = push ] && [[ "$push_steps" != *" $name "* ]]; then
+    return 0
+  fi
+
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    echo "::group::pre-ci: $name"
+    "$@" 2>&1 | tee "$log" || status=$?
+    echo "::endgroup::"
   else
-    printf 'pre-ci: %-16s FAIL  %4ss  (%s)\n' "$name" $((SECONDS - start)) "$log"
+    "$@" >"$log" 2>&1 || status=$?
+  fi
+
+  if [ "$status" -eq 0 ]; then
+    printf 'pre-ci: %-18s ok    %4ss\n' "$name" $((SECONDS - start))
+  else
+    printf 'pre-ci: %-18s FAIL  %4ss  (%s)\n' "$name" $((SECONDS - start)) "$log"
     failed+=("$name")
+    [ -n "${hint[$name]:-}" ] && printf 'pre-ci:   fix: %s\n' "${hint[$name]}"
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=pre-ci: $name failed::${hint[$name]:-see its group in this log}"
 
     if ! $keep_going; then
       echo "---- last 40 lines of $name ----" >&2
@@ -70,11 +129,22 @@ step() {
 
 # The main job, in order. The durability and e2e jobs are test runs, not static steps.
 step deps.get mix deps.get
+# Dependencies compile on their own, before the compile gate: a dependency's own warning (oban's
+# dead clause, toml's charlists) stays visible here instead of failing the gate for our code.
 step deps.compile mix deps.compile
 step format mix format --check-formatted
 step unused-deps mix deps.unlock --check-unused
+# The real static-analysis gate: Elixir's type checker catches more than Dialyzer manages
+# against Spark-generated code (docs/manifesto/07-what-we-do-not-have.md).
 step compile mix compile --warnings-as-errors
 step credo mix credo --strict
+# Generated files that must match their sources, or the drift surfaces somewhere worse: the
+# migrations and snapshots (at deploy), greenmask.yml (ADR 0032), the Gettext templates (ADR 0060),
+# the A2UI and Explore labels, the journeys' catalog, lock and manual (ADR 0086: re-run the journey
+# and approve it from the Journeys job's artifact, re-run `mix ash_journeys.manual`), the acceptance
+# criteria's plan, lock and export, the roadmap tables, the API pin (priv/api/, judged against the
+# base: docs/runbooks/changing-the-api.md), the data inventory, the ontology overlay, the ADR index
+# and the domain map.
 step ash.codegen mix ash.codegen --check
 step greenmask mix ash_greenmask.gen.config --check
 step gettext mix gettext.extract --check-up-to-date
@@ -88,18 +158,26 @@ step acceptance-plan mix ash_acceptance.plan --check
 step acceptance-lock mix ash_acceptance.lock --check
 step acceptance-sdlc mix ash_acceptance.export --sdlc --check
 step roadmap mix ash_enterprise.roadmap --check
-step api-contract mix ash_enterprise.api.contract --check --base origin/main
+step api-contract mix ash_enterprise.api.contract --check --base "${API_CONTRACT_BASE:-origin/main}"
 step data-inventory mix ash_enterprise.data_inventory --check
 step ontology mix ash_ontology.overlay --check
+step adr mix ash_agent.adr --check --contiguous
 step domain-map mix ash_agent.domain_map --check
+# `--skip` honours the one `@sobelow_skip`, on AshEnterprise.Audit.Export, which says why.
 step sobelow mix sobelow --config --skip --exit
 step hex.audit mix hex.audit
+# The private workspace hosts this app in a schema of its own (ASH_SCHEMA): a migration that bakes
+# in `prefix: "public"` fails there, so replay into `canonical` here first.
 step schema-replay env MIX_TEST_PARTITION="${MIX_TEST_PARTITION:-}_schema_portable" \
   scripts/schema-portable-migrations.sh
+# Every relative link in the composed AGENTS.md resolves and the semantic manifests parse
+# (docs/AST-CHECK.md).
 step ast.check mix ast.check
 step dev-deps env MIX_ENV=dev mix deps.compile
-# CI judges the lines added since the push's base; locally that is origin/main.
+# The laws judge reads only the lines added since the base (docs/IRON-LAWS.md, its baseline).
 step iron-laws env IRON_LAWS_BASE="${IRON_LAWS_BASE:-origin/main}" scripts/iron-laws.sh
+# AGENTS.md, CLAUDE.md and the skills through ex_doc's extras pipeline, so a dead reference fails;
+# and AGENTS.md and .claude/skills against the locked deps' usage rules.
 step extra-docs scripts/extra-docs.sh
 step usage-rules scripts/usage-rules-check.sh
 

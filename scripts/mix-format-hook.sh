@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# The mix-format pre-commit hook (devenv.nix, git-hooks.hooks.mix-format). It formats the
+# The mix-format pre-commit hook (.githooks/pre-commit, bin/install-hooks). It formats the
 # staged Elixir files it is given. A file it had to change refuses the commit, so the
 # change can be reviewed and staged; a `mix format` that fails or does not finish in time
 # refuses it too.
