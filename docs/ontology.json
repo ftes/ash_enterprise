@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:0885b93b660f0a499d099d9baeef47727113c41a57d2cf3f6cd42fce0c060982",
-  "digest": "sha256:ec9ed0730eddf79642b68d9225c84a8c018029290b060af8fcdbe0114d813ebf",
+  "manifest_digest": "sha256:8cc121a5bdc39dd0504aa1afc34164c294f81232060f9ed980a3de7849664225",
+  "digest": "sha256:ff0493bf8b148e5d19fa8e0ebef5524edde54cfec1ed6fa8ac950e50e0b641ec",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6241,6 +6241,49 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.FilePatch",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_agent_file_patches"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "workspace",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Workspace"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Execution.HumanInput",

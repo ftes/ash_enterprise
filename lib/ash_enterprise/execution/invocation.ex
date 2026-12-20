@@ -434,6 +434,18 @@ defmodule AshEnterprise.Execution.Invocation do
     end
   end
 
+  attributes do
+    # ADR 0082: the keyed digest of the edit set an approval was applied against, when the
+    # run's edits already existed to be read (`AshEnterprise.Execution.EditSet`). Nil when
+    # there was nothing to bind: a request approved before it ran has no edits yet.
+    attribute :approved_edit_set_digest, :string do
+      public? true
+      writable? false
+
+      description "The keyed digest of the edit set this approval was applied against, if the run's edits existed then."
+    end
+  end
+
   calculations do
     calculate :recorded?, :boolean, expr(erasure_scope.status == :active) do
       public? true

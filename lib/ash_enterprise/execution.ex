@@ -162,6 +162,11 @@ defmodule AshEnterprise.Execution do
       define :list_tool_calls, action: :read
     end
 
+    resource AshEnterprise.Execution.FilePatch do
+      define :record_file_patch, action: :record
+      define :list_file_patches, action: :read
+    end
+
     resource AshEnterprise.Execution.Checkpoint do
       define :record_checkpoint, action: :record
       define :list_checkpoints, action: :read

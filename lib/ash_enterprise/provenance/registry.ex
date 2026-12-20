@@ -235,6 +235,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"A record of an agent's own work in its workspace: sealed, written by machinery and read through the run, so no lookup of an address explains it to a model.",
      [
        AshEnterprise.Execution.Checkpoint,
+       AshEnterprise.Execution.FilePatch,
        AshEnterprise.Execution.Objection,
        AshEnterprise.Execution.ToolCall,
        AshEnterprise.Execution.Workspace

@@ -284,6 +284,20 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
 
   defp file_line(:unreadable), do: "Files: the workspace could not be read."
 
+  defp file_line(files) when is_list(files) do
+    "Files:\n" <>
+      Enum.map_join(files, "\n", fn file ->
+        marker = if file.too_large, do: " · too large to show", else: ""
+
+        "#{file.change} #{file.path} +#{file.additions} -#{file.deletions}#{marker} · " <>
+          "#{scope(file.within_scope)} · #{file.digest}"
+      end)
+  end
+
+  defp scope(:yes), do: "within write scope"
+  defp scope(:no), do: "OUTSIDE write scope"
+  defp scope(:unknown), do: "write scope unknown"
+
   defp footprint_lines(%{declared: declared, undeclared: undeclared}) do
     declared =
       case declared do
@@ -324,6 +338,8 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
 
   defp coverage_reason(:file_edits_not_recorded), do: "file changes are not recorded."
   defp coverage_reason(:files_unreadable), do: "the workspace could not be read."
+  defp coverage_reason(:partly_hidden), do: "you may not read every edit of this run."
+  defp coverage_reason(:no_key), do: "the digest key is gone."
   defp coverage_reason(:records_omitted), do: "only the first records are shown."
 
   defp short(name), do: name |> to_string() |> String.split(".") |> List.last()

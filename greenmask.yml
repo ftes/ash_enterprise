@@ -66,6 +66,7 @@
 #   - AshEnterprise.Execution.Step: :encrypted_parts — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.ToolCall: :encrypted_args — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.ToolCall: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.FilePatch: :encrypted_patch — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Checkpoint: :encrypted_acceptance — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Checkpoint: :encrypted_changes — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Checkpoint: :encrypted_failed_hypotheses — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
@@ -366,6 +367,9 @@ dump:
       schema: "public"
       transformers: []
     - name: "exec_agent_tool_calls"
+      schema: "public"
+      transformers: []
+    - name: "exec_agent_file_patches"
       schema: "public"
       transformers: []
     - name: "exec_agent_checkpoints"

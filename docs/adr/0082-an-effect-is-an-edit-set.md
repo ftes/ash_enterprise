@@ -382,3 +382,27 @@ Not built, and why:
   column on the approval, also waiting for the owner.
 - **A run that spawned processes.** A write from a process that did not inherit the correlation id is missing, not
   absent, and cannot be detected from the log. The section says only what carries the id.
+
+## Amendment 2026-12-20: the patch set and the bound digest, written and waiting on the migration
+
+The patch set and the approval's bound digest are written in code and need one migration
+(`exec_agent_file_patches`, and `approved_edit_set_digest` on `exec_invocations`, both additive). Until the owner
+says yes to that migration and it is deployed, the status of decisions 1 and 8 is "written, not deployed".
+
+- **`AshEnterprise.Execution.FilePatch`** keeps one row per changed path of a run: the path, the kind of change, the
+  counts, a keyed digest, the unified diff sealed under the run's erasure scope, and a `too_large` marker with the
+  before and after blob digests for a file over `AshEnterprise.Execution.FilePatches.limit/0` (256 KiB by default,
+  `config :ash_enterprise, :file_patch_limit`). It is local, with a `# GAP:` and `ash_agent` issue 92; it moves to
+  the package at the second use.
+- **`EditSet`** lists the files with their digests and whether each path is inside the mission's write scope
+  (`yes`, `no`, or `unknown` when the run has no mission or the mission names no paths), reads one file's patch on
+  demand as the viewer, and takes the digest over events and ordered per-file digests with the engine's authority, so
+  it is the same for every reader. A viewer who may not read every edit is told so and is not offered the digest.
+- **The approval binds the digest** when the run's edits already exist to be read: `ReadApproval` records
+  `approved_edit_set_digest` when the decision is applied, and a later application finds the row `stale`
+  (`edit_set_changed`, or `edit_set_unreadable` when the set can no longer be established) if the digest read now
+  differs. A request approved before it ran has no edits to bind and binds nothing. The binding is made when the
+  decision is applied, not from the digest the approver was looking at: carrying the seen digest through the task's
+  approve door would need a field on the task and is not built.
+- **Still not built.** The writer of the patch set (the workspace layer that takes the diff when a run completes and
+  calls `FilePatches.record/4`), the per-file "show" control on the surface, and the pure previews.

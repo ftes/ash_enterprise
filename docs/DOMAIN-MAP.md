@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>20 resources"]
+    ctx_execution["Execution<br/>21 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
@@ -1148,7 +1148,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
 | **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
 
-**Resources** — 20 introspected
+**Resources** — 21 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1157,6 +1157,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.Comment` | — | 0 | 2 |
 | `AshEnterprise.Execution.CriterionReview` | — | 0 | 0 |
 | `AshEnterprise.Execution.Entry` | — | 0 | 0 |
+| `AshEnterprise.Execution.FilePatch` | — | 0 | 1 |
 | `AshEnterprise.Execution.HumanInput` | — | 0 | 0 |
 | `AshEnterprise.Execution.Intervention` | — | 0 | 0 |
 | `AshEnterprise.Execution.Invocation` | — | 0 | 4 |
@@ -1742,7 +1743,7 @@ table the day one does.
 | [Processes](#bpmn) |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Process instances](#process) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Automation](#automation) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-| [Execution](#execution) |   |   |   |   |   | 6 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Execution](#execution) |   |   |   |   |   | 7 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Execution sources](#execution-sources) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [Agents](#agents) |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 | [AI](#ai) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |

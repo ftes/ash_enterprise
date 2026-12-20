@@ -2,14 +2,14 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 244,
+    "resources": 245,
     "global_tables": 46,
     "egress_paths": 24,
-    "tenant_scoped": 145,
+    "tenant_scoped": 146,
     "unclassified_personal_attributes": 0,
-    "with_sealed_attributes": 23,
+    "with_sealed_attributes": 24,
     "with_secured_attributes": 1,
-    "with_sensitive_attributes": 45
+    "with_sensitive_attributes": 46
   },
   "resources": [
     {
@@ -2490,6 +2490,32 @@
       "api_type": null,
       "sensitive_attributes": [],
       "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.FilePatch",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_file_patches",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_patch"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_patch",
+          "sealing": "erasure_scope"
+        }
+      ],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },

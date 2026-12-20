@@ -243,7 +243,8 @@ defmodule AshEnterprise.Execution.ReviewPacket do
 
   def currency(%{status: status, approval_digest: digest} = invocation) when status in @pending do
     if is_binary(digest) and digest != "" do
-      case Approval.stale_reason(invocation, tenant: invocation.organization_id) do
+      case Approval.stale_reason(invocation, tenant: invocation.organization_id) ||
+             EditSet.stale_reason(invocation, invocation.organization_id) do
         nil -> {:current, nil}
         reason -> {:stale, reason}
       end

@@ -115,6 +115,17 @@ msgstr "Nom de l’acteur"
 msgid "Actor type"
 msgstr "Type d’acteur"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Added"
+msgstr "Ajouté"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Additions"
+msgstr "Ajouts"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.SuiteRun
 msgctxt "one_of:mode"
@@ -547,6 +558,11 @@ msgstr "Professionnel"
 msgid "Business events"
 msgstr "Événements d’affaires"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Byte size"
+msgstr "Taille en octets"
+
 #: AshEnterprise.SystemOne.Judgment
 msgid "Cache key"
 msgstr "Clé de cache"
@@ -690,6 +706,7 @@ msgstr "Certifié le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.RecordPage.Page
+#: AshEnterprise.Execution.FilePatch
 msgid "Change"
 msgstr "Modification"
 
@@ -1058,6 +1075,7 @@ msgstr "Créé par"
 #: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -1295,6 +1313,17 @@ msgstr "Définition (Processus)"
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Definition version"
 msgstr "Version de la définition"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Deleted"
+msgstr "Supprimé"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Deletions"
+msgstr "Suppressions"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
@@ -1692,6 +1721,7 @@ msgstr "En cours d’exécution"
 #: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -1852,6 +1882,11 @@ msgstr "Fonction non disponible"
 msgid "File"
 msgstr "Fichier"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "File patch"
+msgstr "Modification de fichier"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Filter execution"
@@ -1984,6 +2019,11 @@ msgstr "Double regard"
 msgctxt "one_of:approval_mode"
 msgid "Four eyes"
 msgstr "Double regard"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "From path"
+msgstr "Chemin d’origine"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
@@ -2927,6 +2967,12 @@ msgstr "Verdict du modèle"
 msgid "Model version"
 msgstr "Version du modèle"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Modified"
+msgstr "Modifié"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.Accounts.Offboarding
@@ -2988,6 +3034,7 @@ msgstr "Version du modèle"
 #: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -3443,6 +3490,7 @@ msgstr "Passé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Objection
 #: AshEnterprise.Execution.Workspace
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -3794,6 +3842,7 @@ msgstr "Version de l’enregistrement"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.ProcessEvent
 #: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.ToolCall
 msgid "Recorded at"
 msgstr "Enregistré le"
@@ -3904,6 +3953,12 @@ msgstr "Rappeler"
 msgctxt "one_of:type"
 msgid "Reminded"
 msgstr "Rappel envoyé"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Renamed"
+msgstr "Renommé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
@@ -4363,6 +4418,7 @@ msgstr "Messages envoyés"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Step
 #: AshEnterprise.Execution.ToolCall
 msgid "Seq"
@@ -4990,6 +5046,11 @@ msgctxt "one_of:cancel_reason"
 msgid "Token consumed"
 msgstr "Jeton consommé"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Too large"
+msgstr "Trop volumineux"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.ToolCall
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -5239,6 +5300,7 @@ msgstr "Retiré"
 
 # review: machine claude-sonnet-5-5 2026-12-18
 #: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.ToolCall
 #: AshEnterprise.Execution.Workspace
 msgid "Workspace"

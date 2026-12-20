@@ -97,6 +97,15 @@ msgstr ""
 msgid "Actor type"
 msgstr ""
 
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Added"
+msgstr ""
+
+#: AshEnterprise.Execution.FilePatch
+msgid "Additions"
+msgstr ""
+
 #: AshEnterprise.Quality.SuiteRun
 msgctxt "one_of:mode"
 msgid "Adhoc"
@@ -457,6 +466,10 @@ msgstr ""
 msgid "Business events"
 msgstr ""
 
+#: AshEnterprise.Execution.FilePatch
+msgid "Byte size"
+msgstr ""
+
 #: AshEnterprise.SystemOne.Judgment
 msgid "Cache key"
 msgstr ""
@@ -577,6 +590,7 @@ msgid "Certified at"
 msgstr ""
 
 #: AshEnterprise.RecordPage.Page
+#: AshEnterprise.Execution.FilePatch
 msgid "Change"
 msgstr ""
 
@@ -895,6 +909,7 @@ msgstr ""
 #: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -1106,6 +1121,16 @@ msgstr ""
 #: AshEnterprise.Decisions.Evaluation
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Definition version"
+msgstr ""
+
+#: AshEnterprise.Execution.FilePatch
+#, fuzzy
+msgctxt "one_of:change"
+msgid "Deleted"
+msgstr ""
+
+#: AshEnterprise.Execution.FilePatch
+msgid "Deletions"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
@@ -1442,6 +1467,7 @@ msgstr ""
 #: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -1579,6 +1605,10 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+#: AshEnterprise.Execution.FilePatch
+msgid "File patch"
+msgstr ""
+
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Filter execution"
 msgstr ""
@@ -1686,6 +1716,10 @@ msgstr ""
 #: AshEnterprise.Execution.Invocation
 msgctxt "one_of:approval_mode"
 msgid "Four eyes"
+msgstr ""
+
+#: AshEnterprise.Execution.FilePatch
+msgid "From path"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
@@ -2480,6 +2514,12 @@ msgstr ""
 msgid "Model version"
 msgstr ""
 
+#: AshEnterprise.Execution.FilePatch
+#, fuzzy
+msgctxt "one_of:change"
+msgid "Modified"
+msgstr ""
+
 #: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.Accounts.Offboarding
 #: AshEnterprise.Accounts.Position
@@ -2540,6 +2580,7 @@ msgstr ""
 #: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -2937,6 +2978,7 @@ msgid "Past"
 msgstr ""
 
 #: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Objection
 #: AshEnterprise.Execution.Workspace
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -3235,6 +3277,7 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.ProcessEvent
 #: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.ToolCall
 msgid "Recorded at"
 msgstr ""
@@ -3327,6 +3370,11 @@ msgstr ""
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Reminded"
+msgstr ""
+
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Renamed"
 msgstr ""
 
 #: AshEnterprise.Documents.PaperRun
@@ -3713,6 +3761,7 @@ msgid "Sent messages"
 msgstr ""
 
 #: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Step
 #: AshEnterprise.Execution.ToolCall
 msgid "Seq"
@@ -4240,6 +4289,11 @@ msgctxt "one_of:cancel_reason"
 msgid "Token consumed"
 msgstr ""
 
+#: AshEnterprise.Execution.FilePatch
+#, fuzzy
+msgid "Too large"
+msgstr ""
+
 #: AshEnterprise.Execution.ToolCall
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Tool"
@@ -4449,6 +4503,7 @@ msgid "Withdrawn"
 msgstr ""
 
 #: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.ToolCall
 #: AshEnterprise.Execution.Workspace
 #, fuzzy
