@@ -429,7 +429,7 @@ defmodule AshEnterprise.Execution.EditSet do
       deletions: patch.deletions,
       digest: patch.patch_digest,
       too_large: patch.too_large,
-      within_scope: within_scope(patch.path, scope_paths)
+      within_scope: within_scope([patch.path, patch.from_path], scope_paths)
     }
   end
 
@@ -444,15 +444,36 @@ defmodule AshEnterprise.Execution.EditSet do
 
   defp scope_paths(_run, _reader), do: nil
 
-  defp within_scope(_path, nil), do: :unknown
+  @doc """
+  Whether `path` is inside the mission's write scope `paths`: an entry is a path, a directory
+  with a trailing slash, or a directory with a trailing `/**`. `:unknown` with no scope to
+  compare with. A renamed file is inside only if both its old and its new path are.
+  """
+  @spec within_scope(String.t() | [String.t()], [String.t()] | nil) :: :yes | :no | :unknown
+  def within_scope(_paths, nil), do: :unknown
 
-  defp within_scope(path, paths) do
-    if Enum.any?(
-         paths,
-         &(&1 == path or (String.ends_with?(&1, "/") and String.starts_with?(path, &1)))
-       ),
-       do: :yes,
-       else: :no
+  def within_scope(touched, paths) do
+    touched
+    |> List.wrap()
+    |> Enum.reject(&is_nil/1)
+    |> Enum.all?(fn path -> Enum.any?(paths, &covers?(&1, path)) end)
+    |> if(do: :yes, else: :no)
+  end
+
+  defp covers?(entry, path) do
+    cond do
+      entry == path ->
+        true
+
+      String.ends_with?(entry, "/**") ->
+        String.starts_with?(path, String.trim_trailing(entry, "**"))
+
+      String.ends_with?(entry, "/") ->
+        String.starts_with?(path, entry)
+
+      true ->
+        false
+    end
   end
 
   # --- digest ----------------------------------------------------------------------------
