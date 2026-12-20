@@ -20,7 +20,7 @@ defmodule AshEnterprise.DailyBriefLoopTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures
 
   require Ash.Query

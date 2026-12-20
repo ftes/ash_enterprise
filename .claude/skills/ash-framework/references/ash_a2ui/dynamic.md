@@ -99,10 +99,12 @@ AshA2ui.Dynamic.resolve(spec, allowlist: allowlist, actions_from: MyApp.Customer
 - The spec's `actions` entries then say `refreshes` only. Another `label`,
   `icon`, `prompt_fields`, `visible_when` or `via`, another label on a header's
   button, or other words for a prompt's inputs are refused.
-- An action with `confirm`, `prompt_fields` or `via` belongs in
-  `row_actions`. A page header's button does not ask first, so it is refused
-  there. It says when it is shown with its own `visible`, and with the
-  `visible_when` that the host's `action` entity declares.
+- An action with `confirm` or `via` belongs in `row_actions`. A page header's
+  button does not ask for a confirmation, so it is refused there. It asks for
+  the host's `prompt_fields`, as a declared header's does (admin catalog 3.91),
+  on a context of the spec's own resource; on another it is refused. It says
+  when it is shown with its own `visible`, and with the `visible_when` that the
+  host's `action` entity declares.
 - A `page_header` with `actions` is refused without `actions_from:`: its
   buttons run actions, and only a named surface says how they may be drawn.
 - Pass the same to `deserialize/2`. It is in no serialized spec.

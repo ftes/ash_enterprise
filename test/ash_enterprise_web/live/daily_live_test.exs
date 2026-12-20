@@ -84,6 +84,9 @@ defmodule AshEnterpriseWeb.DailyLiveTest do
       )
     )
 
+    # The approval runs in a task (ADR 0058): it has landed once the view has settled.
+    render_async(view, 30_000)
+
     assert %{status: :approved} = reload_brief!(brief, ctx.tenant)
   end
 

@@ -56,8 +56,10 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     |> Enum.find(&(&1.credential_id == credential.id))
   end
 
+  # An action runs in a task (ADR 0058): what it wrote is there once the view has settled.
   defp ask!(view, credential, ctx) do
     view |> element("#raise-#{credential.id}") |> render_click()
+    render_async(view, 30_000)
     assert %{invocation: %{status: :awaiting_approval}} = request = request_for!(credential, ctx)
     request
   end
@@ -77,6 +79,8 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
         source: "data_grid"
       )
     )
+
+    render_async(view, 30_000)
   end
 
   # What the `:apply_decision` job and then the `:execute` job do.
@@ -128,6 +132,8 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
         source: "data_grid"
       )
     )
+
+    render_async(view, 30_000)
 
     assert %{invocation: invocation} = request_for!(credential, ctx)
 
@@ -199,6 +205,7 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     corrected = ask!(view, second, ctx)
     view = refreshed(view)
     view |> element("#fault-correct-#{corrected.invocation.id}") |> render_click()
+    render_async(view, 30_000)
     approve!(corrected, ctx)
 
     assert %{status: :stale, error_code: "subject_changed"} = apply_and_run!(corrected, ctx)
@@ -212,6 +219,7 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     # never asked.
     revoked = ask!(view, third, ctx)
     view |> element("#fault-revoke") |> render_click()
+    render_async(view, 30_000)
     approve!(revoked, ctx)
 
     assert %{status: :failed, failure_class: :denied} = apply_and_run!(revoked, ctx)

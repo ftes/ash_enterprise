@@ -108,11 +108,21 @@ reference for host-rendered a2ui chrome.
   would desync the UI whenever the server rejects or reshapes the
   transition. The transition itself is pure computation, so the round
   trip is RTT-bounded and the hook's pending write covers the wait.
-- **Action handling runs inline in `handle_event`.** Overlapping invokes on
-  one record must apply in order; shunting them into concurrent tasks buys
-  process freedom at the cost of write races. The action dispatch is a
-  single authorized call (the write itself happens in Ash/ecto), and the
-  perceived latency is already masked client-side per the mechanisms above.
+- **The LiveView hands its work to tasks and keeps the order** (ADR 0058).
+  Writes on one surface apply in send order on one serial lane; reads run
+  beside them (four at a time) and are re-run when a write lands first; a
+  superseded search's writes are dropped. Tasks touch plain values only —
+  the socket never crosses — and delivery rides a `handle_async` hook, so
+  a host's own override keeps working.
+- **Optimism is an overlay keyed by the call** (ADR 0056). `optimistic`
+  writes the overlay into the call's pending entry at dispatch; the answer
+  replaces it; a failure restores the row and shows why beside it. Never
+  inferred: an action that does not declare `optimistic` shows nothing
+  until the answer lands.
+- **A retained inspector keeps its pane** (ADR 0057). A `preset
+  :retained_inspector` column holds its children mounted and its box
+  reserved through `empty`, `loading` and `ready`, so opening a record
+  never remounts it.
 - **Lists inside surfaces are data-model paths, not LiveView streams.**
   Streams are a host-rendering tool; inside a surface the renderer owns the
   DOM and updates arrive as incremental `updateDataModel` writes — the same

@@ -15,7 +15,7 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingDurabilityTest do
   use AshEnterprise.DurabilityCase, async: false
 
   import Phoenix.ConnTest
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.Execution.Durable
 
   alias AshEnterprise.Credentialing.{Credential, DemoData, Registry}

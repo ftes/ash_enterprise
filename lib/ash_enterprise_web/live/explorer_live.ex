@@ -66,11 +66,124 @@ defmodule AshEnterpriseWeb.ExplorerLive do
     trace = trace_args(params)
 
     socket =
-      if trace == socket.assigns.trace and socket.assigns.recent != nil,
-        do: socket,
-        else: load(assign(socket, trace: trace))
+      if trace == socket.assigns.trace and socket.assigns.recent != nil do
+        socket
+      else
+        load_trace(socket, trace, params["selected"])
+      end
 
     {:noreply, select(socket, params["selected"])}
+  end
+
+  # The page's reads run in a task with plain values - the actor is captured, the socket never
+  # crosses (ADR 0058 of ash_a2ui's host recipe). The previous trace's read, still out, is
+  # superseded by key, so only the newest lands. The selection is named by the address; the
+  # detail reads once the trace's entries are in.
+  defp load_trace(socket, trace, selected) do
+    opts = opts(socket)
+    socket = assign(socket, trace: trace, loading?: true, error: nil, selected_from_url: selected)
+
+    if connected?(socket) do
+      Phoenix.LiveView.start_async(socket, {:explorer_load, trace}, fn ->
+        read_trace(trace, opts)
+      end)
+    else
+      load_placeholders(socket)
+    end
+  end
+
+  # The read the task runs: exactly what `load/1` read, as plain values.
+  # No trace in the address reads the recent traces instead.
+  defp read_trace(trace, opts) do
+    if trace do
+      Execution.trace(trace, opts)
+    else
+      {recent, failed} = Explorer.recent(opts)
+      {:recent, recent, failed}
+    end
+  end
+
+  defp load_placeholders(socket) do
+    assign(socket,
+      entries: [],
+      reports: [],
+      drawing: nil,
+      nodes: %{},
+      canvas_error: nil,
+      recent: nil
+    )
+  end
+
+  # A trace's reads land, or the recent list does. A result for a trace the
+  # page has since left is dropped.
+  @impl true
+  def handle_async({:explorer_load, trace}, {:ok, {:recent, recent, failed}}, socket) do
+    if socket.assigns.trace == trace do
+      {:noreply,
+       assign(socket,
+         recent: recent,
+         recent_failed: failed,
+         loading?: false
+       )}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(
+        {:explorer_load, trace},
+        {:ok, {:ok, %{entries: entries, sources: reports}}},
+        socket
+      ) do
+    if socket.assigns.trace == trace do
+      drawing =
+        case Explorer.drawing(entries, opts(socket)) do
+          {:ok, drawing} -> drawing
+          :none -> nil
+        end
+
+      socket =
+        assign(socket,
+          entries: entries,
+          reports: reports,
+          error: nil,
+          drawing: drawing,
+          nodes: Explorer.nodes(entries, opts(socket)),
+          canvas_error: nil,
+          recent: [],
+          loading?: false
+        )
+
+      # The address named a selection before the entries were in: the
+      # detail reads now, as it would have in one step.
+      {:noreply, select(socket, socket.assigns[:selected_from_url])}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async({:explorer_load, trace}, {:ok, {:error, error}}, socket) do
+    if socket.assigns.trace == trace do
+      {:noreply,
+       assign(socket,
+         entries: [],
+         reports: [],
+         error: Exception.message(error),
+         drawing: nil,
+         nodes: %{},
+         recent: [],
+         loading?: false
+       )}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async({:explorer_load, _left}, {:exit, reason}, socket) do
+    require Logger
+
+    Logger.error("The explorer could not read its trace: #{Exception.format_exit(reason)}")
+    {:noreply, assign(socket, loading?: false)}
   end
 
   @impl true
@@ -125,54 +238,6 @@ defmodule AshEnterpriseWeb.ExplorerLive do
     do: %{correlation_id: id}
 
   defp trace_args(_params), do: nil
-
-  defp load(%{assigns: %{trace: nil}} = socket) do
-    {recent, failed} = Explorer.recent(opts(socket))
-
-    assign(socket,
-      entries: [],
-      reports: [],
-      error: nil,
-      drawing: nil,
-      nodes: %{},
-      canvas_error: nil,
-      recent: recent,
-      recent_failed: failed
-    )
-  end
-
-  defp load(%{assigns: %{trace: trace}} = socket) do
-    opts = opts(socket)
-
-    case Execution.trace(trace, opts) do
-      {:ok, %{entries: entries, sources: reports}} ->
-        drawing =
-          case Explorer.drawing(entries, opts) do
-            {:ok, drawing} -> drawing
-            :none -> nil
-          end
-
-        assign(socket,
-          entries: entries,
-          reports: reports,
-          error: nil,
-          drawing: drawing,
-          nodes: Explorer.nodes(entries, opts),
-          canvas_error: nil,
-          recent: []
-        )
-
-      {:error, error} ->
-        assign(socket,
-          entries: [],
-          reports: [],
-          error: Exception.message(error),
-          drawing: nil,
-          nodes: %{},
-          recent: []
-        )
-    end
-  end
 
   # One selection for the three views: the detail reads the selected entry's record, and
   # the diagram highlights the element it happened on (none when it is not on it).

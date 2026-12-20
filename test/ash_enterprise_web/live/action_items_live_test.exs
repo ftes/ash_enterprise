@@ -9,7 +9,7 @@ defmodule AshEnterpriseWeb.ActionItemsLiveTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures
 
   alias AshEnterprise.Agents.BriefDecision

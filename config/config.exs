@@ -926,6 +926,11 @@ config :ash_a2ui, catalog: :admin_v1
 # What a `?world=<ref>` in an address names (ADR 0080).
 config :ash_a2ui, :world_provider, AshEnterprise.Worlds
 
+# The renderer reads and writes in tasks (ADR 0058 of ash_a2ui). A task does not inherit the trace
+# context, the correlation id or the actor of the event that started it; each is bound into it here,
+# so a read behind a surface stays a child of the event that asked for it.
+config :ash_a2ui, task_wrapper: {AshEnterprise.Telemetry.TaskContext, :bind}
+
 # The modules that declare journeys (`AshJourneys`), for its tasks: `mix
 # ash_journeys.lock --check` and `mix ash_journeys.gettext.extract
 # --check-up-to-date` in `check`, `approve`, `impact` and `export`; and for

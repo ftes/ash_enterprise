@@ -142,7 +142,13 @@ add a proper Ash action and expose it via `row_actions` instead.
   `/prompt/values/<action>` from the record, and clears `/errors`. The
   actual write is the subsequent `"invoke"` with `"values"`. The shipped
   hook keeps a field the person edited before the pre-fill arrived: the
-  pre-fill fills only the untouched fields.
+  pre-fill fills only the untouched fields. With `"place"`
+  (`"page_header"` or `"pinned_acts"`, admin catalog 3.91) it is the
+  prompt of a `header_action` or an `act`: `"action"` names the button,
+  the record (`"recordId"`) must be readable through the button's context
+  as the person and the act offered on it (`visible`, `Ash.can?/3`), as
+  `page_action` checks it, and the write is the `page_action` in the
+  button's `prompt.confirm`, which carries `"values"`.
 - `"query"` — context `%{"query" => <the query state map>}` plus optional
   `"page"`/`"pageDelta"`. Requires the table to declare a `query` entity;
   every search/sort/filter/page value is validated against that allowlist
@@ -283,6 +289,18 @@ end
   from the entry's `prompt`) and freezes the `prompt`/`invoke "values"`
   wire contract above. Keep prompts to the action's real arguments — the
   handler filters everything else out anyway.
+- A `header_action` or an `act` of `pinned_acts` that `run`s the action, on
+  a context of the surface's resource, asks for the same `prompt_fields`
+  (admin catalog 3.91): its button opens the dialog the grid opens,
+  pre-filled from the record of its context, and Confirm sends
+  `prompt.confirm` (the button's `page_action` with the values), which runs
+  the action on that record as the person. The button's own `action` carries
+  no values, so a renderer that ignores `prompt` runs the act with no input,
+  as before. Declare the fields once, on the `action` entity, as for a row
+  action. An act on a context of another resource runs with no input; one
+  whose action no row or bulk action asks for does not compile. A prompt is
+  the act's confirmation: not with `confirm` or `effects`. The basic catalog
+  draws neither the header nor the bar.
 - Prompt inputs are typed like form inputs: a `belongs_to` source
   attribute (or a `field` with `relationship`) is a ChoicePicker over the
   actor's options (`/options/<field>`), or the searchable-select composite

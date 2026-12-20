@@ -219,7 +219,7 @@ msgid "Action items"
 msgstr "Éléments d’action"
 
 #: lib/ash_enterprise/surfaces.ex:278
-#: lib/ash_enterprise_web/live/explorer_live.ex:746
+#: lib/ash_enterprise_web/live/explorer_live.ex:811
 #, elixir-autogen, elixir-format
 msgid "Agent"
 msgstr "Agent"
@@ -878,151 +878,151 @@ msgstr "Récupération"
 msgid "Settle an uncertain outcome, simulate or rerun a request, or cancel one, saying why."
 msgstr "Résoudre un résultat incertain, simuler ou relancer une demande, ou en annuler une en indiquant pourquoi."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:903
+#: lib/ash_enterprise_web/live/explorer_live.ex:968
 #, elixir-autogen, elixir-format
 msgid "%{n} ms"
 msgstr "%{n} ms"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:898
+#: lib/ash_enterprise_web/live/explorer_live.ex:963
 #, elixir-autogen, elixir-format
 msgid "%{n} tokens"
 msgstr "%{n} jetons"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:235
+#: lib/ash_enterprise_web/live/explorer_live.ex:300
 #, elixir-autogen, elixir-format
 msgid "A record's reference or a correlation id"
 msgstr "Référence d’un enregistrement ou identifiant de corrélation"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:819
+#: lib/ash_enterprise_web/live/explorer_live.ex:884
 #, elixir-autogen, elixir-format
 msgid "Act"
 msgstr "Action"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:860
+#: lib/ash_enterprise_web/live/explorer_live.ex:925
 #, elixir-autogen, elixir-format
 msgid "Agent run"
 msgstr "Exécution d’agent"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:809
+#: lib/ash_enterprise_web/live/explorer_live.ex:874
 #, elixir-autogen, elixir-format
 msgid "Answer"
 msgstr "Réponse"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:868
+#: lib/ash_enterprise_web/live/explorer_live.ex:933
 #, elixir-autogen, elixir-format
 msgid "Approval"
 msgstr "Approbation"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:717
+#: lib/ash_enterprise_web/live/explorer_live.ex:782
 #, elixir-autogen, elixir-format
 msgid "Arguments: erased"
 msgstr "Arguments : effacés"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:737
+#: lib/ash_enterprise_web/live/explorer_live.ex:802
 #, elixir-autogen, elixir-format
 msgid "Arguments: none recorded"
 msgstr "Arguments : aucun enregistré"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:864
+#: lib/ash_enterprise_web/live/explorer_live.ex:929
 #, elixir-autogen, elixir-format
 msgid "Attempt"
 msgstr "Tentative"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:822
+#: lib/ash_enterprise_web/live/explorer_live.ex:887
 #, elixir-autogen, elixir-format
 msgid "By"
 msgstr "Par"
 
 #: lib/ash_enterprise/execution/missions/words.ex:37
-#: lib/ash_enterprise_web/live/explorer_live.ex:878
+#: lib/ash_enterprise_web/live/explorer_live.ex:943
 #, elixir-autogen, elixir-format
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:827
+#: lib/ash_enterprise_web/live/explorer_live.ex:892
 #, elixir-autogen, elixir-format
 msgid "Case"
 msgstr "Cas"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:513
-#: lib/ash_enterprise_web/live/explorer_live.ex:770
+#: lib/ash_enterprise_web/live/explorer_live.ex:578
+#: lib/ash_enterprise_web/live/explorer_live.ex:835
 #, elixir-autogen, elixir-format
 msgid "Content"
 msgstr "Contenu"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:511
+#: lib/ash_enterprise_web/live/explorer_live.ex:576
 #, elixir-autogen, elixir-format
 msgid "Cost"
 msgstr "Coût"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:376
+#: lib/ash_enterprise_web/live/explorer_live.ex:441
 #, elixir-autogen, elixir-format
 msgid "Could not read %{source}"
 msgstr "Impossible de lire %{source}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:780
+#: lib/ash_enterprise_web/live/explorer_live.ex:845
 #, elixir-autogen, elixir-format
 msgid "Decided by"
 msgstr "Décidé par"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:793
-#: lib/ash_enterprise_web/live/explorer_live.ex:866
+#: lib/ash_enterprise_web/live/explorer_live.ex:858
+#: lib/ash_enterprise_web/live/explorer_live.ex:931
 #, elixir-autogen, elixir-format
 msgid "Decision"
 msgstr "Décision"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:507
+#: lib/ash_enterprise_web/live/explorer_live.ex:572
 #, elixir-autogen, elixir-format
 msgid "Definition"
 msgstr "Définition"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:472
+#: lib/ash_enterprise_web/live/explorer_live.ex:537
 #, elixir-autogen, elixir-format
 msgid "Detail"
 msgstr "Détail"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:426
+#: lib/ash_enterprise_web/live/explorer_live.ex:491
 #, elixir-autogen, elixir-format
 msgid "Diagram"
 msgstr "Diagramme"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:837
+#: lib/ash_enterprise_web/live/explorer_live.ex:902
 #, elixir-autogen, elixir-format
 msgid "Duration (ms)"
 msgstr "Durée (ms)"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:869
+#: lib/ash_enterprise_web/live/explorer_live.ex:934
 #, elixir-autogen, elixir-format
 msgid "Effect"
 msgstr "Effet"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:785
+#: lib/ash_enterprise_web/live/explorer_live.ex:850
 #, elixir-autogen, elixir-format
 msgid "Element"
 msgstr "Élément"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:801
+#: lib/ash_enterprise_web/live/explorer_live.ex:866
 #, elixir-autogen, elixir-format
 msgid "Error"
 msgstr "Erreur"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:835
+#: lib/ash_enterprise_web/live/explorer_live.ex:900
 #, elixir-autogen, elixir-format
 msgid "Error class"
 msgstr "Classe d’erreur"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:749
-#: lib/ash_enterprise_web/live/explorer_live.ex:760
+#: lib/ash_enterprise_web/live/explorer_live.ex:814
+#: lib/ash_enterprise_web/live/explorer_live.ex:825
 #, elixir-autogen, elixir-format
 msgid "Error code"
 msgstr "Code d’erreur"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:785
+#: lib/ash_enterprise_web/live/explorer_live.ex:850
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr "Événement"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:602
+#: lib/ash_enterprise_web/live/explorer_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "Evidence cited"
 msgstr "Preuve citée"
@@ -1032,78 +1032,78 @@ msgstr "Preuve citée"
 msgid "Execution explorer"
 msgstr "Explorateur d’exécution"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:877
+#: lib/ash_enterprise_web/live/explorer_live.ex:942
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "Échoué"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:748
-#: lib/ash_enterprise_web/live/explorer_live.ex:759
+#: lib/ash_enterprise_web/live/explorer_live.ex:813
+#: lib/ash_enterprise_web/live/explorer_live.ex:824
 #, elixir-autogen, elixir-format
 msgid "Failure"
 msgstr "Échec"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:795
+#: lib/ash_enterprise_web/live/explorer_live.ex:860
 #, elixir-autogen, elixir-format
 msgid "Hit policy"
 msgstr "Politique de correspondance"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:859
+#: lib/ash_enterprise_web/live/explorer_live.ex:924
 #, elixir-autogen, elixir-format
 msgid "Invocation"
 msgstr "Invocation"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:811
+#: lib/ash_enterprise_web/live/explorer_live.ex:876
 #, elixir-autogen, elixir-format
 msgid "Judged text"
 msgstr "Texte évalué"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:757
+#: lib/ash_enterprise_web/live/explorer_live.ex:822
 #, elixir-autogen, elixir-format
 msgid "Lifecycle status"
 msgstr "Statut du cycle de vie"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:295
+#: lib/ash_enterprise_web/live/explorer_live.ex:360
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "Charger plus"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:796
+#: lib/ash_enterprise_web/live/explorer_live.ex:861
 #, elixir-autogen, elixir-format
 msgid "Matched rules"
 msgstr "Règles correspondantes"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:833
+#: lib/ash_enterprise_web/live/explorer_live.ex:898
 #, elixir-autogen, elixir-format
 msgid "Model"
 msgstr "Modèle"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:870
+#: lib/ash_enterprise_web/live/explorer_live.ex:935
 #, elixir-autogen, elixir-format
 msgid "Model call"
 msgstr "Appel de modèle"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:298
+#: lib/ash_enterprise_web/live/explorer_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "More to read from: %{sources}"
 msgstr "Plus à lire depuis : %{sources}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:428
+#: lib/ash_enterprise_web/live/explorer_live.ex:493
 #, elixir-autogen, elixir-format
 msgid "No process run you may read is in this trace."
 msgstr "Aucune exécution de processus que vous pouvez lire ne se trouve dans cette trace."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:340
+#: lib/ash_enterprise_web/live/explorer_live.ex:405
 #, elixir-autogen, elixir-format
 msgid "Nothing in this trace that you may read."
 msgstr "Aucun élément lisible dans cette trace."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:253
+#: lib/ash_enterprise_web/live/explorer_live.ex:318
 #, elixir-autogen, elixir-format
 msgid "Nothing yet."
 msgstr "Rien pour l’instant."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:865
+#: lib/ash_enterprise_web/live/explorer_live.ex:930
 #, elixir-autogen, elixir-format
 msgid "Observation"
 msgstr "Observation"
@@ -1113,319 +1113,319 @@ msgstr "Observation"
 msgid "One piece of work, followed through its process, runs, decisions, approvals and calls, on one timeline."
 msgstr "Un élément de travail, suivi à travers son processus, exécutions, décisions, approbations et appels, sur une chronologie unique."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:642
+#: lib/ash_enterprise_web/live/explorer_live.ex:707
 #, elixir-autogen, elixir-format
 msgid "Open the request it asked for"
 msgstr "Ouvrir la demande qu’il a sollicitée"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:632
+#: lib/ash_enterprise_web/live/explorer_live.ex:697
 #, elixir-autogen, elixir-format
 msgid "Open the request this reruns"
 msgstr "Ouvrir la demande que cette relance reprend"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:622
+#: lib/ash_enterprise_web/live/explorer_live.ex:687
 #, elixir-autogen, elixir-format
 msgid "Open the run it graded or belongs to"
 msgstr "Ouvrir l’exécution qu’il a évaluée ou à laquelle il appartient"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:863
+#: lib/ash_enterprise_web/live/explorer_live.ex:928
 #, elixir-autogen, elixir-format
 msgid "Operation"
 msgstr "Opération"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:779
-#: lib/ash_enterprise_web/live/explorer_live.ex:788
-#: lib/ash_enterprise_web/live/explorer_live.ex:834
+#: lib/ash_enterprise_web/live/explorer_live.ex:844
+#: lib/ash_enterprise_web/live/explorer_live.ex:853
+#: lib/ash_enterprise_web/live/explorer_live.ex:899
 #, elixir-autogen, elixir-format
 msgid "Outcome"
 msgstr "Résultat"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:432
+#: lib/ash_enterprise_web/live/explorer_live.ex:497
 #, elixir-autogen, elixir-format
 msgid "Process %{definition}"
 msgstr "Processus %{definition}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:871
+#: lib/ash_enterprise_web/live/explorer_live.ex:936
 #, elixir-autogen, elixir-format
 msgid "Process event"
 msgstr "Événement de processus"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:861
+#: lib/ash_enterprise_web/live/explorer_live.ex:926
 #, elixir-autogen, elixir-format
 msgid "Process run"
 msgstr "Exécution de processus"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:788
+#: lib/ash_enterprise_web/live/explorer_live.ex:853
 #, elixir-autogen, elixir-format
 msgid "Process status"
 msgstr "Statut de processus"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:832
+#: lib/ash_enterprise_web/live/explorer_live.ex:897
 #, elixir-autogen, elixir-format
 msgid "Profile"
 msgstr "Profil"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:867
+#: lib/ash_enterprise_web/live/explorer_live.ex:932
 #, elixir-autogen, elixir-format
 msgid "Proposal"
 msgstr "Proposition"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:808
+#: lib/ash_enterprise_web/live/explorer_live.ex:873
 #, elixir-autogen, elixir-format
 msgid "Question"
 msgstr "Question"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:509
+#: lib/ash_enterprise_web/live/explorer_live.ex:574
 #, elixir-autogen, elixir-format
 msgid "Ran as"
 msgstr "Exécuté en tant que"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:821
+#: lib/ash_enterprise_web/live/explorer_live.ex:886
 #, elixir-autogen, elixir-format
 msgid "Reason given"
 msgstr "Raison fournie"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:247
+#: lib/ash_enterprise_web/live/explorer_live.ex:312
 #, elixir-autogen, elixir-format
 msgid "Recent work you may read"
 msgstr "Travaux récents à consulter"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:505
+#: lib/ash_enterprise_web/live/explorer_live.ex:570
 #, elixir-autogen, elixir-format
 msgid "Record"
 msgstr "Enregistrement"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:827
+#: lib/ash_enterprise_web/live/explorer_live.ex:892
 #, elixir-autogen, elixir-format
 msgid "Result"
 msgstr "Résultat"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:768
+#: lib/ash_enterprise_web/live/explorer_live.ex:833
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr "Rôle"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:747
+#: lib/ash_enterprise_web/live/explorer_live.ex:812
 #, elixir-autogen, elixir-format
 msgid "Run status"
 msgstr "Statut d’exécution"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:875
+#: lib/ash_enterprise_web/live/explorer_live.ex:940
 #, elixir-autogen, elixir-format
 msgid "Running"
 msgstr "En cours"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:474
+#: lib/ash_enterprise_web/live/explorer_live.ex:539
 #, elixir-autogen, elixir-format
 msgid "Select an entry on the timeline."
 msgstr "Sélectionnez une entrée sur la chronologie."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:451
+#: lib/ash_enterprise_web/live/explorer_live.ex:516
 #, elixir-autogen, elixir-format
 msgid "Selected on the diagram: %{name}"
 msgstr "Sélectionné sur le diagramme : %{name}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:820
+#: lib/ash_enterprise_web/live/explorer_live.ex:885
 #, elixir-autogen, elixir-format
 msgid "Settled as"
 msgstr "Réglé comme"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:758
+#: lib/ash_enterprise_web/live/explorer_live.ex:823
 #, elixir-autogen, elixir-format
 msgid "Simulated"
 msgstr "Simulé"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:498
+#: lib/ash_enterprise_web/live/explorer_live.ex:563
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Statut"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:647
+#: lib/ash_enterprise_web/live/explorer_live.ex:712
 #, elixir-autogen, elixir-format
 msgid "Step in on this request (recovery)"
 msgstr "Intervenir sur cette demande (récupération)"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:810
+#: lib/ash_enterprise_web/live/explorer_live.ex:875
 #, elixir-autogen, elixir-format
 msgid "Subject"
 msgstr "Sujet"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:876
+#: lib/ash_enterprise_web/live/explorer_live.ex:941
 #, elixir-autogen, elixir-format
 msgid "Succeeded"
 msgstr "Réussi"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:794
+#: lib/ash_enterprise_web/live/explorer_live.ex:859
 #, elixir-autogen, elixir-format
 msgid "Table version"
 msgstr "Version de table"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:756
+#: lib/ash_enterprise_web/live/explorer_live.ex:821
 #, elixir-autogen, elixir-format
 msgid "Target"
 msgstr "Cible"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:777
+#: lib/ash_enterprise_web/live/explorer_live.ex:842
 #, elixir-autogen, elixir-format
 msgid "Task"
 msgstr "Tâche"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:778
+#: lib/ash_enterprise_web/live/explorer_live.ex:843
 #, elixir-autogen, elixir-format
 msgid "Task status"
 msgstr "Statut de tâche"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:435
+#: lib/ash_enterprise_web/live/explorer_live.ex:500
 #, elixir-autogen, elixir-format
 msgid "The diagram cannot be drawn here. The timeline carries the same selection."
 msgstr "Le diagramme ne peut pas être affiché ici. La chronologie contient la même sélection."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:455
+#: lib/ash_enterprise_web/live/explorer_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "The selected entry is not on the diagram."
 msgstr "L’entrée sélectionnée ne figure pas sur le diagramme."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:243
+#: lib/ash_enterprise_web/live/explorer_live.ex:308
 #, elixir-autogen, elixir-format
 msgid "The trace could not be read: %{reason}"
 msgstr "La trace n’a pas pu être lue : %{reason}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:287
+#: lib/ash_enterprise_web/live/explorer_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Timeline"
 msgstr "Chronologie"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:836
+#: lib/ash_enterprise_web/live/explorer_live.ex:901
 #, elixir-autogen, elixir-format
 msgid "Tokens"
 msgstr "Jetons"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:585
+#: lib/ash_enterprise_web/live/explorer_live.ex:650
 #, elixir-autogen, elixir-format
 msgid "Tool calls"
 msgstr "Appels d’outils"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:769
+#: lib/ash_enterprise_web/live/explorer_live.ex:834
 #, elixir-autogen, elixir-format
 msgid "Tools called"
 msgstr "Outils appelés"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:239
+#: lib/ash_enterprise_web/live/explorer_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Trace"
 msgstr "Trace"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:612
+#: lib/ash_enterprise_web/live/explorer_live.ex:677
 #, elixir-autogen, elixir-format
 msgid "Trace everything recorded with it"
 msgstr "Tracer tout ce qui est enregistré avec"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:767
+#: lib/ash_enterprise_web/live/explorer_live.ex:832
 #, elixir-autogen, elixir-format
 msgid "Turn"
 msgstr "Tour"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:879
+#: lib/ash_enterprise_web/live/explorer_live.ex:944
 #, elixir-autogen, elixir-format
 msgid "Uncertain"
 msgstr "Incertain"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:520
+#: lib/ash_enterprise_web/live/explorer_live.ex:585
 #, elixir-autogen, elixir-format
 msgid "Under"
 msgstr "Sous"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:524
+#: lib/ash_enterprise_web/live/explorer_live.ex:589
 #, elixir-autogen, elixir-format
 msgid "Under it"
 msgstr "En dessous"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:874
+#: lib/ash_enterprise_web/live/explorer_live.ex:939
 #, elixir-autogen, elixir-format
 msgid "Waiting"
 msgstr "En attente"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:503
+#: lib/ash_enterprise_web/live/explorer_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "When"
 msgstr "Quand"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:565
+#: lib/ash_enterprise_web/live/explorer_live.ex:630
 #, elixir-autogen, elixir-format
 msgid "You may not read the record behind this entry."
 msgstr "Vous ne pouvez pas lire l’enregistrement derrière cette entrée."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:857
+#: lib/ash_enterprise_web/live/explorer_live.ex:922
 #, elixir-autogen, elixir-format
 msgid "correlation %{id}"
 msgstr "corrélation %{id}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:770
-#: lib/ash_enterprise_web/live/explorer_live.ex:812
-#: lib/ash_enterprise_web/live/explorer_live.ex:891
+#: lib/ash_enterprise_web/live/explorer_live.ex:835
+#: lib/ash_enterprise_web/live/explorer_live.ex:877
+#: lib/ash_enterprise_web/live/explorer_live.ex:956
 #, elixir-autogen, elixir-format
 msgid "erased"
 msgstr "effacé"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:856
+#: lib/ash_enterprise_web/live/explorer_live.ex:921
 #, elixir-autogen, elixir-format
 msgid "from %{ref}"
 msgstr "depuis %{ref}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:798
+#: lib/ash_enterprise_web/live/explorer_live.ex:863
 #, elixir-autogen, elixir-format
 msgid "no rule matched"
 msgstr "aucune règle ne correspond"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:836
-#: lib/ash_enterprise_web/live/explorer_live.ex:837
-#: lib/ash_enterprise_web/live/explorer_live.ex:890
+#: lib/ash_enterprise_web/live/explorer_live.ex:901
+#: lib/ash_enterprise_web/live/explorer_live.ex:902
+#: lib/ash_enterprise_web/live/explorer_live.ex:955
 #, elixir-autogen, elixir-format
 msgid "not recorded"
 msgstr "non enregistré"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:410
-#: lib/ash_enterprise_web/live/explorer_live.ex:501
+#: lib/ash_enterprise_web/live/explorer_live.ex:475
+#: lib/ash_enterprise_web/live/explorer_live.ex:566
 #, elixir-autogen, elixir-format
 msgid "on %{what}"
 msgstr "sur %{what}"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:770
+#: lib/ash_enterprise_web/live/explorer_live.ex:835
 #, elixir-autogen, elixir-format
 msgid "recorded"
 msgstr "enregistré"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:812
+#: lib/ash_enterprise_web/live/explorer_live.ex:877
 #, elixir-autogen, elixir-format
 msgid "sealed in the ledger"
 msgstr "scellé dans le grand livre"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:801
+#: lib/ash_enterprise_web/live/explorer_live.ex:866
 #, elixir-autogen, elixir-format
 msgid "the evaluation recorded an error"
 msgstr "l’évaluation a enregistré une erreur"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:758
+#: lib/ash_enterprise_web/live/explorer_live.ex:823
 #, elixir-autogen, elixir-format
 msgid "yes"
 msgstr "oui"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:261
+#: lib/ash_enterprise_web/live/explorer_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "Some recent work could not be read: %{kinds}. What is listed is not all of it."
 msgstr "Certains travaux récents n’ont pas pu être lus : %{kinds}. Ce qui est affiché n’est pas exhaustif."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:556
+#: lib/ash_enterprise_web/live/explorer_live.ex:621
 #, elixir-autogen, elixir-format
 msgid "The record behind this entry could not be read. Try again."
 msgstr "L’enregistrement associé à cette entrée n’a pas pu être lu. Réessayez."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:587
+#: lib/ash_enterprise_web/live/explorer_live.ex:652
 #, elixir-autogen, elixir-format
 msgid "This turn's tool calls could not be read."
 msgstr "Les appels d’outils de ce tour n’ont pas pu être lus."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:727
+#: lib/ash_enterprise_web/live/explorer_live.ex:792
 #, elixir-autogen, elixir-format
 msgid "sensitive, not shown"
 msgstr "sensible, non affiché"
@@ -1520,22 +1520,22 @@ msgstr "Livraisons de webhooks"
 msgid "What providers have sent, with the signature verdict and whether anyone followed up."
 msgstr "Ce que les fournisseurs ont envoyé, avec le verdict de signature et le suivi éventuel."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:846
+#: lib/ash_enterprise_web/live/explorer_live.ex:911
 #, elixir-autogen, elixir-format
 msgid "Delivery id"
 msgstr "Identifiant de livraison"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:844
+#: lib/ash_enterprise_web/live/explorer_live.ex:909
 #, elixir-autogen, elixir-format
 msgid "Document"
 msgstr "Document"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:847
+#: lib/ash_enterprise_web/live/explorer_live.ex:912
 #, elixir-autogen, elixir-format
 msgid "Received at"
 msgstr "Reçu le"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:845
+#: lib/ash_enterprise_web/live/explorer_live.ex:910
 #, elixir-autogen, elixir-format
 msgid "Sender"
 msgstr "Expéditeur"
@@ -2171,47 +2171,47 @@ msgid "People who are in no business unit yet, and placing them in an organizati
 msgstr "Les personnes qui ne sont encore dans aucune unité d’affaires, et leur placement dans une organisation."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:896
+#: lib/ash_enterprise_web/live/explorer_live.ex:961
 #, elixir-autogen, elixir-format
 msgid "%{n} tokens, with the ended runs it started"
 msgstr "%{n} jetons, avec ceux des exécutions terminées qu'elle a lancées"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:664
+#: lib/ash_enterprise_web/live/explorer_live.ex:729
 #, elixir-autogen, elixir-format
 msgid "It could not be read."
 msgstr "Impossible de la lire."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:706
+#: lib/ash_enterprise_web/live/explorer_live.ex:771
 #, elixir-autogen, elixir-format
 msgid "Its report was not read"
 msgstr "Son rapport n'a pas été lu"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:705
+#: lib/ash_enterprise_web/live/explorer_live.ex:770
 #, elixir-autogen, elixir-format
 msgid "Ran out of budget or time"
 msgstr "Budget ou délai dépassé"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:675
+#: lib/ash_enterprise_web/live/explorer_live.ex:740
 #, elixir-autogen, elixir-format
 msgid "Runs it started"
 msgstr "Exécutions lancées"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:662
+#: lib/ash_enterprise_web/live/explorer_live.ex:727
 #, elixir-autogen, elixir-format
 msgid "Started by the run"
 msgstr "Lancée par l'exécution"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:668
+#: lib/ash_enterprise_web/live/explorer_live.ex:733
 #, elixir-autogen, elixir-format
 msgid "The runs it started could not be read."
 msgstr "Les exécutions qu'elle a lancées n'ont pas pu être lues."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:663
+#: lib/ash_enterprise_web/live/explorer_live.ex:728
 #, elixir-autogen, elixir-format
 msgid "You may not read it."
 msgstr "Vous n'êtes pas autorisé à la lire."

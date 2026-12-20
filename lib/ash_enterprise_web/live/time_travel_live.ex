@@ -50,16 +50,182 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
      )}
   end
 
+  # The page's reads run in a task with plain values (ADR 0058 of
+  # ash_a2ui's host recipe); a scrub re-derives from the cached history on
+  # the process, so moving through time never re-reads.
+  #
+  # GAP: the index search matches a sealed address through the blind index
+  # (`Erasure.BlindIndex.of/2`), and the as-of sections read
+  # `Resolution.as_of/3` — neither is surface-expressible today, so this
+  # page converts in place rather than migrating.
   @impl true
   def handle_params(params, _uri, socket) do
     as_of = AsOf.from_params(params)
     socket = assign(socket, as_of: as_of, to: DateTime.utc_now())
+    open(socket.assigns.live_action, params, socket, as_of, read_opts(socket))
+  end
 
-    case socket.assigns.live_action do
-      :index -> {:noreply, load_index(socket, params)}
-      :person -> {:noreply, load_person(socket, params["id"], as_of)}
-      :facts -> {:noreply, load_facts(socket, params, as_of)}
+  defp open(:index, params, socket, _as_of, opts) do
+    q = (params["q"] || "") |> String.trim()
+
+    if connected?(socket) do
+      socket = Phoenix.LiveView.start_async(socket, {:tt_index, q}, fn -> read_index(q, opts) end)
+
+      {:noreply, assign(socket, q: q, people: [], opened: nil, loading?: true)}
+    else
+      {:noreply, assign(socket, q: q, people: [], opened: nil)}
     end
+  end
+
+  defp open(:person, params, socket, as_of, opts) do
+    id = params["id"]
+
+    case cached_history?(socket, {:person, id}) do
+      {:hit, _history, _facts_history} -> {:noreply, apply_person(socket, id, as_of, opts)}
+      _miss -> {:noreply, load_person(socket, id, opts)}
+    end
+  end
+
+  defp open(:facts, params, socket, as_of, opts) do
+    subject = %{type: blank_to_nil(params["type"]), id: params["id"] || ""}
+
+    if subject.id == "" do
+      {:noreply, push_navigate(socket, to: ~p"/app/time-travel")}
+    else
+      open_facts(socket, subject, as_of, opts)
+    end
+  end
+
+  defp open_facts(socket, subject, as_of, opts) do
+    opened = {:facts, subject}
+
+    case cached_history?(socket, opened) do
+      {:hit, _history, facts_history} ->
+        {:noreply, apply_facts(socket, subject, opened, facts_history, as_of, opts)}
+
+      _miss ->
+        {:noreply, load_facts(socket, subject, opened, as_of, opts)}
+    end
+  end
+
+  # A person's history is read in a task once connected; the dead render only names who is open.
+  defp load_person(socket, id, opts) do
+    if connected?(socket) do
+      socket =
+        Phoenix.LiveView.start_async(socket, {:tt_person, id}, fn -> read_person(id, opts) end)
+
+      assign(socket, loading?: true, opened: {:person, id})
+    else
+      assign(socket, opened: {:person, id}, loading?: true)
+    end
+  end
+
+  defp load_facts(socket, subject, opened, as_of, opts) do
+    if connected?(socket) do
+      socket =
+        Phoenix.LiveView.start_async(socket, {:tt_facts, subject}, fn ->
+          {:ok, FactHistory.history(subject, Keyword.put(opts, :at, as_of))}
+        end)
+
+      assign(socket, loading?: true, opened: opened)
+    else
+      assign(socket, opened: opened, subject: subject, loading?: true)
+    end
+  end
+
+  # The reuse rule: the same opened person (or subject) keeps its history
+  # on the socket, however the instant moved.
+  defp cached_history?(%{assigns: %{opened: {:person, id}}} = socket, {:person, id})
+       when not is_nil(id),
+       do: {:hit, socket.assigns.history, socket.assigns.facts_history}
+
+  defp cached_history?(%{assigns: %{opened: opened}} = socket, opened),
+    do: {:hit, nil, socket.assigns.facts_history}
+
+  defp cached_history?(_socket, _wanted), do: :miss
+
+  # The index read, off the process.
+  defp read_index(q, opts) do
+    Person
+    |> Ash.Query.for_read(:goldens, %{}, opts)
+    |> search(q)
+    |> Ash.Query.sort(name: :asc)
+    |> Ash.Query.limit(@people_limit)
+    |> Ash.read!()
+  end
+
+  # The person's histories, off the process.
+  defp read_person(id, opts) do
+    with {:ok, history} <- Resolution.history(id, opts) do
+      {:ok, history, FactHistory.history(%{type: nil, id: history.person.id}, opts)}
+    end
+  end
+
+  @impl true
+  def handle_async({:tt_index, _q}, {:ok, people}, socket) do
+    {:noreply, assign(socket, people: people, loading?: false)}
+  end
+
+  # The histories landed: derive the instant's view from the CURRENT
+  # as_of (a scrub may have moved while the read was out).
+  def handle_async({:tt_person, id}, {:ok, {:ok, history, facts_history}}, socket) do
+    socket = assign(socket, history: history, facts_history: facts_history)
+    {:noreply, apply_person(socket, id, socket.assigns.as_of, read_opts(socket))}
+  end
+
+  def handle_async({:tt_person, _id}, {:ok, {:error, :not_found}}, socket) do
+    {:noreply,
+     socket
+     |> put_flash(:error, "That person isn't one you can open.")
+     |> push_navigate(to: ~p"/app/time-travel")}
+  end
+
+  def handle_async({:tt_facts, subject}, {:ok, {:ok, facts_history}}, socket) do
+    {:noreply,
+     apply_facts(
+       socket,
+       subject,
+       {:facts, subject},
+       facts_history,
+       socket.assigns.as_of,
+       read_opts(socket)
+     )}
+  end
+
+  # A read that died, or answered with nothing the page can show: logged, and the page stops
+  # loading rather than taking the view down.
+  def handle_async({tag, _key}, result, socket) when tag in [:tt_index, :tt_person, :tt_facts] do
+    require Logger
+
+    Logger.error("The time-travel page could not read: #{inspect(result, limit: 5)}")
+    {:noreply, assign(socket, loading?: false)}
+  end
+
+  # From the cached (or freshly read) histories to what the instant shows.
+  defp apply_person(socket, id, as_of, opts) do
+    history = socket.assigns.history
+    subject = %{type: nil, id: history.person.id}
+
+    assign(socket,
+      opened: {:person, id},
+      resolved: Resolution.as_of(history, as_of, opts),
+      facts: FactHistory.at(subject, as_of, opts),
+      marks: Enum.sort_by(history.marks ++ socket.assigns.facts_history.marks, & &1.at, DateTime),
+      from: earliest(history.from, socket.assigns.facts_history.marks),
+      loading?: false
+    )
+  end
+
+  defp apply_facts(socket, subject, opened, facts_history, as_of, opts) do
+    assign(socket,
+      opened: opened,
+      subject: subject,
+      facts_history: facts_history,
+      facts: FactHistory.at(subject, as_of, opts),
+      marks: facts_history.marks,
+      from: earliest(DateTime.add(DateTime.utc_now(), -30, :day), facts_history.marks),
+      loading?: false
+    )
   end
 
   @impl true
@@ -77,88 +243,14 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
     {:noreply, push_patch(socket, to: subject_path(%{type: blank_to_nil(type), id: id}, nil))}
   end
 
-  # --- loading ---------------------------------------------------------------
-
-  defp load_index(socket, params) do
-    q = (params["q"] || "") |> String.trim()
-
-    people =
-      Person
-      |> Ash.Query.for_read(:goldens, %{}, read_opts(socket))
-      |> search(q)
-      |> Ash.Query.sort(name: :asc)
-      |> Ash.Query.limit(@people_limit)
-      |> Ash.read!()
-
-    assign(socket, q: q, people: people, opened: nil)
+  # Addresses are sealed: matched whole, through their blind index.
+  defp search(query, "") do
+    query
   end
 
-  defp search(query, ""), do: query
-
-  # Addresses are sealed: matched whole, through their blind index.
   defp search(query, q) do
     address = AshEnterprise.Erasure.BlindIndex.of(query.tenant, q)
     Ash.Query.filter(query, contains(name, ^q) or email_bidx == ^address)
-  end
-
-  defp load_person(socket, id, as_of) do
-    case person_history(socket, id) do
-      {:ok, history, facts_history} ->
-        opts = read_opts(socket)
-        subject = %{type: nil, id: history.person.id}
-
-        assign(socket,
-          opened: {:person, id},
-          history: history,
-          facts_history: facts_history,
-          resolved: Resolution.as_of(history, as_of, opts),
-          facts: FactHistory.at(subject, as_of, opts),
-          marks: Enum.sort_by(history.marks ++ facts_history.marks, & &1.at, DateTime),
-          from: earliest(history.from, facts_history.marks)
-        )
-
-      {:error, :not_found} ->
-        socket
-        |> put_flash(:error, "That person isn't one you can open.")
-        |> push_navigate(to: ~p"/app/time-travel")
-    end
-  end
-
-  # The history is read once per opened person; a scrub reuses it.
-  defp person_history(%{assigns: %{opened: {:person, id}}} = socket, id),
-    do: {:ok, socket.assigns.history, socket.assigns.facts_history}
-
-  defp person_history(socket, id) do
-    opts = read_opts(socket)
-
-    with {:ok, history} <- Resolution.history(id, opts) do
-      {:ok, history, FactHistory.history(%{type: nil, id: history.person.id}, opts)}
-    end
-  end
-
-  defp load_facts(socket, params, as_of) do
-    subject = %{type: blank_to_nil(params["type"]), id: params["id"] || ""}
-
-    if subject.id == "" do
-      push_navigate(socket, to: ~p"/app/time-travel")
-    else
-      opts = read_opts(socket)
-      opened = {:facts, subject}
-
-      facts_history =
-        if socket.assigns.opened == opened,
-          do: socket.assigns.facts_history,
-          else: FactHistory.history(subject, Keyword.put(opts, :at, as_of))
-
-      assign(socket,
-        opened: opened,
-        subject: subject,
-        facts_history: facts_history,
-        facts: FactHistory.at(subject, as_of, opts),
-        marks: facts_history.marks,
-        from: earliest(DateTime.add(DateTime.utc_now(), -30, :day), facts_history.marks)
-      )
-    end
   end
 
   defp earliest(from, marks) do
@@ -332,7 +424,7 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
   def render(%{live_action: :facts} = assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={assigns[:page]} as_of={@as_of} width="max-w-5xl">
-      <div :if={assigns[:subject]} class="space-y-6">
+      <div :if={assigns[:subject] && !@loading?} class="space-y-6">
         <div>
           <.link navigate={~p"/app/time-travel"} class="text-sm underline">Time travel</.link>
           <h2 id="time-travel-subject-heading" class="font-display text-2xl">

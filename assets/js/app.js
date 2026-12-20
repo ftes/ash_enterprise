@@ -57,6 +57,7 @@ import {A2uiLitElement, A2uiController} from "@a2ui/lit"
 import {Catalog, MessageProcessor} from "@a2ui/web_core"
 import {basicCatalog, ChoicePickerApi, ColumnApi, Context} from "@a2ui/web_core/catalogs/basic/v1"
 import {html, css, nothing} from "lit"
+import {repeat} from "lit/directives/repeat.js"
 import {ContextProvider} from "@lit/context"
 import {renderMarkdown} from "@a2ui/markdown-it"
 import {AshA2ui, configureAshA2ui} from "../../deps/ash_a2ui/priv/js/ash_a2ui_hook.js"
@@ -93,7 +94,7 @@ const ashCatalog = createAshA2uiCatalog({
   ColumnApi,
   A2uiLitElement,
   A2uiController,
-  lit: {html, css, nothing}
+  lit: {html, css, nothing, repeat}
 })
 
 // The experience layer's semantic admin catalog (entityPage, dataGrid,
@@ -124,7 +125,7 @@ const ashAdminCatalog = createAshAdminCatalog({
   basicCatalog: ashCatalog,
   A2uiLitElement,
   A2uiController,
-  lit: {html, css, nothing},
+  lit: {html, css, nothing, repeat},
   loadMermaid: () => import("/assets/js/ash_a2ui_mermaid.js").then(() => window.AshA2uiMermaid),
   loadChart: () => import("/assets/js/ash_a2ui_chart.js").then(() => window.AshA2uiChart)
 })

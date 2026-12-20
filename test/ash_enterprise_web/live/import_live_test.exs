@@ -18,6 +18,30 @@ defmodule AshEnterpriseWeb.ImportLiveTest do
 
   require Ash.Query
 
+  # The wizard's model call and its mapping pipeline run in tasks; the
+  # tests wait for the delivery, then bring the client to the new render.
+  defp await_settled(view) do
+    wait_until(fn ->
+      state = :sys.get_state(view.pid).socket
+      Map.get(state.private, :live_async, %{}) == %{}
+    end)
+
+    render(view)
+  end
+
+  defp wait_until(fun, tries \\ 100)
+  defp wait_until(_fun, 0), do: flunk("the wizard never settled")
+
+  defp wait_until(fun, tries) do
+    if fun.(),
+      do: :ok,
+      else:
+        (
+          Process.sleep(50)
+          wait_until(fun, tries - 1)
+        )
+  end
+
   setup %{conn: conn} do
     Seeder.seed_platform_organization()
     AshEnterprise.Mdm.Banding.publish_seed_bands!(platform_org())
@@ -128,6 +152,7 @@ defmodule AshEnterpriseWeb.ImportLiveTest do
     assert html =~ "Notes"
 
     view |> element("#propose-btn") |> render_click()
+    await_settled(view)
     assert render(view) =~ "AI proposal loaded"
 
     # One editor edit through the DOM: the mapping editor round-trips the
@@ -149,6 +174,7 @@ defmodule AshEnterpriseWeb.ImportLiveTest do
            )
 
     view |> element("#validate-activate-btn") |> render_click()
+    await_settled(view)
     assert render(view) =~ "Mapping activated"
 
     view |> element("#run-batch-btn") |> render_click()
@@ -225,6 +251,7 @@ defmodule AshEnterpriseWeb.ImportLiveTest do
     |> render_change(%{"rules" => %{"Email" => %{"target" => "email", "op" => "unmapped"}}})
 
     view |> element("#validate-activate-btn") |> render_click()
+    await_settled(view)
 
     html = render(view)
     assert html =~ "Validation refused"
@@ -256,6 +283,7 @@ defmodule AshEnterpriseWeb.ImportLiveTest do
     })
 
     view |> element("#validate-activate-btn") |> render_click()
+    await_settled(view)
 
     assert render(view) =~ "Mapping refused"
 
@@ -274,6 +302,7 @@ defmodule AshEnterpriseWeb.ImportLiveTest do
     upload_csv(view)
 
     view |> element("#propose-btn") |> render_click()
+    await_settled(view)
 
     assert render(view) =~ "Proposal failed"
     refute AshEnterprise.Mdm.Mapping |> Ash.exists?(tenant: org, authorize?: false)
