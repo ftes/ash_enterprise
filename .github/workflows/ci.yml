@@ -128,7 +128,7 @@ jobs:
 
       - id: dedupe
         if: steps.decide.outputs.run == 'true'
-        uses: lukegalea/ci-kit/tree-dedupe@fd2142af8698709de16d27d7eecb27ed181f5fc9 # v1.0.0
+        uses: lukegalea/ci-kit/tree-dedupe@6da02390fb2fada17e34afd3a0216f8ae660a170 # v1.0.1
         with:
           workflow: .github/workflows/ci.yml
           # The vouching run must also have concluded success, which covers the
