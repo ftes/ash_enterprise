@@ -196,6 +196,7 @@ run() {
       "$name" $((SECONDS - start)) "${hint[$name]}"
     [ -z "${GITHUB_ACTIONS:-}" ] && { grep -E '^  [a-z][a-z0-9_]* [0-9][^ ]* - ' "$log" | sort -u >&2 || true; }
     if [ -n "${PRE_CI_AUDIT_REPORT:-}" ]; then cp "$log" "$PRE_CI_AUDIT_REPORT"; fi
+    touch "$logs/$name.ok"
     return 0
   fi
 
