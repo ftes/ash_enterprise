@@ -322,13 +322,40 @@ first.
 - `ash_evidence` and `ash_signatures` hold document versions and signatures over them. A patch is not a document a
   person signs.
 
-**Still open.**
+**Still open.** Answered in the third amendment below.
 
-1. Whether a record's changed attributes in an event are enough for a reviewer, or the packet also loads the record
-   at the run's end.
-2. The size limit for a sealed patch, and what a larger one does.
-3. Deriving signal listeners and foreign-key effects (decision 5), unchanged.
-4. Whether `footprint_machinery` includes the audit log and the execution tables. It must, or every run reports them.
+## Amendment 2026-12-19 (third): the three open items are decided
+
+1. **The packet also shows each record, read as the viewer can read it at review time.** The owner asked for the
+   record as it stood at the run's end. That is not possible here: no resource is temporal, so nothing can read a
+   record as of an earlier instant. The changed attributes in an event say what moved; the packet adds the record
+   as the reviewer's own actor reads it when the packet is read, so a secured column the reviewer may not see
+   stays hidden (ADR 0073). A record destroyed in the run shows as destroyed. The approval's keyed digest covers
+   the edit set as listed (event ids and row hashes, as decided above); the record read is shown and is not part
+   of the digest, because it can move after the run. A run-end read becomes possible only for a resource that is
+   made temporal.
+2. **A file edit is a patch set, not one patch.** A run's file edits are stored as several sealed patch files, one
+   per changed path (or per group of paths, when a rename pairs two). Each is sealed under the run's erasure scope
+   like the single patch before it, and the edit set's digest is taken over the ordered list of per-file digests.
+   A large change then costs the files it touches, and the packet can show or withhold one file at a time. A single
+   file larger than the limit is stored as its path, its before and after digests and a "too large to show" marker,
+   never silently truncated. The limit itself is a host setting, set when the sealing is built.
+3. **Signal listeners and foreign-key effects are derived** by `AshAgent.Effects.Footprint.derive/2`, so a
+   declaration does not have to name them. A write that is neither declared nor derived is reported as undeclared,
+   as before.
+
+What is built and what is not, at 2026-12-20:
+
+- **Built (#558, #559).** The host pins the write footprint and declares `edits` on the governed targets, lists the
+  audit log and the execution tables as `footprint_machinery`, and fails its suite on an undeclared write. The
+  packet has an `edits` section: record edits from the audit log, each record as the viewer reads it now, the
+  footprint, a coverage line, and a keyed digest of the run's events.
+- **Not built.** The patch set (the sealed per-file store), file edits in the packet, binding the keyed digest into
+  the approval, the pure previews, and the derivation of signal listeners and foreign-key effects (the package's
+  `derive/2` returns the action's own resource, `manage_relationship` destinations and declared edits only, so
+  those are still declared by hand).
+
+Point 3 above was decided as a direction; `derive/2` does not do it yet.
 
 ## Amendment 2026-12-19: the host half, built in two steps
 
@@ -336,7 +363,7 @@ first.
 journal as `footprint_machinery`, declares `edits` on the governed targets the suite found writing past their own
 resource, and fails the suite on an undeclared write. Those targets' digests moved once.
 
-**Step two (this change).** The review packet has an `edits` section (`AshEnterprise.Execution.EditSet`, shown as
+**Step two (merged, #559).** The review packet has an `edits` section (`AshEnterprise.Execution.EditSet`, shown as
 `review_edits` beside the task): the record edits read from the audit log by the run's correlation id, each record as
 the viewer reads it now, the footprint with undeclared writes flagged and never blocked, and a coverage line. A set
 that could not be read whole, or whose run has not run yet, says `Incomplete` and why; an empty read is a gap
