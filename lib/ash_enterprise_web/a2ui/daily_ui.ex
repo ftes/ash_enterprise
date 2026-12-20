@@ -809,6 +809,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
         :review_target,
         :review_reason,
         :review_arguments,
+        :review_edits,
         :review_digest,
         :review_evidence,
         :review_decision,
@@ -920,6 +921,10 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     field :review_arguments do
       label "With"
+    end
+
+    field :review_edits do
+      label "What it wrote"
     end
 
     field :review_digest do

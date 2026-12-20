@@ -136,6 +136,14 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       description "The request's arguments, named and typed by the target's input schema."
     end
 
+    calculate :review_edits,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :edits} do
+      public? true
+
+      description "What the run wrote: record edits from the audit log, the records as they read now, file edits, the footprint and its coverage. Incomplete is said, never empty."
+    end
+
     calculate :review_digest,
               :string,
               {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :digest} do

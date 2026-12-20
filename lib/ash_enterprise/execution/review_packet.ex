@@ -13,6 +13,10 @@ defmodule AshEnterprise.Execution.ReviewPacket do
     * **Arguments**: the request's arguments, named and typed by the target's input
       schema (the one a model is shown, `AshAi.Tool.Schema.for_action/3`), with the
       subject's key for an update or a destroy.
+    * **Edits**: what the run wrote (`AshEnterprise.Execution.EditSet`): the record edits from
+      the audit log by the run's correlation id, each record as the viewer reads it, the file
+      edits, the footprint with any undeclared write flagged, and the coverage. A set that could
+      not be read whole is `incomplete`, never empty, and an incomplete set has no digest.
     * **Digest**: the `approval_digest` an approval binds (RFC 9396 details, RFC 8785
       canonical JSON).
     * **Currency**: whether the approval would still bind the request now,
@@ -44,7 +48,7 @@ defmodule AshEnterprise.Execution.ReviewPacket do
   alias AshAgent.Invocation.{Approval, Executor, Target}
   alias AshEnterprise.Bpmn.{HumanTask, ProcessEvent}
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{InfoRequest, Invocation}
+  alias AshEnterprise.Execution.{EditSet, InfoRequest, Invocation}
 
   @invocation to_string(Invocation)
   @approval_key AshEnterprise.Execution.Approval.key()
@@ -58,6 +62,7 @@ defmodule AshEnterprise.Execution.ReviewPacket do
     :target,
     :reason,
     :arguments,
+    :edits,
     :digest,
     :currency,
     :evidence,
@@ -106,6 +111,9 @@ defmodule AshEnterprise.Execution.ReviewPacket do
 
   defp section(:arguments, %{invocation: invocation, opts: opts}),
     do: arguments(invocation, Target.resolve(invocation.target), opts)
+
+  defp section(:edits, %{invocation: invocation, opts: opts}),
+    do: EditSet.read(invocation, Target.resolve(invocation.target), opts)
 
   defp section(:reason, %{invocation: invocation}), do: invocation.reason
   defp section(:digest, %{invocation: invocation}), do: invocation.approval_digest

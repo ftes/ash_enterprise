@@ -1,6 +1,6 @@
 # ADR 0082 — An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet
 
-- **Status:** accepted, not built (2026-12-18, amended twice): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application has not pinned it or declared `edits`. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
+- **Status:** accepted, partly built (2026-12-19, amended three times; the record-edit half of the review packet is built, the file half, the approval binding and the pure previews are not): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application pins it, declares `edits` and fails its suite on an undeclared write, and shows the record edits in the review packet. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation, the target digest),
@@ -329,3 +329,29 @@ first.
 2. The size limit for a sealed patch, and what a larger one does.
 3. Deriving signal listeners and foreign-key effects (decision 5), unchanged.
 4. Whether `footprint_machinery` includes the audit log and the execution tables. It must, or every run reports them.
+
+## Amendment 2026-12-19: the host half, built in two steps
+
+**Step one (merged).** The application pins the package's write footprint, lists the audit log and the execution
+journal as `footprint_machinery`, declares `edits` on the governed targets the suite found writing past their own
+resource, and fails the suite on an undeclared write. Those targets' digests moved once.
+
+**Step two (this change).** The review packet has an `edits` section (`AshEnterprise.Execution.EditSet`, shown as
+`review_edits` beside the task): the record edits read from the audit log by the run's correlation id, each record as
+the viewer reads it now, the footprint with undeclared writes flagged and never blocked, and a coverage line. A set
+that could not be read whole, or whose run has not run yet, says `Incomplete` and why; an empty read is a gap
+(`no_events`), never "no edits". The keyed digest (events' ids and row hashes in sequence order, under
+`AshEnterprise.Execution.DigestKey`) is shown only when the set is complete.
+
+Not built, and why:
+
+- **File edits.** Nothing stores a patch: the workspace row holds a path and a ref, and `Checkpoint` has no patch
+  attribute. A run that has a workspace says its file changes are not recorded. Sealing per-file patches under the
+  run's erasure scope needs a column, so a migration, which waits for the owner's deploy decision.
+- **The record at the run's end.** Records are read as the viewer reads them now. No resource here is temporal, so
+  a read at the run's end is not available.
+- **Binding the digest into the approval's decision.** The digest is shown with the set. The approval row binds the
+  request's digest before the run, and carries no place for a digest of what the run later wrote, so binding it is a
+  column on the approval, also waiting for the owner.
+- **A run that spawned processes.** A write from a process that did not inherit the correlation id is missing, not
+  absent, and cannot be detected from the log. The section says only what carries the id.

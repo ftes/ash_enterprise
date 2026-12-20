@@ -8,6 +8,10 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
     * `:reason` — why it was asked, in the requester's words, or `None given.`; the
       requester's text as it was written, which the surface renders as escaped text;
     * `:arguments` — one line per input, named and typed by the target's schema;
+    * `:edits` — what the run wrote, from the audit log by its correlation id: each record
+      edit, the record as it reads now, the file edits, the footprint with any undeclared write
+      flagged, and the coverage. `Incomplete: …` whenever any of it could not be read whole,
+      never `No edits.`; the keyed edit-set digest only when it is complete;
     * `:digest` — the approval digest the decision binds;
     * `:currency` — `Current`, `Stale: subject_changed`, `Unknown: …`, `Decided: ready`;
     * `:evidence` — references (`Credential:<id>@3`, `run:<id>`), not contents, and
@@ -32,6 +36,7 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
     :target,
     :reason,
     :arguments,
+    :edits,
     :digest,
     :currency,
     :evidence,
@@ -91,6 +96,19 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
     Enum.map_join(arguments, "\n", fn argument ->
       "#{argument.name}#{typed(argument.type)}: #{value(argument.value)}"
     end)
+  end
+
+  def render(:edits, %{coverage: coverage} = set) do
+    [
+      edit_lines(set.edits),
+      record_lines(set.records),
+      file_line(set.files),
+      footprint_lines(set.footprint),
+      coverage_line(coverage),
+      set.digest && "Edit-set digest: #{set.digest}"
+    ]
+    |> Enum.filter(&is_binary/1)
+    |> Enum.join("\n")
   end
 
   def render(:digest, nil), do: "Unknown: nothing is bound."
@@ -227,6 +245,88 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
 
   defp people(1), do: "1 more person"
   defp people(count), do: "#{count} more people"
+
+  defp edit_lines(:unreadable), do: "Edits: could not be read."
+  defp edit_lines([]), do: "Edits: none found under this run's id."
+
+  defp edit_lines(edits) do
+    Enum.map_join(edits, "\n", fn edit ->
+      change = if edit.change in [nil, ""], do: "", else: " · #{edit.change}"
+      "#{edit.act} #{short(edit.resource)} #{edit.record_id}#{change} (#{edit.by})"
+    end)
+  end
+
+  defp record_lines([]), do: nil
+
+  defp record_lines(records) do
+    "Records now:\n" <>
+      Enum.map_join(records, "\n", fn record ->
+        "#{short(record.resource)} #{record.id}: #{record_state(record)}"
+      end)
+  end
+
+  defp record_state(%{state: :present, fields: fields}) when map_size(fields) == 0, do: "present"
+
+  defp record_state(%{state: :present, fields: fields}) do
+    fields
+    |> Enum.sort_by(fn {name, _value} -> name end)
+    |> Enum.map_join("; ", fn {name, value} -> "#{name}: #{value(value)}" end)
+  end
+
+  defp record_state(%{state: :destroyed}), do: "destroyed"
+  defp record_state(%{state: :hidden}), do: "you may not read it"
+  defp record_state(%{state: :unreadable}), do: "could not be read"
+
+  defp file_line(:none), do: nil
+
+  defp file_line(:not_recorded),
+    do: "Files: the run has a workspace; its file changes are not recorded."
+
+  defp file_line(:unreadable), do: "Files: the workspace could not be read."
+
+  defp footprint_lines(%{declared: declared, undeclared: undeclared}) do
+    declared =
+      case declared do
+        nil -> "Footprint: the target no longer resolves."
+        map when map_size(map) == 0 -> "Footprint: declares no writes."
+        map -> "Footprint: declares " <> Enum.map_join(Enum.sort(map), ", ", &declared_write/1)
+      end
+
+    case undeclared do
+      [] ->
+        declared
+
+      writes ->
+        flagged = Enum.map_join(writes, ", ", &"#{&1.type} #{short(&1.resource)}")
+        declared <> "\nUndeclared writes (flagged, not blocked): #{flagged}"
+    end
+  end
+
+  defp declared_write({resource, types}),
+    do: "#{types |> Enum.sort() |> Enum.join("/")} #{short(inspect(resource))}"
+
+  defp coverage_line(:complete), do: "Coverage: complete."
+
+  defp coverage_line({:incomplete, reasons}),
+    do: "Incomplete: " <> Enum.map_join(reasons, " ", &coverage_reason/1)
+
+  defp coverage_reason(:not_run), do: "the request has not run yet."
+  defp coverage_reason(:no_correlation), do: "the request carries no correlation id."
+  defp coverage_reason(:unreadable), do: "the audit log could not be read."
+
+  defp coverage_reason(:no_events),
+    do: "nothing you may read carries this run's id (a process it started would not)."
+
+  defp coverage_reason(:more_events), do: "more events than were read."
+
+  defp coverage_reason(:unknown_resource),
+    do: "a write names a resource this application does not know."
+
+  defp coverage_reason(:file_edits_not_recorded), do: "file changes are not recorded."
+  defp coverage_reason(:files_unreadable), do: "the workspace could not be read."
+  defp coverage_reason(:records_omitted), do: "only the first records are shown."
+
+  defp short(name), do: name |> to_string() |> String.split(".") |> List.last()
 
   defp decision_lines(decisions) do
     Enum.map_join(decisions, "\n", fn decision ->
