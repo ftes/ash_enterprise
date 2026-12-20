@@ -23,7 +23,11 @@
 #
 # --only push runs the named subset below: the checks that have each cost a CI
 # round trip after a push and need no database. It is what CI runs before it
-# starts the suites, and what the pre-push hook runs.
+# starts the suites, and what the pre-push hook runs. It runs its steps side by
+# side (the plan is below the steps), and, outside CI, skips a step when no file
+# it reads has changed since the merge base with origin/main (PRE_CI_BASE
+# overrides the base; PRE_CI_NO_SKIP=1 runs every step). It prints a skip line
+# for each. CI never skips.
 #
 # Outside the project environment it re-runs itself under `devenv shell`,
 # from the main checkout when called in a worktree (devenv lives there, and so
@@ -62,7 +66,47 @@ done
 # ash.codegen 2, compile 1. hex.audit: a new advisory turns every branch red at
 # once (2026-12-10). package-refs: a pin bump that left docs/packages.json
 # behind is red only after the whole suite ran. The rest are what they need.
-push_steps=" deps.get deps.compile format unused-deps compile credo ash.codegen domain-map hex.audit usage-rules battery-pins package-refs "
+#
+# The subset runs deps.get and deps.compile first, then these lanes side by
+# side. A lane runs its words in order; a word naming several steps (a,b) runs
+# them side by side.
+#   - The test build: the compile gate, then the steps that read the compiled
+#     app. Credo and the formatter are among them: Spark's formatter plugin and
+#     AshCredo may load the app's own extensions.
+#   - Steps that read mix.lock, the battery's lock or the advisories, and
+#     compile nothing.
+#   - The dev build (_build/dev), for the usage-rules sync.
+push_lanes=(
+  "compile credo,format,ash.codegen,domain-map,package-refs"
+  "unused-deps"
+  "hex.audit"
+  "battery-pins"
+  "usage-rules"
+)
+push_steps=" deps.get deps.compile $(echo "${push_lanes[@]}" | tr ',' ' ') "
+
+# What each push step reads, as git pathspecs. Outside CI, a push step is
+# skipped when none of these changed (committed, staged, unstaged or untracked)
+# since the base. Sound because the base is a commit on main, which passed
+# these same steps in CI, and the step's result depends only on these files:
+# the same files give the same result. deps.get and hex.audit never skip. A
+# change to this script or to the toolchain skips nothing. deps.compile is the
+# costly one warm: it rebuilds the rebar dependencies every time, and the
+# compile gate after it then recompiles the whole app.
+app="lib test/support config priv mix.exs mix.lock"
+declare -A reads=(
+  [deps.compile]="mix.exs mix.lock"
+  [format]="$app *.ex *.exs *.heex"
+  [credo]="$app *.ex *.exs"
+  [compile]="$app"
+  [ash.codegen]="$app"
+  [domain-map]="$app docs/domain-map.json docs/DOMAIN-MAP.md docs/adr"
+  [package-refs]="$app docs/packages.json"
+  [unused-deps]="mix.exs mix.lock"
+  [battery-pins]="mix.lock battery scripts/battery-pins-check.exs"
+  [usage-rules]="mix.exs mix.lock AGENTS.md .claude/skills scripts/usage-rules-check.sh"
+)
+always_reads="scripts/pre-ci devenv.nix devenv.lock devenv.yaml"
 
 # The fix for a failed push-subset step, printed under its FAIL line.
 declare -A hint=(
@@ -94,16 +138,36 @@ export MIX_ENV=test
 logs="$(mktemp -d -t pre-ci.XXXXXX)"
 failed=()
 
-step() {
+# The base a push step's files are compared with, or empty to skip nothing.
+skip_base=""
+if [ "$only" = push ] && [ -z "${GITHUB_ACTIONS:-}" ] && [ "${PRE_CI_NO_SKIP:-}" != 1 ]; then
+  skip_base="$(git rev-parse --verify -q "${PRE_CI_BASE:-$(git merge-base HEAD origin/main 2>/dev/null || true)}^{commit}" || true)"
+fi
+
+# True when none of the pathspecs changed since $skip_base.
+unchanged() {
+  local -a paths
+  read -ra paths <<<"$1"
+  [ -n "$skip_base" ] &&
+    git diff --quiet "$skip_base" -- "${paths[@]}" &&
+    [ -z "$(git ls-files --others --exclude-standard -- "${paths[@]}")" ]
+}
+
+# Runs one step: a line with its result, its output in the log directory, and
+# a $name.ok, .skipped or .failed marker there (lanes run in subshells). Side by
+# side (--only push), the output waits for the end, so groups do not interleave.
+run() {
   local name="$1"
   shift
   local log="$logs/$name.log" start=$SECONDS status=0
 
-  if [ "$only" = push ] && [[ "$push_steps" != *" $name "* ]]; then
+  if [ -n "${reads[$name]:-}" ] && unchanged "${reads[$name]}"; then
+    printf 'pre-ci: %-18s skip        (nothing it reads changed since %s)\n' "$name" "${skip_base:0:12}"
+    touch "$logs/$name.skipped"
     return 0
   fi
 
-  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  if [ -n "${GITHUB_ACTIONS:-}" ] && [ "$only" != push ]; then
     echo "::group::pre-ci: $name"
     "$@" 2>&1 | tee "$log" || status=$?
     echo "::endgroup::"
@@ -113,11 +177,14 @@ step() {
 
   if [ "$status" -eq 0 ]; then
     printf 'pre-ci: %-18s ok    %4ss\n' "$name" $((SECONDS - start))
+    touch "$logs/$name.ok"
   else
     printf 'pre-ci: %-18s FAIL  %4ss  (%s)\n' "$name" $((SECONDS - start)) "$log"
+    touch "$logs/$name.failed"
     failed+=("$name")
     [ -n "${hint[$name]:-}" ] && printf 'pre-ci:   fix: %s\n' "${hint[$name]}"
     [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=pre-ci: $name failed::${hint[$name]:-see its group in this log}"
+    [ "$only" = push ] && return 1
 
     if ! $keep_going; then
       echo "---- last 40 lines of $name ----" >&2
@@ -125,6 +192,48 @@ step() {
       exit 1
     fi
   fi
+}
+
+# The full run runs each step where it is declared. --only push records the
+# command instead, and the plan below the steps runs it.
+declare -A cmd=()
+step() {
+  local name="$1"
+  shift
+  if [ "$only" = push ]; then
+    [[ "$push_steps" == *" $name "* ]] && cmd[$name]="$(printf '%q ' "$@")"
+    return 0
+  fi
+  run "$name" "$@"
+}
+
+push_step() { run "$1" eval "${cmd[$1]}"; }
+
+# True when every named step passed (or was skipped) so far.
+passed() {
+  local name
+  for name in "$@"; do
+    [ ! -e "$logs/$name.failed" ] || return 1
+  done
+}
+
+# One lane of push_lanes: words in order, a,b side by side. Without
+# --keep-going a lane stops at its first failure.
+lane() {
+  local word group pids
+  for word in $1; do
+    if [[ "$word" == *,* ]]; then
+      pids=()
+      for group in ${word//,/ }; do
+        push_step "$group" &
+        pids+=($!)
+      done
+      wait "${pids[@]}" || true
+      passed ${word//,/ } || $keep_going || return 1
+    else
+      push_step "$word" || $keep_going || return 1
+    fi
+  done
 }
 
 # The main job, in order. The durability and e2e jobs are test runs, not static steps.
@@ -192,6 +301,49 @@ step battery-pins elixir scripts/battery-pins-check.exs
 # The packages.json refs against mix.lock. CI's counterpart is a test (site_data_test.exs), which
 # reports only after the suite runs; this shows a pin bump that left the file behind before the push.
 step package-refs mix ash_enterprise.package_refs --check
+
+if [ "$only" = push ]; then
+  for name in $push_steps; do
+    [ -n "${cmd[$name]:-}" ] || { echo "pre-ci: the push plan names $name, which no step declares" >&2; exit 2; }
+  done
+  # A change to this script or to the toolchain skips nothing.
+  if [ -n "$skip_base" ] && ! unchanged "$always_reads"; then
+    skip_base=""
+  fi
+
+  # Every lane reads deps/ and the compiled dependencies, so these go first.
+  for name in deps.get deps.compile; do
+    push_step "$name" || $keep_going || exit 1
+  done
+  lanes=()
+  for l in "${push_lanes[@]}"; do
+    lane "$l" &
+    lanes+=($!)
+  done
+  wait "${lanes[@]}" || true
+
+  for name in $push_steps; do
+    # A step passed only if it said so: one a lane never reached, or one
+    # whose lane died under it, is a failure.
+    if [ ! -e "$logs/$name.ok" ] && [ ! -e "$logs/$name.skipped" ]; then
+      [ -e "$logs/$name.log" ] || echo "pre-ci: $name did not run" >"$logs/$name.log"
+      touch "$logs/$name.failed"
+    fi
+    [ -e "$logs/$name.skipped" ] && continue
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+      echo "::group::pre-ci: $name"
+      cat "$logs/$name.log"
+      echo "::endgroup::"
+    fi
+    if [ -e "$logs/$name.failed" ]; then
+      [[ " ${failed[*]} " == *" $name "* ]] || failed+=("$name")
+      if [ -z "${GITHUB_ACTIONS:-}" ]; then
+        echo "---- last 40 lines of $name ----" >&2
+        tail -n 40 "$logs/$name.log" >&2
+      fi
+    fi
+  done
+fi
 
 if [ ${#failed[@]} -gt 0 ]; then
   echo "pre-ci: failed: ${failed[*]} (logs in $logs)" >&2
