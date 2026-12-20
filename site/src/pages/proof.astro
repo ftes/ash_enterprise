@@ -101,6 +101,8 @@ const gates = describe<string>({
   'test-shards': 'The main suite, split by file across 26 runners, each shard on a database of its own.',
   'migrations-and-docs':
     'The migration round-trip and its Squawk SQL lint, moved off the suite’s critical path into a job of their own.',
+  'flaky-report':
+    'Not a check. A shard whose failed tests all pass when rerun once passes, and this job files one issue per such test and adds it to the quarantine list the suite skips (docs/FLAKY-TESTS.md).',
   tests: 'One result for the whole suite and the durability tier’s shards. It fails when any shard failed or was cancelled.',
   durability:
     'The durability tier: races between connections, jobs killed between two commits and leases taken over, which the SQL sandbox in the suite cannot show. Six of its files, one per runner.',

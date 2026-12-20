@@ -1,0 +1,99 @@
+# Runs the quarantined flaky tests (test/flaky_tests.tsv) every night and
+# comments each result on the test's issue, with how many nights in a row it
+# has passed, so a person can tell when a test may be fixed. Every other run
+# excludes these tests (test/test_helper.exs); see docs/FLAKY-TESTS.md.
+#
+# A quarantined test failing here is expected and does not turn the run red.
+# The run is red only when the tests could not run at all, and then
+# report-red keeps one issue open, as supply-chain.yml does.
+name: Flaky tests nightly
+
+on:
+  schedule:
+    - cron: "47 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flaky-nightly
+  cancel-in-progress: false
+
+env:
+  MIX_ENV: test
+
+jobs:
+  quarantined:
+    name: Quarantined tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    # The suite shards' environment (ci.yml `test-shards`).
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        command: -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=400
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      - name: Restore dependency and build cache
+        id: build
+        uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      - name: Install xmllint
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
+
+      - run: mix deps.get
+      - if: steps.build.outputs.cache-hit != 'true'
+        run: mix deps.compile
+      # See the same step in ci.yml's test-shards.
+      - run: mix deps.compile ash_browser_tests --force
+
+      - name: Run the quarantined tests and comment on their issues
+        uses: lukegalea/ci-kit/flaky-nightly@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
+        with:
+          command: mix test
+
+  # A red scheduled run says so where someone will see it: one open issue,
+  # opened on the first red night and commented on after that.
+  report-red:
+    name: Report a red scheduled run
+    needs: [quarantined]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Flaky tests nightly: the scheduled run is red"
+          body="The scheduled run of the quarantined tests could not run them: $RUN"
+          open="$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

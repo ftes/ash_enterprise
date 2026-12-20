@@ -37,10 +37,19 @@ else
   # `:e2e` is the browser tier (test/e2e), which needs a served endpoint and a
   # Chromium. Excluded unless `mix test.browser` asked for it, so `mix test`
   # stays what it was.
+  # Quarantined flaky tests (test/flaky_tests.tsv, docs/FLAKY-TESTS.md): CI listed them after
+  # they failed and then passed on a rerun. Excluded from every run; the nightly flaky job
+  # selects them with `--only test:<name>`, which wins over this.
+  flaky =
+    for line <- String.split(File.read!("test/flaky_tests.tsv"), "\n"),
+        not String.starts_with?(line, "#"),
+        [_file, name | _] <- [String.split(line, "\t")],
+        do: {:test, name}
+
   ExUnit.configure(
     exclude:
       [:instrument_contract, :in_zone_live, :durability, :scale, :backup_drill, :integration] ++
-        if(e2e?, do: [], else: [:e2e])
+        if(e2e?, do: [], else: [:e2e]) ++ flaky
   )
 
   Ecto.Adapters.SQL.Sandbox.mode(AshEnterprise.Repo, :manual)

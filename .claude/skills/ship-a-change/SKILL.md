@@ -101,6 +101,9 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
   same `ci/` branch. The browser end-to-end job gates like the others: a red spec is a red
   run. The `quick` and `integration` jobs each hold several checks; every step name says which
   check it belongs to, and one red check does not stop the others from running.
+- **A shard passed on a rerun.** A test that failed and then passed when its shard reran it is flaky: CI
+  files an issue and a pull request that quarantines it (docs/FLAKY-TESTS.md). Do not rerun a red run
+  hoping for green; a shard that stayed red after its rerun failed twice.
 - **Dialyzer** is advisory and runs only on pushes to `main`, so a pull-request run never shows it. Add
   no new warnings: look at main's run of your change.
 - **The shards drift apart.** The `Test suite (all shards)` job rebuilds the shard timings on every

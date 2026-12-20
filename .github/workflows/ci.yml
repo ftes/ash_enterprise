@@ -486,13 +486,17 @@ jobs:
       - name: Check shard assignment
         run: elixir scripts/ci-shard.exs check ${{ strategy.job-total }}
 
-      # `shell: bash` sets pipefail, without which tee would hide a red suite.
+      # Flaky tests (docs/FLAKY-TESTS.md): when the suite fails, flaky-rerun
+      # reruns only this shard's failed tests, once (`--failed`). If they all
+      # pass the shard passes, and each is a flake the flaky-report job files
+      # and quarantines; if not, the shard stays red. Both runs' output goes to
+      # test.log, which the next step reads.
       - name: Test
-        shell: bash
-        run: |
-          mapfile -t files < <(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
-          echo "shard ${{ matrix.partition }}: ${#files[@]} files"
-          mix test --slowest-modules 10 "${files[@]}" | tee "$RUNNER_TEMP/test.log"
+        uses: lukegalea/ci-kit/flaky-rerun@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
+        with:
+          command: mix test --slowest-modules 10 $(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
+          log-file: ${{ runner.temp }}/test.log
+          label: Test shard ${{ matrix.partition }}
 
       # What ran, read from the output and not from the plan. `Test suite (all
       # shards)` holds the shards' lists together against the files on disk.
@@ -628,6 +632,31 @@ jobs:
           test "${{ needs.static.result }}" = success
           test "${{ needs.test-shards.result }}" = success
           test "${{ needs.durability-shards.result }}" = success
+
+  # Files the flakes the suite's shards found (flaky-rerun uploads them as
+  # flaky-tests-* artifacts): one issue per test, label flaky-test, and one
+  # pull request, branch flaky-quarantine, adding them to test/flaky_tests.tsv.
+  # Not a required check, and it never changes a shard's result. The pull
+  # request is opened with this workflow's token, which starts no workflows, so
+  # the job dispatches this workflow on the branch for its checks and arms
+  # auto-merge. Opening it needs the repository setting that lets Actions
+  # create pull requests; without it the job warns with a link to open it by
+  # hand. A fork's run, which may not write, skips it.
+  flaky-report:
+    name: Report flaky tests
+    needs: [test-shards]
+    if: ${{ always() && needs.test-shards.result != 'skipped' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: lukegalea/ci-kit/flaky-report@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
+        with:
+          auto-merge: "true"
+          dispatch-workflow: ci.yml
 
   migrations-and-docs:
     name: Migrations, SQL lint and generated catalogs
