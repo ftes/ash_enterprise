@@ -14,6 +14,12 @@ else
   ExUnit.start()
 end
 
+# `AshEnterprise.TestTimings` records the files a run ran and their seconds, for CI's balanced
+# shards (scripts/ci-shard.exs). Only when TEST_TIMINGS_OUT names the file to write.
+if System.get_env("TEST_TIMINGS_OUT") do
+  ExUnit.configure(formatters: ExUnit.configuration()[:formatters] ++ [AshEnterprise.TestTimings])
+end
+
 AshEnterprise.Test.FootprintGate.start()
 
 if AshEnterprise.Durability.enabled?() do

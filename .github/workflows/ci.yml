@@ -449,8 +449,9 @@ jobs:
     # The count lives in the matrix only: every step below reads
     # `strategy.job-total`, and the `tests` job consumes it as an output.
     # MIX_TEST_PARTITION still gives each shard a database of its own.
-    # `--slowest-modules` implies `--trace`, whose per-module headers are what
-    # the timings are rebuilt from: see the header of scripts/ci-shard.exs. A
+    # TEST_TIMINGS_OUT has AshEnterprise.TestTimings record each file's seconds
+    # and the files that ran: see the header of scripts/ci-shard.exs. No
+    # `--slowest-modules` or `--trace`: either forces `max_cases: 1`. A
     # file with no recorded timing weighs the median, so timings that fall
     # behind the suite unbalance the shards; the `tests` job below rebuilds
     # them on every green run and is the one result to require.
@@ -547,23 +548,27 @@ jobs:
       # The rerun starts from a dropped database, which the `test` alias creates
       # and migrates again, so it does not see the rows the first run committed
       # outside the sandbox (the legacy seed, among others).
+      # A rerun rewrites the timings file with its own run of the whole shard.
       - name: Test
         uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        env:
+          TEST_TIMINGS_OUT: ${{ runner.temp }}/ran/timings.json
         with:
-          command: mix test --slowest-modules 10 $(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
+          command: mix test $(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
           reset-command: mix ecto.drop --quiet --force-drop
           log-file: ${{ runner.temp }}/test.log
           label: Test shard ${{ matrix.partition }}
 
-      # What ran, read from the output and not from the plan. `Test suite (all
-      # shards)` holds the shards' lists together against the files on disk.
+      # What ran, read from what the run recorded and not from the plan. `Test
+      # suite (all shards)` holds the shards' lists together against the files on
+      # disk, and blends the timings that travel with the list.
       - name: List the test files this shard ran
-        run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/test.log" > "$RUNNER_TEMP/ran.txt"
+        run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/ran/timings.json" > "$RUNNER_TEMP/ran/ran.txt"
 
       - uses: actions/upload-artifact@v7
         with:
           name: ran-suite-${{ matrix.partition }}
-          path: ${{ runner.temp }}/ran.txt
+          path: ${{ runner.temp }}/ran/
           overwrite: true
           retention-days: 30
 
@@ -575,12 +580,13 @@ jobs:
     # tier's shards included: they are required through this job. It also fails
     # when a test file was run by no shard.
     #
-    # When the shards ran, it also blends their logs into
+    # When the shards ran, it also blends the timings they recorded into
     # test/support/ci_timings.json (each file moves halfway to this run's time)
     # and uploads the result as the `ci-timings` artifact, with a summary of
-    # how far the committed file has fallen behind. A red run counts too: a
-    # failing test takes about as long as a passing one, and a shard that
-    # stopped early leaves its unmeasured files as they were. The balancer
+    # how far the committed file has fallen behind and of each shard's planned
+    # against recorded seconds. A red run counts too: a failing test takes
+    # about as long as a passing one, and a red shard uploads no timings, so
+    # its files stay as they were. The balancer
     # weighs a file it has no timing for at the median, and on 2026-11-26 half
     # the suite's files had none: twenty of them, weighed at about ten seconds
     # each, took forty minutes in one shard. These steps never decide the
@@ -593,7 +599,6 @@ jobs:
     if: ${{ !cancelled() && needs.route.outputs.run != 'false' }}
     permissions:
       contents: read
-      actions: read
     steps:
       - uses: actions/checkout@v7
         if: contains(fromJSON('["success","failure"]'), needs.test-shards.result)
@@ -607,9 +612,12 @@ jobs:
       # A shard's own assignment check cannot see that another shard planned
       # differently, so this asks what ran: every test file must be in some
       # shard's list. Not advisory, unlike the timings below. A shard that failed
-      # uploads no list and fails the last step, so this runs when all passed.
+      # uploads no list and fails the last step, so the check runs when all
+      # passed. The lists carry the timings, so they are fetched on a red run
+      # too, where a failed download only costs the timings.
       - name: The shards' lists of the files they ran
-        if: needs.test-shards.result == 'success' && needs.durability-shards.result == 'success'
+        if: contains(fromJSON('["success","failure"]'), needs.test-shards.result)
+        continue-on-error: ${{ needs.test-shards.result != 'success' || needs.durability-shards.result != 'success' }}
         uses: actions/download-artifact@v8
         with:
           pattern: ran-*
@@ -630,33 +638,36 @@ jobs:
           [ -z "$TIMINGS" ] || printf '%s\n' "$TIMINGS" > test/support/ci_timings.json
           sha256sum test/support/ci_timings.json
 
+      # Planned is what this run's plan gave each shard; recorded is the sum of
+      # the seconds its files took (`-` for a shard that uploaded none). A
+      # shard's job also pays two to three minutes of setup and compile.
       - name: Blend this run into the shard timings
         if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          logs="$RUNNER_TEMP/shard-logs"
-          mkdir -p "$logs"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name | test("^(Test|Durability) shard ")) | "\(.id) \(.name | split(" ")[0])"' |
-            while read -r id kind; do
-              # curl, not `gh api`: newer gh refuses a body with terminal escapes.
-              curl -sSfL -H "Authorization: Bearer $GH_TOKEN" \
-                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" -o "$logs/$kind-$id.log"
+          # recorded KIND [durability] TOTAL, from `plan`'s "shard N: F files, Ss".
+          recorded() {
+            kind="$1"; shift
+            elixir scripts/ci-shard.exs "$@" | while read -r _ n files _ seconds; do
+              n="${n%:}"
+              f="ran/ran-$kind-$n/timings.json"
+              got=-
+              [ ! -f "$f" ] || got="$(jq '[.[]] | add | round' "$f")s" || got=-
+              echo "$kind shard $n: $files files, planned $seconds, recorded $got"
             done
+          }
           {
             echo "### Shard timings"
             echo
-            echo "Planned with:"
+            echo "Planned with, against what each shard recorded:"
             echo
             echo '```'
             elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
-            elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
-            elixir scripts/ci-shard.exs durability plan ${{ needs.durability-shards.outputs.shards }}
+            recorded suite plan ${{ needs.test-shards.outputs.shards }}
+            recorded durability durability plan ${{ needs.durability-shards.outputs.shards }}
             echo '```'
-            elixir scripts/ci-shard.exs timings --blend "$logs"/Test-*.log
-            elixir scripts/ci-shard.exs durability timings --blend "$logs"/Durability-*.log
+            elixir scripts/ci-shard.exs timings --blend ran/ran-suite-*/timings.json
+            elixir scripts/ci-shard.exs durability timings --blend ran/ran-durability-*/timings.json
             echo
             echo "Blended with this run (the \`ci-timings\` artifact):"
             echo
@@ -980,18 +991,20 @@ jobs:
       # to test.log, which the next step reads.
       - name: Durability tier
         uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        env:
+          TEST_TIMINGS_OUT: ${{ runner.temp }}/ran/timings.json
         with:
-          command: mix test.durability --slowest-modules 10 ${{ steps.files.outputs.files }}
+          command: mix test.durability ${{ steps.files.outputs.files }}
           log-file: ${{ runner.temp }}/test.log
           label: Durability shard ${{ matrix.partition }}
 
       - name: List the test files this shard ran
-        run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/test.log" > "$RUNNER_TEMP/ran.txt"
+        run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/ran/timings.json" > "$RUNNER_TEMP/ran/ran.txt"
 
       - uses: actions/upload-artifact@v7
         with:
           name: ran-durability-${{ matrix.partition }}
-          path: ${{ runner.temp }}/ran.txt
+          path: ${{ runner.temp }}/ran/
           overwrite: true
           retention-days: 30
 

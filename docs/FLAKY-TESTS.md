@@ -60,9 +60,9 @@ nights are not proof the cause is gone: find it in the failure first.
   test that carries the tag. The suite's shards pass neither.
 - **To run a quarantined test yourself:** `mix test test/the_file_test.exs --include "test:test the full name"`
   runs it with the rest of its file, as the nightly does.
-- **Timings and the ran list.** Both runs' output goes to the shard's `test.log`, so the files the rerun ran are
-  listed once more (the list is deduplicated), and the timings blend sees the rerun's modules too. Neither decides
-  the result.
+- **Timings and the ran list.** Both come from the file `AshEnterprise.TestTimings` writes when a run ends
+  (`TEST_TIMINGS_OUT`). The rerun runs the whole shard again and rewrites it, so after a rerun they are the
+  rerun's. Neither decides the result.
 - **Scope.** The suite's shards (`Test shard n of N`) and the durability tier (`Durability tier (...)`,
   `Durability shard n of N`) rerun; the integration job and the browser tests do not. The durability tier selects
   its tests with `include: [:durability]` (`AshEnterprise.Durability`), and include wins over exclude, so the list

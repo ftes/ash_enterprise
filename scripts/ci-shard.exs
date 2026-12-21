@@ -3,17 +3,17 @@
 #   elixir scripts/ci-shard.exs files  SHARD TOTAL   # print this shard's files, one per line
 #   elixir scripts/ci-shard.exs check  TOTAL         # assert every file is in exactly one shard
 #   elixir scripts/ci-shard.exs plan   TOTAL         # print each shard's predicted seconds
-#   elixir scripts/ci-shard.exs timings [--blend] LOG...
+#   elixir scripts/ci-shard.exs timings [--blend] JSON...
 #                                                    # rewrite test/support/ci_timings.json
-#                                                    # from CI shard logs (see below)
-#   elixir scripts/ci-shard.exs ran LOG              # print the files a shard's test output says ran
+#                                                    # from CI shards' recorded timings (see below)
+#   elixir scripts/ci-shard.exs ran JSON             # print the files a shard's recorded timings say ran
 #   elixir scripts/ci-shard.exs covered LIST...      # assert the `ran` lists hold every file
 #
 # Each of these takes a leading `durability` to mean the durability tier's shards
 # (docs/DURABILITY-TESTS.md) instead of the suite's:
 #
 #   elixir scripts/ci-shard.exs durability files SHARD TOTAL
-#   elixir scripts/ci-shard.exs durability timings LOG...  # test/support/ci_durability_timings.json
+#   elixir scripts/ci-shard.exs durability timings JSON...  # test/support/ci_durability_timings.json
 #
 # The tier is read from the test files, not from a list: a file belongs to it when
 # its text uses `DurabilityCase` or names the `:durability` tag. So a new file is in
@@ -31,27 +31,30 @@
 # once and hands them to every shard; `check` proves one plan holds every file,
 # and `covered` proves the shards between them ran every file.
 #
-# Refreshing the timings: the shard jobs run `mix test --slowest-modules`,
-# which implies --trace, so each module prints a `Module [test/x_test.exs]`
-# header with a timestamp. The suite is synchronous, so a module's duration is
-# the gap to the next header (the last one runs to "Finished in"). Only files
-# that exist in this checkout are written, so a renamed or deleted test drops
-# out.
+# Refreshing the timings: each shard job runs `mix test` with TEST_TIMINGS_OUT set, so
+# AshEnterprise.TestTimings (test/support/test_timings.ex) writes a JSON object of the seconds
+# each file took: a sync module's wall clock, an async module's test time over `max_cases`
+# scaled to the async phase. Every file that started is in it, so its keys are also the files
+# the shard ran. `timings` keeps only files that exist in this checkout, so a renamed or
+# deleted test drops out. The shards do not pass `--slowest-modules` or `--trace`: either forces
+# `max_cases: 1`, which ran every async file one at a time.
 #
 # Every green CI run does this already: the `Test suite (all shards)` job
-# blends its shards' logs into the committed file (--blend), uploads it as the `ci-timings`
-# artifact and says in its summary how many files the committed one is
+# blends its shards' recorded timings into the committed file (--blend), uploads it as the
+# `ci-timings` artifact and says in its summary how many files the committed one is
 # missing. Commit it when that number grows, or when the plan's shards drift
 # apart (2026-11-26: 207 of 420 files unrecorded, shards from 17 to 55 min):
 #
 #   gh run download RUN -n ci-timings -D test/support
 #
-# By hand, from the logs of green runs, one file per shard job:
+# By hand, from the `ran-suite-N` artifacts of green runs (one timings.json per shard job):
 #
-#   gh api repos/OWNER/REPO/actions/jobs/JOB/logs > /tmp/shard-N.log   # per shard job
-#   elixir scripts/ci-shard.exs timings /tmp/shard-*.log
+#   gh run download RUN -p 'ran-suite-*' -D /tmp/ran
+#   elixir scripts/ci-shard.exs timings /tmp/ran/ran-suite-*/timings.json
 #
-# Logs from several runs are averaged per file, and --blend averages the result
+# Locally: TEST_TIMINGS_OUT=/tmp/t.json mix test FILES writes the same object.
+#
+# Files from several runs are averaged per file, and --blend averages the result
 # with the committed timings. Use more than one run when you can: runner speed
 # differs between jobs, so a single run's timings carry the speed of the
 # runners it drew.
@@ -124,11 +127,10 @@ defmodule CiShard do
     end)
   end
 
-  defp run(["ran", log], _suite) do
-    ~r/^\S+ \[(test\/[^\]]+_test\.exs)\]\s*$/m
-    |> Regex.scan(File.read!(log), capture: :all_but_first)
-    |> List.flatten()
-    |> Enum.uniq()
+  defp run(["ran", json], _suite) do
+    json
+    |> read_seconds()
+    |> Map.keys()
     |> Enum.sort()
     |> Enum.each(&IO.puts/1)
   end
@@ -150,10 +152,10 @@ defmodule CiShard do
     end
   end
 
-  defp run(["timings", "--blend" | logs], suite) when logs != [],
-    do: write_timings(suite, logs, true)
+  defp run(["timings", "--blend" | files], suite) when files != [],
+    do: write_timings(suite, files, true)
 
-  defp run(["timings" | logs], suite) when logs != [], do: write_timings(suite, logs, false)
+  defp run(["timings" | files], suite) when files != [], do: write_timings(suite, files, false)
 
   defp run(_, _),
     do:
@@ -162,20 +164,18 @@ defmodule CiShard do
         System.halt(2)
       )
 
-  # Each log is one shard job. A file's seconds within a log are summed (a file
-  # can hold several modules); across logs they are averaged, so the logs of
-  # several runs give each file its mean. GitHub's runners differ in speed by up
+  # Each JSON file is one shard job's AshEnterprise.TestTimings output, whose
+  # seconds already sum a file's modules; across files they are averaged, so the
+  # shards of several runs give each file its mean. GitHub's runners differ in speed by up
   # to half between jobs of one run, and every file in a shard carries its
   # runner's speed, so one run's timings are biased by the runners it drew.
   # --blend also averages with the committed timings, which is how CI refreshes
   # them: each refresh moves halfway towards the latest run.
-  defp write_timings(suite, logs, blend?) do
+  defp write_timings(suite, files, blend?) do
     samples =
-      Enum.reduce(logs, %{}, fn log, acc ->
-        log
-        |> File.read!()
-        |> parse_log()
-        |> Enum.reduce(%{}, fn {f, s}, a -> Map.update(a, f, s, &(&1 + s)) end)
+      Enum.reduce(files, %{}, fn file, acc ->
+        file
+        |> read_seconds()
         |> Enum.reduce(acc, fn {f, s}, a -> Map.update(a, f, [s], &[s | &1]) end)
       end)
 
@@ -276,42 +276,17 @@ defmodule CiShard do
     |> Enum.map(fn {_, files} -> files end)
   end
 
-  # `gh run view --log` lines look like
-  #   "Test shard 1 of 6\tTest\t2026-11-01T07:19:05.1509343Z Mod [test/x_test.exs]"
-  defp parse_log(text) do
-    {events, finish} =
-      text
-      |> String.split("\n")
-      |> Enum.reduce({[], nil}, fn line, {ev, fin} ->
-        line = String.replace(line, "﻿", "")
+  # A shard's AshEnterprise.TestTimings output: test file => seconds.
+  defp read_seconds(path) do
+    case path |> File.read!() |> JSON.decode!() do
+      %{} = seconds when map_size(seconds) > 0 ->
+        if Enum.all?(seconds, fn {f, s} -> is_binary(f) and is_number(s) end),
+          do: seconds,
+          else: raise("#{path} is not a map of test file to seconds")
 
-        cond do
-          m = Regex.run(~r/(\d{4}-\d\d-\d\dT[\d:.]+)Z \S+ \[(test\/[^\]]+_test\.exs)\]\s*$/, line) ->
-            [_, t, f] = m
-            {[{ts(t), f} | ev], fin}
-
-          m = Regex.run(~r/(\d{4}-\d\d-\d\dT[\d:.]+)Z Finished in /, line) ->
-            {ev, ts(Enum.at(m, 1))}
-
-          true ->
-            {ev, fin}
-        end
-      end)
-
-    events = Enum.reverse(events)
-    ends = Enum.map(Enum.drop(events, 1), &elem(&1, 0)) ++ [finish]
-
-    events
-    |> Enum.zip(ends)
-    |> Enum.flat_map(fn
-      {{_t, _f}, nil} -> []
-      {{t, f}, e} -> [{f, max(DateTime.diff(e, t, :millisecond) / 1000, 0.0)}]
-    end)
-  end
-
-  defp ts(s) do
-    {:ok, dt, _} = DateTime.from_iso8601(String.slice(s, 0, 26) <> "Z")
-    dt
+      _ ->
+        raise "#{path} records no test file"
+    end
   end
 end
 

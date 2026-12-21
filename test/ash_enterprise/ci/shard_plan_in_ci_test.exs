@@ -50,6 +50,13 @@ defmodule AshEnterprise.CI.ShardPlanInCiTest do
       assert is_integer(rerun), id
       assert Enum.at(steps, rerun)["with"]["log-file"] == "${{ runner.temp }}/test.log", id
       assert index(steps, "ci-shard.exs ran") > rerun, id
+
+      # The list and the timings come from AshEnterprise.TestTimings, not from the log:
+      # `--trace` (which `--slowest` and `--slowest-modules` turn on) would force
+      # `max_cases: 1` and run every async file one at a time.
+      test_step = Enum.at(steps, rerun)
+      assert test_step["env"]["TEST_TIMINGS_OUT"] == "${{ runner.temp }}/ran/timings.json", id
+      refute test_step["with"]["command"] =~ ~r/--trace|--slowest/, id
     end
 
     check = Enum.find(jobs["tests"]["steps"], &((&1["run"] || "") =~ "ci-shard.exs covered"))
@@ -60,12 +67,12 @@ defmodule AshEnterprise.CI.ShardPlanInCiTest do
   @tag :tmp_dir
   test "a file in no shard's list is named and fails the check", %{tmp_dir: dir} do
     [first | rest] = Path.wildcard("test/**/*_test.exs") |> Enum.sort()
-    log = Path.join(dir, "test.log")
+    timings = Path.join(dir, "timings.json")
     list = Path.join(dir, "ran.txt")
 
-    # What `mix test --trace` prints: a header for each module, then its tests.
-    File.write!(log, Enum.map(rest, &"\nSome.ModuleTest [#{&1}]\n  * test it [L#3] (1.2ms)\n"))
-    assert {ran, 0} = script(["ran", log])
+    # What AshEnterprise.TestTimings writes: each file that ran, with its seconds.
+    File.write!(timings, JSON.encode!(Map.new(rest, &{&1, 1.2})))
+    assert {ran, 0} = script(["ran", timings])
     assert String.split(ran, "\n", trim: true) == rest
 
     File.write!(list, ran)
@@ -75,5 +82,14 @@ defmodule AshEnterprise.CI.ShardPlanInCiTest do
 
     File.write!(list, [ran, first, "\n"])
     assert {_, 0} = script(["covered", list])
+  end
+
+  @tag :tmp_dir
+  test "a shard that recorded no file fails its list", %{tmp_dir: dir} do
+    timings = Path.join(dir, "timings.json")
+    File.write!(timings, "{}")
+    assert {out, status} = script(["ran", timings])
+    assert status != 0
+    assert out =~ "records no test file"
   end
 end
