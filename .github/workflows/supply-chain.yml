@@ -181,8 +181,8 @@ jobs:
   #
   # Token: DEP_BUMP_TOKEN (Contents and Pull requests write). This repository
   # does not let GITHUB_TOKEN open pull requests, and a pull request opened with
-  # it would start no workflows; without the secret, publish fails and names
-  # it.
+  # it would start no workflows. Without the secret, publish writes a notice
+  # and opens nothing: the sbom job is still the red for the advisory.
   bump:
     name: Bump the packages with advisories
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
@@ -216,10 +216,16 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      DEP_BUMP_TOKEN_SET: ${{ secrets.DEP_BUMP_TOKEN != '' }}
     steps:
-      - uses: lukegalea/ci-kit/dep-bump/publish@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
+      - name: Skip without DEP_BUMP_TOKEN
+        if: env.DEP_BUMP_TOKEN_SET != 'true'
+        run: echo "::notice title=dep-bump::The secret DEP_BUMP_TOKEN is not set, so no bump pull request is opened. Bump the packages the sbom job names by hand."
+      - if: env.DEP_BUMP_TOKEN_SET == 'true'
+        uses: lukegalea/ci-kit/dep-bump/publish@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
         with:
-          token: ${{ secrets.DEP_BUMP_TOKEN || github.token }}
+          token: ${{ secrets.DEP_BUMP_TOKEN }}
           token-secret: DEP_BUMP_TOKEN
           title: "Bump the packages with security advisories"
           labels: dependencies
