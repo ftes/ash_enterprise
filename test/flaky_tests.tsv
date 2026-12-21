@@ -1,5 +1,7 @@
 # Quarantined flaky tests: one per line, tab-separated: file, test name, issue, date added.
 #
-# CI adds a line when a test fails and then passes when rerun alone. The test
-# helper excludes these tests from every run; a nightly job runs them and
-# comments on their issues. To release a test, fix it and delete its line.
+# CI proposes a line, in a pull request a person reviews, when a test fails and
+# then passes when its whole shard is rerun with the same seed on main. The test
+# helper excludes these tests from every run; a nightly job runs them in their
+# files under several seeds. To release a test, fix it and delete its line.
+# See docs/FLAKY-TESTS.md.

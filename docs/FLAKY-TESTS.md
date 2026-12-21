@@ -1,46 +1,63 @@
 # Flaky tests
 
 A flaky test fails and then passes on the same code. CI does not let one turn a run red, and does not let it
-hide either: it reruns it, records it, and takes it out of the suite until someone fixes it.
+hide either: it reruns the shard, records the flake, and proposes to take the test out of the suite until someone
+fixes it. A person decides.
 
 ## What CI does
 
-1. **Rerun once.** When a suite shard's `mix test` fails, the shard reruns only its own failed tests, once
-   (`mix test --failed`, through `lukegalea/ci-kit/flaky-rerun`). If they all pass, the shard passes. If any fails
-   again, the shard is red as before. More than ten failures in one shard, or a suite that did not load, is not
-   flakiness: the shard is red without a rerun.
-2. **Report.** Each test that failed and then passed gets a warning annotation and a line in the shard's step
-   summary. The `Report flaky tests` job then opens one GitHub issue per test, labelled `flaky-test` and titled
-   `Flaky test: <file>: <test name>`, or comments on the open one with the run's link.
-3. **Quarantine.** The same job opens one pull request, branch `flaky-quarantine`, that adds the tests to
-   `test/flaky_tests.tsv`, or adds to that pull request while it is open. The workflow's own token opens it, and
-   such a pull request starts no workflows, so the job dispatches `ci.yml` on the branch for its checks. A person
-   reviews and merges it: a failure that shows only when the whole shard runs can pass the rerun alone, so read the
-   failure before you merge. Only push runs on `main` file flakes; on a pull request a flake is an annotation, so a
-   race a branch brings in quarantines nothing. Opening it needs the repository setting that lets GitHub Actions create
-   pull requests; without it the job warns, with a link to open the pull request by hand. Once it lands, `test/test_helper.exs` excludes the listed tests from every run.
-4. **Nightly.** `Flaky tests nightly` (`.github/workflows/flaky-nightly.yml`) runs the quarantined tests every
-   night and comments the result on each issue, with the number of green nights in a row.
+1. **Rerun the whole shard once, same seed.** When a suite shard's `mix test` fails, the shard reruns its whole
+   command once with the first run's seed (`--seed <n>`, through `lukegalea/ci-kit/flaky-rerun`): the same files,
+   order and load. If that rerun passes, the shard passes, and each test that failed the first time is a flake. If
+   it fails, the shard is red. A test that fails only alongside the rest of its shard (another test leaking global
+   state, a timeout under load) fails again in the rerun, so it stays red rather than being taken for a flake. More
+   than ten failures in one shard, a suite that did not load, or output with no seed is not flakiness: the shard is
+   red without a rerun. The rerun costs one more shard run, on red shards only; the step summary says how long it
+   took.
+2. **Report.** Each flake gets a warning annotation and a line in the shard's step summary.
+   - On a **pull request**, the `Report flaky tests` job keeps one comment on the pull request listing the flakes,
+     and files nothing. A flake there may be a race the pull request itself adds; fix it there if so. Dependabot and
+     fork runs have a read-only token: they get the annotation and a warning, not the comment. `ci/**` pushes file
+     nothing either.
+   - On a push to **`main`**, it opens one GitHub issue per test, labelled `flaky-test` and titled
+     `Flaky test: <file>: <test name>`, or comments on the open one with the run's link.
+3. **Quarantine.** From `main` only, the same job opens one pull request, branch `flaky-quarantine`, that adds the
+   tests to `test/flaky_tests.tsv`, or adds to that pull request while it is open. **A person reviews and merges
+   it: read each failure first.** Quarantining a test that is broken, not flaky, hides a real failure. It is never
+   merged automatically. The workflow's own token opens it, and such a pull request starts no workflows, so the job
+   dispatches `ci.yml` on the branch for its checks. Opening it needs the repository setting that lets GitHub
+   Actions create pull requests; when it cannot be opened or the dispatch fails, the job fails, with a link to open
+   the pull request by hand. Once it lands, `test/test_helper.exs` excludes the listed tests from every run.
+4. **Nightly.** `Flaky tests nightly` (`.github/workflows/flaky-nightly.yml`) runs each quarantined test inside its
+   whole test file, with the rest of that file, under five seeds, and comments on its issue. It goes **red** when:
+   - a quarantined test failed under every seed (it is broken, not flaky);
+   - one did not run at all (renamed, moved or deleted);
+   - its name also selects a test in another file, which the quarantine then excludes too;
+   - an entry's issue is closed or missing;
+   - more than 20 tests are quarantined.
 
-Runs on `main` behave the same way: a test that passed on its rerun is a pass, and it is reported.
+   A red scheduled run keeps one issue open (`report-red`). Passing nights are reported, not counted: they are not
+   a fix.
 
 ## Releasing a test
 
-Fix the test, delete its line from `test/flaky_tests.tsv`, and close its issue, in one pull request. A run of
-green nights on the issue suggests the cause may have gone, but it is not proof: read the failure first.
+Fix the test, delete its line from `test/flaky_tests.tsv`, and close its issue, in one pull request. Passing
+nights are not proof the cause is gone: find it in the failure first.
 
 ## Details
 
 - **The list.** One test per line, tab-separated: file, test name (with the `test ` prefix and any `describe`
   name, as ExUnit names it), issue URL, date added. Lines starting with `#` are comments.
-- **The filter matches the name, not the module.** Another module's test with exactly the same full name is
-  excluded too.
+- **The filter matches the name, not the file.** ExUnit's filters cannot match a name and a file together, so
+  another module's test with exactly the same full name is excluded too. The nightly's presence check finds that
+  and goes red; rename one of the two tests.
 - **Include wins over exclude in ExUnit.** A run with `--include <tag>` or `--only <tag>` still runs a quarantined
   test that carries the tag. The suite's shards pass neither.
-- **To run the quarantined tests yourself:** `mix test test/the_file_test.exs --only "test:test the full name"`.
+- **To run a quarantined test yourself:** `mix test test/the_file_test.exs --include "test:test the full name"`
+  runs it with the rest of its file, as the nightly does.
 - **Timings and the ran list.** Both runs' output goes to the shard's `test.log`, so the files the rerun ran are
   listed once more (the list is deduplicated), and the timings blend sees the rerun's modules too. Neither decides
   the result.
-- **Scope.** Only the suite's shards (`Test shard n of N`) rerun their failures. The durability tier, the
-  integration job and the browser tests do not, and the durability tier selects its tests with `--only
-  durability`, so the list does not apply there.
+- **Scope.** Only the suite's shards (`Test shard n of N`) rerun. The durability tier, the integration job and the
+  browser tests do not, and the durability tier selects its tests with `--only durability`, so the list does not
+  apply there.

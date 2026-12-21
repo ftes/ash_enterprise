@@ -39,7 +39,7 @@ else
   # stays what it was.
   # Quarantined flaky tests (test/flaky_tests.tsv, docs/FLAKY-TESTS.md): CI listed them after
   # they failed and then passed on a rerun. Excluded from every run; the nightly flaky job
-  # selects them with `--only test:<name>`, which wins over this.
+  # runs them in their files with `--include test:<name>`, which wins over this.
   flaky =
     for line <- String.split(File.read!("test/flaky_tests.tsv"), "\n"),
         not String.starts_with?(line, "#"),

@@ -539,12 +539,13 @@ jobs:
         run: elixir scripts/ci-shard.exs check ${{ strategy.job-total }}
 
       # Flaky tests (docs/FLAKY-TESTS.md): when the suite fails, flaky-rerun
-      # reruns only this shard's failed tests, once (`--failed`). If they all
-      # pass the shard passes, and each is a flake the flaky-report job files
-      # and quarantines; if not, the shard stays red. Both runs' output goes to
-      # test.log, which the next step reads.
+      # reruns this whole shard once with the same seed (same files, order and
+      # load). If that passes the shard passes, and each test that failed first
+      # is a flake for the flaky-report job; if not, the shard stays red, so a
+      # test that fails only with the rest of the shard is never taken for a
+      # flake. Both runs' output goes to test.log, which the next step reads.
       - name: Test
-        uses: lukegalea/ci-kit/flaky-rerun@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
+        uses: lukegalea/ci-kit/flaky-rerun@4997befc9a2fdfc3eb7e5052e743dc79c1ed1835 # v1.5.0
         with:
           command: mix test --slowest-modules 10 $(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
           log-file: ${{ runner.temp }}/test.log
@@ -686,22 +687,21 @@ jobs:
           test "${{ needs.durability-shards.result }}" = success
 
   # Files the flakes the suite's shards found (flaky-rerun uploads them as
-  # flaky-tests-* artifacts): one issue per test, label flaky-test, and one
-  # pull request, branch flaky-quarantine, adding them to test/flaky_tests.tsv.
-  # Not a required check, and it never changes a shard's result. A person
-  # reviews and merges that pull request: a failure that shows only when the
-  # whole shard runs can pass the rerun, so nothing is quarantined unread. It
-  # files only from push runs on main: a pull request's own race would
-  # otherwise quarantine a test on main before, or without, that pull request
-  # merging. The pull request is opened with this workflow's token, which
-  # starts no workflows, so the job dispatches this workflow on the branch for
-  # its checks. Opening it needs the repository setting that lets Actions
-  # create pull requests; without it the job warns with a link to open it by
-  # hand.
+  # flaky-tests-* artifacts), from pushes to main only: one issue per test,
+  # label flaky-test, and one pull request, branch flaky-quarantine, adding
+  # them to test/flaky_tests.tsv, for a person to review and merge. On a pull
+  # request it files nothing and keeps one comment listing the flakes: a flake
+  # there may be that pull request's own race. ci/** pushes file nothing.
+  # Dependabot and forks have a read-only token: a warning, no comment.
+  #
+  # Not a required check, and it never changes a shard's result. The pull
+  # request is opened with this workflow's token, which starts no workflows, so
+  # the job dispatches this workflow on the branch for its checks; the job fails
+  # when it cannot open the pull request or dispatch the workflow.
   flaky-report:
     name: Report flaky tests
     needs: [test-shards]
-    if: ${{ always() && needs.test-shards.result != 'skipped' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.test-shards.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -709,7 +709,7 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: lukegalea/ci-kit/flaky-report@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
+      - uses: lukegalea/ci-kit/flaky-report@4997befc9a2fdfc3eb7e5052e743dc79c1ed1835 # v1.5.0
         with:
           dispatch-workflow: ci.yml
 

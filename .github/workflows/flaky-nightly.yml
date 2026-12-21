@@ -1,11 +1,13 @@
-# Runs the quarantined flaky tests (test/flaky_tests.tsv) every night and
-# comments each result on the test's issue, with how many nights in a row it
-# has passed, so a person can tell when a test may be fixed. Every other run
-# excludes these tests (test/test_helper.exs); see docs/FLAKY-TESTS.md.
+# Runs each quarantined flaky test (test/flaky_tests.tsv) inside its whole
+# test file under five seeds, every night, and comments on each test's issue.
+# Every other run excludes these tests (test/test_helper.exs); see
+# docs/FLAKY-TESTS.md.
 #
-# A quarantined test failing here is expected and does not turn the run red.
-# The run is red only when the tests could not run at all, and then
-# report-red keeps one issue open, as supply-chain.yml does.
+# Red when a quarantined test fails under every seed (broken, not flaky),
+# did not run (renamed or deleted), shares its name with another file's test,
+# has a closed or missing issue, when the list is over 20, or when the tests
+# could not run. report-red then keeps one issue open, as supply-chain.yml
+# does.
 name: Flaky tests nightly
 
 on:
@@ -68,8 +70,8 @@ jobs:
       # See the same step in ci.yml's test-shards.
       - run: mix deps.compile ash_browser_tests --force
 
-      - name: Run the quarantined tests and comment on their issues
-        uses: lukegalea/ci-kit/flaky-nightly@b431f2ee67b1376e9b03aa9f9e21492c89fc637c # v1.2.1
+      - name: Run the quarantined tests in their files under several seeds
+        uses: lukegalea/ci-kit/flaky-nightly@4997befc9a2fdfc3eb7e5052e743dc79c1ed1835 # v1.5.0
         with:
           command: mix test
 

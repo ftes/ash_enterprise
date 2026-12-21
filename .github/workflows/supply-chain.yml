@@ -181,7 +181,8 @@ jobs:
   #
   # Token: DEP_BUMP_TOKEN (Contents and Pull requests write). This repository
   # does not let GITHUB_TOKEN open pull requests, and a pull request opened with
-  # it would start no workflows; without the secret, publish fails and says so.
+  # it would start no workflows; without the secret, publish fails and names
+  # it.
   bump:
     name: Bump the packages with advisories
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
@@ -199,9 +200,12 @@ jobs:
         uses: ./.github/actions/setup-beam
       - run: mix deps.get
       - id: bump
-        uses: lukegalea/ci-kit/dep-bump@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        uses: lukegalea/ci-kit/dep-bump@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
         with:
           fail-on-finding: "false"
+          # The other locks the battery-pins and package checks read: each
+          # gets the same bump, in the same pull request.
+          lockfiles: battery/mix.lock telemetry/mix.lock ash_browser_tests/mix.lock
 
   publish:
     name: Open the bump pull request
@@ -213,9 +217,10 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: lukegalea/ci-kit/dep-bump/publish@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+      - uses: lukegalea/ci-kit/dep-bump/publish@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
         with:
           token: ${{ secrets.DEP_BUMP_TOKEN || github.token }}
+          token-secret: DEP_BUMP_TOKEN
           title: "Bump the packages with security advisories"
           labels: dependencies
           auto-merge: squash
