@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>21 resources"]
+    ctx_execution["Execution<br/>22 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
@@ -1148,7 +1148,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
 | **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
 
-**Resources** — 21 introspected
+**Resources** — 22 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1173,6 +1173,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.Step` | — | 0 | 2 |
 | `AshEnterprise.Execution.ToolCall` | — | 0 | 2 |
 | `AshEnterprise.Execution.Workspace` | — | 0 | 0 |
+| `AshEnterprise.Execution.WorkspaceTools` | — | 0 | 0 |
 
 
 <!-- domain-map:context:execution:end -->
@@ -1634,7 +1635,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 847551ff | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ 1238dfce | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ 35e64a81 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ 9ed99abc | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 7d5e13d6 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |

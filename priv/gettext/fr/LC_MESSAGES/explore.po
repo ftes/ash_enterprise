@@ -1392,6 +1392,16 @@ msgctxt "one_of:stage"
 msgid "Deterministic only"
 msgstr "Déterministe seulement"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.ToolCall
+msgid "Digest after"
+msgstr "Empreinte après"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.ToolCall
+msgid "Digest before"
+msgstr "Empreinte avant"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
 msgctxt "one_of:kind"

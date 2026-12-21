@@ -406,3 +406,30 @@ says yes to that migration and it is deployed, the status of decisions 1 and 8 i
   approve door would need a field on the task and is not built.
 - **Still not built.** The writer of the patch set (the workspace layer that takes the diff when a run completes and
   calls `FilePatches.record/4`), the per-file "show" control on the surface, and the pure previews.
+
+## Amendment 2026-12-20 (second): the workspace tool layer and the journal's digests
+
+A coder run now has a place to work and tools to work with, and each call is journaled.
+
+- **`AshEnterprise.Execution.Workspaces`** clones a local source repository into `<root>/<run id>` on the branch
+  `run/<run id>`, states the commit it was cut from as the workspace's `base`, and records the row `creating`, then
+  `ready` (`failed`, with the reason and no directory, when the clone fails). It tears the checkout down on request,
+  only inside its root.
+- **`AshEnterprise.Execution.WorkspaceTools`** is a resource with no table whose actions (`list_files`, `read_file`,
+  `edit_file`) are the targets an agent lists in its `tools`. Paths are relative to the checkout; an absolute path, `..`,
+  `.git` and a symbolic link are refused. `edit_file` replaces one occurrence of `old` with `new` (an empty `old`
+  creates a file) and refuses a `digest` that is no longer the file's. A refusal is an answer to the model, not a failed
+  invocation. The call is made for the run named by the invocation it runs as and in that run's ready workspace.
+- **The journal.** Each call writes one `AshEnterprise.Execution.ToolCall` row as it ends, as the machinery, under the
+  run's correlation id; `args` and `result` are sealed under the run's erasure scope. `digest_before` and
+  `digest_after` (new, `ash_agent#95`) hold the digests of the file an edit changed. They are keyed, as every digest an
+  approval may rely on is: an HMAC under the scope's digest key (`AshEnterprise.Execution.DigestKey`), so a shredded
+  scope cannot confirm a guess. They replace the per-call digests a harness keeps in process memory. `seq` is the
+  run's next number and a clash is retried.
+- **Footprint.** The only record a tool writes is the journal row, declared as `edits` on each action. The files are
+  outside every record: they are read when the run completes, as the patch set
+  (`AshEnterprise.Execution.RecordFilePatches`), which is where the edit set and its digest come from.
+- **Migration.** Two nullable columns on `exec_agent_tool_calls`. It waits for the owner's deploy decision, as the
+  patch set's migration does.
+- **Not built.** No agent lists these tools yet (the role agents hold none), and nothing provisions a workspace when a
+  coder child starts: a caller does, through `Workspaces.provision/2`.

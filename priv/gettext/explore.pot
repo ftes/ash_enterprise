@@ -1169,6 +1169,14 @@ msgctxt "one_of:stage"
 msgid "Deterministic only"
 msgstr ""
 
+#: AshEnterprise.Execution.ToolCall
+msgid "Digest after"
+msgstr ""
+
+#: AshEnterprise.Execution.ToolCall
+msgid "Digest before"
+msgstr ""
+
 #: AshEnterprise.Execution.Invocation
 msgctxt "one_of:kind"
 msgid "Direct"

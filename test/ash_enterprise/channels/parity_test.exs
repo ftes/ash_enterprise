@@ -33,7 +33,16 @@ defmodule AshEnterprise.Channels.ParityTest do
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Channels
   alias AshEnterprise.Credentialing.Credential
-  alias AshEnterprise.Execution.{AgentVersion, Intervention, ReleaseManifest, Run, StartProcess}
+
+  alias AshEnterprise.Execution.{
+    AgentVersion,
+    Intervention,
+    ReleaseManifest,
+    Run,
+    StartProcess,
+    WorkspaceTools
+  }
+
   alias AshEnterprise.Security.UserRole
   alias AshEnterprise.Signatures.{Request, Signer}
   alias AshEnterprise.Surfaces
@@ -67,6 +76,10 @@ defmodule AshEnterprise.Channels.ParityTest do
     {ToolCall, :run_tool} =>
       "the agent runtime's dispatch of a model's tool call; a person's part is the " <>
         "confirmation it waits on, through approve and reject on both channels",
+    {WorkspaceTools, :edit_file} =>
+      "a coder agent's tool (`workspace_tools_edit_file`), refused to a call its run did not " <>
+        "make; it changes a file of the run's own checkout, which a person reads as the run's " <>
+        "patch set in the review packet and decides on there",
     {StartProcess, :start} =>
       "an agent's tool (`start_process`); a person confirms it through approve and reject",
     {Run, :delegate} =>

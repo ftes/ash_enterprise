@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:8cc121a5bdc39dd0504aa1afc34164c294f81232060f9ed980a3de7849664225",
-  "digest": "sha256:ff0493bf8b148e5d19fa8e0ebef5524edde54cfec1ed6fa8ac950e50e0b641ec",
+  "manifest_digest": "sha256:bd5b8d0b6311901448863c9ad52d60b71ad238f9576c08aa454cebb2cd61f3b4",
+  "digest": "sha256:4a2ff131bfe2663c52071e0f8d1b6fc3f10e4d79f14e18c9eecfd2e81387413e",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -7209,6 +7209,44 @@
           "destination": "AshEnterprise.Execution.Run"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Execution.WorkspaceTools",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "edit_file",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "list_files",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "read_file",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Explore.SavedSet",

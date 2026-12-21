@@ -261,6 +261,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Accounts.PlacementUnit,
        AshEnterprise.Agents.Console,
        AshEnterprise.Agents.ToolCall,
+       AshEnterprise.Execution.WorkspaceTools,
        AshEnterprise.Assistant.Compose,
        AshEnterprise.Assistant.Lookup.Account,
        AshEnterprise.Assistant.Lookup.ActivityCount,
