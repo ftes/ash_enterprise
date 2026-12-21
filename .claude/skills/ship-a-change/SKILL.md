@@ -37,8 +37,10 @@ Before the first test run, do the pre-flight:
 
 **Hooks.** The hooks are committed in `.githooks/`; `bin/install-hooks` turns them on (`mix setup` and
 entering a devenv shell run it; it needs neither). The pre-push hook runs `scripts/pre-push-gate.sh`:
-`scripts/pre-ci --only push`, the same list CI's `static` job runs before it starts any suite. Every push
-passes it, a person's or an agent's: never `git push --no-verify`. In a checkout with no hook, run
+`scripts/pre-ci --only push`, the same list CI's `static` job runs before it starts any suite, against each
+commit the push sends (a commit that is not HEAD, or HEAD with uncommitted changes, in a temporary worktree
+of that commit, where the app compiles again). Every push passes it, a person's or an agent's: never
+`git push --no-verify`. In a checkout with no hook, run
 `scripts/pre-push-gate.sh` by hand before every push.
 
 The pre-commit hook (`scripts/mix-format-hook.sh`) formats the staged Elixir files inside devenv, in the
