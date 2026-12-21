@@ -42,17 +42,15 @@ defmodule AshEnterprise.CI.ShardPlanInCiTest do
 
   test "each shard hands on what it ran, and the required result needs every file in a list",
        %{jobs: jobs} do
-    # Without pipefail a tee step would take tee's exit status, and a red shard would pass.
-    durability = jobs["durability-shards"]["steps"]
-    assert Enum.at(durability, index(durability, "| tee"))["shell"] == "bash"
-    assert index(durability, "ci-shard.exs ran") > index(durability, "| tee")
-
-    # The suite's shards run through the flaky-rerun action, which writes the log
-    # itself and keeps mix test's exit status.
-    suite = jobs["test-shards"]["steps"]
-    rerun = Enum.find_index(suite, &((&1["uses"] || "") =~ "ci-kit/flaky-rerun@"))
-    assert Enum.at(suite, rerun)["with"]["log-file"] == "${{ runner.temp }}/test.log"
-    assert index(suite, "ci-shard.exs ran") > rerun
+    # The suite's and the durability tier's shards run through the flaky-rerun
+    # action, which writes the log itself and keeps mix test's exit status.
+    for id <- ["test-shards", "durability-shards"] do
+      steps = jobs[id]["steps"]
+      rerun = Enum.find_index(steps, &((&1["uses"] || "") =~ "ci-kit/flaky-rerun@"))
+      assert is_integer(rerun), id
+      assert Enum.at(steps, rerun)["with"]["log-file"] == "${{ runner.temp }}/test.log", id
+      assert index(steps, "ci-shard.exs ran") > rerun, id
+    end
 
     check = Enum.find(jobs["tests"]["steps"], &((&1["run"] || "") =~ "ci-shard.exs covered"))
     assert check["run"] =~ "ci-shard.exs durability covered"

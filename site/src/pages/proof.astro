@@ -104,7 +104,9 @@ const gates = describe<string>({
   'migrations-and-docs':
     'The migration round-trip and its Squawk SQL lint, moved off the suite’s critical path into a job of their own.',
   'flaky-report':
-    'Not a check. A shard whose failed tests all pass when rerun once passes, and this job files one issue per such test and adds it to the quarantine list the suite skips (docs/FLAKY-TESTS.md).',
+    'Not a check. A shard that fails is rerun whole, with the same seed and a fresh database; when the rerun passes, the shard passes, and on main this job files one issue per test that failed first and proposes adding it to the quarantine list the suite skips, for a person to merge (docs/FLAKY-TESTS.md).',
+  'flaky-report-durability':
+    'Not a check. The durability tier reruns a red run the same way; this job files one issue per flaky test on main. It proposes no quarantine, because the tier selects its tests in a way the list cannot exclude.',
   tests: 'One result for the whole suite and the durability tier’s shards. It fails when any shard failed or was cancelled.',
   durability:
     'The durability tier: races between connections, jobs killed between two commits and leases taken over, which the SQL sandbox in the suite cannot show. Six of its files, one per runner.',
@@ -120,6 +122,8 @@ const gates = describe<string>({
   'browser-tier':
     'Runs the generated surface suites and the guide browser tests under test/e2e against a live server, in Chromium. It reports, and does not fail the run: nothing gates on it until its timing and steadiness are known.',
   dialyzer: 'Type analysis, on pushes to main only. It runs and reports, and does not fail the run (ADR 0007).',
+  'main-red':
+    'Not a check. On main, one issue stays open while a blocking job is red, and the next green run closes it, so a red main is seen without opening the Actions tab.',
 });
 
 /**

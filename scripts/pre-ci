@@ -109,14 +109,20 @@ push_steps=" deps.get deps.compile $(echo "${push_lanes[@]}" | tr ',' ' ') "
 # costly one warm: it rebuilds the rebar dependencies every time, and the
 # compile gate after it then recompiles the whole app.
 app="lib test/support config priv mix.exs mix.lock"
+# Every file the compiler reads: the app's sources plus the files modules read
+# at compile time (@external_resource) outside them. The steps that compile or
+# load the app read these too, so a change to one alone is not skipped.
+# test/ash_enterprise/ci/pre_ci_reads_test.exs fails when the compiler's
+# manifest names a tracked file these pathspecs miss.
+compiled="$app docs/controls.json docs/ontology.json"
 declare -A reads=(
   [deps.compile]="mix.exs mix.lock"
   [format]="$app *.ex *.exs *.heex"
-  [credo]="$app *.ex *.exs"
-  [compile]="$app"
-  [ash.codegen]="$app"
-  [domain-map]="$app docs/domain-map.json docs/DOMAIN-MAP.md docs/adr"
-  [package-refs]="$app docs/packages.json"
+  [credo]="$compiled *.ex *.exs"
+  [compile]="$compiled"
+  [ash.codegen]="$compiled"
+  [domain-map]="$compiled docs/domain-map.json docs/DOMAIN-MAP.md docs/adr"
+  [package-refs]="$compiled docs/packages.json"
   [unused-deps]="mix.exs mix.lock"
   [battery-pins]="mix.lock battery scripts/battery-pins-check.exs"
   [usage-rules]="mix.exs mix.lock AGENTS.md .claude/skills scripts/usage-rules-check.sh"

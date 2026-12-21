@@ -6,8 +6,8 @@
 # Red when a quarantined test fails under every seed (broken, not flaky),
 # did not run (renamed or deleted), shares its name with another file's test,
 # has a closed or missing issue, when the list is over 20, or when the tests
-# could not run. report-red then keeps one issue open, as supply-chain.yml
-# does.
+# could not run. main-red then keeps one issue open until a green night
+# closes it, as supply-chain.yml and ci.yml do.
 name: Flaky tests nightly
 
 on:
@@ -71,31 +71,23 @@ jobs:
       - run: mix deps.compile ash_browser_tests --force
 
       - name: Run the quarantined tests in their files under several seeds
-        uses: lukegalea/ci-kit/flaky-nightly@4997befc9a2fdfc3eb7e5052e743dc79c1ed1835 # v1.5.0
+        uses: lukegalea/ci-kit/flaky-nightly@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
           command: mix test
 
-  # A red scheduled run says so where someone will see it: one open issue,
-  # opened on the first red night and commented on after that.
-  report-red:
-    name: Report a red scheduled run
+  # A red run on main or a schedule says so where someone will see it: one
+  # open issue, opened or commented on by a red run and closed by the next
+  # green one (lukegalea/ci-kit main-red-issue). Not part of the result.
+  main-red:
+    name: Main red issue
     needs: [quarantined]
-    if: failure() && github.event_name == 'schedule'
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
+      actions: read
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          title="Flaky tests nightly: the scheduled run is red"
-          body="The scheduled run of the quarantined tests could not run them: $RUN"
-          open="$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
-            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
-          if [ -n "$open" ]; then
-            gh issue comment "$open" --body "$body"
-          else
-            gh issue create --title "$title" --body "$body"
-          fi
+      - uses: lukegalea/ci-kit/main-red-issue@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

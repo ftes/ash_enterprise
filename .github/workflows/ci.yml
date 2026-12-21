@@ -128,7 +128,7 @@ jobs:
 
       - id: dedupe
         if: steps.decide.outputs.run == 'true'
-        uses: lukegalea/ci-kit/tree-dedupe@6da02390fb2fada17e34afd3a0216f8ae660a170 # v1.0.1
+        uses: lukegalea/ci-kit/tree-dedupe@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
           workflow: .github/workflows/ci.yml
           # The vouching run must also have concluded success, which covers the
@@ -544,10 +544,14 @@ jobs:
       # is a flake for the flaky-report job; if not, the shard stays red, so a
       # test that fails only with the rest of the shard is never taken for a
       # flake. Both runs' output goes to test.log, which the next step reads.
+      # The rerun starts from a dropped database, which the `test` alias creates
+      # and migrates again, so it does not see the rows the first run committed
+      # outside the sandbox (the legacy seed, among others).
       - name: Test
-        uses: lukegalea/ci-kit/flaky-rerun@4997befc9a2fdfc3eb7e5052e743dc79c1ed1835 # v1.5.0
+        uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
           command: mix test --slowest-modules 10 $(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
+          reset-command: mix ecto.drop --quiet --force-drop
           log-file: ${{ runner.temp }}/test.log
           label: Test shard ${{ matrix.partition }}
 
@@ -697,7 +701,8 @@ jobs:
   # Not a required check, and it never changes a shard's result. The pull
   # request is opened with this workflow's token, which starts no workflows, so
   # the job dispatches this workflow on the branch for its checks; the job fails
-  # when it cannot open the pull request or dispatch the workflow.
+  # when it cannot open the pull request or dispatch the workflow. It reads the
+  # suite shards' flakes only: the durability tier's are reported below.
   flaky-report:
     name: Report flaky tests
     needs: [test-shards]
@@ -709,9 +714,33 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: lukegalea/ci-kit/flaky-report@4997befc9a2fdfc3eb7e5052e743dc79c1ed1835 # v1.5.0
+      - uses: lukegalea/ci-kit/flaky-report@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
+          artifacts: flaky-tests-test-shards-*
           dispatch-workflow: ci.yml
+
+  # The durability tier's flakes: issues only, from pushes to main (a comment
+  # on a pull request), never a quarantine entry. A durability run selects its
+  # tests with `include: [:durability]` (AshEnterprise.Durability), and ExUnit's
+  # include wins over the quarantine's exclusion, so a listed durability test
+  # would still run there; and the nightly, which runs the list without the
+  # durability switch, would run it on the sandbox. Its rerun absorbs the flake
+  # meanwhile, and each new one comments on the issue. Not a required check.
+  flaky-report-durability:
+    name: Report flaky durability tests
+    needs: [durability, durability-shards]
+    if: ${{ always() && (needs.durability.result != 'skipped' || needs.durability-shards.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: lukegalea/ci-kit/flaky-report@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          artifacts: flaky-tests-durability*
+          quarantine: "false"
 
   migrations-and-docs:
     name: Migrations, SQL lint and generated catalogs
@@ -859,8 +888,15 @@ jobs:
       - run: mix deps.get
       - run: mix deps.compile
 
+      # Flaky tests: as in test-shards, a red run is rerun whole with the same
+      # seed. `mix test.durability` drops the tier's database before it runs,
+      # so the rerun starts from a fresh one with no reset of its own. Its
+      # flakes get issues, not a quarantine (flaky-report-durability).
       - name: Durability tier
-        run: mix test.durability ${{ matrix.file }}
+        uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          command: mix test.durability ${{ matrix.file }}
+          label: Durability tier (${{ matrix.file }})
 
   durability-shards:
     name: Durability shard ${{ matrix.partition }} of ${{ strategy.job-total }}
@@ -932,14 +968,22 @@ jobs:
         run: elixir scripts/ci-shard.exs durability check ${{ strategy.job-total }}
 
       # The harness fails a run that executed no test (AshEnterprise.Durability).
-      # `shell: bash` sets pipefail, without which tee would hide a red tier.
-      - name: Durability tier
-        shell: bash
+      - name: This shard's files
+        id: files
         run: |
           mapfile -t files < <(elixir scripts/ci-shard.exs durability files ${{ matrix.partition }} ${{ strategy.job-total }})
           echo "durability shard ${{ matrix.partition }}: ${#files[@]} files"
           test "${#files[@]}" -gt 0
-          mix test.durability --slowest-modules 10 "${files[@]}" | tee "$RUNNER_TEMP/test.log"
+          echo "files=${files[*]}" >> "$GITHUB_OUTPUT"
+
+      # Flaky tests: as in the `durability` job above. Both runs' output goes
+      # to test.log, which the next step reads.
+      - name: Durability tier
+        uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          command: mix test.durability --slowest-modules 10 ${{ steps.files.outputs.files }}
+          log-file: ${{ runner.temp }}/test.log
+          label: Durability shard ${{ matrix.partition }}
 
       - name: List the test files this shard ran
         run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/test.log" > "$RUNNER_TEMP/ran.txt"
@@ -1733,3 +1777,40 @@ jobs:
       - run: mix deps.get
       - run: mkdir -p priv/plts
       - run: mix dialyzer --format github
+
+  # One open issue while this workflow is red on main (or on a dispatch on
+  # main), opened or commented on by a red run and closed by the next green
+  # one (lukegalea/ci-kit main-red-issue). Pull requests, ci/** pushes and
+  # other branches do nothing. It reports, and is not a required check.
+  #
+  # Red means what makes the run red: a blocking job that failed or was
+  # cancelled. The advisory jobs (journeys, browser-tier, dialyzer) are left
+  # out, as they are of the run's conclusion; jobs skipped because the tree
+  # dedupe found a green run of this tree are not failures, so a deduped run
+  # counts as green.
+  main-red:
+    name: Main red issue
+    needs:
+      - route
+      - static
+      - test
+      - test-shards
+      - tests
+      - flaky-report
+      - flaky-report-durability
+      - migrations-and-docs
+      - durability
+      - durability-shards
+      - integration
+      - e2e
+      - quick
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - uses: lukegalea/ci-kit/main-red-issue@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
