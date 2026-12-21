@@ -47,6 +47,12 @@
 #
 #   gh run download RUN -n ci-timings -D test/support
 #
+# A main push whose tree a pull request already tested skips its suites and
+# blends nothing, so the timings CI plans from can fall days behind. To refresh
+# them without a commit, run the workflow on main by hand
+# (`gh workflow run ci.yml --ref main`): `route` plans from the newest green
+# main run that has the artifact, pushed or started by hand.
+#
 # By hand, from the `ran-suite-N` artifacts of green runs (one timings.json per shard job):
 #
 #   gh run download RUN -p 'ran-suite-*' -D /tmp/ran

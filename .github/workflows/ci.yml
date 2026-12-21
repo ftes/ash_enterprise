@@ -178,8 +178,10 @@ jobs:
         run: |
           committed() { echo "shard timings: $*; every shard plans from the committed file"; exit 0; }
           # The newest of the last ten that has the artifact: a main run whose tree
-          # was already green skipped its suites and blended nothing.
-          runs="$(gh run list --workflow CI --branch main --event push --status success --limit 10 \
+          # was already green skipped its suites and blended nothing. A run started
+          # by hand on main (workflow_dispatch) never skips, so it counts too: it is
+          # how to refresh the timings when every recent push was deduped.
+          runs="$(gh run list --workflow CI --branch main --status success --limit 10 \
             --json databaseId --jq '.[].databaseId')" || committed "cannot list runs"
           [ -n "$runs" ] || committed "no green main run"
           dir="$RUNNER_TEMP/shard-timings"
