@@ -8,21 +8,8 @@ defmodule AshEnterprise.Execution.Roles.Coder do
   its parent has (ADR 0056).
   """
 
-  use AshAgent.Agent,
+  use AshAgent.Roles.Agent,
+    role: :coder,
     key: "execution.role.coder",
-    instructions: AshAgent.Roles.instructions(:coder),
-    model_profile: "in_zone_generative",
-    tools: [],
-    limits: [
-      max_steps: 12,
-      max_tool_calls: 40,
-      deadline: [hours: 3],
-      token_budget: 60_000,
-      max_repairs: 1
-    ],
-    output_type: :string
-
-  @doc "The agent's key."
-  @spec key() :: String.t()
-  def key, do: "execution.role.coder"
+    model_profile: "in_zone_generative"
 end

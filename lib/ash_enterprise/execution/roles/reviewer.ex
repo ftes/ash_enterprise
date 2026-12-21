@@ -8,21 +8,8 @@ defmodule AshEnterprise.Execution.Roles.Reviewer do
   its parent has (ADR 0056).
   """
 
-  use AshAgent.Agent,
+  use AshAgent.Roles.Agent,
+    role: :reviewer,
     key: "execution.role.reviewer",
-    instructions: AshAgent.Roles.instructions(:reviewer),
-    model_profile: "in_zone_generative",
-    tools: [],
-    limits: [
-      max_steps: 6,
-      max_tool_calls: 20,
-      deadline: [hours: 3],
-      token_budget: 30_000,
-      max_repairs: 1
-    ],
-    output_type: :string
-
-  @doc "The agent's key."
-  @spec key() :: String.t()
-  def key, do: "execution.role.reviewer"
+    model_profile: "in_zone_generative"
 end

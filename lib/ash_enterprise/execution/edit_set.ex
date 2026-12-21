@@ -35,10 +35,9 @@ defmodule AshEnterprise.Execution.EditSet do
   a write there is missing, not absent. The packet says so beside the section.
   """
 
-  alias AshAgent.Digest
-  alias AshAgent.Effects.Footprint
   alias AshAgent.Invocation, as: AgentInvocation
   alias AshAgent.Invocation.Info
+  alias AshAgent.ReviewPacket.EditSet, as: Core
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.{DigestKey, FilePatch, Invocation, Mission, Workspace}
@@ -47,30 +46,11 @@ defmodule AshEnterprise.Execution.EditSet do
   require Ash.Query
 
   @limit 500
-  @shown_records 25
   @fields [:id, :sequence, :hash, :resource, :record_id, :action, :action_type, :correlation_id]
 
-  @type reason ::
-          :no_correlation
-          | :not_run
-          | :unreadable
-          | :no_events
-          | :more_events
-          | :unknown_resource
-          | :file_edits_not_recorded
-          | :files_unreadable
-          | :partly_hidden
-          | :no_key
-          | :records_omitted
+  @type reason :: Core.reason()
 
-  @type t :: %{
-          edits: [map()] | :unreadable,
-          records: [map()],
-          files: :none | :not_recorded | :unreadable | [map()],
-          footprint: %{declared: map() | nil, undeclared: [map()]},
-          coverage: :complete | {:incomplete, [reason()]},
-          digest: String.t() | nil
-        }
+  @type t :: Core.t()
 
   @doc """
   The edit set of `invocation` for the viewer in `opts` (`actor`, `tenant`), given the
@@ -169,20 +149,27 @@ defmodule AshEnterprise.Execution.EditSet do
 
     case read_events(ids, opts, true) do
       {:ok, events, more?} ->
-        writes = Enum.map(events, &write/1)
+        writes = Enum.map(events, &Core.write/1)
         records = records(events, opts)
         footprint = footprint(target, writes)
         system = current_digest(invocation, opts[:tenant])
 
         reasons =
-          reasons(events, more?, writes, files, records, partly_hidden?(ids, events, opts))
+          Core.reasons(
+            events,
+            more?,
+            writes,
+            files,
+            records,
+            partly_hidden?(ids, events, opts)
+          )
 
         %{
-          edits: Enum.map(events, &edit/1),
+          edits: Enum.map(events, &Core.edit/1),
           records: records.shown,
           files: files,
           footprint: footprint,
-          coverage: coverage(reasons),
+          coverage: Core.coverage(reasons),
           digest: if(reasons == [], do: digest_of(system))
         }
 
@@ -200,37 +187,10 @@ defmodule AshEnterprise.Execution.EditSet do
     end
   end
 
-  defp reasons(events, more?, writes, files, records, partly_hidden?) do
-    Enum.reject(
-      [
-        events == [] && :no_events,
-        more? && :more_events,
-        Enum.any?(writes, &is_binary(&1.resource)) && :unknown_resource,
-        files == :not_recorded && :file_edits_not_recorded,
-        files == :unreadable && :files_unreadable,
-        partly_hidden? && :partly_hidden,
-        records.omitted? && :records_omitted
-      ],
-      &(&1 == false)
-    )
-  end
-
   defp digest_of({:ok, digest}), do: digest
   defp digest_of(_incomplete), do: nil
 
-  defp empty(target, reasons) do
-    %{
-      edits: [],
-      records: [],
-      files: :none,
-      footprint: %{declared: declared(target), undeclared: []},
-      coverage: {:incomplete, reasons},
-      digest: nil
-    }
-  end
-
-  defp coverage([]), do: :complete
-  defp coverage(reasons), do: {:incomplete, reasons}
+  defp empty(target, reasons), do: Core.empty(Core.declared(target), reasons)
 
   defp read_run(%{run_id: nil}, _opts), do: nil
 
@@ -270,121 +230,50 @@ defmodule AshEnterprise.Execution.EditSet do
     _raised -> :unreadable
   end
 
-  defp edit(event) do
-    %{
-      sequence: event.sequence,
-      op: event.action_type,
-      resource: event.resource,
-      record_id: event.record_id,
-      act: event.act,
-      by: event.by,
-      change: event.change
-    }
-  end
-
   # --- records ---------------------------------------------------------------------------
 
   defp records(events, opts) do
-    touched =
-      events
-      |> Enum.group_by(&{&1.resource, &1.record_id})
-      |> Enum.map(fn {{resource, id}, some} -> {resource, id, List.last(some).action_type} end)
-
-    {shown, rest} = Enum.split(touched, @shown_records)
+    %{shown: shown, omitted?: omitted?} = Core.touched(events)
 
     %{
       shown: Enum.map(shown, fn {resource, id, last} -> record(resource, id, last, opts) end),
-      omitted?: rest != []
+      omitted?: omitted?
     }
   end
 
-  defp record(resource, id, :destroy, _opts),
-    do: %{resource: to_string(resource), id: id, state: :destroyed, fields: %{}}
+  defp record(resource, id, :destroy, _opts), do: Core.record_state(resource, id, :destroyed)
 
   defp record(type, id, _last, opts) do
-    case module(type) do
+    case Core.module(type) do
       nil ->
-        %{resource: to_string(type), id: id, state: :unreadable, fields: %{}}
+        Core.record_state(type, id, :unreadable)
 
       resource ->
         read = [actor: opts[:actor], tenant: opts[:tenant], not_found_error?: false]
 
         case Ash.get(resource, id, read) do
           {:ok, nil} ->
-            %{resource: to_string(type), id: id, state: :hidden, fields: %{}}
+            Core.record_state(type, id, :hidden)
 
           {:ok, record} ->
-            %{
-              resource: to_string(type),
-              id: id,
-              state: :present,
-              fields: fields(resource, record)
-            }
+            Core.record_present(
+              type,
+              id,
+              Core.fields(resource, record, &Explainer.reads_sensitive?/2)
+            )
 
           {:error, _forbidden} ->
-            %{resource: to_string(type), id: id, state: :hidden, fields: %{}}
+            Core.record_state(type, id, :hidden)
         end
     end
   rescue
-    _unreadable -> %{resource: to_string(type), id: id, state: :unreadable, fields: %{}}
-  end
-
-  # The record's public attributes the reader may see and that are not sensitive.
-  defp fields(resource, record) do
-    for %{name: name, public?: true} <- Ash.Resource.Info.attributes(resource),
-        not Explainer.reads_sensitive?(resource, name),
-        value = Map.get(record, name),
-        not match?(%Ash.ForbiddenField{}, value),
-        not match?(%Ash.NotLoaded{}, value),
-        into: %{},
-        do: {name, value}
+    _unreadable -> Core.record_state(type, id, :unreadable)
   end
 
   # --- footprint -------------------------------------------------------------------------
 
-  defp footprint(target, writes) do
-    declared = declared(target)
-
-    undeclared =
-      case target do
-        {:ok, %{resource: resource, action: action}} ->
-          machinery = Info.footprint_machinery(Invocation)
-
-          resource
-          |> Footprint.derive(action.name)
-          |> Footprint.undeclared(Enum.filter(writes, &is_atom(&1.resource)), machinery)
-
-        _unresolved ->
-          writes
-      end
-
-    %{declared: declared, undeclared: Enum.map(undeclared, &flag/1)}
-  end
-
-  defp declared({:ok, %{resource: resource, action: action}}),
-    do: Footprint.derive(resource, action.name)
-
-  defp declared(_unresolved), do: nil
-
-  defp flag(%{resource: resource, type: type} = write),
-    do: %{resource: to_string(resource), type: type, action: write[:action]}
-
-  defp write(event) do
-    %{
-      resource: module(event.resource) || to_string(event.resource),
-      action: event.action,
-      type: event.action_type
-    }
-  end
-
-  # The resource a log entry names, only if it is a loaded resource of this application: a
-  # name that is not an existing atom is not one.
-  defp module(type) do
-    module = type |> to_string() |> String.to_existing_atom()
-    if Ash.Resource.Info.resource?(module), do: module
-  rescue
-    ArgumentError -> nil
-  end
+  defp footprint(target, writes),
+    do: Core.footprint(target, writes, Info.footprint_machinery(Invocation))
 
   # --- files -----------------------------------------------------------------------------
 
@@ -404,7 +293,7 @@ defmodule AshEnterprise.Execution.EditSet do
       |> Ash.read!()
 
     cond do
-      patches != [] -> Enum.map(patches, &file(&1, if(shown?, do: scope_paths(run, reader))))
+      patches != [] -> Enum.map(patches, &Core.file(&1, if(shown?, do: scope_paths(run, reader))))
       workspace?(run_id, reader) -> :not_recorded
       true -> :none
     end
@@ -417,20 +306,6 @@ defmodule AshEnterprise.Execution.EditSet do
     |> Ash.Query.for_read(:read, %{}, reader)
     |> Ash.Query.filter(run_id == ^run_id)
     |> Ash.exists?()
-  end
-
-  defp file(patch, scope_paths) do
-    %{
-      seq: patch.seq,
-      path: patch.path,
-      from_path: patch.from_path,
-      change: patch.change,
-      additions: patch.additions,
-      deletions: patch.deletions,
-      digest: patch.patch_digest,
-      too_large: patch.too_large,
-      within_scope: within_scope([patch.path, patch.from_path], scope_paths)
-    }
   end
 
   # The mission's `write_scope["paths"]`: an entry is a path, or a directory with a trailing
@@ -450,50 +325,13 @@ defmodule AshEnterprise.Execution.EditSet do
   compare with. A renamed file is inside only if both its old and its new path are.
   """
   @spec within_scope(String.t() | [String.t()], [String.t()] | nil) :: :yes | :no | :unknown
-  def within_scope(_paths, nil), do: :unknown
-
-  def within_scope(touched, paths) do
-    touched
-    |> List.wrap()
-    |> Enum.reject(&is_nil/1)
-    |> Enum.all?(fn path -> Enum.any?(paths, &covers?(&1, path)) end)
-    |> if(do: :yes, else: :no)
-  end
-
-  defp covers?(entry, path) do
-    cond do
-      entry == path ->
-        true
-
-      String.ends_with?(entry, "/**") ->
-        String.starts_with?(path, String.trim_trailing(entry, "**"))
-
-      String.ends_with?(entry, "/") ->
-        String.starts_with?(path, entry)
-
-      true ->
-        false
-    end
-  end
+  defdelegate within_scope(touched, paths), to: Core
 
   # --- digest ----------------------------------------------------------------------------
 
-  # Keyed, over the run's own events and the ordered per-file digests: not the record fields
-  # (those move on their own) and not the chain head (it moves with every other write in the
-  # tenant).
+  # Keyed, over the run's own events and the ordered per-file digests (`Core.seal/4`).
   defp sealed_digest(_invocation, _events, _files, [_ | _] = reasons), do: {:incomplete, reasons}
 
-  defp sealed_digest(invocation, events, files, []) do
-    case DigestKey.digest_key(invocation) do
-      {:ok, key} ->
-        {:ok,
-         Digest.hmac_hex(key, %{
-           "events" => Enum.map(events, &[&1.id, &1.hash]),
-           "files" => if(is_list(files), do: Enum.map(files, &[&1.path, &1.digest]), else: [])
-         })}
-
-      {:error, _no_key} ->
-        {:incomplete, [:no_key]}
-    end
-  end
+  defp sealed_digest(invocation, events, files, []),
+    do: Core.seal(DigestKey.digest_key(invocation), events, files, [])
 end
