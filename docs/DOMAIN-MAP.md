@@ -1625,19 +1625,19 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_discrete_business_events` | first-party | git @ e753b562 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ eb197b7d | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ 2a92e6ab | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
-| `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ 934c3ad0 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_open_lineage` | first-party | git @ d96ea73e | [Lineage](#lineage) | Run events from action notifications. |
+| `ash_judgments` | first-party | git @ 295b4fee | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ d9b16483 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ 1cec6870 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_compliance` | first-party | git @ b8a19e9f | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ 847551ff | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_bpmn` | first-party | git @ d99d57a8 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ 1238dfce | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ 943433bb | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
-| `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
+| `ash_agent` | first-party | git @ 7ecc10c3 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_acp` | first-party | git @ d9aea393 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 7d5e13d6 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
@@ -1646,7 +1646,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_signatures` | first-party | git @ 5b36977f | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ 15342776 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
-| `ash_journeys` | first-party | git @ 0a07d4c7 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
+| `ash_journeys` | first-party | git @ 4a82769e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 | `ash_acceptance` | first-party | git @ 723f7fbe | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
 | `scoped_env` | first-party | git @ 3c827704 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |

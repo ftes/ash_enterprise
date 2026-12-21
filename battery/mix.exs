@@ -58,7 +58,7 @@ defmodule AshEnterpriseBattery.MixProject do
       # lives at a ref, and the pins-match check compares the options too.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
+       ref: "b8a19e9fe1bdbfab3681551e740ae4663165333a",
        override: true},
       # --- Business processes and the decisions they route on -----------------
       # NOTE: ash_decisions brings boxic_dmn, which shells out to `xmllint`:
@@ -75,7 +75,7 @@ defmodule AshEnterpriseBattery.MixProject do
       # to resolve the commit the platform runs.
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "911f09517e0ebcad3c70c177fadcceb034e18a82",
+       ref: "d96ea73e7114d330a0744bde2c6b01c657c123e0",
        override: true},
       # The platform pins the fork with `override: true` (docs/BLEEDING-EDGE.md):
       # ash_agent declares ash_oban from Hex, so the battery does the same to
@@ -92,7 +92,7 @@ defmodule AshEnterpriseBattery.MixProject do
       {:ash_planning, github: "lukegalea/ash_planning"},
       # --- Governed invocations (the agent runtime's fragments) ---------------
       {:ash_agent,
-       github: "lukegalea/ash_agent", ref: "943433bb5fcff7234b74357cbd3c8e8153b97081"},
+       github: "lukegalea/ash_agent", ref: "7ecc10c350cd4c2266c3e5e92d9711963d83ba13"},
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
       {:ash_operations,
        github: "lukegalea/ash_operations",

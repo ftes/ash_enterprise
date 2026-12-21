@@ -432,11 +432,13 @@ defmodule AshEnterprise.MixProject do
       # env at call time — hosts extend without patching the library.
       # 911f0951: adds Snapshot.recheck/2 (the planning fence's comparison) and
       # the :mapping definition kind; additive.
+      # d96ea73e: settings are read through ScopedEnv.get_env/3, so a test can
+      # override them for its own process tree; additive.
       # BIZEV declares the same dep unpinned; the first-party pin wins tree-wide
       # (additive releases only — BIZEV's run_id/3 API is unchanged).
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "911f09517e0ebcad3c70c177fadcceb034e18a82",
+       ref: "d96ea73e7114d330a0744bde2c6b01c657c123e0",
        override: true},
       # ADR 0051: the business-event ledger (BIZEV). Its `:ledger` resource
       # macro is instantiated on the platform base as
@@ -458,7 +460,8 @@ defmodule AshEnterprise.MixProject do
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Pinned by ref — publish to Hex, then bump. The ref is the merge of
-      # lukegalea/ash_compliance#72: a compile that would leave a rule to the order of
+      # lukegalea/ash_compliance#76: configuration is read through ScopedEnv.get_env/3,
+      # so a test can override it for its own process tree. Since #72 a compile that would leave a rule to the order of
       # the rule sets is refused, and a shared set's next revision retires the one in
       # force. Since #71 the bundle page shows those cases and
       # `AshEnterprise.Compliance.RuleTrial` stores them. Since #69 the same rules always get the same hash, which a trial compares. `AshCompliance.Authorship` asks
@@ -467,7 +470,7 @@ defmodule AshEnterprise.MixProject do
       # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
+       ref: "b8a19e9fe1bdbfab3681551e740ae4663165333a",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
@@ -553,7 +556,8 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#97 (`changes_access?` and `migration?` on an effect), after #96 (the code revision, policy version and evaluator suite a mission records at approval), after #91 (the write footprint of #90, a bulk-run destroy listed as a destroy), after #87 (`AshAgent.Install`), after #86's
+      # `ref:` pins the merge of lukegalea/ash_agent#99 (configuration read through
+      # `ScopedEnv.get_env/3`, so a test can override it for its own process tree), after #97 (`changes_access?` and `migration?` on an effect), after #96 (the code revision, policy version and evaluator suite a mission records at approval), after #91 (the write footprint of #90, a bulk-run destroy listed as a destroy), after #87 (`AshAgent.Install`), after #86's
       # workspace, tool call, checkpoint and objection fragments, #89 and #88's checks of a
       # tool's result before the model reads it (`AshAgent.ResultCheck`), #82's
       # person's review of one mission criterion (`AshAgent.Mission.Review`),
@@ -565,7 +569,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "943433bb5fcff7234b74357cbd3c8e8153b97081",
+       ref: "7ecc10c350cd4c2266c3e5e92d9711963d83ba13",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------

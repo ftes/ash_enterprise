@@ -31,7 +31,7 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "847551ffdd701887efcc4e464d9af006a16088c5"
+      "lock": "d99d57a852f61c1dd6b7ef1ac90ea3768cbb03f6"
     },
     {
       "dep": "ash_oban",
@@ -143,7 +143,7 @@
       "capability": "Durable waits",
       "status": "partial",
       "summary": "Message, signal and timer waits and receive tasks park a token in the database; a duplicate wake loses a compare-and-set, a lookback scan wakes a token only on an earlier event of the resource and action it subscribed to, and a deadline on a human task, a receive task or a call activity is a boundary timer.",
-      "gap": "No timeout on an intermediate message or signal catch event: a receive task is the waiting activity that takes one.",
+      "gap": "No timeout on an intermediate message or signal catch event: a receive task is the waiting activity that takes one. A timer boundary on a multi-instance activity is refused: a deadline on each element is a user task's own timer.",
       "deps": ["ash_bpmn"],
       "tests": [
         {"dep": "ash_bpmn", "file": "test/ash_bpmn/message_catch_test.exs", "test": "an event carrying the right key wakes the token and the process finishes"},
