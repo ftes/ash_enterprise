@@ -6,8 +6,11 @@ defmodule AshEnterprise.Acp.AttachTest do
   handler replacement.
   """
 
-  # The logger handler is node-global.
-  use ExUnit.Case, async: false
+  # The logger handler is node-global. `initialize` reads the operator for the
+  # surface index, so the test owns a sandbox connection: without one it borrows
+  # whichever shared owner the previous test left in the pool, which can be
+  # exiting as the query checks out.
+  use AshEnterprise.DataCase, async: false
 
   alias AshEnterprise.Acp.Attach
 
