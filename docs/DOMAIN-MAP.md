@@ -1648,6 +1648,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_journeys` | first-party | git @ 0a07d4c7 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 | `ash_acceptance` | first-party | git @ 723f7fbe | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
+| `scoped_env` | first-party | git @ 3c827704 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |
 | `ash_induction` | first-party | git @ badf5ce2 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
 
 <!-- domain-map:substrates:end -->

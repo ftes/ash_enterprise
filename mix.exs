@@ -591,6 +591,10 @@ defmodule AshEnterprise.MixProject do
       # scopes the same kernel dev/test; the host runs the sleep pass in prod,
       # so this declaration wins.
       {:ash_induction, github: "lukegalea/ash_induction", override: true},
+      # Configuration reads a test can override for its own process tree, so a
+      # test that switches a setting can run async (`ScopedEnv.get_env/3` in lib,
+      # `ScopedEnv.Test.put_env/3` in the test). Pinned by tag until a Hex release.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0"},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is

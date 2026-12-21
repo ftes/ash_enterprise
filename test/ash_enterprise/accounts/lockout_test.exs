@@ -9,29 +9,23 @@ defmodule AshEnterprise.Accounts.LockoutTest do
   whether an address is registered.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async: the limits are a per-test override (ScopedEnv.Test), and each test counts
+  # against its own address. Only the blank-key tests share a row (the "" bucket); a
+  # concurrent writer of it waits for this test's sandbox transaction, it cannot deadlock.
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.{Lockout, SignInLockout, User}
+  alias ScopedEnv.Test, as: Env
 
   @password "test-password-1234"
   @t0 ~U[2026-11-09 12:00:00.000000Z]
 
   setup do
-    previous = Application.get_env(:ash_enterprise, Lockout)
-
-    Application.put_env(:ash_enterprise, Lockout,
+    Env.put_env(:ash_enterprise, Lockout,
       max_attempts: 5,
       window_seconds: 900,
       lockout_seconds: 900
     )
-
-    on_exit(fn ->
-      if previous,
-        do: Application.put_env(:ash_enterprise, Lockout, previous),
-        else: Application.delete_env(:ash_enterprise, Lockout)
-    end)
-
-    :ok
   end
 
   defp email, do: "lock-#{System.unique_integer([:positive])}@example.test"
@@ -109,7 +103,7 @@ defmodule AshEnterprise.Accounts.LockoutTest do
     test "counts failures from concurrent processes exactly" do
       key = email()
 
-      Application.put_env(:ash_enterprise, Lockout,
+      Env.put_env(:ash_enterprise, Lockout,
         max_attempts: 1000,
         window_seconds: 900,
         lockout_seconds: 900
@@ -209,7 +203,7 @@ defmodule AshEnterprise.Accounts.LockoutTest do
     test "limits are read at call time, so a host can set them" do
       key = email()
 
-      Application.put_env(:ash_enterprise, Lockout,
+      Env.put_env(:ash_enterprise, Lockout,
         max_attempts: 2,
         window_seconds: 60,
         lockout_seconds: 30
@@ -221,7 +215,7 @@ defmodule AshEnterprise.Accounts.LockoutTest do
     end
 
     test "a malformed setting raises rather than disabling the lockout" do
-      Application.put_env(:ash_enterprise, Lockout,
+      Env.put_env(:ash_enterprise, Lockout,
         max_attempts: 0,
         window_seconds: 60,
         lockout_seconds: 30
@@ -229,7 +223,7 @@ defmodule AshEnterprise.Accounts.LockoutTest do
 
       assert_raise ArgumentError, fn -> Lockout.limits() end
 
-      Application.put_env(:ash_enterprise, Lockout,
+      Env.put_env(:ash_enterprise, Lockout,
         max_attempts: "five",
         window_seconds: 60,
         lockout_seconds: 30

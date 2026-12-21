@@ -2021,6 +2021,13 @@
       "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
     },
     {
+      "package": "scoped_env",
+      "repo": "lukegalea/scoped_env",
+      "kind": "first-party",
+      "context": [],
+      "role": "Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests)."
+    },
+    {
       "package": "ash_induction",
       "repo": "lukegalea/ash_induction",
       "kind": "first-party",

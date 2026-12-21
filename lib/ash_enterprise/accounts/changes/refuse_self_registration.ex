@@ -21,7 +21,7 @@ defmodule AshEnterprise.Accounts.Changes.RefuseSelfRegistration do
 
   @impl true
   def change(changeset, _opts, _context) do
-    if Application.get_env(:ash_enterprise, :self_registration?, false) do
+    if ScopedEnv.get_env(:ash_enterprise, :self_registration?, false) do
       changeset
     else
       Ash.Changeset.add_error(changeset,

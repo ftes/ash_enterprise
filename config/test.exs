@@ -1,4 +1,8 @@
 import Config
+# `ScopedEnv` reads a test's own override first (`ScopedEnv.Test.put_env/3`), so a
+# test that switches a setting can run async. Compiled in for the suite only.
+config :scoped_env, process_overrides?: true
+
 # The history seed's engine (`AshEnterprise.Showcase.History.HeldJobs`) is Oban's Basic
 # engine until a process holds its jobs, so the suite runs on it and the seed's tests test
 # the engine the seed runs on.

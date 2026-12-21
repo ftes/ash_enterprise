@@ -1,5 +1,8 @@
 e2e? = System.get_env("E2E") == "1"
 
+# The table behind `ScopedEnv.Test`'s per-test overrides; this process owns it for the run.
+ScopedEnv.Test.start!()
+
 # `AshBrowserTests.Reporter` records each test's outcome so
 # `mix ash_browser_tests.report` can join it to the screenshot and trace that
 # test left behind — those filenames carry no outcome of their own. Only for the

@@ -781,6 +781,26 @@
       "carry": "A pure search kernel with no extension, no migrations and no database: the host declares one Space per target IR and keeps every proposal, approval and activation. Its own suite runs in its own repository CI; it depends on nothing in the application."
     },
     {
+      "name": "scoped_env",
+      "module": "ScopedEnv",
+      "repo": "https://github.com/lukegalea/scoped_env",
+      "purpose": "Application and OS environment reads that a test can override for its own process tree, so a test that changes configuration can run async.",
+      "used_for": "The settings a test switches: AshEnterprise.Brand, AshEnterprise.Accounts.Lockout and RefuseSelfRegistration read through ScopedEnv.get_env/3, and their tests set them with ScopedEnv.Test.put_env/3 and run async.",
+      "adr": null,
+      "declared": "direct",
+      "only": null,
+      "ref": "3c827704a723d2bfb802c1b204089ab39546ddbe",
+      "version": "0.1.0",
+      "stated_status": null,
+      "maturity": "used-and-tested-here",
+      "battery": false,
+      "distribution": "git only: a git dependency of this repository, pinned by tag v0.1.0 and mix.lock; its own CI runs format, compile with warnings as errors, credo --strict and tests (lukegalea/scoped_env)",
+      "builds_on": [],
+      "hex_name": "free",
+      "hex_path": "Publishable as it is: no git dependencies of its own (telemetry is optional, from Hex).",
+      "carry": "Outside test the readers are exactly Application.get_env/3 and System.get_env/2: the override branch compiles only with config :scoped_env, process_overrides?: true (config/test.exs). Removing it is a rename of three reads back to Application.get_env/3 and the tests back to serial."
+    },
+    {
       "name": "ash_browser_tests",
       "module": "AshBrowserTests",
       "repo": "https://github.com/lukegalea/ash_enterprise/tree/main/ash_browser_tests",
