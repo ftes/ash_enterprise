@@ -1151,6 +1151,10 @@
         {
           "term": "mission",
           "definition": "Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met."
+        },
+        {
+          "term": "pin",
+          "definition": "What an approved mission is held to besides its goal and limits: the code commit the deployment runs, the active policy bundle and the evaluator suites run against its agent. Recorded at approval; one that moved needs a new approval; one nothing records is shown as not known."
         }
       ],
       "edges": []

@@ -686,6 +686,10 @@ msgctxt "one_of:source"
 msgid "Code"
 msgstr ""
 
+#: AshEnterprise.Execution.Mission
+msgid "Code revision"
+msgstr ""
+
 #: AshEnterprise.Mdm.MatchRuleSet
 msgid "Combine"
 msgstr ""
@@ -1393,6 +1397,10 @@ msgstr ""
 #: AshEnterprise.Security.AutomationRole
 msgctxt "one_of:principal"
 msgid "Evaluator"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Evaluator suite"
 msgstr ""
 
 #: AshEnterprise.Canonical.EventAttendee
@@ -3003,6 +3011,10 @@ msgstr ""
 
 #: AshEnterprise.Compliance.Policy
 msgid "Policy key"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Policy version"
 msgstr ""
 
 #: AshEnterprise.Planning.Run

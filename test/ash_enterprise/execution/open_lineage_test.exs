@@ -241,7 +241,7 @@ defmodule AshEnterprise.Execution.OpenLineageTest do
           tenant: tenant
         )
 
-      Execution.approve_mission!(mission, Approval.digest(mission),
+      Execution.approve_mission!(mission, Approval.shown_digest(mission),
         actor: admin.actor,
         tenant: tenant
       )

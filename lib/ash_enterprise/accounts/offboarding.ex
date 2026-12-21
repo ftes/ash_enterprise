@@ -79,6 +79,7 @@ defmodule AshEnterprise.Accounts.Offboarding do
       destructive?: true,
       idempotent?: true,
       open_world?: false,
+      changes_access?: true,
       intent: :execute,
       edits: [
         {AshEnterprise.Accounts.Offboarding, [:update]},

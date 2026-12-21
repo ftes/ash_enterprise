@@ -50,7 +50,7 @@ defmodule AshEnterprise.Test.Execution.Missions do
       )
 
     if Keyword.get(opts, :approve?, true),
-      do: Execution.approve_mission!(mission, Approval.digest(mission), as),
+      do: Execution.approve_mission!(mission, Approval.shown_digest(mission), as),
       else: mission
   end
 

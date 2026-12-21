@@ -49,7 +49,7 @@ defmodule AshEnterprise.Execution.MissionTest do
 
     if approve?,
       do:
-        Execution.approve_mission!(mission, Approval.digest(mission),
+        Execution.approve_mission!(mission, Approval.shown_digest(mission),
           actor: admin.actor,
           tenant: admin.tenant
         ),
@@ -192,7 +192,7 @@ defmodule AshEnterprise.Execution.MissionTest do
     assert {:error, %Ash.Error.Forbidden{}} =
              Execution.approve_mission(
                mission,
-               Approval.digest(mission),
+               Approval.shown_digest(mission),
                oban(mission.organization_id)
              )
   end
