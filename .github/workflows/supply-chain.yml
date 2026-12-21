@@ -147,7 +147,7 @@ jobs:
       - name: OSV-Scanner
         if: ${{ !cancelled() }}
         continue-on-error: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
-        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.0
         with:
           scan-args: |-
             --config=.github/osv-scanner.toml
