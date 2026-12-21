@@ -32,6 +32,16 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     applied: a mask keeps a raster stable, and the text is not compared byte for
     byte.
 
+    The snapshot writes an element's checked, disabled, expanded, level,
+    pressed and selected states, never `aria-current`, the state a screen
+    reader announces as "current" on the link to the page, tab, filter or step
+    the person is on. So the runner adds it, in the snapshot's own syntax: the
+    element's line ends `[current]` (`aria-current="true"`) or
+    `[current=<token>]` (`page`, `step`, `location`, `date`, `time`). An element
+    is found by its own snapshot's first line; one whose line appears more than
+    once in the region (two links with the same name) is left unmarked rather
+    than marked on a guess.
+
     Every value is redacted of token-shaped values and bounded before it is
     recorded (`AshJourneys.Manifest.Measurement.text/2`, `data_model/2`).
     """
@@ -42,6 +52,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     alias PlaywrightEx.Frame
 
     @mark "data-journey-evidence"
+    @current_mark "data-journey-current"
     @timeout 10_000
 
     # Finds the surface's bound `<a2ui-surface>`, marks it for the ARIA
@@ -82,6 +93,27 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
       }
       walk(document)
       return true
+    }
+    """
+
+    # Marks every element, open shadow roots included, whose `aria-current` is
+    # set and not "false", and lists them with the value.
+    @mark_current """
+    ({mark}) => {
+      const out = []
+      const walk = (root) => {
+        for (const el of root.querySelectorAll("*")) {
+          const value = el.getAttribute("aria-current")
+          if (value !== null && value !== "" && value !== "false") {
+            const id = String(out.length)
+            el.setAttribute(mark, id)
+            out.push({id, value})
+          }
+          if (el.shadowRoot) walk(el.shadowRoot)
+        }
+      }
+      walk(document)
+      return out
     }
     """
 
@@ -257,8 +289,15 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     end
 
     # Playwright's ARIA snapshot (`Frame.ariaSnapshot`) of the first element
-    # `selector` matches.
+    # `selector` matches, with `aria-current` added (the moduledoc).
     defp aria(frame_id, selector, region) do
+      case aria_text(frame_id, selector) do
+        {:ok, text} -> Measurement.text(region, with_current(frame_id, text))
+        {:error, detail} -> Measurement.unmeasured("errored", detail)
+      end
+    end
+
+    defp aria_text(frame_id, selector) do
       message = %{
         guid: frame_id,
         method: :aria_snapshot,
@@ -267,21 +306,69 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
 
       case Connection.send(PlaywrightEx.Supervisor.Connection, message, @timeout + 1_000) do
         %{result: %{snapshot: text}} when is_binary(text) ->
-          Measurement.text(region, text)
+          {:ok, text}
 
         %{error: error} ->
-          Measurement.unmeasured(
-            "errored",
-            "no accessibility snapshot of #{selector}: " <> String.slice(inspect(error), 0, 400)
-          )
+          {:error,
+           "no accessibility snapshot of #{selector}: " <> String.slice(inspect(error), 0, 400)}
 
         other ->
-          Measurement.unmeasured(
-            "errored",
-            "no accessibility snapshot: #{inspect(other, limit: 5)}"
-          )
+          {:error, "no accessibility snapshot: #{inspect(other, limit: 5)}"}
       end
     end
+
+    # The region's text with each current element's line marked. A page with
+    # none costs one evaluate; a mark that cannot be placed leaves the text as
+    # Playwright wrote it.
+    defp with_current(frame_id, text) do
+      case evaluate(frame_id, @mark_current, %{mark: @current_mark}) do
+        {:ok, [_ | _] = current} ->
+          try do
+            Enum.reduce(current, text, &mark_current(frame_id, &1, &2))
+          after
+            _ = evaluate(frame_id, @unmark, %{mark: @current_mark})
+          end
+
+        _none ->
+          text
+      end
+    end
+
+    defp mark_current(frame_id, element, text) do
+      id = field(element, "id")
+      value = field(element, "value")
+
+      with {:ok, own} <- aria_text(frame_id, ~s([#{@current_mark}="#{id}"])),
+           [head | _] <- String.split(own, "\n", parts: 2),
+           head = head |> String.trim() |> String.trim_trailing(":"),
+           lines = String.split(text, "\n"),
+           [index] <- lines_of(lines, head) do
+        lines
+        |> List.update_at(index, &current_line(&1, value))
+        |> Enum.join("\n")
+      else
+        _not_placed -> text
+      end
+    end
+
+    # The indexes of the lines that are `head`, with or without children.
+    defp lines_of(lines, head) do
+      for {line, index} <- Enum.with_index(lines),
+          String.trim(line) in [head, head <> ":"],
+          do: index
+    end
+
+    @doc false
+    # A snapshot line with the current state added before its children's colon.
+    def current_line(line, value) do
+      state = if value == "true", do: "[current]", else: "[current=#{value}]"
+
+      if String.ends_with?(line, ":"),
+        do: String.trim_trailing(line, ":") <> " " <> state <> ":",
+        else: line <> " " <> state
+    end
+
+    defp field(map, key), do: Map.get(map, key) || Map.get(map, String.to_existing_atom(key))
 
     defp evaluate(frame_id, expression, arg) do
       Frame.evaluate(frame_id,

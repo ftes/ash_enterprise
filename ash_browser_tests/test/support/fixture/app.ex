@@ -549,10 +549,27 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
       <a2ui-surface data-surface="widgets" data-model={Jason.encode!(model(@widgets, @huge))}>
         {widgets(assigns)}
         <p id="session">Session key: {AshBrowserTests.Fixture.Seeded.jwt()}</p>
+        <%!-- aria-current, which Playwright's ARIA snapshot leaves out: a link to
+             the view the page is on, one that is not, and a current link in a
+             host's shadow root, as a summary card draws its own. --%>
+        <nav aria-label="Views">
+          <a href="/journey/widgets?evidence=1" aria-current="page">All widgets</a>
+          <a href="/journey/widgets?evidence=1&amp;view=active">Active widgets</a>
+        </nav>
+        <current-card></current-card>
       </a2ui-surface>
       <a2ui-surface :if={@double} data-surface="widgets" data-model="{}"></a2ui-surface>
     </main>
     <script phx-no-curly-interpolation>
+      if (!customElements.get("current-card")) {
+        customElements.define("current-card", class extends HTMLElement {
+          connectedCallback() {
+            if (this.shadowRoot) return
+            this.attachShadow({mode: "open"}).innerHTML =
+              '<a href="/journey/widgets?evidence=1&view=active" aria-current="true">3 Active</a>'
+          }
+        })
+      }
       if (!customElements.get("a2ui-surface")) {
         customElements.define("a2ui-surface", class extends HTMLElement {
           get surface() {
