@@ -80,6 +80,28 @@ end
   scoping — authorization stays in Ash policies. `preset_picker false`
   leaves the picker out when the page selects presets itself (tabs linking
   to `?q[preset]=...`); the presets still apply.
+- **Presets as tabs, with counts.** `preset_display :tabs` draws the
+  presets as a row of tabs over the table (admin catalog 3.90,
+  `presetTabs`) instead of the "View" picker: a chosen tab sends the same
+  `query` action with `preset`, at page 1 (on an `apply_on_change` query
+  with a controls card, the hidden Apply button sends it, once). The
+  manifest lists the tabs as `:tab` anchors (`data-a2ui-preset`).
+  `preset_counts true` counts the
+  records behind each preset at `/query/presetCounts/<preset>`, each under
+  its own `filter` or `read_action` instead of the selected one, with
+  search, ranges, the context scope, a calendar's window (for an unselected
+  preset with a `calendar_anchor`, the window it would move to) and every
+  filter, under the actor's policies; the tabs (or the picker) show the
+  count after each label. One count query per preset other than the
+  selected one (its count is the read's total), on every read. A preset that
+  cannot be counted has no key, and "All" (no `default_preset`) has no
+  count. Both need presets, and tabs need the picker (not
+  `preset_picker false`) — the verifier says so. Under the basic catalog
+  tabs stay a picker whose labels bind `/query/presetLabels/<preset>`
+  ("Open (12)", or "Open" without a count); a table the admin catalog
+  draws with basic components keeps the admin picker, with the counts.
+  Prefer these to tabs of your own that link to
+  `?q[preset]=...`.
 - `apply_on_change true` applies the query as its controls change (search
   after a 300 ms pause) instead of on Apply. The Apply button stays in the
   tree; renderers that honour the `/query` state's `autoApply` hide it.

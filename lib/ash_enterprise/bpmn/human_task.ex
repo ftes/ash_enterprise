@@ -136,6 +136,14 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       description "The request's arguments, named and typed by the target's input schema."
     end
 
+    calculate :review_edits,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :edits} do
+      public? true
+
+      description "What the run wrote: record edits from the audit log, the records as they read now, file edits, the footprint and its coverage. Incomplete is said, never empty."
+    end
+
     calculate :review_digest,
               :string,
               {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :digest} do
@@ -554,8 +562,31 @@ defmodule AshEnterprise.Bpmn.HumanTask do
   # confirms the exact task before it is recorded. It is final, so the hints
   # keep MCP's cautious defaults.
   effects do
-    action :approve, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
-    action :reject, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
+    action :approve,
+      kind: :execute,
+      open_world?: false,
+      approval: :confirm,
+      intent: :approve,
+      edits: [
+        {AshEnterprise.Bpmn.HumanTask, [:update]},
+        {AshEnterprise.Bpmn.Instance, [:update]},
+        {AshEnterprise.Bpmn.ProcessEvent, [:create]},
+        {AshEnterprise.Bpmn.Token, [:create, :update]},
+        {AshEnterprise.Bpmn.TimerJob, [:create]}
+      ]
+
+    action :reject,
+      kind: :execute,
+      open_world?: false,
+      approval: :confirm,
+      intent: :approve,
+      edits: [
+        {AshEnterprise.Bpmn.HumanTask, [:update]},
+        {AshEnterprise.Bpmn.Instance, [:update]},
+        {AshEnterprise.Bpmn.ProcessEvent, [:create]},
+        {AshEnterprise.Bpmn.Token, [:create, :update]}
+      ]
+
     action :request_info, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :resolve, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :answer, kind: :execute, open_world?: false, approval: :confirm, intent: :approve

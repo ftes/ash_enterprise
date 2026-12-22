@@ -5,7 +5,7 @@ defmodule AshEnterprise.Platform.DefaultPaginationTest do
   nothing that read without a page before gets a page now. SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 

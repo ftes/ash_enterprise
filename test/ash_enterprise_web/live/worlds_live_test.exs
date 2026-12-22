@@ -9,7 +9,7 @@ defmodule AshEnterpriseWeb.WorldsLiveTest do
   use AshEnterpriseWeb.ConnCase, async: false
 
   import AshEnterprise.Planning.TestKit
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
 
   alias AshA2ui.Info
   alias AshEnterprise.A2uiMessage
@@ -85,8 +85,14 @@ defmodule AshEnterpriseWeb.WorldsLiveTest do
     assert Planning.get_planning_candidate!(ctx.scenario.id, ctx.w.aopts).disposition == :approved
     assert Planning.get_planning_candidate!(ctx.live.id, ctx.w.aopts).disposition == :proposed
 
-    tell(view, "fork_world", %{})
-    "/app/planning?world=plan%3A" <> name = assert_redirect(view) |> elem(0)
+    # The fork ends in a redirect from the action's task: the raw hook, then the redirect.
+    Phoenix.LiveViewTest.render_hook(
+      view,
+      "a2ui:message",
+      A2uiMessage.ash_action(PlanningUI, "fork_world", %{})
+    )
+
+    "/app/planning?world=plan%3A" <> name = assert_redirect(view, 5_000) |> elem(0)
     assert {:ok, _} = Ecto.UUID.cast(name)
     assert %{scenario_ref: ^name} = hd(Planning.my_planning_runs!(ctx.w.aopts))
   end

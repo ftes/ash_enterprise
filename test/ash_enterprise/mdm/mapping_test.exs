@@ -7,7 +7,7 @@ defmodule AshEnterprise.Mdm.MappingTest do
   a seeded tenant admin, so personhood AND privilege are both exercised.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 
@@ -21,7 +21,8 @@ defmodule AshEnterprise.Mdm.MappingTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Mdm Mapping Test #{System.unique_integer([:positive])}",
-        unique_name: "mdm-mapping-#{System.unique_integer([:positive])}"
+        unique_name: "mdm-mapping-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     {:ok, org: organization.id, admin: admin}

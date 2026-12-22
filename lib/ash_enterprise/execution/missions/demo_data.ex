@@ -143,7 +143,7 @@ defmodule AshEnterprise.Execution.Missions.DemoData do
   defp act!(mission, :define, _opts), do: mission
 
   defp act!(mission, act, opts) do
-    mission = Execution.approve_mission!(mission, Approval.digest(mission), opts)
+    mission = Execution.approve_mission!(mission, Approval.shown_digest(mission), opts)
 
     if act != :approve and Showcase.recorded?(LicenceReader.key()) do
       run =

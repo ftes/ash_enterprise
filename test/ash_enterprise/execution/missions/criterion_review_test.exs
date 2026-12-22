@@ -34,7 +34,7 @@ defmodule AshEnterprise.Execution.Missions.CriterionReviewTest do
       )
 
     mission =
-      Execution.approve_mission!(draft, Approval.digest(draft),
+      Execution.approve_mission!(draft, Approval.shown_digest(draft),
         actor: clinic.approver.actor,
         tenant: clinic.tenant
       )

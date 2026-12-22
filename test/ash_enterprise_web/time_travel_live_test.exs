@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3]
 
   alias AshA2ui.AsOf
@@ -202,9 +202,12 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
   } do
     reader = member!(ctx, "Steward", [{Person, :read, :basic}, {SourceIdentity, :read, :global}])
 
-    assert {:error, {:live_redirect, %{to: "/app/time-travel", flash: flash}}} =
-             live(sign_in(conn, reader.user), person_path(survivor, before_merge))
+    # The page reads the person in a task and sends the reader back from its result: the raw
+    # mount, then the redirect it ends in.
+    {:ok, view, _html} =
+      Phoenix.LiveViewTest.live(sign_in(conn, reader.user), person_path(survivor, before_merge))
 
+    flash = assert_redirect(view, "/app/time-travel", 5_000)
     assert flash["error"] =~ "isn't one you can open"
   end
 end

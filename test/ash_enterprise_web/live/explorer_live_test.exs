@@ -58,6 +58,30 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
   alias AshEnterprise.Test.Execution.{FakeBoard, Runs}
   alias AshEnterpriseWeb.ExplorerLive
 
+  # The page reads in a task now; the tests wait for the delivery.
+  defp await_loaded(view) do
+    wait_until(fn ->
+      assigns = :sys.get_state(view.pid).socket.assigns
+      assigns.loading? == false
+    end)
+
+    # Bring the test client to the delivered render.
+    render(view)
+  end
+
+  defp wait_until(fun, tries \\ 100)
+  defp wait_until(_fun, 0), do: flunk("the page never finished loading")
+
+  defp wait_until(fun, tries) do
+    if fun.(),
+      do: :ok,
+      else:
+        (
+          Process.sleep(50)
+          wait_until(fun, tries - 1)
+        )
+  end
+
   @activate "AshEnterprise.Credentialing.Credential.activate_credential"
   @number "DEMO-PT-0001"
   @referral "AshEnterprise.Test.Execution.ReferralBoard.refer_unchecked"
@@ -193,6 +217,10 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
       {:ok, view, _html} =
         live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{correlation_id: correlation_id}}")
 
+      await_loaded(view)
+
+      await_loaded(view)
+
       rows =
         view
         |> render()
@@ -256,6 +284,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
           ~p"/app/explorer?#{%{root: "process_instance:#{instance.id}"}}"
         )
 
+      await_loaded(view)
+
       [ref] = refs(view, "#timeline [data-row=entry][data-ref^='document_delivery:']")
       select!(view, ref)
 
@@ -277,16 +307,22 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
   end
 
   describe "the navigation path" do
+    # The longest chain in the file: eight read cycles, each delivery running its
+    # queries beside the others on the shared sandbox pool. 60s is machine-load-luck.
+    @tag timeout: 180_000
     test "from the activation's effect to its approval, the matched rule, the judgment and the evidence",
          ctx do
       %{activation: activation, correlation_id: correlation_id} = work!(ctx)
       {:ok, view, _html} = live(sign_in(ctx.admin.user), ~p"/app/explorer")
+
+      await_loaded(view)
 
       # Where to start: the latest work the viewer may read.
       activation_ref = "invocation:#{activation.id}"
       assert has_element?(view, "#explorer-recent a[data-ref='#{activation_ref}']")
       view |> element("#explorer-recent a[data-ref='#{activation_ref}']") |> render_click()
       assert_patch(view, ~p"/app/explorer?#{%{root: activation_ref}}")
+      await_loaded(view)
 
       # The activation's own rows: the operation, its attempt, its effect and approval.
       effect_ref = "effect:#{activation.id}"
@@ -296,10 +332,12 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
       assert has_element?(view, "#detail-parent [data-ref='#{activation_ref}']")
       view |> element("#detail-parent [data-ref='#{activation_ref}']") |> render_click()
+      await_loaded(view)
       assert has_element?(view, "#explorer-detail[data-ref='#{activation_ref}']")
 
       [approval_ref] = refs(view, "#detail-children [data-ref^='human_task:']")
       view |> element("#detail-children [data-ref='#{approval_ref}']") |> render_click()
+      await_loaded(view)
       assert has_element?(view, "#detail-record[data-record=human_task]")
       assert has_element?(view, "#detail-record", "approved")
 
@@ -307,6 +345,7 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
       select!(view, activation_ref)
       view |> element("#detail-correlation a") |> render_click()
       assert_patch(view, ~p"/app/explorer?#{%{correlation_id: correlation_id}}")
+      await_loaded(view)
 
       [decision_ref | _] = refs(view, "#timeline [data-kind=decision]")
       select!(view, decision_ref)
@@ -332,6 +371,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
       {:ok, view, _html} =
         live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{correlation_id: correlation_id}}")
+
+      await_loaded(view)
 
       # The process run is in the trace, drawn from the definition it pinned.
       assert has_element?(view, row("process_instance:#{instance_id}"))
@@ -373,6 +414,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
           ~p"/app/explorer?#{%{correlation_id: correlation_id, selected: event_ref}}"
         )
 
+      await_loaded(reloaded)
+
       assert has_element?(reloaded, "#explorer-detail[data-ref='#{event_ref}']")
       assert has_element?(reloaded, row(event_ref) <> "[aria-current=true]")
     end
@@ -393,6 +436,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
     run_ref = "run:#{failed.run_id}"
 
     {:ok, view, _html} = live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{root: run_ref}}")
+
+    await_loaded(view)
 
     result_ref = "case_result:#{failed.id}"
     select!(view, result_ref)
@@ -418,6 +463,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
     {:ok, view, _html} =
       live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{root: "run:#{run.id}"}}")
+
+    await_loaded(view)
 
     steps = refs(view, "#timeline [data-ref^='step:']")
     assert steps != []
@@ -445,6 +492,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
     {:ok, view, _html} =
       live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{root: "invocation:#{rejected.id}"}}")
 
+    await_loaded(view)
+
     ref = "invocation:#{rejected.id}"
 
     assert has_element?(
@@ -459,6 +508,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
     {:ok, view, _html} =
       live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{correlation_id: id}}")
+
+    await_loaded(view)
 
     assert has_element?(
              view,
@@ -483,6 +534,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
     {:ok, view, _html} =
       live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{correlation_id: id}}")
+
+    await_loaded(view)
 
     assert length(refs(view, "#timeline [data-kind=model_call]")) == source_opts[:limit]
     assert has_element?(view, "#timeline-paging", "model_call")
@@ -521,6 +574,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
     # Uncertain, never a pass, with the way to step in.
     {:ok, view, _html} = live(sign_in(ctx.admin.user), path)
+
+    await_loaded(view)
     assert has_element?(view, row(ref) <> "[data-status=uncertain]")
     assert has_element?(view, "#detail-recovery a[href='/app/recovery/#{row.id}']")
 
@@ -529,6 +584,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
     intervention = Execution.rerun_invocation!(row.id, "Refer again, by hand.", admin)
 
     {:ok, view, _html} = live(sign_in(ctx.admin.user), path)
+
+    await_loaded(view)
     [settled, asked] = refs(view, "#timeline [data-ref^='intervention:']")
 
     select!(view, settled)
@@ -569,6 +626,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
     {:ok, view, _html} =
       live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{root: ref, selected: ref}}")
 
+    await_loaded(view)
+
     assert has_element?(view, "#detail-args [data-sensitive]", "sensitive, not shown")
     assert has_element?(view, "#detail-args", credential.id)
     refute render(view) =~ secret
@@ -587,10 +646,14 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
         ])
 
       {:ok, view, _html} = live(sign_in(porter.user), ~p"/app/explorer")
+
+      await_loaded(view)
       assert has_element?(view, "#explorer-recent-none")
 
       {:ok, view, _html} =
         live(sign_in(porter.user), ~p"/app/explorer?#{%{correlation_id: correlation_id}}")
+
+      await_loaded(view)
 
       assert has_element?(view, "#timeline-empty")
       assert refs(view, "#timeline [data-ref]") == []
@@ -602,6 +665,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
           sign_in(porter.user),
           ~p"/app/explorer?#{%{root: "invocation:#{activation.id}", selected: "invocation:#{activation.id}"}}"
         )
+
+      await_loaded(view)
 
       assert has_element?(view, "#detail-none")
       refute has_element?(view, "#detail-record")
@@ -629,6 +694,8 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
     test "a trace that is not one is an error, never an empty trace", ctx do
       {:ok, view, _html} =
         live(sign_in(ctx.admin.user), ~p"/app/explorer?#{%{root: "run:not-a-uuid"}}")
+
+      await_loaded(view)
 
       assert has_element?(view, "#explorer-error")
       refute has_element?(view, "#timeline-empty")

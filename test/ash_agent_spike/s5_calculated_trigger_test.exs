@@ -27,7 +27,7 @@ defmodule AshEnterprise.AgentSpike.S5CalculatedTriggerTest do
   (no schema is added); see that module for why.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

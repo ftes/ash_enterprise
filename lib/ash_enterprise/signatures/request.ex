@@ -100,7 +100,13 @@ defmodule AshEnterprise.Signatures.Request do
       idempotent?: true,
       open_world?: false,
       approval: :none,
-      intent: :execute
+      intent: :execute,
+      edits: [
+        {AshEnterprise.Signatures.Request, [:create, :update]},
+        {AshEnterprise.Signatures.RequestDocument, [:create]},
+        {AshEnterprise.Signatures.Signer, [:create, :update]},
+        {AshEnterprise.Signatures.SignerEvent, [:create]}
+      ]
   end
 
   attributes do

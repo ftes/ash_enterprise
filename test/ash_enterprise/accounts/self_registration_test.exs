@@ -5,23 +5,19 @@ defmodule AshEnterprise.Accounts.SelfRegistrationTest do
   anything is written, whatever `authorize?` says. Provisioning by the operator is
   unaffected.
 
-  The flag is application environment, which is global: not async.
+  The flag is read through `ScopedEnv`, so each test sets it for its own process
+  tree and the file runs async.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Platform.Seeder
+  alias ScopedEnv.Test, as: Env
 
   @password "self-registration-1234"
-
-  setup do
-    previous = Application.get_env(:ash_enterprise, :self_registration?)
-    on_exit(fn -> Application.put_env(:ash_enterprise, :self_registration?, previous) end)
-    :ok
-  end
 
   defp email, do: "self-registration-#{System.unique_integer([:positive])}@example.test"
 
@@ -47,7 +43,7 @@ defmodule AshEnterprise.Accounts.SelfRegistrationTest do
   end
 
   test "on, registration creates the account" do
-    Application.put_env(:ash_enterprise, :self_registration?, true)
+    Env.put_env(:ash_enterprise, :self_registration?, true)
     email = email()
 
     assert {:ok, user} = register(email)
@@ -55,7 +51,7 @@ defmodule AshEnterprise.Accounts.SelfRegistrationTest do
   end
 
   test "off, registration is refused on the email and writes nothing" do
-    Application.put_env(:ash_enterprise, :self_registration?, false)
+    Env.put_env(:ash_enterprise, :self_registration?, false)
     email = email()
 
     assert {:error, %Ash.Error.Invalid{errors: errors}} = register(email)
@@ -64,7 +60,7 @@ defmodule AshEnterprise.Accounts.SelfRegistrationTest do
   end
 
   test "off, the operator still provisions accounts" do
-    Application.put_env(:ash_enterprise, :self_registration?, false)
+    Env.put_env(:ash_enterprise, :self_registration?, false)
     email = email()
 
     user = Seeder.provision_user!(email, @password)

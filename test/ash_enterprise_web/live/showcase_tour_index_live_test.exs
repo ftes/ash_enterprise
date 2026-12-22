@@ -19,7 +19,7 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, make_builder!: 2]
 
   require Ash.Query

@@ -8,7 +8,7 @@ defmodule AshEnterpriseWeb.A2ui.SurfaceExportTest do
   data only.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

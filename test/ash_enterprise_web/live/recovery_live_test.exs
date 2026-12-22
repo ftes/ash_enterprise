@@ -21,7 +21,7 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
   @moduletag timeout: 240_000
   use Oban.Testing, repo: AshEnterprise.Repo
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import Ecto.Query, only: [from: 2]
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1]
 

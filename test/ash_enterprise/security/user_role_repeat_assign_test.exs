@@ -12,7 +12,7 @@ defmodule AshEnterprise.Security.UserRoleRepeatAssignTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.AssistantFixtures, only: [colleague!: 1, colleague!: 2]
 

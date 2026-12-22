@@ -1,6 +1,6 @@
 defmodule AshEnterprise.MixFormatHookTest do
   @moduledoc """
-  `scripts/mix-format-hook.sh` is the pre-commit hook for `mix format` (devenv.nix). It is
+  `scripts/mix-format-hook.sh` is the pre-commit hook for `mix format` (.githooks/pre-commit). It is
   run here against a temporary git repository, with a stand-in `devenv` where the real one
   would be slow or absent.
 

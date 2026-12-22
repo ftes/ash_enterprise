@@ -105,6 +105,39 @@ defmodule AshEnterprise.Induction.Research do
     end
   end
 
+  @doc """
+  Keeps a walk this harness did not run, such as the match-rule search that
+  `AshMdm.Learning` runs inside a proposal (`AshEnterprise.Mdm.MatchLearning`),
+  so the review reads can read it back. Saves `snapshot` on the walk's row,
+  opening it on the first save; a snapshot with `:stop_reason` completes it.
+  Such a row is for review, never resumed: run the walk again instead.
+
+  `snapshot` needs `:generations_run`, and `:seed` when it has one.
+  """
+  @spec keep!(String.t(), String.t(), map(), Ash.UUID.t()) :: InductionCheckpoint.t()
+  def keep!(space, run_ref, snapshot, tenant) do
+    checkpoint = checkpoint_for(space, run_ref, Map.get(snapshot, :seed, 0), tenant)
+
+    case Map.get(snapshot, :stop_reason) do
+      nil ->
+        save!(checkpoint, snapshot, :running, nil, nil, tenant)
+
+      reason ->
+        save!(checkpoint, snapshot, :completed, to_string(reason), kept_digest(snapshot), tenant)
+    end
+  end
+
+  # A kept walk's identity: its candidates and their scores, best first.
+  defp kept_digest(%{evaluated: evaluated}) do
+    identity =
+      evaluated
+      |> Enum.map(&{&1["candidate"], &1["total_score"], &1["error_score"]})
+      |> Enum.sort_by(&{elem(&1, 1), :erlang.term_to_binary(elem(&1, 0))})
+
+    "sha256:" <>
+      Base.encode16(:crypto.hash(:sha256, :erlang.term_to_binary(identity)), case: :lower)
+  end
+
   # The snapshot's atom keys come back from the JSON round trip as strings;
   # restore them over the fixed vocabulary, keeping unknown strings as is.
   defp restore_snapshot(snapshot) when is_map(snapshot) do

@@ -313,10 +313,14 @@ end
   carry (sections, inline editing, bulk actions, nested forms, wizard
   steps, boards) falls back to the basic composition for that subtree. A
   table's `export` keeps its `dataGrid`; the basic export controls (Export
-  CSV Button, column CheckBoxes) follow the grid. The catalog's binding schemas are built from `@a2ui/web_core`'s
-  own exported schema builders, so a host zod 4 does not break
-  reserved-path bindings. Hosts pin matching `@a2ui/lit` /
-  `@a2ui/web_core` versions (both catalogs are verified against 0.15.0).
+  CSV Button, column CheckBoxes) follow the grid. The admin catalog builds static props with the host's `zod`
+  and binding props with `@a2ui/web_core`'s exported schemas; the host must
+  resolve the same zod major as `@a2ui/web_core` (a mismatch throws at
+  catalog creation). Hosts pin matching `@a2ui/lit` /
+  `@a2ui/web_core` versions (both catalogs are verified against the zod 4 build of a2ui main 6f588cb, `lukegalea/a2ui`
+  commit 6823f1c). A host whose CSP has no `'unsafe-eval'` calls `z.config({jitless: true})` (from `zod`) in a module
+  that loads before any `@a2ui/*` import; zod 4 otherwise tests `new Function` once, which the browser reports as a CSP
+  violation.
   The Lit renderer registration ships in `priv/js/ash_admin_catalog.js`
   (`createAshAdminCatalog(deps)`, built with `basicCatalog.derive`).
 - A transport whose client sends A2UI client capabilities negotiates the
@@ -420,6 +424,8 @@ end
 - Row actions that need user input declare `prompt_fields` on their
   `action` entity (Modal prompt — an admin dialog under `:admin_v1`;
   `invoke` then carries a `"values"` map filtered + cast to those fields).
+  A `header_action` or `act` that `run`s that action asks for the same
+  fields, from the chosen record (admin catalog 3.91).
   Prompt inputs get the widgets form fields get (relationship and enum
   pickers, searchable selects with `option_search`). A relationship prompt
   lists every option the actor reads; to offer only the row's options

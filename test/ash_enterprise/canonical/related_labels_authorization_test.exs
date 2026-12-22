@@ -9,7 +9,7 @@ defmodule AshEnterprise.Canonical.RelatedLabelsAuthorizationTest do
   belongs to the tenant's admin; the reader holds a grant on the row only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3, scope!: 0]
 

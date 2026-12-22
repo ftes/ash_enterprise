@@ -21,6 +21,12 @@ defmodule AshEnterprise.Mdm.StewardTask do
   | `reject` (board), `rejected` (Approvals) | `:reject` — the staged record stands alone |
   | `escalate` (board) | `:escalate` — recorded as unsure; the candidate stays pending and the task stays with the person, who can delegate it to a senior steward |
 
+  The task's comment is also the verdict's `reason`
+  (`AshEnterprise.SystemOne.HumanVerdict`), so learning and review find it where
+  the answer is. It is read from the decision's context only, never from an
+  action argument: nothing but a person's own comment reaches it. A verdict
+  given with no comment (the queue's buttons, Approvals) has none.
+
   Escalating completes nothing, so it is the one verdict this module checks
   the person may act on the task for itself (`AshBpmn.Candidacy`).
   """
@@ -49,7 +55,7 @@ defmodule AshEnterprise.Mdm.StewardTask do
 
   @doc """
   Records the verdict `outcome` stands for on the candidate, as the actor in
-  `opts`, with `comment` carried onto the task it completes.
+  `opts`, with `comment` carried onto the verdict and the task it completes.
   """
   @spec decide(struct(), Ash.UUID.t(), String.t(), String.t() | nil, keyword()) ::
           {:ok, String.t()} | {:error, term()}
@@ -65,6 +71,20 @@ defmodule AshEnterprise.Mdm.StewardTask do
       {:ok, message(verdict)}
     end
   end
+
+  @doc """
+  The reason a person gave with their verdict, from the changeset's context;
+  nil when they gave none.
+  """
+  @spec reason(Ash.Changeset.t()) :: String.t() | nil
+  def reason(%{context: %{steward_comment: comment}}) when is_binary(comment) do
+    case String.trim(comment) do
+      "" -> nil
+      reason -> reason
+    end
+  end
+
+  def reason(_changeset), do: nil
 
   defp verdict(outcome) when outcome in ["confirm", "approved"], do: {:ok, :confirm}
   defp verdict(outcome) when outcome in ["reject", "rejected"], do: {:ok, :reject}

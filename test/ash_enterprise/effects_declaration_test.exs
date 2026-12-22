@@ -81,6 +81,59 @@ defmodule AshEnterprise.EffectsDeclarationTest do
     end
   end
 
+  describe "grant changes and migrations (ADR 0089)" do
+    @changes_access [
+      {AshEnterprise.Accounts.Offboarding, :revoke_credentials},
+      {AshEnterprise.Accounts.Organization, :set_approval_posture},
+      {AshEnterprise.Security.UserRole, :assign},
+      {AshEnterprise.Security.UserRole, :assign_governed}
+    ]
+
+    defp declared_effects do
+      for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
+          resource <- Ash.Domain.Info.resources(domain),
+          AshAgent.Effects in Spark.extensions(resource),
+          %{name: name} = effect <- Info.effects(resource),
+          do: {resource, name, effect}
+    end
+
+    test "exactly these actions are declared as changing who may do what" do
+      declared =
+        for {resource, name, %{changes_access?: true}} <- declared_effects(),
+            do: {resource, name}
+
+      assert Enum.sort(declared) == Enum.sort(@changes_access)
+    end
+
+    test "a mission cannot be approved to run one, and a read declares none" do
+      for {resource, name} <- @changes_access do
+        target = "#{inspect(resource)}.#{name}"
+
+        assert AshAgent.Mission.Scope.problem(%{"actions" => [target]}, nil) =~
+                 "changes who may do what"
+      end
+
+      assert Enum.all?(declared_effects(), fn {_resource, _name, effect} ->
+               not (effect.changes_access? and effect.read_only?)
+             end)
+    end
+
+    test "no action here changes a schema or moves data in bulk, and a later one must ask a person" do
+      # No host action is a migration today (schema changes run as `mix ash.migrate`, not as an
+      # action). When one is declared `migration?: true` the verifier refuses it with
+      # `approval: :none`; this keeps the count honest and shows a mission page its rule.
+      migrations =
+        for {resource, name, %{migration?: true}} <- declared_effects(), do: {resource, name}
+
+      assert migrations == []
+
+      assert AshAgent.Mission.Scope.migrations(%{
+               "actions" => ["AshEnterprise.Mdm.MatchCandidate.confirm"]
+             }) ==
+               []
+    end
+  end
+
   describe "what is exposed is declared" do
     test "every domain with ash_ai tools checks them, and every tool's action is declared" do
       domains =

@@ -5,8 +5,10 @@ defmodule AshEnterprise.Mdm.RefoldTest do
   there were statements kept, and a merge that moves no rows.
   """
 
-  # Not async: `seed_platform_organization` writes the one platform org row.
-  use AshEnterprise.DataCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :platform_tenant
 
   import AshEnterprise.Mdm.TestSupport, only: [staged_candidate!: 4]
 
@@ -29,7 +31,8 @@ defmodule AshEnterprise.Mdm.RefoldTest do
     seeded =
       Seeder.seed_tenant(
         name: "Mdm Refold #{System.unique_integer([:positive])}",
-        unique_name: "mdm-refold-#{System.unique_integer([:positive])}"
+        unique_name: "mdm-refold-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     Seeder.seed_platform_organization()

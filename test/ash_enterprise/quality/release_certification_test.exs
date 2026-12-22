@@ -12,7 +12,7 @@ defmodule AshEnterprise.Quality.ReleaseCertificationTest do
   certification. The candidates are `ash_acceptance`'s synthetic test world.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.CertificationFixtures
 

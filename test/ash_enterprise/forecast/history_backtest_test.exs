@@ -7,7 +7,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
   as the replay of issued runs.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
   import ExUnit.CaptureIO, only: [capture_io: 1]

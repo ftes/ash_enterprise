@@ -167,6 +167,16 @@ defmodule AshEnterprise.Execution.Invocation do
     digest_key(AshEnterprise.Execution.DigestKey)
     release_manifest(AshEnterprise.Execution.Manifests)
     run(AshEnterprise.Execution.Run)
+
+    # Written through Ash beside any action, so never a target's own write (ADR 0082): the
+    # audit log, and the execution journal's workspaces, tool calls, checkpoints and objections.
+    footprint_machinery([
+      AshEnterprise.Audit.EventLog,
+      AshEnterprise.Execution.Workspace,
+      AshEnterprise.Execution.ToolCall,
+      AshEnterprise.Execution.Checkpoint,
+      AshEnterprise.Execution.Objection
+    ])
   end
 
   # Whoever waits on one row hears it move: `invocations:<id>` carries every update
@@ -421,6 +431,18 @@ defmodule AshEnterprise.Execution.Invocation do
         worker_module_name AshEnterprise.Execution.Invocation.CollectInputWorker
         scheduler_module_name AshEnterprise.Execution.Invocation.CollectInputScheduler
       end
+    end
+  end
+
+  attributes do
+    # ADR 0082: the keyed digest of the edit set an approval was applied against, when the
+    # run's edits already existed to be read (`AshEnterprise.Execution.EditSet`). Nil when
+    # there was nothing to bind: a request approved before it ran has no edits yet.
+    attribute :approved_edit_set_digest, :string do
+      public? true
+      writable? false
+
+      description "The keyed digest of the edit set this approval was applied against, if the run's edits existed then."
     end
   end
 

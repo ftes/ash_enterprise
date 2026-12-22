@@ -3,24 +3,3 @@
 # Every entry expires: on its ignoreUntil date the advisory fails the daily
 # scan again, so an accepted finding is re-decided rather than forgotten. Any
 # advisory not listed here fails the scan on the day it is published.
-
-[[IgnoredVulns]]
-id = "GHSA-mrhx-c7xc-m3w5"
-ignoreUntil = 2027-02-15T00:00:00Z
-reason = """
-zod 3 keeps parsing every item of an array, set or map after its size limit has
-already failed. The fix is only in zod 4.6.6, a major version on; the zod/v3
-entry point inside zod 4 still has the old behaviour, so importing from it would
-quiet the scanner without fixing anything. The vendored @a2ui packages and the
-assets require zod ^3.25.
-
-Where it can reach us: @a2ui/web_core uses zod in the browser to check the A2UI
-messages this server rendered. An oversized collection could only slow or
-exhaust the tab of the person viewing it; nothing reaches the server.
-
-Upstream: a2ui-project/a2ui #2160 (zod 4 support) and #4192 (tracker); #4399
-(fail on maxItems before reading items) narrows it while web_core stays on zod 3.
-
-Extended once, from 2026-12-17, after review. Clears when the @a2ui packages and
-the assets move to zod 4; re-decide on the date above if they have not.
-"""

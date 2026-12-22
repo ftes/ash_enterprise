@@ -2,7 +2,7 @@
 
 - **Status:** accepted (2026-12-04); build steps 1 and 2 built in their packages and adopted here, with suites as
   eval-mode missions (2026-12-04); steps 3 and 4 not built; amended 2026-12-04: a prose criterion with no evidence
-  is `insufficient`; amended 2026-12-16: a mission holds its runs to what a person approved
+  is `insufficient`; amended 2026-12-16: a mission holds its runs to what a person approved; amended 2026-12-20: an approval records the code, policy and evaluator versions, and a grant change is never in a scope
 - **Date:** 2026-12-04
 - **Decided:** by Luke, 2026-12-04 (the mission as a public `ash_agent` fragment, the done-condition behaviour, the
   judge staying as behaviours in `ash_acceptance`, one evaluation rig)
@@ -335,6 +335,28 @@ cannot be approved. `ash_agent` does this ([ash_agent#74](https://github.com/luk
 
 Missions defined before this have an empty scope. Their runs that are already over are unchanged, and a new run under
 one may only read: define it again with the actions it needs, and approve it.
+
+## Amendment (2026-12-20): an approval records what the mission is held to
+
+`ash_agent` pull requests 96 and 97 (pinned here) add three things, and this host answers for them.
+
+- **Pins.** `approve` records `code_revision`, `policy_version` and `evaluator_suite` from
+  `AshEnterprise.Execution.Missions.Pins`, which reads records that already exist: `DEPLOYMENT_COMMIT`, the
+  organization's active policy bundle (`bundle:<hash prefix>`), and the published suites that have been run against
+  the mission's agent (`<key>@v<n>:<hash prefix>`). One that has no record answers `nil` and is shown as not known.
+  The digest a person is shown is `AshAgent.Mission.Approval.shown_digest/1`, not `digest/1`: it is the digest of the
+  mission with the pins as they stand now, and `approve` accepts exactly that.
+- **A moved pin needs a new approval.** `Approval.current?/1` compares the pins recorded with what the host answers
+  now. A deployment that names a commit therefore stops the runs of every mission approved before it, and again at
+  each deploy that changes the commit, until a person approves it again. Missions approved before the upgrade
+  recorded nothing, so they are held to the same rule from the first deploy that names a commit.
+- **Grant changes.** `changes_access?: true` is declared on `UserRole.assign`, `UserRole.assign_governed`,
+  `Offboarding.revoke_credentials` and `Organization.set_approval_posture`. A mission whose write scope names one is
+  refused when it is defined, and a call to one under a mission is outside the scope. The flag is written into the
+  action's target digest, so a pending approval of `UserRole.assign`, `UserRole.assign_governed` or
+  `Organization.set_approval_posture` goes stale once (`Offboarding.revoke_credentials` asks for no approval).
+  No host action is declared `migration?: true`: schema changes run as `mix ash.migrate`, not as an action. A later one
+  must declare an approval other than `none`, which the verifier enforces.
 
 ## Reversal
 

@@ -1,4 +1,8 @@
 import Config
+# `ScopedEnv` reads a test's own override first (`ScopedEnv.Test.put_env/3`), so a
+# test that switches a setting can run async. Compiled in for the suite only.
+config :scoped_env, process_overrides?: true
+
 # The history seed's engine (`AshEnterprise.Showcase.History.HeldJobs`) is Oban's Basic
 # engine until a process holds its jobs, so the suite runs on it and the seed's tests test
 # the engine the seed runs on.
@@ -314,6 +318,14 @@ config :ash_enterprise, AshEnterprise.Faults, enabled?: true
 # to see it go.
 config :ash_enterprise, AshEnterprise.Showcase, fault_controls?: true
 
+# Each test's audit-chain lock is its own (`AshEvents.Chain.LockKeyGenerator`, "Tests in a
+# database sandbox"). A sandboxed test holds the lock it takes until it ends, and every tenant a
+# test seeds writes to the one chain with no tenant, so without this async tests wait on each
+# other, one at a time. The durability tier commits for real and turns it off below. The
+# browser tier keeps the shared lock too: its trace assertions lose spans when every
+# browser test really runs at once.
+config :ash_events_chain, scope_locks_to_test_case?: System.get_env("E2E") != "1"
+
 # The durability tier (`mix test.durability`, see docs/DURABILITY-TESTS.md). Its tests need
 # what the SQL sandbox takes away: commits other connections can see, and a real Oban
 # instance running jobs in its own processes. So the whole run switches over: no sandbox pool,
@@ -323,6 +335,9 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
   durability_database = "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}_durability"
 
   config :ash_enterprise, :durability?, true
+
+  # Its races and lock-order tests need the real chain lock, shared between processes.
+  config :ash_events_chain, scope_locks_to_test_case?: false
 
   # Small pools: enough for a race to really overlap, few enough that a durability run beside
   # other checkouts' suites does not exhaust a shared cluster.
@@ -396,3 +411,7 @@ config :ash_enterprise, :planning, sweep_orphans_on_boot?: false
 # on every run: tests that are not about it draw nothing, and the audit tests set
 # their own rate (`AshEnterprise.Mdm.Audit`).
 config :ash_enterprise, AshEnterprise.Mdm.Audit, per_10_000: [admit: 0, omit: 0]
+
+# Nor does any row go looking under the blocking keys on trial; the tests that
+# want one set the rate (`AshEnterprise.Mdm.ShadowKeys`).
+config :ash_enterprise, AshEnterprise.Mdm.ShadowKeys, per_10_000: 0

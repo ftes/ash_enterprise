@@ -9,7 +9,7 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
   decides, so whoever it says may not decide is refused by `HumanTask.approve`.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

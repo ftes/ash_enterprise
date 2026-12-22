@@ -5,6 +5,10 @@ name: Certify (homelab)
 #
 #   gh workflow run certify-homelab.yml --ref main -f commit=<full sha of a main commit>
 #
+# A commit of main whose CI push run skipped (its tree was already green on its pull
+# request) has skipped checks, which `gate` refuses: run CI on main in full first,
+# `gh workflow run ci.yml --ref main`, then certify main's head.
+#
 # 1. `gate` refuses the commit unless main holds it and every check main's rules
 #    require, and the Journeys job, completed with success on it
 #    (`mix ash_enterprise.certify.checks`). Its Journeys run's `journey-runs` artifact

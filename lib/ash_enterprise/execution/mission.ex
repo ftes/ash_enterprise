@@ -11,7 +11,9 @@ defmodule AshEnterprise.Execution.Mission do
 
   The goal (`goal_item`, `goal_version`, `criteria`, `criteria_lock`), the envelope's four
   meters, `write_scope`, the pinned `agent_key` and `agent_version_id`, the subject, the
-  approval (`approved_by`, `approved_at`, `approval_digest`) and the actions `define`,
+  approval (`approved_by`, `approved_at`, `approval_digest`), the pins an approval records
+  (`code_revision`, `policy_version`, `evaluator_suite`, answered by
+  `AshEnterprise.Execution.Missions.Pins`) and the actions `define`,
   `approve`, `revise` and `retire`. See `AshAgent.Mission` and `AshAgent.Mission.Approval`.
 
   ## What this resource adds
@@ -53,6 +55,7 @@ defmodule AshEnterprise.Execution.Mission do
 
   mission do
     execution_identity(AshEnterprise.Execution.Identity)
+    pins(AshEnterprise.Execution.Missions.Pins)
   end
 
   changes do

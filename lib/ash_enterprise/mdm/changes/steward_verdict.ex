@@ -47,8 +47,9 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     verdict = to_string(changeset.action.name)
 
     judgment = AshEnterprise.Mdm.MatchObservation.record!(candidate, tenant)
-    human = record_human_verdict!(candidate, judgment, verdict, actor, tenant)
-    second = label_second_opinion!(candidate, verdict, actor, tenant)
+    reason = AshEnterprise.Mdm.StewardTask.reason(changeset)
+    human = record_human_verdict!(candidate, judgment, verdict, reason, actor, tenant)
+    second = label_second_opinion!(candidate, verdict, reason, actor, tenant)
     candidate = promote(candidate, act(verdict, candidate, tenant), actor, tenant)
 
     ref =
@@ -129,7 +130,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
 
   # -- the person's answer ----------------------------------------------------
 
-  defp record_human_verdict!(candidate, judgment, verdict, actor, tenant) do
+  defp record_human_verdict!(candidate, judgment, verdict, reason, actor, tenant) do
     AshEnterprise.SystemOne.HumanVerdict
     |> Ash.Changeset.for_create(
       :record,
@@ -138,6 +139,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
         question_hash: judgment.question_hash,
         model_answer: AshEnterprise.Mdm.MatchObservation.model_answer(judgment),
         human_value: AshEnterprise.Mdm.MatchObservation.human_value(verdict),
+        reason: reason,
         reviewer: to_string(actor.email),
         basis: basis(candidate)
       },
@@ -147,20 +149,29 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     |> Ash.create!()
   end
 
+  # A pair checking a blocking key was not drawn from anything calibration
+  # measures, so the sample writer skips it.
+  defp basis(%{shadow_keys: [_ | _]}), do: :override
   defp basis(%{audit_of: audit_of}) when not is_nil(audit_of), do: :audit_sample
   defp basis(_candidate), do: :review_task
 
   # The model's second opinion, when it was asked, gets the same answer: the
   # ledger row is read as the system (the steward cited it by deciding the
   # pair it is about), and the verdict is the steward's.
-  defp label_second_opinion!(%{second_opinion: %{"judgment_id" => id}}, verdict, actor, tenant)
+  defp label_second_opinion!(
+         %{second_opinion: %{"judgment_id" => id}},
+         verdict,
+         reason,
+         actor,
+         tenant
+       )
        when is_binary(id) do
     judgment = Ash.get!(AshEnterprise.SystemOne.Judgment, id, tenant: tenant, authorize?: false)
-    human = record_human_verdict!(nil, judgment, verdict, actor, tenant)
+    human = record_human_verdict!(nil, judgment, verdict, reason, actor, tenant)
     %{"second_opinion_verdict_id" => human.id}
   end
 
-  defp label_second_opinion!(_candidate, _verdict, _actor, _tenant), do: %{}
+  defp label_second_opinion!(_candidate, _verdict, _reason, _actor, _tenant), do: %{}
 
   # -- the act ----------------------------------------------------------------
 
@@ -206,6 +217,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     |> Ash.Changeset.for_update(:update, %{status: :merged}, tenant: tenant, authorize?: false)
     |> Ash.update!(tenant: tenant, authorize?: false)
 
+    supersede_siblings!(candidate, tenant)
     candidate
   end
 
@@ -216,10 +228,6 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
         authorize?: false
       )
 
-    staged
-    |> Ash.Changeset.for_update(:update, %{status: :rejected}, tenant: tenant, authorize?: false)
-    |> Ash.update!(tenant: tenant, authorize?: false)
-
     # The reject is the row's verdict — and once no pending candidate needs
     # it, the staged row becomes a golden of its own. Reject is not a dead
     # end: "not that golden" is not "no golden". The deciding steward owns
@@ -229,7 +237,15 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
       |> Ash.Query.filter(staged_record_id == ^staged.id and status == :pending)
       |> Ash.exists?(tenant: tenant, authorize?: false)
 
+    # While another pair for this row waits, the row waits with it.
     unless still_pending? do
+      staged
+      |> Ash.Changeset.for_update(:update, %{status: :rejected},
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.update!(tenant: tenant, authorize?: false)
+
       # Pre-check, not rescue: this runs inside the reject's transaction,
       # and a unique_email violation would abort it wholesale. The
       # commonest review candidate is "same e-mail, different name" — only
@@ -252,6 +268,24 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
     end
 
     candidate
+  end
+
+  # The row is merged, so no other pair for it is a question any more: a second
+  # confirm would merge it twice. Superseding ends each one's review.
+  defp supersede_siblings!(candidate, tenant) do
+    system = AshEnterprise.Platform.SystemActor.system()
+
+    AshEnterprise.Mdm.MatchCandidate
+    |> Ash.Query.filter(
+      staged_record_id == ^candidate.staged_record_id and status == :pending and
+        id != ^candidate.id
+    )
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> Enum.each(fn sibling ->
+      sibling
+      |> Ash.Changeset.for_update(:update, %{status: :superseded}, tenant: tenant, actor: system)
+      |> Ash.update!(tenant: tenant, actor: system)
+    end)
   end
 
   defp open_identity!(staged, candidate, _actor, tenant) do

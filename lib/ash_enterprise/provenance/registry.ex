@@ -232,6 +232,14 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Accounts.User,
        AshEnterprise.Compliance.EventLog
      ]},
+    {"A record of an agent's own work in its workspace: sealed, written by machinery and read through the run, so no lookup of an address explains it to a model.",
+     [
+       AshEnterprise.Execution.Checkpoint,
+       AshEnterprise.Execution.FilePatch,
+       AshEnterprise.Execution.Objection,
+       AshEnterprise.Execution.ToolCall,
+       AshEnterprise.Execution.Workspace
+     ]},
     {"For people only: an address can be asked about by an agent's lookup, and no model is given a comment.",
      [
        AshEnterprise.Execution.Comment
@@ -253,6 +261,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Accounts.PlacementUnit,
        AshEnterprise.Agents.Console,
        AshEnterprise.Agents.ToolCall,
+       AshEnterprise.Execution.WorkspaceTools,
        AshEnterprise.Assistant.Compose,
        AshEnterprise.Assistant.Lookup.Account,
        AshEnterprise.Assistant.Lookup.ActivityCount,

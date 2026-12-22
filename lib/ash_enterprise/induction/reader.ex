@@ -48,7 +48,7 @@ defmodule AshEnterprise.Induction.Reader do
     with :ok <- reviewed(space),
          {:ok, checkpoint} <- checkpoint(space, run_ref, opts),
          {:ok, candidates} <- candidates(checkpoint),
-         cases = ReviewSpace.cases(space, candidates, checkpoint.organization_id),
+         cases = ReviewSpace.cases(space, candidates, checkpoint),
          :ok <- readable(space, cases, checkpoint, opts) do
       {:ok,
        %{

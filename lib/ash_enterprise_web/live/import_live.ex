@@ -138,73 +138,44 @@ defmodule AshEnterpriseWeb.ImportLive do
     end
   end
 
+  # The model call runs in a task (ADR 0058 of ash_a2ui's host recipe);
+  # the wizard stays at work while the proposal is read. The rules being
+  # merged go in as plain values; the merged rules come back as one.
+  @impl true
   def handle_event("propose", _params, socket) do
     actor = socket.assigns.current_user
     tenant = ActorContext.tenant(actor)
 
-    case Proposal.propose(
-           tenant,
-           "AshEnterprise.Canonical.Person",
-           socket.assigns.observed_schema,
-           samples: socket.assigns.samples,
-           actor: actor
-         ) do
-      {:ok, mapping} ->
-        proposed =
-          Map.new(mapping.field_rules, fn rule -> {rule["path"], rule["target"]} end)
-
-        rules =
-          Map.new(socket.assigns.rules, fn {field, rule} ->
-            target = Map.get(proposed, field, "")
-
-            {field,
-             %{
-               "target" => target,
-               "op" => if(target == "", do: rule["op"], else: "identity"),
-               "because" => rule["because"]
-             }}
-          end)
-
-        {:noreply,
-         socket
-         |> assign(:rules, rules)
-         |> put_flash(:info, "AI proposal loaded — review, then activate.")}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Proposal failed: #{message(reason)}")}
-    end
-  end
-
-  def handle_event("validate-activate", _params, socket) do
-    actor = socket.assigns.current_user
-    tenant = ActorContext.tenant(actor)
-
-    field_rules = build_field_rules(socket.assigns.rules)
-
-    attrs = %{
-      direction: :ingress,
-      source: "manual_csv",
-      stream: socket.assigns.slug,
-      target_resource: "AshEnterprise.Canonical.Person",
-      field_rules: field_rules,
-      observed_schema: socket.assigns.observed_schema
+    input = %{
+      tenant: tenant,
+      actor: actor,
+      observed_schema: socket.assigns.observed_schema,
+      samples: socket.assigns.samples,
+      rules: socket.assigns.rules
     }
 
-    # Every step runs as the person: drafting and validating need their
-    # grants on Mapping exactly as activating does.
-    with {:ok, draft} <-
-           Mapping
-           |> Ash.Changeset.for_create(:draft, attrs, tenant: tenant, actor: actor)
-           |> Ash.create(),
-         {:ok, validated} <-
-           draft
-           |> Ash.Changeset.for_update(:validate, %{}, tenant: tenant, actor: actor)
-           |> Ash.update() do
-      activate_validated(socket, validated, actor, tenant)
-    else
-      {:error, error} ->
-        {:noreply, put_flash(socket, :error, "Mapping refused: #{message(error)}")}
-    end
+    socket = Phoenix.LiveView.start_async(socket, :import_propose, fn -> propose_rules(input) end)
+
+    {:noreply, socket}
+  end
+
+  # Draft, validate and activate run in a task, as plain values: every step
+  # is the person's, and the wizard stays at work the whole time.
+  @impl true
+  def handle_event("validate-activate", _params, socket) do
+    input = %{
+      actor: socket.assigns.current_user,
+      tenant: ActorContext.tenant(socket.assigns.current_user),
+      rules: socket.assigns.rules,
+      slug: socket.assigns.slug,
+      observed_schema: socket.assigns.observed_schema,
+      mappings: socket.assigns.mappings
+    }
+
+    socket =
+      Phoenix.LiveView.start_async(socket, :import_activate, fn -> activate_mapping(input) end)
+
+    {:noreply, socket}
   end
 
   # -- run step ---------------------------------------------------------------
@@ -235,6 +206,53 @@ defmodule AshEnterpriseWeb.ImportLive do
       {:error, error} ->
         {:noreply, put_flash(socket, :error, "Import refused: #{upload_error(error)}")}
     end
+  end
+
+  @impl true
+  def handle_async(:import_propose, {:ok, {:ok, rules}}, socket) do
+    {:noreply,
+     socket
+     |> assign(:rules, rules)
+     |> put_flash(:info, "AI proposal loaded — review, then activate.")}
+  end
+
+  def handle_async(:import_propose, {:ok, {:error, reason}}, socket) do
+    {:noreply, put_flash(socket, :error, "Proposal failed: #{reason}")}
+  end
+
+  def handle_async(:import_propose, {:exit, reason}, socket) do
+    require Logger
+
+    Logger.error("The mapping proposal failed: #{Exception.format_exit(reason)}")
+    {:noreply, put_flash(socket, :error, "Proposal failed: #{message(reason)}")}
+  end
+
+  @impl true
+  def handle_async(:import_activate, {:ok, {:ok, active}}, socket) do
+    {:noreply,
+     socket
+     |> assign(:mapping_id, active.id)
+     |> assign(:mappings, [active | socket.assigns.mappings])
+     |> put_flash(:info, "Mapping activated — ready to run the import.")}
+  end
+
+  def handle_async(:import_activate, {:ok, {:validation_refused, findings}}, socket) do
+    {:noreply, put_flash(socket, :error, "Validation refused: #{findings}")}
+  end
+
+  def handle_async(:import_activate, {:ok, {:activation_refused, reason}}, socket) do
+    {:noreply, put_flash(socket, :error, "Activation refused: #{reason}")}
+  end
+
+  def handle_async(:import_activate, {:ok, {:refused, reason}}, socket) do
+    {:noreply, put_flash(socket, :error, "Mapping refused: #{reason}")}
+  end
+
+  def handle_async(:import_activate, {:exit, reason}, socket) do
+    require Logger
+
+    Logger.error("The mapping could not be activated: #{Exception.format_exit(reason)}")
+    {:noreply, put_flash(socket, :error, "Mapping refused: #{Exception.message(reason)}")}
   end
 
   # A file the wizard stored but never handed to a batch is removed when the
@@ -287,28 +305,75 @@ defmodule AshEnterpriseWeb.ImportLive do
 
   # -- helpers ---------------------------------------------------------------
 
-  defp activate_validated(socket, %{status: :validated} = validated, actor, tenant) do
-    case validated
-         |> Ash.Changeset.for_update(:activate, %{activation_note: "ImportLive"},
-           tenant: tenant,
-           actor: actor
-         )
-         |> Ash.update() do
-      {:ok, active} ->
-        {:noreply,
-         socket
-         |> assign(:mapping_id, active.id)
-         |> assign(:mappings, [active | socket.assigns.mappings])
-         |> put_flash(:info, "Mapping activated — ready to run the import.")}
-
-      {:error, error} ->
-        {:noreply, put_flash(socket, :error, "Activation refused: #{message(error)}")}
+  # The model's proposal merged into the rules the person has, as one value.
+  defp propose_rules(input) do
+    case Proposal.propose(
+           input.tenant,
+           "AshEnterprise.Canonical.Person",
+           input.observed_schema,
+           samples: input.samples,
+           actor: input.actor
+         ) do
+      {:ok, mapping} -> {:ok, merge_proposed(input.rules, mapping.field_rules)}
+      {:error, reason} -> {:error, message(reason)}
     end
   end
 
-  defp activate_validated(socket, validated, _actor, _tenant) do
+  defp merge_proposed(rules, proposed_rules) do
+    proposed = Map.new(proposed_rules, fn rule -> {rule["path"], rule["target"]} end)
+
+    Map.new(rules, fn {field, rule} ->
+      target = Map.get(proposed, field, "")
+
+      {field,
+       %{
+         "target" => target,
+         "op" => if(target == "", do: rule["op"], else: "identity"),
+         "because" => rule["because"]
+       }}
+    end)
+  end
+
+  # Draft, validate, then activate when the validation passed: each step the person's.
+  defp activate_mapping(input) do
+    attrs = %{
+      direction: :ingress,
+      source: "manual_csv",
+      stream: input.slug,
+      target_resource: "AshEnterprise.Canonical.Person",
+      field_rules: build_field_rules(input.rules),
+      observed_schema: input.observed_schema
+    }
+
+    with {:ok, draft} <-
+           Mapping
+           |> Ash.Changeset.for_create(:draft, attrs, tenant: input.tenant, actor: input.actor)
+           |> Ash.create(),
+         {:ok, validated} <-
+           draft
+           |> Ash.Changeset.for_update(:validate, %{}, tenant: input.tenant, actor: input.actor)
+           |> Ash.update() do
+      activate_validated(validated, input)
+    else
+      {:error, error} -> {:refused, message(error)}
+    end
+  end
+
+  defp activate_validated(%{status: :validated} = validated, input) do
+    case validated
+         |> Ash.Changeset.for_update(:activate, %{activation_note: "ImportLive"},
+           tenant: input.tenant,
+           actor: input.actor
+         )
+         |> Ash.update() do
+      {:ok, active} -> {:ok, active}
+      {:error, error} -> {:activation_refused, message(error)}
+    end
+  end
+
+  defp activate_validated(validated, _input) do
     findings = validated.validation_findings || %{"errors" => []}
-    {:noreply, put_flash(socket, :error, "Validation refused: #{finding_text(findings)}")}
+    {:validation_refused, finding_text(findings)}
   end
 
   defp staged_count(batch_id, status, tenant, actor) do

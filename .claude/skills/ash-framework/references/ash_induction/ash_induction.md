@@ -37,3 +37,8 @@ points, the modules are not called directly.
   state the comparators, the minimum relative Brier gain and the minimum
   held-out cases *before* looking (`verdict/3` has no defaults on purpose). A
   contender that abstains is reported as abstaining, never scored.
+- A claim from `AshInduction.Contest.verdict/3` rests on a point estimate. On a
+  few hundred cases that is inside noise, so a pre-registered claim should also
+  require `AshInduction.Contest.paired_interval/3` to put its whole interval on
+  the challenger's side of zero. Seed it and fix `resamples` in the
+  registration.

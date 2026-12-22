@@ -14,7 +14,7 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
   answers.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

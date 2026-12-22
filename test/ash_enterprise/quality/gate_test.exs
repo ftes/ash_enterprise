@@ -7,7 +7,7 @@ defmodule AshEnterprise.Quality.GateTest do
   synthetic.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Quality
   alias AshEnterprise.Quality.{AgentReply, Gate, Grader, Questions}

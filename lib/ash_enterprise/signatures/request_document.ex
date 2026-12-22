@@ -9,8 +9,9 @@ defmodule AshEnterprise.Signatures.RequestDocument do
   version again.
 
   Organization-owned and append-only in practice: `add` (on a draft request) goes through
-  the grant union, and `record_result`, the package's write of a signed copy, is
-  machinery-only. A signer reads the documents of the requests they are asked on
+  the grant union, and `record_result` and `record_progress`, the package's writes of a
+  signed result and of a stamped version (`AshSignatures.consequences(:request_document)`),
+  are machinery-only. A signer reads the documents of the requests they are asked on
   (`AshEnterprise.Signatures.Checks.SignerReach`).
   """
 
@@ -19,7 +20,7 @@ defmodule AshEnterprise.Signatures.RequestDocument do
     ownership: :organization_owned,
     lifecycle?: false,
     archival?: false,
-    machinery_only: [:record_result],
+    machinery_only: [:record_result, :record_progress],
     extra_grants: [{AshEnterprise.Signatures.Checks.SignerReach, via: :request_document}],
     fragments: [AshSignatures.RequestDocument]
 

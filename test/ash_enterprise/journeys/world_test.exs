@@ -9,7 +9,7 @@ defmodule AshEnterprise.Journeys.WorldTest do
   sandboxes inserting the same unique email wait on each other.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

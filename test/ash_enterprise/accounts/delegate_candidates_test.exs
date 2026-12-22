@@ -11,7 +11,7 @@ defmodule AshEnterprise.Accounts.DelegateCandidatesTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, actor: 1]
 

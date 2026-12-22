@@ -217,6 +217,7 @@ defmodule AshEnterprise.Security.UserRole do
       destructive?: false,
       idempotent?: true,
       open_world?: false,
+      changes_access?: true,
       approval: :four_eyes,
       approver_role: :administrator,
       intent: :execute
@@ -226,6 +227,7 @@ defmodule AshEnterprise.Security.UserRole do
       destructive?: false,
       idempotent?: true,
       open_world?: false,
+      changes_access?: true,
       approval: :four_eyes,
       approver_role: :administrator,
       intent: :execute

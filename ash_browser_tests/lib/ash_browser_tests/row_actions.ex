@@ -212,9 +212,14 @@ defmodule AshBrowserTests.RowActions do
 
     # The manifest's own selector is `[data-a2ui-action="<action>"]`; scoping
     # it to the row keeps a label shared by two actions unambiguous.
+    # The click lands on the native button a person presses, through
+    # `AshBrowserTests.Browser.native/0` (an atlas-a2ui-button wraps an
+    # atlas-button whose own shadow root draws the button), so it bubbles
+    # through every host's listener.
     expression = """
     (async () => {
       #{Browser.walker()}
+      #{Browser.native()}
       #{@deep_text_js}
       const row = deep(document, `[__ROW_ATTR__=__ROW_ID__]`)[0]
       if (!row) return "no row"
@@ -235,24 +240,12 @@ defmodule AshBrowserTests.RowActions do
         // `deep` collects every match: the row has exactly one reveal.
         const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
         if (!reveal) return "no control named " + label + " and no More actions button"
-        const revealNative = reveal.matches("button, a")
-          ? reveal
-          : [reveal, ...(reveal.shadowRoot ? [reveal.shadowRoot] : [])]
-              .flatMap((root) => deep(root, "button, a"))[0]
-        ;(revealNative || reveal).click()
+        native(reveal).click()
         await new Promise((done) => setTimeout(done, 50))
         control =
           controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
         if (!control) return "no control named " + label + " after opening More actions"
       }
-      // The click lands on the native button a person presses: the first
-      // button or link under the control, through shadow roots (an
-      // atlas-a2ui-button wraps an atlas-button whose own shadow root draws
-      // the button), so it bubbles through every host's listener.
-      const native = control.matches("button, a")
-        ? control
-        : [control, ...(control.shadowRoot ? [control.shadowRoot] : [])]
-            .flatMap((root) => deep(root, "button, a"))[0]
       // Contract row 3: from the third declared action on, a row's actions
       // sit in the "More actions" menu, not in the row. When the named
       // control is not visible, activate the row's reveal button first,
@@ -260,26 +253,19 @@ defmodule AshBrowserTests.RowActions do
       // visibility check lands on the native control: a manifest wrapper
       // draws display: contents and has no box of its own.
       const visible = (el) => (el.checkVisibility ? el.checkVisibility() : !!(el.offsetParent || el.offsetHeight))
-      if (!visible(native)) {
+      const target = native(control)
+      if (!visible(target)) {
         // `deep` collects every match: the row has exactly one reveal.
         const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
         if (!reveal) return "no control named " + label + " and no More actions button"
-        const revealNative = reveal.matches("button, a")
-          ? reveal
-          : [reveal, ...(reveal.shadowRoot ? [reveal.shadowRoot] : [])]
-              .flatMap((root) => deep(root, "button, a"))[0]
-        ;(revealNative || reveal).click()
+        native(reveal).click()
         await new Promise((done) => setTimeout(done, 50))
         const reopened = controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
         if (!reopened) return "no control named " + label + " after opening More actions"
-        const reopenedNative = reopened.matches("button, a")
-          ? reopened
-          : [reopened, ...(reopened.shadowRoot ? [reopened.shadowRoot] : [])]
-              .flatMap((root) => deep(root, "button, a"))[0]
-        ;(reopenedNative || reopened).click()
+        native(reopened).click()
         return "clicked"
       }
-      ;(native || control).click()
+      target.click()
       return "clicked"
     })()
     """

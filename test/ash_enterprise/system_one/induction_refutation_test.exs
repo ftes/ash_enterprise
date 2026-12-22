@@ -6,7 +6,7 @@ defmodule AshEnterprise.SystemOne.InductionRefutationTest do
   honours `except_keys` by dropping the refuted separator and counting it.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Compliance.KycRules
   alias AshEnterprise.Induction.Refutations

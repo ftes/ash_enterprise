@@ -148,6 +148,11 @@ defmodule AshBrowserTests.JourneyEvidenceTest do
       assert %{"status" => "measured", "region" => "surface", "text" => text} = a11y
       assert text =~ "Sprocket"
       assert text =~ "Session key: [redacted]"
+      # aria-current, which Playwright's snapshot leaves out, added in its own
+      # syntax: a light-DOM link, and one in a host's shadow root.
+      assert text =~ ~s(link "All widgets" [current=page])
+      assert text =~ ~s(link "3 Active" [current])
+      refute text =~ ~s(link "Active widgets" [current)
       assert %{"status" => "measured", "surface_id" => "widgets", "value" => value} = model
       assert value["api_token"] == "[redacted]"
       assert value["note"] == "billing key [redacted]"

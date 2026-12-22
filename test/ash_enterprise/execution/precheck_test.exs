@@ -18,7 +18,7 @@ defmodule AshEnterprise.Execution.PrecheckTest do
   refused exactly as missing ones are, here as in `prepare/3` before the pre-check.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   use Oban.Testing, repo: AshEnterprise.Repo
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]

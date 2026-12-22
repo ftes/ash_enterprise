@@ -13,7 +13,7 @@ defmodule AshEnterpriseWeb.ShowcaseFileReviewerTest do
   @moduletag evidence: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 1, member!: 3, make_builder!: 2]
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
 
   require Ash.Query
 

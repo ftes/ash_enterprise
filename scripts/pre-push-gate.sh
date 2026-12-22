@@ -1,50 +1,37 @@
 #!/usr/bin/env bash
 #
-# The fast local gate, before the push. Each check below has cost a CI round
-# trip after the push at least once this week:
+# The pre-push gate (.githooks/pre-push). The checks themselves are
+# `scripts/pre-ci --only push`, CI's own commands and the list CI runs before
+# it starts the suites, so there is one list.
 #
-#   hex.audit           the advisories go red on every branch at once; found
-#                       here, the bump travels with your change (2026-12-10,
-#                       the ash 3.40.1 / phoenix 1.8.18 / plv 1.2.16 round)
-#   battery-pins-check  the battery must resolve what the host resolves; the
-#                       skipped sync is a red battery-pins job (2026-12-10,
-#                       #303's part-14 failure)
-#   usage-rules         a mix.lock bump changes what AGENTS.md should say
-#                       (the usage-rules audit commit convention, checked)
+# What is pushed is what is checked. scripts/gate-pushed-commits (vendored
+# from ci-kit) runs the checks once per commit the push sends: in place when
+# it is HEAD and the working tree is clean, otherwise in a temporary worktree
+# of that commit, seeded with this checkout's deps/ and _build/ and removed
+# afterwards. So `git push origin other-branch`, a commit fetched into a branch
+# that is not checked out, and a fix on disk over a broken commit (including a
+# migration, snapshot or catalog generated but not committed) are all checked
+# as pushed. In a temporary worktree the app compiles again (a build records
+# its directory); the dependencies do not.
 #
-# Escape hatch: `git push --no-verify` skips the whole gate.
+# Every push passes this gate, a person's or an agent's: never skip it with
+# `git push --no-verify`. A checkout with no hook gets one from
+# bin/install-hooks; until then, run this script by hand before the push. By
+# hand it checks HEAD as committed.
 #
-# Usage: scripts/pre-push-gate.sh
+# Usage: scripts/pre-push-gate.sh [--stdin]
+#        (the pre-push hook passes --stdin and git's ref lines)
 
-set -o pipefail
+set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-fail=0
-step() { printf '\n=== %s\n' "$1"; }
+# An advisory published upstream does not stop a push: hex.audit reports it
+# and passes (scripts/pre-ci, PRE_CI_AUDIT). Main still fails on it.
+export PRE_CI_AUDIT="${PRE_CI_AUDIT:-advisory}"
 
-step "hex.audit (advisories)"
-if ! MIX_ENV=test mix hex.audit; then
-  echo "  fix: mix deps.update <pkg> and re-run this gate"
-  fail=1
-fi
-
-step "battery pins (the battery resolves what the host resolves)"
-if ! MIX_ENV=test elixir scripts/battery-pins-check.exs; then
-  echo "  fix: MIX_ENV=test elixir scripts/battery-pins-check.exs --sync"
-  echo "       then (cd battery && MIX_ENV=test mix deps.get) and commit battery/mix.lock"
-  fail=1
-fi
-
-step "usage-rules (AGENTS.md matches the locked deps)"
-if MIX_ENV=test mix usage_rules.sync --check 2>/dev/null | grep -q . ; then
-  echo "  fix: mix usage_rules.sync --yes and commit AGENTS.md"
-  fail=1
-fi
-
-if [ "$fail" = "1" ]; then
+if ! scripts/gate-pushed-commits "$@" -- scripts/pre-ci --keep-going --only push; then
   echo
-  echo "pre-push gate: FAILED — fix the steps above, or push with --no-verify this once."
+  echo "pre-push gate: FAILED: fix the steps above, commit, then push again."
   exit 1
 fi
-echo
 echo "pre-push gate: ok"

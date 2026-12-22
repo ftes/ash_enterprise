@@ -365,3 +365,28 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Pairs that would have merged on their own, waiting for a check: %{waiting}."
 msgstr ""
+
+#: lib/ash_enterprise/mdm/match_rules_review.ex:94
+#, elixir-autogen, elixir-format
+msgid "A merge somebody undid"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_rules_review.ex:95
+#, elixir-autogen, elixir-format
+msgid "Decided by a steward"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_rules_review.ex:156
+#, elixir-autogen, elixir-format
+msgid "Pair %{ref}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_rules_review.ex:58
+#, elixir-autogen, elixir-format
+msgid "Rules: %{count}"
+msgstr ""
+
+#: lib/ash_enterprise/mdm/match_rules_review.ex:109
+#, elixir-autogen, elixir-format
+msgid "Waiting for a steward"
+msgstr ""

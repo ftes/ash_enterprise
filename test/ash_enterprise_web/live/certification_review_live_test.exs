@@ -12,7 +12,7 @@ defmodule AshEnterpriseWeb.CertificationReviewLiveTest do
   SYNTHETIC data only: the candidate is `ash_acceptance`'s own test world.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.CertificationFixtures

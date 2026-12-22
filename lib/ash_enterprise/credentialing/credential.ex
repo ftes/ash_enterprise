@@ -139,7 +139,8 @@ defmodule AshEnterprise.Credentialing.Credential do
       destructive?: false,
       idempotent?: true,
       open_world?: false,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Credentialing.DocumentEvent, [:create]}]
 
     action :open_case,
       kind: :edit,

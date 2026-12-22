@@ -73,7 +73,9 @@ defmodule AshEnterprise.Mdm.Audit do
   def findings(hash, tenant) do
     rows =
       MatchCandidate
-      |> Ash.Query.filter(rule_set_hash == ^hash and not is_nil(audit_of))
+      # Pairs checking a blocking key wait as audited pairs do, but were not
+      # drawn from a band's decisions (`AshEnterprise.Mdm.ShadowKeys`).
+      |> Ash.Query.filter(rule_set_hash == ^hash and not is_nil(audit_of) and is_nil(shadow_keys))
       |> Ash.Query.select([:audit_of, :status])
       |> Ash.read!(tenant: tenant, authorize?: false)
 

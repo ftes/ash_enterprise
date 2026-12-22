@@ -8,7 +8,7 @@ defmodule AshEnterpriseWeb.ContextBandTest do
   (`AshEnterpriseWeb.TimeTravelLiveTest`, `AshEnterpriseWeb.CalendarTimeTravelLiveTest`).
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1, member!: 3]

@@ -8,7 +8,7 @@ defmodule AshEnterprise.ReferenceTest do
   declared, not merely that the module compiles.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Reference.Currency
   alias AshEnterprise.Reference.LanguageLocale

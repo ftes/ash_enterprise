@@ -13,7 +13,7 @@ defmodule AshEnterprise.MorningBriefTest do
   * a day with no events composes the explicit fallback, never silence.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Agents.MorningBrief
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}

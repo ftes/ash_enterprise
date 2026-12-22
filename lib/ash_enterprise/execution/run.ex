@@ -146,7 +146,8 @@ defmodule AshEnterprise.Execution.Run do
       kind: :execute,
       destructive?: false,
       open_world?: false,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Execution.Run, [:create, :update]}]
   end
 
   # Who follows a run: a page waiting on an answer
@@ -189,6 +190,11 @@ defmodule AshEnterprise.Execution.Run do
     # same transaction (`AshEnterprise.Execution.RunFinished`).
     change AshEnterprise.Execution.Changes.EmitRunFinished,
       where: [action_is([:claim_step, :record_step, :request_cancel])]
+
+    # A coder run that completes keeps its workspace's change as its patch set, so the edit
+    # set reads its file edits (ADR 0082). After the transaction: git does not run inside it.
+    change AshEnterprise.Execution.Changes.RecordFilePatches,
+      where: [action_is([:record_step])]
 
     change {AshEnterprise.Erasure.Changes.SealUnderScope, fields: [:input, :output]},
       on: [:create, :update]

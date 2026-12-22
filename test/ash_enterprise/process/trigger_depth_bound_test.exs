@@ -14,7 +14,10 @@ defmodule AshEnterprise.Process.TriggerDepthBoundTest do
   and every lap was recorded as a person's write at depth 1: the bound never fired.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :platform_tenant
 
   require Ash.Query
 

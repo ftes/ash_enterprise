@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#
+# Install the git hooks: point git at the committed .githooks/ directory
+# (pre-commit: `mix format` on the staged files; pre-push: the pre-push gate,
+# scripts/pre-push-gate.sh). Idempotent and instant; needs neither devenv nor
+# a shell entered. `mix setup` and entering a devenv shell run it.
+#
+# core.hooksPath is the relative `.githooks`, which git resolves in each
+# worktree, so every worktree runs the hooks of its own branch. A worktree on
+# a branch from before the hooks were committed has no .githooks/ and runs no
+# hooks until it merges main.
+#
+# Usage: bin/install-hooks [--quiet]
+
+set -euo pipefail
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "bin/install-hooks: not a git checkout; no hooks installed"; exit 0; }
+cd "$root"
+
+[ "$(git config --get core.hooksPath || true)" = .githooks ] || git config core.hooksPath .githooks
+
+for hook in pre-commit pre-push; do
+  [ -x ".githooks/$hook" ] || { echo "bin/install-hooks: .githooks/$hook is missing or not executable" >&2; exit 1; }
+done
+
+[ "${1:-}" = --quiet ] || echo "bin/install-hooks: git runs .githooks/pre-commit and .githooks/pre-push in every checkout of this repository"

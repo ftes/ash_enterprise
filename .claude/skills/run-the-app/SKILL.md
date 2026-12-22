@@ -59,6 +59,7 @@ and `/ash_agent/mcp`. Pair it with `FIXED_SEED_PASSWORD=false` at runtime.
 
 ```bash
 scripts/pre-ci                     # CI's static checks, in CI's order (no test run)
+scripts/pre-ci --only push         # the push subset: the pre-push hook and CI's `static` job
 devenv shell -- check              # the static checks plus the whole suite (about two hours)
 devenv shell -- mix test
 devenv shell -- mix ash.codegen --check   # schema drift gate

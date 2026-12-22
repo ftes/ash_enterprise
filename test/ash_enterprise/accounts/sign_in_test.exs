@@ -19,7 +19,7 @@ defmodule AshEnterprise.Accounts.SignInTest do
   assertion is about authorization, not about markup.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.User
 

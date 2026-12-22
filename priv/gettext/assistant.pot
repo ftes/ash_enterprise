@@ -51,23 +51,23 @@ msgstr ""
 msgid "Approve “%{task}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:423
+#: lib/ash_enterprise_web/live/agent_live.ex:477
 #, elixir-autogen, elixir-format
 msgid "Ask for this change"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:427
+#: lib/ash_enterprise_web/live/agent_live.ex:481
 #, elixir-autogen, elixir-format
 msgid "Assign the %{role} role to %{user}"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:453
+#: lib/ash_enterprise_web/live/agent_live.ex:507
 #: lib/ash_enterprise_web/live/assistant_live.ex:1316
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:169
+#: lib/ash_enterprise_web/live/agent_live.ex:153
 #, elixir-autogen, elixir-format
 msgid "Cancelled. Nothing was changed."
 msgstr ""
@@ -82,7 +82,7 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:339
+#: lib/ash_enterprise_web/live/agent_live.ex:393
 #, elixir-autogen, elixir-format
 msgid "Done: the %{role} role is assigned to %{user}."
 msgstr ""
@@ -142,7 +142,7 @@ msgstr ""
 msgid "Merge “%{incoming}” into “%{existing}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:410
+#: lib/ash_enterprise_web/live/agent_live.ex:464
 #, elixir-autogen, elixir-format
 msgid "Open the request"
 msgstr ""
@@ -157,12 +157,12 @@ msgstr ""
 msgid "Reject “%{task}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:330
+#: lib/ash_enterprise_web/live/agent_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Requested: assign the %{role} role to %{user}. Nothing changes until another administrator approves it."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:323
+#: lib/ash_enterprise_web/live/agent_live.ex:377
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr ""
@@ -177,17 +177,17 @@ msgstr ""
 msgid "Save a reply draft to “%{subject}”"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:324
+#: lib/ash_enterprise_web/live/agent_live.ex:378
 #, elixir-autogen, elixir-format
 msgid "Scope"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:455
+#: lib/ash_enterprise_web/live/agent_live.ex:509
 #, elixir-autogen, elixir-format
 msgid "Send request"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:446
+#: lib/ash_enterprise_web/live/agent_live.ex:500
 #, elixir-autogen, elixir-format
 msgid "Sending it asks: another administrator approves it before the role is assigned (or, where your organization allows it, its only administrator). It then runs as you, and is recorded in the audit log."
 msgstr ""
@@ -207,17 +207,18 @@ msgstr ""
 msgid "That did not go through. Nothing was changed. Try again."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:159
+#: lib/ash_enterprise_web/live/agent_live.ex:245
+#: lib/ash_enterprise_web/live/agent_live.ex:258
 #, elixir-autogen, elixir-format
 msgid "The request could not be sent. Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:346
+#: lib/ash_enterprise_web/live/agent_live.ex:400
 #, elixir-autogen, elixir-format
 msgid "The request was not sent (%{reason}). Nothing was changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:322
+#: lib/ash_enterprise_web/live/agent_live.ex:376
 #, elixir-autogen, elixir-format
 msgid "User"
 msgstr ""
@@ -227,7 +228,7 @@ msgstr ""
 msgid "Waiting for your confirmation: nothing has happened yet"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:152
+#: lib/ash_enterprise_web/live/agent_live.ex:238
 #, elixir-autogen, elixir-format
 msgid "You may not ask for that. Nothing was changed."
 msgstr ""
@@ -312,7 +313,7 @@ msgstr ""
 msgid "sync queued."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/agent_live.ex:324
+#: lib/ash_enterprise_web/live/agent_live.ex:378
 #, elixir-autogen, elixir-format
 msgid "the user's own business unit"
 msgstr ""
@@ -335,4 +336,9 @@ msgstr ""
 #: lib/ash_enterprise_web/live/assistant_live.ex:1558
 #, elixir-autogen, elixir-format
 msgid "you can't do this. Nothing was changed."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/agent_live.ex:281
+#, elixir-autogen, elixir-format
+msgid "The request could not be read. Nothing was changed."
 msgstr ""

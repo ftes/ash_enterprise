@@ -9,7 +9,7 @@ defmodule AshEnterprise.Audit.SensitiveRedactionTest do
   resource; these tests pin the cases that exist today.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

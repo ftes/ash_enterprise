@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.McpAssignRoleTest do
   router, as an MCP client calls it, with a bearer token.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
   use Oban.Testing, repo: AshEnterprise.Repo
 
   import AshEnterprise.Test.AssistantFixtures, only: [tenant!: 0, colleague!: 1, colleague!: 2]

@@ -1,5 +1,5 @@
 defmodule AshEnterpriseWeb.PageControllerTest do
-  use AshEnterpriseWeb.ConnCase
+  use AshEnterpriseWeb.ConnCase, async: true
 
   test "GET / redirects to the launcher", %{conn: conn} do
     conn = get(conn, ~p"/")

@@ -5,7 +5,7 @@ defmodule AshEnterprise.Quality.SuiteTest do
   vocabulary. What a suite run does is `no_live_effects_test.exs`.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
@@ -22,7 +22,11 @@ defmodule AshEnterprise.Quality.SuiteTest do
 
   describe "privileges" do
     test "a new tenant's Administrator holds quality.read, quality.run and quality.publish" do
-      seeded = Seeder.seed_tenant(unique_name: "quality-#{System.unique_integer([:positive])}")
+      seeded =
+        Seeder.seed_tenant(
+          unique_name: "quality-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
+        )
 
       granted = fn resource ->
         name = inspect(resource)

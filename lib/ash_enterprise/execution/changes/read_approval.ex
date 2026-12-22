@@ -41,7 +41,7 @@ defmodule AshEnterprise.Execution.Changes.ReadApproval do
   require Ash.Query
 
   alias AshEnterprise.Bpmn.HumanTask
-  alias AshEnterprise.Execution.Approval
+  alias AshEnterprise.Execution.{Approval, EditSet}
   alias AshEnterprise.Faults
 
   @impl true
@@ -54,7 +54,7 @@ defmodule AshEnterprise.Execution.Changes.ReadApproval do
 
     case approval_task(row, changeset.tenant) do
       {:ok, task} ->
-        case decision(row, task, DateTime.utc_now()) do
+        case row |> decision(task, DateTime.utc_now()) |> check_edit_set(row, changeset.tenant) do
           {:ok, outcome, decider_id, error_code} ->
             Faults.point(:invocation_decision_applying)
 
@@ -68,7 +68,8 @@ defmodule AshEnterprise.Execution.Changes.ReadApproval do
                   do:
                     AshAgent.Invocation.Approval.basis(row, decider_id, tenant: changeset.tenant)
                 ),
-              error_code: error_code
+              error_code: error_code,
+              approved_edit_set_digest: edit_set_digest(row, outcome, changeset.tenant)
             })
 
           {:error, message} ->
@@ -79,6 +80,29 @@ defmodule AshEnterprise.Execution.Changes.ReadApproval do
         Ash.Changeset.add_error(changeset, field: :outcome, message: Exception.message(error))
     end
   end
+
+  # An approval that was bound to an edit set holds only while the set is the same
+  # (`AshEnterprise.Execution.EditSet.stale_reason/2`): otherwise what would be applied is not what
+  # was approved, and the row is stale.
+  defp check_edit_set({:ok, :approved, _decider, _code} = approved, row, tenant) do
+    case EditSet.stale_reason(row, tenant) do
+      nil -> approved
+      reason -> {:ok, :stale, nil, reason}
+    end
+  end
+
+  defp check_edit_set(other, _row, _tenant), do: other
+
+  # What an approval is bound to: the edit set's keyed digest when the run's edits already
+  # exist to be read, and nothing when they do not (a request approved before it ran).
+  defp edit_set_digest(row, :approved, tenant) do
+    case EditSet.current_digest(row, tenant) do
+      {:ok, digest} -> digest
+      {:incomplete, _reasons} -> nil
+    end
+  end
+
+  defp edit_set_digest(row, _outcome, _tenant), do: row.approved_edit_set_digest
 
   @doc "The latest approval task of invocation `row`, read with the engine's authority."
   @spec approval_task(Ash.Resource.record(), term()) :: {:ok, struct() | nil} | {:error, term()}

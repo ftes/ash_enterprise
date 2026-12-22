@@ -308,7 +308,7 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
         )
 
       mission =
-        Execution.approve_mission!(draft, Approval.digest(draft),
+        Execution.approve_mission!(draft, Approval.shown_digest(draft),
           actor: ctx.approver.actor,
           tenant: ctx.approver.tenant
         )

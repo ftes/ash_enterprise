@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.DeliveriesSurfaceTest do
   actions and audit row.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 1]
   import Phoenix.LiveViewTest

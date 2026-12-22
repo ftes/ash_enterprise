@@ -27,7 +27,7 @@ defmodule AshEnterprise.Security.TenantReadsTest do
   made with `authorize?: false`, or what a computed resource reads on the way.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [actor: 1, tenant!: 1]
 

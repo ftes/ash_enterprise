@@ -596,7 +596,7 @@
         },
         {
           "term": "audited pair",
-          "definition": "A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured."
+          "definition": "A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured. A blocking key on trial draws pairs the same way, to measure what blocking misses."
         }
       ],
       "edges": [
@@ -1151,6 +1151,10 @@
         {
           "term": "mission",
           "definition": "Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met."
+        },
+        {
+          "term": "pin",
+          "definition": "What an approved mission is held to besides its goal and limits: the code commit the deployment runs, the active policy bundle and the evaluator suites run against its agent. Recorded at approval; one that moved needs a new approval; one nothing records is shown as not known."
         }
       ],
       "edges": []
@@ -2019,6 +2023,13 @@
       "kind": "first-party",
       "context": [],
       "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
+    },
+    {
+      "package": "scoped_env",
+      "repo": "lukegalea/scoped_env",
+      "kind": "first-party",
+      "context": [],
+      "role": "Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests)."
     },
     {
       "package": "ash_induction",

@@ -24,7 +24,7 @@ ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-$
 ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3"
 # The npm tree is installed by the Node release devenv and CI use, not by
 # Debian's packaged npm (9.2), which refuses this lockfile.
-ARG NODE_IMAGE="node:22.23.2-bookworm-slim@sha256:48e4b67d85f87bd551df43704e24d252f56cc5f8e9718841aace50f19948f0f9"
+ARG NODE_IMAGE="node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8"
 
 # --- assets (npm) ------------------------------------------------------------
 FROM ${NODE_IMAGE} AS npm

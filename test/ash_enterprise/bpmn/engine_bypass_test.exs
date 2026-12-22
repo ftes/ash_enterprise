@@ -19,7 +19,7 @@ defmodule AshEnterprise.Bpmn.EngineBypassTest do
   still works.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 

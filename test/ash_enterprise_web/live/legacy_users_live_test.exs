@@ -13,7 +13,10 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
   silently never updates.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  # Async in the :legacy_estate group: these files read and write the one legacy estate
+  # (its fixed organization, its schema's rows and its PubSub topics), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :legacy_estate
 
   import Phoenix.LiveViewTest
 
@@ -109,7 +112,8 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
   test "a viewer outside the legacy tenant gets a surface with no legacy rows", %{conn: conn} do
     greenfield =
       AshEnterprise.Platform.Seeder.seed_tenant(
-        unique_name: "greenfield-live-#{System.unique_integer([:positive])}"
+        unique_name: "greenfield-live-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     refute greenfield.organization.id == Estate.organization_id()

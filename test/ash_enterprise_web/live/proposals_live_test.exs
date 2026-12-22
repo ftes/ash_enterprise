@@ -5,7 +5,7 @@ defmodule AshEnterpriseWeb.ProposalsLiveTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

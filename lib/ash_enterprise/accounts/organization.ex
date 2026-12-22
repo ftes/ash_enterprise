@@ -212,6 +212,7 @@ defmodule AshEnterprise.Accounts.Organization do
       kind: :edit,
       destructive?: false,
       open_world?: false,
+      changes_access?: true,
       approval: :four_eyes,
       approver_role: :administrator,
       posture_floor?: true,

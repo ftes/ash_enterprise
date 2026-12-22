@@ -43,6 +43,16 @@ end
 - `reconcile_with` names a `:read` or generic action on the same resource that finds out whether an outside effect
   happened.
 - `preconditions` name inputs of the action whose records must not change between approval and execution.
+- `result_checks` name deterministic checks (`AshAgent.ResultCheck`, a module or `{module, opts}`) every result of the
+  action passes before an agent run's model reads it. `verify_with` declares a verifier question judged over the result
+  after the checks pass (`question`, `against`, `on_low: :record | :flag | :reject`, `judge`, `judge_opts`,
+  `recorder`). Both run on in-loop reads and governed calls alike (`AshAgent.Run.ToolResult`), and both are part of the
+  target's digest: changing them is a new tool, as changing its schema is.
+- `edits` lists the resources the action may write through other actions, each with the action types it may run on
+  it: `edits: [{MyClinic.Referral, [:update]}]`. The footprint already holds the action's own resource and type and
+  what its `manage_relationship` changes can write (`AshAgent.Effects.Footprint.derive/2`); declare what change
+  modules, hooks, generic action implementations and inline signal listeners write. It is part of the target's digest
+  only when declared. It describes code: a write outside it is reported, never refused.
 
 ## Rules
 
@@ -54,5 +64,15 @@ end
    MCP's defaults (it writes, and asks first), never as harmless.
 4. Add `AshAgent.Effects.Domain` to every domain that exposes ash_ai tools. An exposed action without a declaration
    is a compile error when its resource uses `AshAgent.Effects`, and a compile warning otherwise.
-5. Spark reports these verifier errors as compile diagnostics, so build with `mix compile --warnings-as-errors` for
+5. A check that must hold before a model reads a result is a `result_check`, not a judge: a check that refuses,
+   raises or gives no ruling withholds the result, and the model reads only that it was withheld and why. Keep the
+   reason free of the result itself. A judge's low verdict withholds only with `on_low: :reject`; `:record` (the
+   default) and `:flag` pass the result.
+6. Spark reports these verifier errors as compile diagnostics, so build with `mix compile --warnings-as-errors` for
    them to fail the build.
+6. Run a governed action under `AshAgent.Effects.Footprint.assert_within!/5` in its test, passing the host's own
+   audit and lineage resources as `machinery:`. The invocation executor emits `[:ash_agent, :footprint, :undeclared]`
+   (measurements `%{count: 1}`; metadata `target`, `resource`, `action_type`, never a value) for a write outside the
+   footprint, and lets it go ahead. List the host's machinery resources once, in the `invocation` section's
+   `footprint_machinery`. Writes made in another process, through a raw `Repo` call or by a database trigger are not
+   seen.

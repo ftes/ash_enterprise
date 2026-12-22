@@ -225,6 +225,44 @@ defmodule AshEnterprise.Execution.RunReadingsTest do
     end
   end
 
+  describe "the package's gatherer, on this application's tenanted resources" do
+    defp gather(ids, opts) do
+      AshAgent.Run.Readings.read(
+        ids,
+        Keyword.merge([run: Run, step: Step, invocation: Invocation], opts)
+      )
+    end
+
+    test "reads in the tenant it is given and in no other", ctx do
+      other = DailyFixtures.tenant!()
+      own = [actor: ctx.nurse.actor, tenant: ctx.nurse.tenant]
+
+      assert {:ok, %{} = mine} = gather([ctx.run.id], own)
+      assert %{reading: :thinking, reasons: [%{code: :queued}]} = mine[ctx.run.id]
+
+      assert {:ok, elsewhere} = gather([ctx.run.id], actor: ctx.nurse.actor, tenant: other.tenant)
+      assert elsewhere == %{}
+    end
+
+    test "gives what the host's module gives for the same reader", ctx do
+      asked!(ctx.run)
+      opts = [actor: ctx.nurse.actor, tenant: ctx.nurse.tenant]
+
+      {:ok, host} = RunReadings.read([ctx.run.id], opts)
+
+      {:ok, package} =
+        gather([ctx.run.id],
+          actor: ctx.nurse.actor,
+          tenant: ctx.nurse.tenant,
+          tasks: %{awaiting_approval: {:approval_task, [:completed, :cancelled]}}
+        )
+
+      assert Map.keys(package) == Map.keys(host)
+      assert package[ctx.run.id].reading == host[ctx.run.id].reading
+      assert package[ctx.run.id].reasons == host[ctx.run.id].reasons
+    end
+  end
+
   defp queries(fun) do
     handler = "run-readings-#{System.unique_integer([:positive])}"
     test = self()

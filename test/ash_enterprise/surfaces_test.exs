@@ -6,7 +6,7 @@ defmodule AshEnterprise.SurfacesTest do
   context, every ACP action exists — and the doors hold on both transports.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 

@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
 
   require Ash.Query
 
@@ -214,8 +214,17 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert text(sent) =~ "North Clinic"
       refute text(sent) =~ "South Clinic"
 
-      tell(view, "record", "context_select", %{"context" => "record", "value" => other.id})
-      assert_redirect(view, "/app")
+      # The redirect comes from the action's task: the raw hook, then the redirect.
+      Phoenix.LiveViewTest.render_hook(
+        view,
+        "a2ui:message",
+        A2uiMessage.ash_action("record", "context_select", %{
+          "context" => "record",
+          "value" => other.id
+        })
+      )
+
+      assert_redirect(view, "/app", 5_000)
     end
   end
 

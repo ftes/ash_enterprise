@@ -131,7 +131,7 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
         )
 
       mission =
-        Execution.approve_mission!(mission, Approval.digest(mission),
+        Execution.approve_mission!(mission, Approval.shown_digest(mission),
           actor: admin.actor,
           tenant: admin.tenant
         )

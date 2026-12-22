@@ -12,7 +12,10 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
   or through the console's direct-open buttons.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  # Async in the :legacy_estate group: these files read and write the one legacy estate
+  # (its fixed organization, its schema's rows and its PubSub topics), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :legacy_estate
 
   import Phoenix.LiveViewTest
 
@@ -465,7 +468,8 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
          %{conn: conn} do
       greenfield =
         AshEnterprise.Platform.Seeder.seed_tenant(
-          unique_name: "greenfield-agent-#{System.unique_integer([:positive])}"
+          unique_name: "greenfield-agent-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
         )
 
       {:ok, token, _claims} = AshAuthentication.Jwt.token_for_user(greenfield.user)

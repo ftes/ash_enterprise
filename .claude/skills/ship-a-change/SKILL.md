@@ -35,6 +35,14 @@ Before the first test run, do the pre-flight:
   a full disk has crashed both the cluster and the runs that depended on it.
 - **Deps.** If `mix.lock` changed since the worktree was seeded, run `mix deps.get`.
 
+**Hooks.** The hooks are committed in `.githooks/`; `bin/install-hooks` turns them on (`mix setup` and
+entering a devenv shell run it; it needs neither). The pre-push hook runs `scripts/pre-push-gate.sh`:
+`scripts/pre-ci --only push`, the same list CI's `static` job runs before it starts any suite, against each
+commit the push sends (a commit that is not HEAD, or HEAD with uncommitted changes, in a temporary worktree
+of that commit, where the app compiles again). Every push passes it, a person's or an agent's: never
+`git push --no-verify`. In a checkout with no hook, run
+`scripts/pre-push-gate.sh` by hand before every push.
+
 The pre-commit hook (`scripts/mix-format-hook.sh`) formats the staged Elixir files inside devenv, in the
 worktree being committed, using that worktree's `deps/` and `_build/`. It refuses the commit for an
 unformatted file, a failing `mix format` (a dependency that does not compile, a stale lock: run
@@ -46,12 +54,16 @@ caught by it (Spark.Formatter returns a file it cannot parse unchanged); compili
 
 ```bash
 scripts/pre-ci                    # CI's static steps, in CI's order; --keep-going runs them all
+scripts/pre-ci --only push        # the push subset: what the pre-push hook and CI's `static` job run
 mix test <the test files you added or affected>
+mix precommit                     # the static checks, then the tests the change affects (mix test.changed), then ast.check
 mix test.durability <the durability files you added or affected>   # by file, see docs/DURABILITY-TESTS.md
 E2E_PORT=<a free port> npm --prefix assets run test:e2e -- <the specs you added or affected>
 ```
 
-`scripts/pre-ci` runs the main job's checks that need no test run (format, the compile gate, Credo,
+`scripts/pre-ci` is the one list of static checks: CI's `test` job runs all of it, CI's `static` job and the
+pre-push hook its push subset, and `devenv shell -- check` all of it before the tests. Add a check there,
+never to one of them alone. It runs the checks that need no test run (format, the compile gate, Credo,
 the codegen, Gettext and roadmap checks, Sobelow, the migration replay into a non-public schema, the
 agent docs, the laws judge, the usage rules), the shard assignment and the battery pins check. It
 prints one line per step, stops at the first failure with the end of that step's output, and keeps
@@ -91,6 +103,9 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
   same `ci/` branch. The browser end-to-end job gates like the others: a red spec is a red
   run. The `quick` and `integration` jobs each hold several checks; every step name says which
   check it belongs to, and one red check does not stop the others from running.
+- **A shard passed on a rerun.** A test that failed and then passed when its shard reran it is flaky: CI
+  files an issue and a pull request that quarantines it (docs/FLAKY-TESTS.md). Do not rerun a red run
+  hoping for green; a shard that stayed red after its rerun failed twice.
 - **Dialyzer** is advisory and runs only on pushes to `main`, so a pull-request run never shows it. Add
   no new warnings: look at main's run of your change.
 - **The shards drift apart.** The `Test suite (all shards)` job rebuilds the shard timings on every
@@ -98,7 +113,8 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
   has no timing for. When that grows, or one shard runs far longer than the rest, commit the
   rebuilt file: `gh run download <run-id> -n ci-timings -D test/support`. The same artifact holds the
   durability tier's timings (`ci_durability_timings.json`), which CI plans from as committed.
-- **"test files were run by no shard".** Each shard lists the files its output says ran, and
+- **"test files were run by no shard".** Each shard lists the files its recorded timings say ran
+  (`AshEnterprise.TestTimings`), and
   `Test suite (all shards)` fails when a file is in no list. Every shard must plan from the timings the
   `route` job fetched (`needs.route.outputs.timings`); a shard that planned from other ones leaves files
   between the plans. Rerunning failed jobs keeps that output, so it keeps the plan.
@@ -108,6 +124,16 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
 ```bash
 gh pr merge <n> --squash --delete-branch          # never --admin to get past a red or missing check
 ```
+
+**Fail fast.** Every suite waits for the `static` job (`scripts/pre-ci --only push`, a few minutes). When it
+fails, the suites skip and the run is red in minutes: `Compile, test, and check generated code` and `Test
+suite (all shards)` both fail. Fix it locally; the pre-push gate would have caught it.
+
+**Tree dedupe.** A run whose git tree a green run of `ci.yml` already tested skips its jobs (the `route`
+job's summary names the vouching run). A squash merge of a pull request that was up to date with `main`
+has the tree its last pull-request run tested, so `main`'s push run of it skips. That is why merging
+`main` in before the last green run saves a whole run. Dispatch (`gh workflow run ci.yml --ref main`)
+never skips.
 
 With a pull request open on the branch, the push run skips its jobs and the pull-request run is the
 gate (the `route` job in `ci.yml` says why).

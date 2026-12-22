@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:31754d32c3b15039a192c9ec60e8e5b9c0394540e34eae8bfca3c6c8dc9f14c3",
-  "digest": "sha256:547bde5c20057f51cd5921b8705501f7089f365b20d521f945828cabc8fa00fa",
+  "manifest_digest": "sha256:453f21acd02880802961116929b5b4e125fa5219cf5345cc77385125b6ef968f",
+  "digest": "sha256:e510e633eafe3bf826b5aba3be591da33c8e6d3333fa44e73218b73f9edceead",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6108,6 +6108,49 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Execution.Checkpoint",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_agent_checkpoints"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "workspace",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Workspace"
+        }
+      ]
+    },
+    {
       "module": "AshEnterprise.Execution.Comment",
       "domain": "AshEnterprise.Execution",
       "kind": "owned",
@@ -6198,6 +6241,49 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.FilePatch",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_agent_file_patches"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "workspace",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Workspace"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Execution.HumanInput",
@@ -6634,6 +6720,56 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Execution.Objection",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_agent_objections"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "heed",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "override",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "raise_objection",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "tool_call",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.ToolCall"
+        }
+      ]
+    },
+    {
       "module": "AshEnterprise.Execution.ReleaseManifest",
       "domain": "AshEnterprise.Execution",
       "kind": "owned",
@@ -6974,6 +7110,143 @@
           "destination": "AshEnterprise.Execution.Run"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Execution.ToolCall",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_agent_tool_calls"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "workspace",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Workspace"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Execution.Workspace",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_agent_workspaces"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "mark_failed",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "mark_ready",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "provision",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "tear_down",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "mission",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Mission"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Execution.WorkspaceTools",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "edit_file",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "list_files",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "read_file",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Explore.SavedSet",
@@ -11332,6 +11605,12 @@
           "consequence": "read"
         },
         {
+          "name": "record_progress",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "record_result",
           "action_type": "update",
           "primary": false,
@@ -11413,6 +11692,24 @@
           "consequence": "read"
         },
         {
+          "name": "record_bounce",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "record_delivery",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "record_send",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "remind",
           "action_type": "update",
           "primary": false,
@@ -11429,6 +11726,12 @@
         },
         {
           "name": "sign",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "sign_on_copy",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"

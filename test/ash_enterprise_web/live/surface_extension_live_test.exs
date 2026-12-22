@@ -5,7 +5,7 @@ defmodule AshEnterpriseWeb.SurfaceExtensionLiveTest do
   of their own, and skinned there and nowhere else.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
   import ExUnit.CaptureLog

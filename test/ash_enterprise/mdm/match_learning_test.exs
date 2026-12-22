@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.MatchLearningTest do
   tests' subject.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

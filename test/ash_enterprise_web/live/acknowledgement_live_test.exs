@@ -11,7 +11,7 @@ defmodule AshEnterpriseWeb.AcknowledgementLiveTest do
   SYNTHETIC data only: every person is on `example.test` and every policy is a fixture.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

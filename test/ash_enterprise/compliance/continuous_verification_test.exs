@@ -11,7 +11,7 @@ defmodule AshEnterprise.Compliance.ContinuousVerificationTest do
   The cases where the control reads as not operating come first.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshCompliance.Ownership.Evidence
   alias AshEnterprise.Audit.{ChainVerifyWorker, EventLog}

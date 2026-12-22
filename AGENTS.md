@@ -65,7 +65,7 @@ is open: ship the smallest workaround with an exception row naming the PR and a 
 the next pin bump. Never merge upstream, never push to a package's `main`, never publish to Hex. Say in the PR
 which step you took.
 
-- Use `mix precommit` alias when you are done with all changes and fix any pending issues
+- Use `mix precommit` alias when you are done with all changes and fix any pending issues. It runs the static checks and the tests your change affects (`mix test.changed`), not the whole suite: CI runs that, and `mix precommit.full` runs it locally in hours
 - Use the already included and available `:req` (`Req`) library for HTTP requests, **avoid** `:httpoison`, `:tesla`, and `:httpc`. Req is included by default and is the preferred HTTP client for Phoenix apps
 
 ### Phoenix v1.8 guidelines

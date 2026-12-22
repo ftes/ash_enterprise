@@ -79,7 +79,9 @@ ships.
   — after, because booting the app for the task wants the database the test
   job has already prepared. Under `MIX_ENV=test` this gates the links step;
   the contract step reports skipped.
-- **`mix precommit`**: appended after `test`, same reasoning.
+- **`mix precommit`**: appended after `test.changed`, which prepares the database
+  whether or not it selects a test file, same reasoning. `mix precommit.full`
+  appends it after the whole `test`.
 - **Locally, full gate**: `mix ast.check` in `:dev` (the default), contracts
   included.
 

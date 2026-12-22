@@ -37,7 +37,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
 
   require Ash.Query
 
-  alias AshEnterprise.Mdm.{Audit, LearnedRules, MatchLearning}
+  alias AshEnterprise.Mdm.{Audit, LearnedRules, MatchLearning, ShadowKeys}
 
   @impl true
   def perform(%Oban.Job{args: %{"batch_id" => batch_id, "tenant" => tenant} = args} = job) do
@@ -258,11 +258,12 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   defp match_staged(staged, batch, rule_set, tenant) do
     candidates = block(staged, tenant)
     score_candidates(staged, candidates, rule_set, tenant)
+    shadow = fn -> shadow_check(batch, staged, candidates, rule_set, tenant) end
 
     # The bands that decided spent the staged row (:merged/:created) or
     # moved it to the steward (:review). Only an undecided row — no band
     # table, or bands that route nothing — stays staged-work-in-progress.
-    unless band_candidates(batch, staged, tenant) do
+    unless band_candidates(batch, staged, shadow, tenant) do
       staged
       |> Ash.Changeset.for_update(:update, %{status: :matched},
         tenant: tenant,
@@ -293,9 +294,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     fuzzy =
       if name && String.trim(name) != "" do
         AshEnterprise.Canonical.Person
-        |> Ash.Query.filter(fragment("lower(?) % lower(?)", name, ^String.trim(name)))
-        |> Ash.Query.sort(name: :asc)
-        |> Ash.Query.limit(50)
+        |> AshEnterprise.Mdm.Blocking.name_shortlist(name)
         |> Ash.read!(tenant: tenant, actor: system, authorize?: true)
       else
         []
@@ -306,38 +305,42 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   end
 
   defp score_candidates(staged, candidates, rule_set, tenant) do
-    Enum.each(candidates, fn person ->
-      judged =
-        MatchLearning.judge(rule_set, staged.mapped || %{}, %{
-          "email" => person.email && to_string(person.email),
-          "name" => person.name
-        })
-
-      # The candidate create is audited under the system actor and the
-      # batch's correlation id — "who generated this candidate" is the
-      # pipeline, not a person. The actor goes on the CHANGESET: audit
-      # metadata is stamped there, not at the final call.
-      AshEnterprise.Mdm.MatchCandidate
-      |> Ash.Changeset.for_create(
-        :create,
-        Map.merge(judged, %{
-          staged_record_id: staged.id,
-          golden_resource: "AshEnterprise.Canonical.Person",
-          golden_id: person.id
-        }),
-        tenant: tenant,
-        actor: AshEnterprise.Platform.SystemActor.system(),
-        authorize?: true
-      )
-      |> Ash.create!(
-        tenant: tenant,
-        actor: AshEnterprise.Platform.SystemActor.system(),
-        authorize?: true
-      )
-    end)
+    Enum.each(candidates, &score_candidate(staged, &1, rule_set, tenant))
   rescue
     # one_pair identity: a concurrent run scored the same pair. Idempotent.
     Ash.Error.Invalid -> :ok
+  end
+
+  defp score_candidate(staged, person, rule_set, tenant, shadow_keys \\ nil) do
+    judged =
+      MatchLearning.judge(rule_set, staged.mapped || %{}, %{
+        "email" => person.email && to_string(person.email),
+        "name" => person.name
+      })
+
+    # The candidate create is audited under the system actor and the
+    # batch's correlation id — "who generated this candidate" is the
+    # pipeline, not a person. The actor goes on the CHANGESET: audit
+    # metadata is stamped there, not at the final call.
+    AshEnterprise.Mdm.MatchCandidate
+    |> Ash.Changeset.for_create(
+      :create,
+      Map.merge(judged, %{
+        staged_record_id: staged.id,
+        golden_resource: "AshEnterprise.Canonical.Person",
+        golden_id: person.id
+      }),
+      tenant: tenant,
+      actor: AshEnterprise.Platform.SystemActor.system(),
+      authorize?: true
+    )
+    # Set with the row, so that no pair a key found is ever an ordinary one.
+    |> Ash.Changeset.force_change_attribute(:shadow_keys, shadow_keys)
+    |> Ash.create!(
+      tenant: tenant,
+      actor: AshEnterprise.Platform.SystemActor.system(),
+      authorize?: true
+    )
   end
 
   # MDM-4: each pending candidate's score goes through the versioned DMN
@@ -354,10 +357,13 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   #
   # Returns true when a band ROUTED the row somewhere (the caller then does
   # not mark it :matched); false when the row stays undecided.
-  defp band_candidates(batch, staged, tenant) do
+  defp band_candidates(batch, staged, shadow, tenant) do
     candidates =
       AshEnterprise.Mdm.MatchCandidate
-      |> Ash.Query.filter(staged_record_id == ^staged.id and status == :pending and is_nil(band))
+      |> Ash.Query.filter(
+        staged_record_id == ^staged.id and status == :pending and is_nil(band) and
+          is_nil(shadow_keys)
+      )
       # "The" admit (or review, or omit) candidate is the top-scoring one, not
       # whichever row the database returned first: highest score first, ties
       # broken by id so the pick is deterministic.
@@ -376,13 +382,17 @@ defmodule AshEnterprise.Mdm.BatchWorker do
       # Nothing in the golden store fit — the same verdict as :omit: the
       # row becomes its own golden. An email collision with an existing
       # person is NOT a merge: the row goes back to stewardship.
-      candidates == [] -> safe_new_golden(staged, batch, tenant) == :ok
-      omit -> route_omit(omit, banded, batch, staged, tenant)
+      candidates == [] -> unmatched(staged, batch, shadow, tenant)
+      omit -> route_omit(omit, banded, batch, staged, shadow, tenant)
       # Unbanded (no published band table): the row stays undecided —
       # staging worked, routing has not happened yet.
       true -> false
     end
   end
+
+  # Nobody was shortlisted: the row is new, unless a key on trial finds someone.
+  defp unmatched(staged, batch, shadow, tenant),
+    do: shadow.() || safe_new_golden(staged, batch, tenant) == :ok
 
   defp band_of(candidate, tenant) do
     case LearnedRules.band(candidate, tenant) do
@@ -434,9 +444,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
   defp route_review({candidate, _band}, banded, batch, staged, tenant, audit_of \\ nil) do
     system = AshEnterprise.Platform.SystemActor.system()
     supersede_others!(banded, candidate, tenant, system)
-    candidate = set_band!(candidate, :review, tenant, system, audit_of)
-
-    start_steward_review!(batch, candidate, tenant)
+    review_pair!(candidate, batch, tenant, audit_of)
 
     # The staged row moves to the steward with its candidate: it is
     # neither merged nor a new golden yet.
@@ -448,6 +456,13 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     |> Ash.update!(tenant: tenant, authorize?: false)
 
     true
+  end
+
+  # Bands the pair for a steward and starts its review.
+  defp review_pair!(candidate, batch, tenant, audit_of) do
+    system = AshEnterprise.Platform.SystemActor.system()
+    candidate = set_band!(candidate, :review, tenant, system, audit_of)
+    start_steward_review!(batch, candidate, tenant)
   end
 
   @doc """
@@ -469,10 +484,58 @@ defmodule AshEnterprise.Mdm.BatchWorker do
          do: :waiting
   end
 
-  defp route_omit({candidate, _band} = omit, banded, batch, staged, tenant) do
+  defp route_omit({candidate, _band} = omit, banded, batch, staged, shadow, tenant) do
     if Audit.draw?(candidate, :omit),
       do: route_review(omit, banded, batch, staged, tenant, :omit),
-      else: new_golden_omitted(omit, staged, batch, tenant)
+      else: shadow.() || new_golden_omitted(omit, staged, batch, tenant)
+  end
+
+  # A row about to become a new golden may be one blocking missed. A random few
+  # are looked for under the keys on trial (`AshEnterprise.Mdm.ShadowKeys`);
+  # those found go to a steward, as pairs the table omitted and drew for a
+  # check. False when nothing was held.
+  defp shadow_check(batch, staged, blocked, rule_set, tenant) do
+    case shadow_pairs(staged, blocked, rule_set, tenant) do
+      [] ->
+        false
+
+      [first | rest] ->
+        others =
+          AshEnterprise.Mdm.MatchCandidate
+          |> Ash.Query.filter(
+            staged_record_id == ^staged.id and status == :pending and is_nil(shadow_keys)
+          )
+          |> Ash.read!(tenant: tenant, authorize?: false)
+          |> Enum.map(&{&1, :omit})
+
+        route_review({first, :omit}, others, batch, staged, tenant, :omit)
+        Enum.each(rest, &review_pair!(&1, batch, tenant, :omit))
+        true
+    end
+  end
+
+  # The pairs the keys found for this row, when it is drawn: those an earlier
+  # run of this job made, and any it did not get to.
+  defp shadow_pairs(staged, blocked, rule_set, tenant) do
+    earlier =
+      AshEnterprise.Mdm.MatchCandidate
+      |> Ash.Query.filter(
+        staged_record_id == ^staged.id and status == :pending and not is_nil(shadow_keys)
+      )
+      |> Ash.read!(tenant: tenant, authorize?: false)
+
+    name = (staged.mapped || %{})["name"]
+    paired = MapSet.new(earlier, & &1.golden_id)
+
+    found =
+      if ShadowKeys.draw?(staged),
+        do: ShadowKeys.find(name, Enum.map(blocked, & &1.id), tenant),
+        else: []
+
+    earlier ++
+      for {person, keys} <- found, not MapSet.member?(paired, person.id) do
+        score_candidate(staged, person, rule_set, tenant, keys)
+      end
   end
 
   defp new_golden_omitted({candidate, _band}, staged, batch, tenant) do

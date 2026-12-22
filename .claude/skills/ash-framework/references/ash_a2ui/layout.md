@@ -1130,6 +1130,52 @@ end
   `/detail/<context>`. A host that reloads its page afterwards catches that
   message in its own `handle_event("a2ui:message", ...)`. A pinned (`as_of`)
   surface offers none.
+- A `header_action` whose `run` action needs input asks for it first
+  (admin catalog 3.91): declare `prompt_fields` on that action's `action`
+  entity, as for a row action. The button opens the grid's prompt dialog,
+  pre-filled from the header's record (`prompt` with `"place" =>
+  "page_header"`), and Confirm sends the button's `prompt.confirm`: its
+  `page_action` with the values, which are filtered to the prompt fields and
+  cast as an `invoke`'s. The same checks run first, and a value the action
+  refuses stays in the dialog under its field. The button's own `action`
+  carries no values. See "Prompts" in [actions](actions.md).
+
+  ```elixir
+  header_action :dismiss do
+    run :dismiss                 # takes a `reason` argument
+    visible :planned?
+  end
+
+  action :dismiss do
+    prompt_fields [:reason]
+  end
+  ```
+- `inputs digest: :shown_digest` sends arguments of the `run` action, each
+  from a public field of the record as the page shows it, when the button is
+  pressed. Use it where an action must refuse a record that changed since the
+  person saw it: an approval that binds what it approves, a signature, a
+  version check. The page reads the field with the record and redraws it with
+  everything else, so the value sent is the one beside the words the person
+  read. The action compares it with the record as it is, and its refusal is
+  shown in its own words. A value the client does not send is not sent, and
+  the client cannot send an argument the button does not declare.
+
+  ```elixir
+  act :approve do
+    run :approve
+    inputs digest: :shown_digest   # an argument of :approve, a public field of the record
+    variant :primary
+  end
+  ```
+
+  - ❌ Compute the value in the action instead. It would bind what the record
+    is when the action runs, not what was shown.
+  - ❌ Treat the value as proof. The client sends it: the action checks it
+    against the record, and its policies decide who may run it.
+- A button with both `inputs` and a prompt reads its `inputs` when it is
+  pressed, as one without does, and keeps them while its dialog is open:
+  Confirm sends what the person saw when they opened it. A value of the prompt
+  never replaces one of its `inputs`.
 - A button that refuses, removes or stops is drawn red with `tone :danger`,
   declared on the `action` it runs. A link, which runs none, declares it on the
   `header_action` or `step_action` itself. See "Tone" in
@@ -1857,8 +1903,29 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
   ```
 
   An `act` takes what a `header_action` takes: `run` (an update action) or `href` (a field), with `visible`, `label`,
-  `variant` and `title`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
+  `variant`, `title` and `inputs`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
   page: this one covers neither the last row nor the control that has the focus.
+
+  An act whose action declares `prompt_fields` (on its `action` entity) asks for them first, in the dialog a row's
+  prompt opens, filled from the record of its context (admin catalog 3.91). Confirm runs it on that record with the
+  values; a record chosen while the dialog is open does not change which one. The prompt is the act's confirmation, so
+  its action has no `effects`. Only an act on a context of the surface's resource asks. The basic catalog draws no bar.
+
+  ```elixir
+  pinned_acts do
+    context :visit
+    label :name
+
+    act :dismiss do
+      run :dismiss                 # asks for its reason first
+      visible :planned?
+    end
+  end
+
+  action :dismiss do
+    prompt_fields [:reason]
+  end
+  ```
 - One job for each control. Two buttons that do the same are one too many, and a button that does two things is
   two.
 - Say a fact once. A title does not repeat the navigation, and a line under it does not repeat the title.

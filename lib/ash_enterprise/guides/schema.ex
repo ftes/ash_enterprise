@@ -8,6 +8,10 @@ defmodule AshEnterprise.Guides.Schema do
 
   The schema is built when this module compiles, from the files
   `AshEnterprise.Guides.Schema.Resolver` serves.
+
+  The message schema checks the envelope; since the spec at `6f588cb` it no longer applies the
+  catalog to each component (a component is "validated against its resolved catalog", by the
+  consumer), so each component is checked here against the catalog's `anyComponent`.
   """
 
   alias AshEnterprise.Guides.Schema.Resolver
@@ -24,21 +28,55 @@ defmodule AshEnterprise.Guides.Schema do
            formats: true
          )
 
+  @basic_component JSV.build!(%{"$ref" => Resolver.base() <> "catalog.json#/$defs/anyComponent"},
+                     resolver: [{Resolver, catalog: :basic}, JSV.Resolver.Embedded],
+                     formats: true
+                   )
+  @admin_component JSV.build!(%{"$ref" => Resolver.base() <> "catalog.json#/$defs/anyComponent"},
+                     resolver: [{Resolver, catalog: :admin}, JSV.Resolver.Embedded],
+                     formats: true
+                   )
+
   @doc "`:ok`, or `{:error, reason}` naming where `messages` break the schema."
   @spec validate([map()]) :: :ok | {:error, String.t()}
   def validate(messages) when is_list(messages) do
-    case JSV.validate(messages, root(messages), cast: false) do
-      {:ok, _messages} -> :ok
+    {envelope, component} = roots(messages)
+
+    with {:ok, _messages} <- JSV.validate(messages, envelope, cast: false),
+         :ok <- validate_components(messages, component) do
+      :ok
+    else
       {:error, error} -> {:error, Exception.message(error)}
     end
   end
 
+  # Every component of every message that carries some, against the catalog's own definition.
+  defp validate_components(messages, root) do
+    messages
+    |> Enum.flat_map(&components/1)
+    |> Enum.reduce_while(:ok, fn component, :ok ->
+      case JSV.validate(component, root, cast: false) do
+        {:ok, _component} -> {:cont, :ok}
+        {:error, error} -> {:halt, {:error, error}}
+      end
+    end)
+  end
+
+  defp components(%{"createSurface" => %{"components" => components}}) when is_list(components),
+    do: components
+
+  defp components(%{"updateComponents" => %{"components" => components}})
+       when is_list(components),
+       do: components
+
+  defp components(_message), do: []
+
   # The catalog a surface names is the one its components are checked against.
-  defp root(messages) do
+  defp roots(messages) do
     admin = AshA2ui.Experience.admin_catalog_id()
 
     if Enum.any?(messages, &match?(%{"createSurface" => %{"catalogId" => ^admin}}, &1)),
-      do: @admin,
-      else: @basic
+      do: {@admin, @admin_component},
+      else: {@basic, @basic_component}
   end
 end

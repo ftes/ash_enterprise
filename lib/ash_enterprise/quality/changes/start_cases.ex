@@ -198,7 +198,8 @@ defmodule AshEnterprise.Quality.Changes.StartCases do
                  },
                  opts
                ),
-             {:ok, mission} <- Execution.approve_mission(mission, Approval.digest(mission), opts) do
+             {:ok, mission} <-
+               Execution.approve_mission(mission, Approval.shown_digest(mission), opts) do
           {:ok, Map.put(extra, :mission_id, mission.id)}
         end
     end

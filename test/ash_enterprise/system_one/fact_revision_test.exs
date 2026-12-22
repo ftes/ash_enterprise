@@ -9,7 +9,7 @@ defmodule AshEnterprise.SystemOne.FactRevisionTest do
   btree unique index on `id`, which rejects every revision with 23505.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

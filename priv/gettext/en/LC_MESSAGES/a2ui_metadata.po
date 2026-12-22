@@ -4978,6 +4978,10 @@ msgstr ""
 msgid "What it is for"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+msgid "What it wrote"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "What must hold for the mission to be done, as its newest run was judged."
 msgstr ""

@@ -62,7 +62,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       # MIX_ENV unset is dev, the environment hex.audit below reads.
       - id: deps
@@ -129,17 +129,25 @@ jobs:
           sbom-path: sbom-elixir.cdx.json
 
       # Retired Hex packages. ci.yml runs the same on a push; this one also runs
-      # daily, so an advisory published after the last push is seen.
+      # daily, so an advisory published after the last push is seen. On a ci/**
+      # branch it is a warning, as on a pull request: an advisory published
+      # upstream is not the branch's fault. Main and the schedule fail on it, and
+      # the bump job below opens the fix.
       - name: Retired Hex packages
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           MIX_ENV: dev
-        run: mix hex.audit
+        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        with:
+          mode: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'advisory' || 'blocking' }}
+          comment: "false"
 
-      # Published advisories for Hex and npm, from the lockfiles alone.
+      # Published advisories for Hex and npm, from the lockfiles alone. A warning
+      # on a ci/** branch, for the same reason.
       - name: OSV-Scanner
         if: ${{ !cancelled() }}
-        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        continue-on-error: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.0
         with:
           scan-args: |-
             --config=.github/osv-scanner.toml
@@ -163,3 +171,79 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # The fix for an advisory on main: `mix deps.update` for the flagged packages
+  # only, then one pull request from dep-bump/advisories, opened or updated,
+  # with squash auto-merge armed as dependabot-auto-merge.yml does for
+  # Dependabot's. CI decides. The sbom job above is the red for the advisory,
+  # so this one does not fail on it. Two jobs, because mix runs code from the
+  # new versions: `bump` holds no write token, `publish` runs no mix.
+  #
+  # Token: DEP_BUMP_TOKEN (Contents and Pull requests write). This repository
+  # does not let GITHUB_TOKEN open pull requests, and a pull request opened with
+  # it would start no workflows. Without the secret, publish writes a notice
+  # and opens nothing: the sbom job is still the red for the advisory.
+  bump:
+    name: Bump the packages with advisories
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: beam
+        uses: ./.github/actions/setup-beam
+      - run: mix deps.get
+      - id: bump
+        uses: lukegalea/ci-kit/dep-bump@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
+        with:
+          fail-on-finding: "false"
+          # The other locks the battery-pins and package checks read: each
+          # gets the same bump, in the same pull request.
+          lockfiles: battery/mix.lock telemetry/mix.lock ash_browser_tests/mix.lock
+
+  publish:
+    name: Open the bump pull request
+    needs: bump
+    if: ${{ !cancelled() && needs.bump.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      DEP_BUMP_TOKEN_SET: ${{ secrets.DEP_BUMP_TOKEN != '' }}
+    steps:
+      - name: Skip without DEP_BUMP_TOKEN
+        if: env.DEP_BUMP_TOKEN_SET != 'true'
+        run: echo "::notice title=dep-bump::The secret DEP_BUMP_TOKEN is not set, so no bump pull request is opened. Bump the packages the sbom job names by hand."
+      - if: env.DEP_BUMP_TOKEN_SET == 'true'
+        uses: lukegalea/ci-kit/dep-bump/publish@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
+        with:
+          token: ${{ secrets.DEP_BUMP_TOKEN }}
+          token-secret: DEP_BUMP_TOKEN
+          title: "Bump the packages with security advisories"
+          labels: dependencies
+          auto-merge: squash
+
+  # A red run on main or a schedule says so where someone will see it: one
+  # open issue, opened or commented on by a red run and closed by the next
+  # green one (lukegalea/ci-kit main-red-issue). Not part of the result.
+  main-red:
+    name: Main red issue
+    needs: [sbom, image, bump, publish]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - uses: lukegalea/ci-kit/main-red-issue@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

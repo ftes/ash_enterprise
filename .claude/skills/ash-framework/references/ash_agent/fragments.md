@@ -410,6 +410,10 @@ AshAgent.Run.Reading.read(facts, DateTime.utc_now(), recent: 120, pickup: 180, r
 ```
 
 It is a pure function: you read the rows as the person asking, and hand it their facts (the moduledoc lists them).
+`AshAgent.Run.Readings.read(ids, run: Run, step: Step, invocation: Invocation, actor: actor, tenant: tenant)` gathers
+them for you, as that actor, in a fixed number of queries, and returns the readings by run id. It is the only gatherer to
+write: name your resources and the limits, and say how a call's wait on a task is read (`tasks:`) or what your base calls
+its timestamps (`fields:`) when they differ from the defaults. A run resource without `AshAgent.Delegation` is read alone.
 
 1. Say what you could not read. A fact that is missing, not loaded or forbidden makes the reading `:not_known`; never
    put `nil`, `[]` or a default in its place. `nil` means there is none.
@@ -420,6 +424,18 @@ It is a pure function: you read the rows as the person asking, and hand it their
 4. Do not call a run stalled because it has been silent. Show `silent_for` beside the reading.
 5. Show an approved call by its `state` in `open_calls`. `:approved_not_run` is not a finished step; only `:done` is.
 6. Read the whole tree in a fixed number of queries (`root_run_id`), never one per run.
+
+## `AshAgent.Evidence` and `AshAgent.Span`
+
+Two more append-only fragments, each on a resource of its own with its own table and `postgres` block.
+
+1. `Evidence` is what a run's done-condition read, one row each time it gathered it: `checks` (maps your code stamped),
+   `tree` (the code tree they ran on, nil when no tree names it) and `recorded_at`. Write it where you gather the checks,
+   so a reader can point at a row, and it survives a restart. `latest_for_run` gives the one the run was decided on.
+2. `Span` is a finished span in OpenTelemetry's shape (`trace_id`, `span_id`, `name`, `start_us`, `end_us`, `attributes`).
+   `record` writes it; `for_trace` reads a trace in order. Put it in a domain no capture attaches to, so a capture never
+   records its own writes. The fragment is the store only; what fills it is yours.
+3. Neither declares tenancy, ownership, policies or relationships.
 
 ## `AshAgent.Delegation`
 
@@ -568,3 +584,38 @@ end
 | Tenancy and ownership | A mission is its tenant's; its runs read it as their starter |
 | Policies | Who may define, approve (people only, and which people), revise, retire (`count_run` is the package's own write and needs no one's access); who may `decide` a run under review and `extend_envelope` |
 | A done-condition | Evidence the rows do not hold (code checks, the files changed), the journeys a change touches, a judge, and the self-check prompt |
+
+## `AshAgent.Workspace`, `AshAgent.ToolCall`, `AshAgent.Checkpoint` and `AshAgent.Objection`
+
+Four fragments for work an agent does in an isolated checkout. Each goes on a resource built from your own base, like
+the others, with its own table and `postgres` block.
+
+```elixir
+use Ash.Resource, domain: MyClinic.Execution, data_layer: AshPostgres.DataLayer, fragments: [AshAgent.Workspace]
+```
+
+1. `Workspace` records a checkout and its lease: `provision`, `mark_ready`, `mark_failed`, `tear_down`. It does not make
+   or remove the checkout; your code does, and calls the action to say so. A torn-down workspace never becomes ready
+   again.
+2. `ToolCall` is the journal of a run's tool calls, one row per call, numbered by `seq`, append-only. `args` and
+   `result` are sensitive; seal them if you encrypt at rest. It sits beside `AshAgent.Step`, which holds the
+   conversation.
+3. `Checkpoint` is a numbered, append-only row with a `kind` (`:progress`, `:restart`, `:resume`, `:completion`) and
+   seven free-form fields that say where a run stood. A restart is a `:restart` checkpoint, so count those.
+4. `Objection` is what a gate raised: `:nudge` (go on) or `:block`. `heed` and `override` resolve it, once; an override
+   needs `resolution_note`. Who may override is your policy.
+5. None of the four declares tenancy, ownership, policies or relationships.
+
+`AshAgent.Roles.instructions/1` gives plain-text instructions for the roles `:planner`, `:coder`, `:reviewer` and
+`:verifier`, with `{{variable}}` placeholders; `AshAgent.Roles.variables/1` lists what a run must supply.
+`use AshAgent.Roles.Agent, role: :coder, key: "...", model_profile: "..."` declares a role as an agent in code, with
+`AshAgent.Roles.limits/1` as its bound and no tools; a child is started with `delegate`.
+
+`AshAgent.ReviewPacket` holds the pure rules of what an approver is shown (`currency/2`, `evidence/3`, `decisions/2`,
+`arguments/3`, `AshAgent.ReviewPacket.EditSet`, `AshAgent.ReviewPacket.Escalation`). Read as the viewer in the host, then
+call it; a section that could not be read is incomplete or unknown, never empty or current.
+
+`AshAgent.Install.execution_resources(igniter, domain: ..., repo: ..., base: ..., table_prefix: ...)` writes the four resources
+into a host. The package has no mix task (the `mix ash_agent.*` names are another tool's), so the host calls it from its own
+`Igniter.Mix.Task`, with `igniter` in its deps. It leaves a module that exists alone and writes no policies and no migration: run
+`mix ash.codegen` after it and review the result.

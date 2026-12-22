@@ -370,3 +370,26 @@ every reader in between. Drawing by score or by record: the sample would no long
 
 **Costs.** A drawn pair waits for a person, where it would have merged at once. The rate is a deployment setting, not
 yet a tenant's: a tenant that wants more checks cannot ask for them, and there is no minimum count per month.
+
+## Addendum, 2026-12-17 — blocking keys are measured before they are used (AST-207)
+
+A pair blocking never shortlists can never match, and nobody sees it, so the missed matches were unknown.
+
+- **Keys on trial** (`AshEnterprise.Mdm.ShadowKeys`) look wider than blocking does, on a random 5% of the imported
+  rows about to become a new golden record. Those found go to a steward exactly as a pair drawn for a random check
+  does, and `shadow_keys` names the keys. A confirm merges; the confirms are matches blocking would have missed.
+- **Up to five pairs per row** (amended 2026-12-18). A key is broad: on public voter data, ranking by name put the
+  true match first in a falling share of cases as the table grew (52% of covered matches at 5,000 people, 15% at
+  645,000), and in the first five more often (84% and 24%). So a steward is offered the five most similar names that
+  the trigram shortlist cannot reach. A confirm supersedes the others; the row stands alone once all are rejected.
+  The findings count rows, and are a floor: a key that finds nothing has not been shown to be useless.
+- **Those verdicts measure blocking only.** Rule learning and calibration are fit on pairs blocking produces, so
+  these are left out of both and out of the band audit's findings.
+- **Turning a key on is a person's act in code**, once the findings show it finds real matches. A screen and a
+  switch are not built.
+
+**Rejected.** Widening blocking first: nothing would say whether a key helps, and the queue would grow. Reporting
+likely duplicates without asking a steward: the counts would be guesses.
+
+**Costs.** A held row waits for a person. The keys read names only, because an address is encrypted and found by
+exact match alone, and they scan the tenant's people for each drawn row. The people sweep is not checked.

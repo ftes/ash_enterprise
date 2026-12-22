@@ -25,7 +25,7 @@ defmodule AshEnterprise.Security.TenantResolutionTest do
   leaves it.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.BusinessUnit
   alias AshEnterprise.Security.ActorContext

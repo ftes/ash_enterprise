@@ -95,6 +95,87 @@ class DeepBox extends HTMLElement {
 customElements.define("deep-inner", DeepInner)
 customElements.define("deep-box", DeepBox)
 
+// A summary card as a host draws one over a table (the manifest's card
+// anchor): an info Tooltip the card embeds ahead of its own link, the card's
+// own link in its shadow root, and sub-links slotted into it, each with a
+// link of its own. The sub-link is the live link (data-phx-link on the
+// card-link, whose `href` LiveView's link handling reads as a property), so
+// wherever a wrong click inside the card lands, it follows that click's own
+// link and never the card's — only the card's own link selects the card.
+class StatCard extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({mode: "open"})
+    const href = this.getAttribute("href") || "#"
+    root.innerHTML = `<x-tip></x-tip><a id="own-link" href="${href}"><slot name="label"></slot><slot name="value"></slot></a><slot></slot>`
+  }
+}
+
+class CardLink extends HTMLElement {
+  get href() {
+    const link = this.getAttribute("href")
+    return link ? new URL(link, document.baseURI).href : undefined
+  }
+
+  connectedCallback() {
+    const root = this.attachShadow({mode: "open"})
+    const href = this.getAttribute("href") || "#"
+    root.innerHTML = `<a href="${href}"><slot></slot></a>`
+  }
+}
+
+customElements.define("stat-card", StatCard)
+customElements.define("card-link", CardLink)
+
+// The hub's info Tooltip: a component the card embeds ahead of its own link,
+// whose button lives in ITS shadow root, not the card's. `native()` must
+// never reach it from the card: a rule that searched the whole shadow tree
+// would pick it first and click nothing.
+class XTip extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<button id="tip-button" type="button" aria-label="About">About</button>`
+  }
+}
+
+// The shapes `native()` must resolve (the native shapes test drives them): a
+// slot's fallback button with something slotted over it, a hidden first
+// control ahead of a drawn one, a link that comes before a button in the
+// shadow root's own order, and a closed shadow root the rule cannot see into.
+class XFallback extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<slot><button id="fallback-button" type="button">fallback</button></slot>`
+  }
+}
+
+class XHiddenFirst extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<button id="hidden-button" type="button" style="display: none">hidden</button>` +
+      `<button id="drawn-second" type="button">drawn</button>`
+  }
+}
+
+class XLinkFirst extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<a id="inner-link" href="#">link</a><button id="second-button" type="button">button</button>`
+  }
+}
+
+class XClosed extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "closed"}).innerHTML =
+      `<button id="closed-button" type="button">closed</button>`
+  }
+}
+
+customElements.define("x-tip", XTip)
+customElements.define("x-fallback", XFallback)
+customElements.define("x-hidden-first", XHiddenFirst)
+customElements.define("x-link-first", XLinkFirst)
+customElements.define("x-closed", XClosed)
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 
 const liveSocket = new LiveView.LiveSocket("/live", Phoenix.Socket, {

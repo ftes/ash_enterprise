@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsBulkTest do
   Driven through ash_a2ui's handler as the people who click it.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

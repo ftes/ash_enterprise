@@ -5115,6 +5115,11 @@ msgstr "Ce qu’il affirme"
 msgid "What it is for"
 msgstr "Son but"
 
+# review: machine claude-sonnet-5-5 2026-12-19
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+msgid "What it wrote"
+msgstr "Ce qu’il a écrit"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "What must hold for the mission to be done, as its newest run was judged."

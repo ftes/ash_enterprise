@@ -9,7 +9,7 @@ defmodule AshEnterprise.Process.EvidenceCheckBoundaryTest do
   join fires once, after both have arrived. SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   @moduletag evidence: true
 
