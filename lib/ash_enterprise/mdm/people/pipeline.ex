@@ -60,7 +60,9 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, People, SourceIdentity, SourceRecord}
+  alias AshEnterprise.Mdm.{Audit, Banding, ImportBatch, LearnedRules, MatchCandidate}
+  alias AshEnterprise.Mdm.MatchLearning
+  alias AshEnterprise.Mdm.{People, SourceIdentity, SourceRecord}
   alias AshEnterprise.Mdm.People.Adapter
   alias AshEnterprise.Mdm.StagedRecord
   alias AshEnterprise.Platform.SystemActor
@@ -198,7 +200,7 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
       batch: batch,
       tenant: tenant,
       mapping: mapping,
-      rules: rule_set.rules,
+      rule_set: rule_set,
       evidence: evidence
     }
 
@@ -301,35 +303,60 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
 
   defp route!(staged, person, banded, context) do
     tenant = context.tenant
-    admit = Enum.find(banded, fn {_c, band} -> band == :admit end)
-    review = Enum.find(banded, fn {_c, band} -> band == :review end)
-    winner = admit || review
+    {route, winner} = choose_route(banded)
 
     for {candidate, band} <- banded, winner == nil or candidate.id != elem(winner, 0).id do
       status = if band in [:admit, :review, :omit], do: :superseded, else: :pending
       set_candidate!(candidate, %{band: band, status: status}, tenant)
     end
 
-    cond do
-      admit ->
-        {candidate, _} = admit
+    case route do
+      {:audit, audit_of} ->
+        {candidate, _} = winner
+        candidate = set_candidate!(candidate, %{band: :review, audit_of: audit_of}, tenant)
+        start_steward_review!(context.batch, candidate, tenant)
+        set_status!(staged, :review, tenant)
+
+      :admit ->
+        {candidate, _} = winner
         merge!(person, candidate.golden_id, tenant)
         set_candidate!(candidate, %{band: :admit, status: :auto_merged}, tenant)
         set_status!(staged, :merged, tenant)
 
-      review ->
-        {candidate, _} = review
+      :review ->
+        {candidate, _} = winner
         candidate = set_candidate!(candidate, %{band: :review}, tenant)
         start_steward_review!(context.batch, candidate, tenant)
         set_status!(staged, :review, tenant)
 
-      Enum.any?(banded, fn {_c, band} -> is_nil(band) end) ->
-        # No published band table: undecided, exactly like an import.
+      # No published band table: undecided, exactly like an import.
+      :undecided ->
         set_status!(staged, :matched, tenant)
 
-      true ->
+      :created ->
         set_status!(staged, :created, tenant)
     end
+  end
+
+  # Where a banded row goes, and the pair that takes it there (nil when none
+  # does). A share of what the table decides goes to a steward instead, drawn
+  # at random, so the bands' error is measured (`AshEnterprise.Mdm.Audit`).
+  defp choose_route(banded) do
+    admit = Enum.find(banded, fn {_c, band} -> band == :admit end)
+    review = Enum.find(banded, fn {_c, band} -> band == :review end)
+    omit = Enum.find(banded, fn {_c, band} -> band == :omit end)
+
+    cond do
+      admit -> drawn_or(admit, :admit, {:admit, admit})
+      review -> {:review, review}
+      Enum.any?(banded, fn {_c, band} -> is_nil(band) end) -> {:undecided, nil}
+      omit -> drawn_or(omit, :omit, {:created, nil})
+      true -> {:created, nil}
+    end
+  end
+
+  defp drawn_or({candidate, _band} = pair, band, otherwise) do
+    if Audit.draw?(candidate, band), do: {{:audit, band}, pair}, else: otherwise
   end
 
   # Blocking (ADR 0017), as the system actor through Ash: the address, and
@@ -351,9 +378,7 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
     fuzzy =
       if is_binary(name) and String.trim(name) != "" do
         Person
-        |> Ash.Query.filter(fragment("lower(?) % lower(?)", name, ^String.trim(name)))
-        |> Ash.Query.sort(name: :asc, id: :asc)
-        |> Ash.Query.limit(50)
+        |> AshEnterprise.Mdm.Blocking.name_shortlist(name)
         |> Ash.read!(tenant: tenant, actor: system, authorize?: true)
       else
         []
@@ -407,27 +432,31 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
           else: map
       end)
 
-    {score, explanation} = AshMdm.Match.score(context.rules, staged.mapped || %{}, golden_map)
+    judged = MatchLearning.judge(context.rule_set, staged.mapped || %{}, golden_map)
     system = SystemActor.system()
 
     candidate =
       MatchCandidate
       |> Ash.Changeset.for_create(
         :create,
-        %{
+        Map.merge(judged, %{
           staged_record_id: staged.id,
           golden_resource: People.golden_resource(),
-          golden_id: golden.id,
-          score: score,
-          explanation: explanation
-        },
+          golden_id: golden.id
+        }),
         tenant: context.tenant,
         actor: system,
         authorize?: true
       )
       |> Ash.create!(tenant: context.tenant, actor: system, authorize?: true)
 
-    {candidate, band_of(candidate, context.tenant)}
+    # A person beside themselves merges nothing, so the band is the table's alone.
+    banded =
+      if golden.id == person.id,
+        do: Banding.band(candidate.score, context.tenant, banding_id: candidate.id),
+        else: LearnedRules.band(candidate, context.tenant)
+
+    {candidate, band_of(banded)}
   end
 
   # Each rule on its own, so a golden with no address still yields its
@@ -465,8 +494,8 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
     |> MapSet.difference(MapSet.new(excluded))
   end
 
-  defp band_of(candidate, tenant) do
-    case AshEnterprise.Mdm.Banding.band(candidate.score, tenant, banding_id: candidate.id) do
+  defp band_of(banded) do
+    case banded do
       {:ok, band} ->
         band
 
@@ -574,6 +603,22 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
     :ok
   end
 
+  @doc """
+  Settles a pair that was waiting for a steward, now that new rules band it
+  `:admit` or `:omit`: as `route!/4` would have, had they scored it first
+  (`AshEnterprise.Mdm.RescoreWorker`).
+  """
+  def settle!(candidate, staged, :admit, tenant) do
+    set_candidate!(candidate, %{status: :auto_merged}, tenant)
+    confirm!(candidate, staged, tenant)
+  end
+
+  def settle!(candidate, staged, :omit, tenant) do
+    set_candidate!(candidate, %{status: :superseded}, tenant)
+    set_status!(staged, :created, tenant)
+    :ok
+  end
+
   defp supersede_open_questions!(staged, decided, tenant) do
     staged_ids =
       StagedRecord
@@ -593,21 +638,25 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
   # --- process side ------------------------------------------------------------
 
   # The same stewardship process an import's review candidate starts
-  # (`AshEnterprise.Mdm.BatchWorker`): resolved through the host resolver,
-  # absent when the tenant runs no steward-review baseline.
+  # (`AshEnterprise.Mdm.BatchWorker`): resolved through the host's definition
+  # loader, absent when the tenant runs no steward-review baseline.
   defp start_steward_review!(batch, candidate, tenant) do
-    case AshEnterprise.Process.Resolver.resolve(:process, "mdm.steward_review", tenant) do
-      {:ok, definition} ->
-        AshBpmn.start_instance!(AshEnterprise.Bpmn,
-          definition: definition,
-          subject: candidate,
-          actor: SystemActor.system(),
-          tenant: tenant,
-          correlation_id: batch.correlation_id
-        )
-
-      {:error, _reason} ->
+    case AshBpmn.start_instance(AshEnterprise.Bpmn,
+           process: "mdm.steward_review",
+           subject: candidate,
+           actor: SystemActor.system(),
+           execution_context: :live,
+           tenant: tenant,
+           correlation_id: batch.correlation_id
+         ) do
+      {:ok, _instance} ->
         :ok
+
+      {:error, "no published definition found for process" <> _} ->
+        :ok
+
+      {:error, reason} ->
+        raise "cannot start mdm.steward_review: #{inspect(reason)}"
     end
   end
 

@@ -24,7 +24,7 @@ defmodule AshEnterpriseWeb.LiveUserAuthTest do
     socket = LiveUserAuth.with_actor_context(socket(user))
 
     assert %ActorContext{user_id: id, system?: false} =
-             socket.assigns.current_user.__ash_enterprise_context__
+             socket.assigns.current_user.__ash_platform_context__
 
     assert id == user.id
   end
@@ -33,11 +33,11 @@ defmodule AshEnterpriseWeb.LiveUserAuthTest do
     context = %ActorContext{user_id: user.id, organization_id: Ash.UUID.generate()}
     socket = LiveUserAuth.with_actor_context(socket(ActorContext.attach(user, context)))
 
-    assert socket.assigns.current_user.__ash_enterprise_context__ == context
+    assert socket.assigns.current_user.__ash_platform_context__ == context
 
     # An event rebuilds it from the person's roles as they are now.
     refreshed = LiveUserAuth.refresh_actor_context(socket)
-    refute refreshed.assigns.current_user.__ash_enterprise_context__ == context
+    refute refreshed.assigns.current_user.__ash_platform_context__ == context
   end
 
   test "no user, no context" do

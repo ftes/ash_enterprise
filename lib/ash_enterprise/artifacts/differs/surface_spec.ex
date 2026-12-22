@@ -9,11 +9,11 @@ defmodule AshEnterprise.Artifacts.Differs.SurfaceSpec do
   (`component`, `query`, `field`, ...) and whose subject is its path.
   """
 
-  @behaviour AshEnterprise.Artifacts.Differ
+  @behaviour AshVersions.Differ
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  alias AshEnterprise.Artifacts.Change
+  alias AshVersions.Change
 
   @impl true
   def aspects do
@@ -27,7 +27,9 @@ defmodule AshEnterprise.Artifacts.Differs.SurfaceSpec do
       context: dgettext_noop("artifacts", "Contexts"),
       column: dgettext_noop("artifacts", "Columns"),
       group: dgettext_noop("artifacts", "Groups"),
-      nested_form: dgettext_noop("artifacts", "Nested forms")
+      nested_form: dgettext_noop("artifacts", "Nested forms"),
+      layout: dgettext_noop("artifacts", "Layout"),
+      document_pane: dgettext_noop("artifacts", "Document pane")
     ]
   end
 

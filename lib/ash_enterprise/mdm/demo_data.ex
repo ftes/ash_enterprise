@@ -23,6 +23,14 @@ defmodule AshEnterprise.Mdm.DemoData do
   # ingress mappings behind, and the in-flight import must pin THIS one.
   @demo_stream "demo_contacts"
 
+  # A person's name is the one the CRM states, ahead of a mail correspondent's; everything
+  # else is the first value stated.
+  @survivorship %{
+    "default" => "non_null",
+    "attributes" => %{"name" => %{"strategy" => "source_rank"}},
+    "source_rank" => ["crm", "gmail"]
+  }
+
   def populate(org_id, admin) do
     seed_baselines!()
     seed_rule_set!(org_id, admin)
@@ -39,7 +47,9 @@ defmodule AshEnterprise.Mdm.DemoData do
 
   # -- baselines (platform org) ----------------------------------------------
 
-  defp seed_baselines!, do: AshEnterprise.Mdm.Baselines.ensure!()
+  @doc "The platform baselines the walk-through needs: see `AshEnterprise.Mdm.Baselines.ensure!/0`."
+  @spec seed_baselines!() :: term()
+  def seed_baselines!, do: AshEnterprise.Mdm.Baselines.ensure!()
 
   @doc "See `AshEnterprise.Mdm.Baselines.publish_steward_review!/0`."
   @spec publish_steward_review!() :: :unchanged | {:published, pos_integer()}
@@ -47,7 +57,9 @@ defmodule AshEnterprise.Mdm.DemoData do
 
   # -- tenant machinery -------------------------------------------------------
 
-  defp seed_rule_set!(org_id, admin) do
+  @doc "The active match rule set for people, drafted and activated when there is none."
+  @spec seed_rule_set!(Ash.UUID.t(), struct()) :: :ok | struct()
+  def seed_rule_set!(org_id, admin) do
     active? =
       MatchRuleSet
       |> Ash.Query.filter(
@@ -72,7 +84,8 @@ defmodule AshEnterprise.Mdm.DemoData do
       MatchRuleSet
       |> Ash.Changeset.for_create(:draft, %{
         golden_resource: "AshEnterprise.Canonical.Person",
-        rules: rules
+        rules: rules,
+        survivorship: @survivorship
       })
       |> Ash.create!(tenant: org_id, authorize?: false)
       |> Ash.Changeset.for_update(:activate, %{}, tenant: org_id, actor: admin)
@@ -163,45 +176,57 @@ defmodule AshEnterprise.Mdm.DemoData do
     if pending_review_count(org_id) > 0 do
       :ok
     else
-      mapping = demo_mapping!(org_id, admin)
-
-      # Unique slug per run: stage_batch stages every landed row under the
-      # batch's slug, so a fixed slug would re-stage all earlier demo rows
-      # on each re-run (and System.unique_integer is only unique within one
-      # VM). The batch's slug is independent of the mapping's stream — the
-      # mapping_id pins the rules; the slug names the source batch.
-      slug = "demo-" <> Ash.UUID.generate()
-
-      for {key, payload} <- [
-            {"demo-fuzzy", %{"Email" => "ann@x.io", "Full Name" => "Ann Existing-Smith"}},
-            {"demo-new", %{"Email" => "nadia@x.io", "Full Name" => "Nadia New"}}
-          ] do
-        {:ok, _} = Landing.land_row(org_id, slug, payload, row_key: key)
-      end
-
-      batch =
-        ImportBatch
-        |> Ash.Changeset.for_create(:open, %{mapping_id: mapping.id, source_slug: slug},
-          tenant: org_id,
-          actor: admin
-        )
-        |> Ash.create!(tenant: org_id, actor: admin)
-
-      {:ok, _} =
-        %{"batch_id" => batch.id, "tenant" => batch.organization_id}
-        |> AshEnterprise.Mdm.BatchWorker.new()
-        |> Oban.insert()
-
-      Oban.drain_queue(queue: :mdm, with_safety: false)
-      Oban.drain_queue(queue: :bpmn, with_safety: false)
-
-      # Under a live Oban (mix task boot) the running instance may have
-      # picked the job up before the drain saw it — wait for it to finish
-      # instead of leaving it mid-flight when this process exits.
-      wait_for_job(batch.id)
-
-      :ok
+      import_rows!(org_id, admin, [
+        {"demo-fuzzy", %{"Email" => "ann@x.io", "Full Name" => "Ann Existing-Smith"}},
+        {"demo-new", %{"Email" => "nadia@x.io", "Full Name" => "Nadia New"}}
+      ])
     end
+  end
+
+  @doc """
+  Imports `rows` (`{row_key, payload}`) the way a steward's import does: landed, staged under
+  a batch opened on the demo mapping, then scored by the batch worker. Returns once the
+  worker has finished, so the match candidates it opened exist.
+
+  Not idempotent: each call opens a batch of its own, so a caller finds its own rows first.
+  """
+  @spec import_rows!(Ash.UUID.t(), struct(), [{String.t(), map()}]) :: :ok
+  def import_rows!(org_id, admin, rows) do
+    mapping = demo_mapping!(org_id, admin)
+
+    # Unique slug per run: stage_batch stages every landed row under the
+    # batch's slug, so a fixed slug would re-stage all earlier demo rows
+    # on each re-run (and System.unique_integer is only unique within one
+    # VM). The batch's slug is independent of the mapping's stream — the
+    # mapping_id pins the rules; the slug names the source batch.
+    slug = "demo-" <> Ash.UUID.generate()
+
+    for {key, payload} <- rows do
+      {:ok, _} = Landing.land_row(org_id, slug, payload, row_key: key)
+    end
+
+    batch =
+      ImportBatch
+      |> Ash.Changeset.for_create(:open, %{mapping_id: mapping.id, source_slug: slug},
+        tenant: org_id,
+        actor: admin
+      )
+      |> Ash.create!(tenant: org_id, actor: admin)
+
+    {:ok, _} =
+      %{"batch_id" => batch.id, "tenant" => batch.organization_id}
+      |> AshEnterprise.Mdm.BatchWorker.new()
+      |> Oban.insert()
+
+    Oban.drain_queue(queue: :mdm, with_safety: false)
+    Oban.drain_queue(queue: :bpmn, with_safety: false)
+
+    # Under a live Oban (mix task boot) the running instance may have
+    # picked the job up before the drain saw it — wait for it to finish
+    # instead of leaving it mid-flight when this process exits.
+    wait_for_job(batch.id)
+
+    :ok
   end
 
   defp wait_for_job(batch_id, deadline \\ System.monotonic_time(:second) + 60) do

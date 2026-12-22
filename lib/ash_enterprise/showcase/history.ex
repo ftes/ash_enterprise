@@ -20,9 +20,11 @@ defmodule AshEnterprise.Showcase.History do
   F2 and F1 arm fault points (`AshEnterprise.Faults`), which live in this node only, and
   disarm them when the beat ends, also when it fails. Their jobs, and every beat's, are held
   (`AshEnterprise.Showcase.History.HeldJobs`): no other node on the database runs them, and
-  this process drains them itself. The F1 run is left waiting on its lease; the platform's
-  own recover sweep finishes it when the lease runs out, on whichever node sweeps. F2 is the
-  "answer lost" variant: the "worker killed" one is settled by the reconcile sweep asking
+  this process drains them itself. A decision is made and applied in one transaction, so no
+  other node's sweep finds one to apply, and the F1 run's steps are taken while its job is
+  held, so no other node takes one. The F1 run is left waiting on its lease; the
+  platform's own recover sweep finishes it when the lease runs out, on whichever node sweeps.
+  F2 is the "answer lost" variant: the "worker killed" one is settled by the reconcile sweep asking
   the demo registry, whose memory is the node that took the activation, so its outcome would
   depend on which node swept. That variant stays the demo build's.
 
@@ -53,7 +55,7 @@ defmodule AshEnterprise.Showcase.History do
   }
 
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.Approval
+  alias AshEnterprise.Execution.{Approval, Invocation}
   alias AshEnterprise.Faults
   alias AshEnterprise.Platform.{DemoTenant, SystemActor}
   alias AshEnterprise.Security.ActorContext
@@ -208,20 +210,34 @@ defmodule AshEnterprise.Showcase.History do
 
   # A committee member approves on the request's approval task, the decision is applied as
   # its job applies it, and the jobs that follow (the `:execute` job, a reconcile) run here.
+  #
+  # Approved and applied in one transaction, so no other node ever sees a decision that is
+  # made and not applied. A server's `:apply_decision` sweep looks for exactly that, every
+  # minute: it would apply the decision first, and enqueue the `:execute` job outside this
+  # process's hold, to run where no fault point is armed. Once this commits, the row is
+  # decided and its job is in the table, held; a trigger has one job per row while one is
+  # incomplete, so the `:execute` sweep adds none.
+  #
+  # The engine takes the tenant's audit lock before it writes the task, and the transaction
+  # keeps it, so the row's update comes after it (`AshEnterprise.Audit.LockOrder`).
   defp approve_and_run!(ctx, row) do
     task =
       HumanTask
       |> Ash.Query.filter(subject_id == ^row.id and node_id == ^Approval.key())
       |> Ash.read_one!(authorize?: false, tenant: ctx.tenant)
 
-    HumanTask
-    |> Ash.ActionInput.for_action(:approve, %{record_id: task.id},
-      actor: as(ctx.member, ctx.tenant),
-      tenant: ctx.tenant
-    )
-    |> Ash.run_action!()
+    approve =
+      Ash.ActionInput.for_action(HumanTask, :approve, %{record_id: task.id},
+        actor: as(ctx.member, ctx.tenant),
+        tenant: ctx.tenant
+      )
 
-    Execution.apply_invocation_decision!(row, ctx.oban)
+    {:ok, _applied} =
+      Ash.transact([HumanTask, Invocation], fn ->
+        Ash.run_action!(approve)
+        Execution.apply_invocation_decision!(row, ctx.oban)
+      end)
+
     HeldJobs.drain!()
     Execution.get_invocation!(row.id, authorize?: false, tenant: ctx.tenant)
   end
@@ -272,7 +288,6 @@ defmodule AshEnterprise.Showcase.History do
       nil ->
         credential = credential!(ctx, "DEMO-OT-0003")
         row = ask!(ctx, credential, key)
-        quiet_window!()
 
         row =
           armed(Tour.lost_answer_points(), &Tour.arm_lost_answer/0, fn ->
@@ -303,16 +318,31 @@ defmodule AshEnterprise.Showcase.History do
 
       _none ->
         credential = credential!(ctx, "DEMO-RN-0002")
-        quiet_window!()
 
         {:ok, run} =
           armed([Tour.timeout_point()], &Tour.arm_model_timeout/0, fn ->
             {:ok, run} = Tour.start_reading(credential.id, as(ctx.coordinator, ctx.tenant), key)
+            take_steps!(ctx, run)
             HeldJobs.drain!()
             {:ok, run}
           end)
 
         entry(7, ["F1"], timeout_status(ctx, run), ref(:run, run.id))
+    end
+  end
+
+  # Takes the run's steps in this process, with the lookups each asks for, until one leaves it
+  # nothing to do: here, the one whose model call fails.
+  #
+  # The run's own `:step` job stays held meanwhile. A run has one such job while it waits to
+  # run, so no other node's sweep can add one; once a job has started, a sweep can, and the
+  # node it runs on might claim the next step, where no fault point is armed. The claim lets
+  # one node take a step either way (`AshAgent.Run.Stepper`). The held job runs last, and finds
+  # nothing to do.
+  defp take_steps!(ctx, run) do
+    if Execution.step_agent_run!(%{"id" => run.id}, ctx.oban) in [:queued, :waiting] do
+      Oban.drain_queue(queue: :execution, with_recursion: true)
+      take_steps!(ctx, run)
     end
   end
 
@@ -347,17 +377,6 @@ defmodule AshEnterprise.Showcase.History do
     after
       Enum.each(points, &Faults.disarm/1)
     end
-  end
-
-  # AshOban's minute sweeps on another node enqueue an `:execute` job for any `ready`
-  # invocation and a `:step` job for any queued run. The row's own claim lets one node run
-  # it, but if the other node's job won the claim the fault would not fire there. So a
-  # faulted beat starts clear of a minute boundary: its critical section is well under a
-  # second. The outcome is checked afterwards all the same.
-  defp quiet_window! do
-    second = DateTime.utc_now().second
-    if second >= 50 or second < 5, do: Process.sleep(:timer.seconds(rem(65 - second, 60)))
-    :ok
   end
 
   # --- the case beats ------------------------------------------------------------------

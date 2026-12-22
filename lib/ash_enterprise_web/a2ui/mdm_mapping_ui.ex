@@ -23,6 +23,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMappingUI do
 
     context :mapping do
       resource(AshEnterprise.Mdm.Mapping)
+      record_name(:stream)
       picker(false)
     end
 
@@ -48,6 +49,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMappingUI do
 
     component :detail, :mapping_detail do
       context(:mapping)
+      no_record_text("Choose a mapping to see it here.")
 
       fields([
         :target_resource,

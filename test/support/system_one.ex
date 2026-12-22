@@ -82,7 +82,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.Note do
     question :notes_follow_up do
       type AshAi.Evaluate.Noul
       instructions("Does the note describe a follow-up commitment?")
-      version(1)
+      version 1
       family(:system_one_notes)
       profile(:laya_cpu)
       pii(:minimised)
@@ -135,7 +135,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.Standard do
           "Any other mood: past tense, noun phrase, or a subject-only message on a non-formatting change."
       })
 
-      version(1)
+      version 1
       family(:standards_commits)
       profile(:laya_cpu)
     end
@@ -175,7 +175,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.EvidenceFile do
     question :packet_supports do
       type AshJudgments.Evaluate.Evidence
       instructions("Does the evidence in the packet support or contradict the claim?")
-      version(1)
+      version 1
       family(:evidence_packets)
       profile(:laya_cpu)
       pii(:minimised)
@@ -209,7 +209,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.EvidenceFile do
 
       instructions("Which region of the document carries the material relevant to the claim?")
 
-      version(1)
+      version 1
       family(:evidence_whole_document)
       profile(:laya_cpu)
       pii(:minimised)
@@ -220,7 +220,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.EvidenceFile do
     question :document_contains do
       type AshAi.Evaluate.Noul
       instructions("Does the document contain evidence bearing on the claim at all?")
-      version(1)
+      version 1
       family(:evidence_whole_document)
       profile(:laya_cpu)
       pii(:minimised)
@@ -377,7 +377,9 @@ defmodule AshEnterprise.SystemOne.Support do
         :state_digest,
         :probabilities,
         :model_digest,
-        :runtime_version
+        :runtime_version,
+        :mode,
+        :atom_ids
       ])
 
     Judgment
@@ -465,7 +467,8 @@ defmodule AshEnterprise.SystemOne.Support do
   @doc """
   Seeds one synthetic document version with `texts` as its addressed atoms
   (seq in order), through the evidence domain's code interfaces. Returns
-  `%{version_id:, atom_ids:}` — the orchestrator's input.
+  `%{version_id:, sha256:, parse_run_id:, atom_ids:}` — the orchestrator's
+  input, and the run and hash the lineage walk names.
   """
   def evidence_document(texts) do
     bytes = "synthetic bytes: " <> inspect(texts)
@@ -487,7 +490,7 @@ defmodule AshEnterprise.SystemOne.Support do
 
     AshEvidence.Domain.mark_parse_run_ok!(parse_run)
 
-    %{version_id: version.id, atom_ids: atom_ids}
+    %{version_id: version.id, sha256: sha256, parse_run_id: parse_run.id, atom_ids: atom_ids}
   end
 
   @doc "The audit events AshEvents wrote for one ledger action on one row."
@@ -682,4 +685,28 @@ defmodule AshEnterprise.SystemOne.TestSupport.FailingReqLLM do
 
   @doc "How many calls this process has made through the fake."
   def calls, do: Process.get({__MODULE__, :calls}, 0)
+end
+
+defmodule AshEnterprise.SystemOne.TestSupport.PartlyFailingReqLLM do
+  @moduledoc """
+  A ReqLLM stand-in for a model runtime that goes down partway through a grading:
+  it answers as `FakeReqLLM` for the first `answer_first/1` calls in the calling
+  process, then fails every call as `FailingReqLLM` does.
+  """
+
+  alias AshEnterprise.SystemOne.TestSupport.{FailingReqLLM, FakeReqLLM}
+
+  @doc "Answer the next `n` calls in this process, then fail."
+  def answer_first(n), do: Process.put({__MODULE__, :left}, n)
+
+  def evaluate(model_spec, state, questions, opts) do
+    case Process.get({__MODULE__, :left}, 0) do
+      0 ->
+        FailingReqLLM.evaluate(model_spec, state, questions, opts)
+
+      left ->
+        Process.put({__MODULE__, :left}, left - 1)
+        FakeReqLLM.evaluate(model_spec, state, questions, opts)
+    end
+  end
 end

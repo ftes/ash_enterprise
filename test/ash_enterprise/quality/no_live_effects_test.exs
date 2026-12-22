@@ -20,6 +20,9 @@ defmodule AshEnterprise.Quality.NoLiveEffectsTest do
 
   import AshEnterprise.Test.Execution.Runs
 
+  require Ash.Query
+
+  alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Execution
   alias AshEnterprise.Quality
@@ -56,6 +59,14 @@ defmodule AshEnterprise.Quality.NoLiveEffectsTest do
   end
 
   defp fixtures, do: %{@record => %{"id" => "fixture-note"}, @refer => %{"referral" => "fixture"}}
+
+  # The execution contexts this record's audit events name (ADR 0080).
+  defp event_contexts(record) do
+    EventLog
+    |> Ash.Query.filter(record_id == ^record.id)
+    |> Ash.read!(authorize?: false)
+    |> Enum.map(& &1.metadata["execution_context"])
+  end
 
   # The business rows an effect would have written, in the tenant.
   defp business_rows(tenant) do
@@ -107,6 +118,7 @@ defmodule AshEnterprise.Quality.NoLiveEffectsTest do
         )
 
       assert run.mode == @mode
+      assert Enum.all?(event_contexts(run), &(&1 == Atom.to_string(@mode)))
 
       assert {"automation", "evaluator", admin.user.id, @agent} ==
                AshAgent.ExecutionIdentity.identity(run.executing_principal)
@@ -130,6 +142,7 @@ defmodule AshEnterprise.Quality.NoLiveEffectsTest do
 
         assert call.status in [:succeeded, :failed]
         assert is_nil(call.approval_digest)
+        assert Enum.all?(event_contexts(call), &(&1 == Atom.to_string(@mode)))
       end
 
       assert {calls[@record].status, calls[@refer].status} == {:succeeded, :succeeded}
@@ -225,6 +238,10 @@ defmodule AshEnterprise.Quality.NoLiveEffectsTest do
           )
 
         assert {run.mode, run.origin} == {if(@mode == :offline, do: :eval, else: :shadow), :eval}
+
+        expected = Atom.to_string(if(@mode == :offline, do: :eval, else: :shadow))
+        assert Enum.all?(event_contexts(suite_run), &(&1 == expected))
+        assert Enum.all?(event_contexts(run), &(&1 == expected))
 
         refute settled?(suite_run)
         # Its finish waits for its cases.

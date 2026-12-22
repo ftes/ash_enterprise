@@ -81,7 +81,7 @@ Superset does not make Ash requests; it opens a database connection. There is no
 What *can* be consumed is the same source data. Every input the context resolves —
 `Security.UserRole`, `Security.TeamRole`, `Security.RolePrivilege`, `Accounts.TeamMembership`, and
 `Accounts.BusinessUnit.path` for subtree expansion — is already a PostgreSQL table, and the union in
-`AshEnterprise.Security.Checks.RoleGrant` is already an `Ash.Policy.FilterCheck` producing an Ash
+`AshPlatform.Security.Checks.RoleGrant` is already an `Ash.Policy.FilterCheck` producing an Ash
 expression that AshPostgres renders to SQL. So the view predicate is derivable from the same
 declaration the policy engine uses, rather than retyped.
 

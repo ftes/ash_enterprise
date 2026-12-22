@@ -191,6 +191,24 @@ defmodule AshEnterprise.Bpmn.PacksTest do
       assert {events(admin.tenant, Definition), events(admin.tenant, Subscription)} == before
     end
 
+    test "installing again once the drafts are published creates nothing" do
+      admin = tenant!()
+      opts = [actor: admin.actor, tenant: admin.tenant]
+      assert {:ok, _} = install(admin.actor, admin.tenant)
+
+      [process] = rows(Definition, admin.tenant, @process)
+      Definition.publish!(process, opts)
+      [recipe] = rows(Subscription, admin.tenant, @recipe)
+      Subscription.publish!(recipe, opts)
+      before = {events(admin.tenant, Definition), events(admin.tenant, Subscription)}
+
+      assert {:ok, %{processes: %{@process => :existing}, recipes: %{@recipe => :existing}}} =
+               install(admin.actor, admin.tenant)
+
+      assert [%{status: :published}] = rows(Definition, admin.tenant, @process)
+      assert {events(admin.tenant, Definition), events(admin.tenant, Subscription)} == before
+    end
+
     test "into one tenant: another tenant has none of it" do
       admin = tenant!()
       other = tenant!()

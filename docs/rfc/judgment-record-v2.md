@@ -9,11 +9,11 @@
 | **Target** | `ash_judgments` (ledger, facts, registry, calibration fragments), the host ledger/banding/facts resources in ash_enterprise, `ash_evidence` (packets, to come), `ash_decisions` (band tables, read-only here) |
 | **Extends** | The provenance envelope (`ash_enterprise/docs/verification/provenance-envelope.md` §2.1). Reuses the semantic-manifest RFC's id grammar (§4.3), hash format (§4.4) and canonical JSON (§7.2) |
 | **Grounded against** | The landed substrate, 2026-10-02: `ash_judgments` at `ca9b6cb` (registry AST-87; ledger AST-88 `3959aba`; cache/replay/shadow AST-89 `f6e8d6c`; telemetry AST-90 `6166183`; calibration AST-91 `ca9b6cb`; bridges AST-92/93/94/95 at `e3639a3`/`7edd3bf`/`25359f0`/`e67a6c4`; extraction type `9b36394`); `ash_rules` `ede91fd` (set evaluator) + `2e25647` (standings); host wiring `9fad00e` + banding pipeline `d582f88`; the public v0 landing `81116c6`/`3075a14`; `ash_ai` 1.1.0 and `req_llm` 1.24.0 as locked; `ash_decisions` pinned `040ce6d` (matched-rule recording `787fa47` in the pin; bump `f1f5545`); ADRs 0038–0048 (all accepted); CLIN-34's live extract→verify run |
-| **Where this draft lives** | The private programme repo, `rfc/S1-24-judgment-record-v2-DRAFT.md`, beside the frozen v1. On freeze it moves to public `ash_enterprise/docs/rfc/judgment-record-v2.md`; v1's public copy, schema and fixtures stay byte-untouched |
+| **Where this draft lives** | Public `ash_enterprise/docs/rfc/judgment-record-v2.md`, with its schema and fixtures |
 | **Supersedes** | **Nothing.** Per Luke's freeze ruling (2026-10-08): v1 remains the frozen contract of record for v1 implementations; v2 governs the temporal field table (§7.4) alongside it |
 
 All examples use a synthetic veterinary clinic (the clinic-demo domain). No question wording, band values, families or
-data from any real deployment appear here, by design (DEC-MOAT: question wording, band tables, calibration runs and
+data from any real deployment appear here, by design (question wording, band tables, calibration runs and
 labelled sets are private assets).
 
 ---
@@ -199,7 +199,7 @@ time it is activated, so the ledger can join to a row rather than to code that m
 | `question_version` | integer | yes | The declared `version`. Monotonic per `question_id`. Two different hashes under one version is a registry error at compile time |
 | `family` | string | yes | Calibration grouping (ADR 0041). Generic example: `clinic.notes_completeness` |
 | `answer_type` | string | yes | Module name |
-| `declaration` | object | yes | The exact object hashed in §3.2. Question wording is policy (DEC-MOAT), so this field is envelope-class but *deployment-private*: never exported to a public artefact. See §9 |
+| `declaration` | object | yes | The exact object hashed in §3.2. Question wording is policy, so this field is envelope-class but *deployment-private*: never exported to a public artefact. See §9 |
 | `pin` | enum `required` \| `preferred` | yes | `required` for any family that can feed an admitted fact (ADR 0040). Default `required` |
 | `must_record` | boolean | yes | ADR 0040 must-record vs best-effort. `true` for any family that can feed a fact; tooling families (ADR 0045) may be `false` |
 | `data_class_ceiling` | enum | yes | The highest data class this question may be asked over (§5.4) |
@@ -447,7 +447,7 @@ from another layer.
 **The ledger's create action accepts every field of the observation as an input, including the answer. No change body
 on that action calls an instrument, reads the clock for an identity field, or reads anything that is not an input.**
 
-This is the AshEvents constraint (HANDOFF §6; seams §1.8; ADR 0040): during AshEvents replay, a change module's
+This is the AshEvents constraint (ADR 0040): during AshEvents replay, a change module's
 `change/3` still runs and only its hooks are stripped. A create action that called the model in `change/3` would call
 it again on replay and write a different answer into history.
 
@@ -666,7 +666,7 @@ metrics, replay-safe, band-table proposals at n-thresholds (never auto-certified
 
 The run's labelled items and their text are **not** in the record (the `SampleFragment` keeps live accumulation with
 labels payload-class). They live in the zone's evaluation store and never in git, Plane or a public artefact
-(DEC-MOAT; SYNTHESIS §8).
+(organization-specific wording and calibration data are out of scope for this repository).
 
 ### 8.2 The band-table link
 
@@ -705,7 +705,7 @@ answer as joins.
    observation.
 5. **A floating alias as identity** in a `pin: required` family.
 6. **Deployment question wording in a public artefact.** The `declaration` field is envelope-class for retention but
-   deployment-private for publication (DEC-MOAT). Public fixtures use synthetic wording only.
+   deployment-private for publication (organization-specific content is out of scope for this repository). Public fixtures use synthetic wording only.
 7. **Customer content in fixtures, tests, transcripts, Plane or commits.** Fixtures are synthetic and CC0.
 8. **US-only restricted data, or any data whose residency tag the zone cannot satisfy.** It never entered the zone, so
    it cannot be in a row (ADR 0042 admission rule).
@@ -732,7 +732,7 @@ Retention classes, extending envelope §2.7:
 | **Payload** | `input.state`, `answer.raw`, `answer.logprobs`, `answer.error` message, `human_verdict.note`, calibration sample labels, embeddings (§5.4) | Per zone and tenant policy; per family (`digest_only` families never store it); exploratory rows shortest (30 days proposed operationally) | Erasable. Erasure sets the field to `null` and writes a tombstone record. `record_hash` still verifies (§4.5). The `:tombstone_state` action is landed (`3959aba`); time partitioning remains deferred (E6) |
 | **Evidence blob** | Documents, atoms' text, exports | Compliance programme | Erasable. Erasing a document leaves `document_version_hash` and atom ids valid as references to something that no longer resolves; its vectors go with it (§5.4) |
 
-**Erasure versus replay (SYNTHESIS §7 Q7, ADR 0024).** Replay reads the answer, not the state, so it survives erasure.
+**Erasure versus replay (an internal research note, ADR 0024).** Replay reads the answer, not the state, so it survives erasure.
 What erasure costs is shadow evaluation and re-calibration over the erased subject, which is the correct loss.
 
 ---
@@ -873,7 +873,7 @@ Numbered for reference. Settled items carry their answer and provenance; open it
 - **Q18. Jurisdiction codes.** *Open, position unchanged*: ISO 3166-2 proposed; the zone record owns the code.
 - **Q19. Does admission grade vary by consumer?** **Settled (S1-52, 2026-10-02)** — one fact per predicate and scope
   carries `admission_grade` (`person | grant`); each consumer states its minimum at request time (default `:grant`).
-  Not a band table per consumer. (This is SYNTHESIS §7's Q13.)
+  Not a band table per consumer. (See an internal research note.)
 - **Q20. Staleness granularity.** **Settled as proposed, confirmed by implementation** — the state projection's
   digest, not any field; landed (`Facts.Stale`, provable-only, A11).
 - **Q21. Where facts live.** **Settled as proposed, confirmed by implementation** — one host facts table keyed by

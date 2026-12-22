@@ -139,7 +139,7 @@ defmodule AshEnterprise.Planning.Lowering do
   def solver_data(payload) when is_map(payload),
     do:
       payload
-      |> Map.drop(["ids", "snapshot"])
+      |> Map.drop(["ids", "snapshot", "data"])
       |> Map.reject(fn {_k, v} -> is_list(v) and v == [] end)
 
   # Empty lists are dropped: MiniZincData.to_dzn/1 emits them as `array0d([])`,

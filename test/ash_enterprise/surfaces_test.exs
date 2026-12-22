@@ -6,7 +6,7 @@ defmodule AshEnterprise.SurfacesTest do
   context, every ACP action exists — and the doors hold on both transports.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 
@@ -15,6 +15,9 @@ defmodule AshEnterprise.SurfacesTest do
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Doors
   alias AshEnterpriseWeb.A2ui
+
+  # This application's own, without the ones the suite's test extensions add.
+  defp own_surfaces, do: Enum.filter(Surfaces.all(), &is_nil(Surfaces.extension(&1)))
 
   describe "the registry" do
     test "keys and paths are unique, and every entry is grouped" do
@@ -26,8 +29,19 @@ defmodule AshEnterprise.SurfacesTest do
       assert Enum.all?(surfaces, &(&1.group in group_keys))
 
       assert Enum.all?(
-               surfaces,
-               &(&1.door in [:signed_in, :operator, :compliance, :lineage, :audit])
+               own_surfaces(),
+               &(&1.door in [
+                   :signed_in,
+                   :operator,
+                   :compliance,
+                   :lineage,
+                   :audit,
+                   :builder,
+                   :why,
+                   :guide,
+                   :platform_operator,
+                   :model_map
+                 ])
              )
     end
 
@@ -49,11 +63,12 @@ defmodule AshEnterprise.SurfacesTest do
             not String.contains?(path, ":"),
             do: path
 
-      assert Enum.sort(routed) == Enum.sort(Enum.map(Surfaces.all(), & &1.path))
+      assert Enum.sort(routed) == Enum.sort(Enum.map(own_surfaces(), & &1.path))
     end
 
     test "a UI module is over its entry's resource, and declares its context" do
-      for %{ui: ui} = surface <- Surfaces.all(), ui do
+      # An entry with no resource shows a computed answer: no record opens there.
+      for %{ui: ui, resource: resource} = surface <- Surfaces.all(), ui, resource do
         assert AshA2ui.Info.resource!(ui) == surface.resource, inspect(surface.key)
 
         if surface.context do
@@ -101,7 +116,14 @@ defmodule AshEnterprise.SurfacesTest do
       names = Enum.map(Surfaces.candidate_actions(), & &1.name)
 
       assert ~w(today compose calendar inbox slack people todo done approvals approve reject accounts
-                sync erasure lineage open help) == names
+                sync erasure lineage) ++
+               [
+                 "guide create_and_rename_a_team",
+                 "guide decide_a_match_candidate",
+                 "guide revoke_a_leavers_access"
+               ] ++
+               ~w(open help) ==
+               names
     end
   end
 

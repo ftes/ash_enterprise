@@ -28,6 +28,31 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   Wire the wake up beside it:
 
       config :ash_strangler, ledger_drain: {AshEnterprise.Ledger.UserDrainWorker, :nudge}
+
+  ## A batch is ten events, not the generated two hundred
+
+  The connection limit (Postgrex's `:timeout`, 15 seconds) covers a whole transaction, so a batch
+  has to be ingested and committed inside it. One that is not is rolled back, and the next
+  attempt claims the same rows and runs out of time again: the backlog never gets shorter.
+
+  A batch also holds the tenant's audit lock until it commits, so it should be short, and a
+  larger one buys next to nothing: an event costs the same wherever it is in its batch.
+  Measured on one development host with 600 events waiting, about seventeen queries each:
+
+  | batch | per event | per batch |
+  |---|---|---|
+  | 10 | 16 ms | 0.16 s |
+  | 25 | 18 ms | 0.4 s |
+  | 50 | 13 ms | 0.7 s |
+  | 200 | 13 ms | 2.7 s |
+
+  Anything else that writes an audit event for the tenant can wait for a whole batch. A small
+  one also leaves room under the limit on a slower host, and when an event cannot be ingested,
+  the batches before its own have already committed.
+
+  The cost stays flat because `opentelemetry_process_propagator` 0.4.0 reads one key of the
+  process dictionary on each query. Ash keeps a transaction's notifications in that dictionary
+  until the commit, and 0.3.0 copied all of it: two hundred events did not finish at all.
   """
 
   use Oban.Worker, queue: :ash_strangler_ledger, max_attempts: 10, unique: [period: 30]
@@ -39,9 +64,11 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   # Same pattern, and same reason, as AshEnterprise.Audit.Export.
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
+  alias AshEnterprise.Compliance.EventLog
   alias AshEnterprise.Repo
 
-  @batch_size 200
+  # See "A batch is ten events" above before raising it.
+  @batch_size 10
   @events_table AshStrangler.Sql.Ledger.events_table()
 
   @impl Oban.Worker
@@ -79,7 +106,7 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   # fail or retry a batch that is already durable.
   defp drain_batch do
     result =
-      AshEnterprise.Repo.transaction(fn ->
+      Ash.transact(EventLog, fn ->
         events = claim()
 
         Enum.each(events, &ingest_or_rollback/1)

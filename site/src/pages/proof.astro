@@ -32,7 +32,7 @@ import {
   repoHref,
 } from '../lib/roadmap';
 import { facts, snippet, packageByName, numberWord, overrides } from '../lib/facts';
-import { describe, jobTitle, ciStep, ciPath, ciPushBranches, ciOnPullRequests, type CiStep } from '../lib/ci';
+import { describe, jobTitle, ciStep, preCiStep, ciPath, ciPushBranches, ciOnPullRequests, type CiStep } from '../lib/ci';
 import capabilitiesJson from '../../../docs/capabilities.json';
 import controlsJson from '../../../docs/controls.json';
 
@@ -93,28 +93,48 @@ const capabilityAreas = capabilitiesData.areas.map((area) => ({
 // ---------------------------------------------------------------------------
 
 const gates = describe<string>({
-  test: 'Everything except the suite: compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems and check for retired Hex packages.',
-  'test-shards': 'The main suite, split by file across runners, each shard on a database of its own.',
-  tests: 'One result for the whole suite. It fails when any shard failed or was cancelled.',
+  route:
+    'Decides which run is a commit’s gate. A push to a ci/ branch with an open pull request at the same commit skips every other job, and the pull request’s run, which tests the merge with main, counts instead. A push whose git tree an earlier green run already tested skips too, which is what happens when main takes a pull request that was up to date with it. A skipped check passes and a cancelled one blocks, so a run is skipped rather than cancelled. Every pull request runs everything.',
+  static:
+    'The fail-fast job: the push subset of scripts/pre-ci (formatting, compile with warnings as errors, lint, generated code, Hex advisories), the same list the pre-push hook runs. Every suite waits for it, so a static mistake costs minutes, not the suite.',
+  'dep-audit':
+    'On a pull request, one comment with the Hex advisories the static job found, updated on each push. A warning, not a failure: an advisory published upstream fails main and the daily schedule, not a pull request that did not bring it in.',
+  test: 'Everything except the suite: all of scripts/pre-ci, the one list of static checks (compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems, check for retired Hex packages), then the asset build.',
+  'test-shards': 'The main suite, split by file across 26 runners, each shard on a database of its own.',
+  'migrations-and-docs':
+    'The migration round-trip and its Squawk SQL lint, moved off the suite’s critical path into a job of their own.',
+  'flaky-report':
+    'Not a check. A shard that fails is rerun whole, with the same seed and a fresh database; when the rerun passes, the shard passes, and on main this job files one issue per test that failed first and proposes adding it to the quarantine list the suite skips, for a person to merge (docs/FLAKY-TESTS.md).',
+  'flaky-report-durability':
+    'Not a check. The durability tier reruns a red run the same way; this job files one issue per flaky test on main. It proposes no quarantine, because the tier selects its tests in a way the list cannot exclude.',
+  tests: 'One result for the whole suite and the durability tier’s shards. It fails when any shard failed or was cancelled.',
   durability:
-    'Races between connections, jobs killed between two commits and leases taken over: what the SQL sandbox in the suite cannot show.',
-  scale:
-    'Seeds 1,000 and then 50,000 audited teams in one tenant, and checks that a page through JSON:API, GraphQL and a business-unit-depth role issues the same queries at both sizes and stays under a time ceiling.',
-  'backup-restore-drill':
-    'Backs up a seeded database, restores it into a fresh one, and checks every table’s row count and every audit chain on the copy.',
-  e2e: 'Every Playwright spec in assets/e2e, in Chromium, against a seeded development server.',
-  telemetry: 'The telemetry package’s own suite, in its own mix project.',
-  'browser-tests': 'The test-only browser package’s suite, driving Chromium against a small fixture application.',
-  battery:
-    'Flows that span two or more first-party packages, in battery/’s own mix project and database, after checking its pins match mix.lock.',
-  dialyzer: 'Type analysis. It runs and reports, and does not fail the run (ADR 0007).',
-  site: 'Builds this site (docs sync, link check, Astro) and scans what it would publish for private terms.',
-  'cold-clone': 'Fetches every dependency with no credentials, so every git dependency has to be public.',
+    'The durability tier: races between connections, jobs killed between two commits and leases taken over, which the SQL sandbox in the suite cannot show. Six of its files, one per runner.',
+  'durability-shards':
+    'The rest of the durability tier, split by file. The files are found by reading them, so a new one is run without being listed, and a shard that runs no test fails.',
+  integration:
+    'Two checks on one runner. The scale budget: 1,000 and then 50,000 audited teams in one tenant, and a page through JSON:API, GraphQL and a business-unit-depth role must issue the same queries at both sizes and stay under a time ceiling. The restore drill: a seeded database is backed up and restored into a fresh one, and every table’s row count and every audit chain are checked on the copy.',
+  e2e: 'Every browser test in test/playwright, in Chromium, against a seeded development server.',
+  quick:
+    'Five checks on one runner. A cold clone fetches every dependency with no credentials, so every git dependency has to be public. The telemetry package’s own suite and the test-only browser package’s suite (Chromium against a small fixture application) run in their own mix projects. The battery runs flows that span two or more first-party packages, after checking its pins match mix.lock. This site is built (docs sync, link check, Astro), and what it would publish is scanned for private terms.',
+  journeys:
+    'Walks each declared journey in every locale it names, on the Chromium the pinned Playwright release bundles, and keeps the runs as an artifact: the only runs figures are approved from. It reports, and does not fail the run, until the figures have held steady across runs.',
+  'browser-tier':
+    'Runs the generated surface suites and the guide browser tests under test/e2e against a live server, in Chromium. It reports, and does not fail the run: nothing gates on it until its timing and steadiness are known.',
+  dialyzer: 'Type analysis, on pushes to main only. It runs and reports, and does not fail the run (ADR 0007).',
+  'main-red':
+    'Not a check. On main, one issue stays open while a blocking job is red, and the next green run closes it, so a red main is seen without opening the Actions tab.',
 });
 
-/** Setup steps (caches, installs, artifact uploads) are left out of the lists. */
+/**
+ * Setup steps (caches, installs, artifact uploads, dependency fetches) are left
+ * out of the lists. A job that holds several checks prefixes each step's name
+ * with its check ("Battery: install xmllint").
+ */
 const isSetup = (s: CiStep): boolean =>
-  (s.name !== null && /^(Restore|Install|Locate|Upload)\b/.test(s.name)) ||
+  (s.name !== null &&
+    (/^(?:[^:]+: )?(restore|install|locate|upload)\b/i.test(s.name) ||
+      /^[^:]+: (fetch|compile) dependencies$/.test(s.name))) ||
   (s.name === null && /^(mix deps\.(get|compile)|npm ci|mkdir)\b/.test(s.run ?? ''));
 
 const blockingCount = gates.filter((g) => g.job.blocking).length;
@@ -196,10 +216,10 @@ const rows = frameworks.map((framework) => ({
 // ---------------------------------------------------------------------------
 
 const securityChecks = [
-  { label: 'Security scan', step: ciStep('test', 'Security scan') },
-  { label: 'Retired Hex packages', step: ciStep('test', 'Retired Hex packages') },
-  { label: 'Iron laws judge', step: ciStep('test', 'Iron laws judge') },
-  { label: 'Fetch dependencies with no credentials', step: ciStep('cold-clone', 'Fetch dependencies with no credentials') },
+  { label: 'Security scan', step: preCiStep('sobelow') },
+  { label: 'Retired Hex packages', step: preCiStep('hex.audit') },
+  { label: 'Iron laws judge', step: preCiStep('iron-laws') },
+  { label: 'Fetch dependencies with no credentials', step: ciStep('quick', 'Cold clone: fetch dependencies with no credentials') },
 ];
 const assent = overrides.find((o) => o.name === 'assent');
 
@@ -390,7 +410,7 @@ const cap = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
     step="04"
     eyebrow="Verification gates"
     title="What CI runs"
-    lead={`${cap(numberWord(gates.length))} jobs run on every push to ${pushBranches.join(', ')}${ciOnPullRequests ? ' and on every pull request' : ''}. ${cap(numberWord(blockingCount))} of them fail the run when they fail.`}
+    lead={`${cap(numberWord(gates.length))} jobs run on pushes to ${pushBranches.join(', ')}${ciOnPullRequests ? ' and on every pull request' : ''}. ${cap(numberWord(blockingCount))} of them fail the run when they fail.`}
     tone="muted"
     wide
   >
@@ -634,7 +654,8 @@ const cap = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
       <p>
         Cryptography is standard primitives for a few named jobs: a SHA-256 hash chain over the audit log; AES-256-GCM
         sealing under per-scope keys for crypto-shredding (ADR 0024); HMAC-SHA256 for keyed digests (sub-keys of an
-        erasure scope's key, invocation argument digests, master-data assertion digests, the blind index that finds a
+        erasure scope's key, invocation argument digests, master-data assertion digests, document interview
+        answer digests, the blind index that finds a
         sealed address), for checking signed provider webhooks, for signing keyset page cursors and for signing
         outbound webhooks (ADR 0075); TLS with peer verification for verifying the identity provider's certificate,
         against the default trust store or a configured CA file (ADR 0071); bcrypt password hashes; and the signed

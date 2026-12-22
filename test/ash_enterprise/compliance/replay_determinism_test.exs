@@ -115,7 +115,8 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
     assert before["kyc.migration"].severity == :low
 
     # The lifecycle is the control plane's own: validate → approve → activate,
-    # and the outgoing revision retires. Revision 2 was seeded as a draft.
+    # and the outgoing revision retires. Revision 2 was seeded as a draft, so the officer,
+    # who did not write it, may put it into force.
     v2 =
       RuleSetRevision
       |> Ash.Query.filter(organization_id == ^org and name == "kyc-baseline" and revision == "2")
@@ -132,7 +133,7 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
       |> Ash.update!(authorize?: false)
       |> Ash.Changeset.for_update(:approve, %{}, authorize?: false)
       |> Ash.update!(authorize?: false)
-      |> Ash.Changeset.for_update(:activate, %{}, authorize?: false)
+      |> Ash.Changeset.for_update(:activate, %{}, actor: officer, authorize?: false)
       |> Ash.update!(authorize?: false)
 
     _activated_v2 = v2
@@ -145,7 +146,8 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
     # projector, which is the lifecycle working, not a bug to work around.
     previous = active_bundle(org)
 
-    {:ok, new_bundle} = Ash.create(PolicyBundle, %{organization_id: org}, action: :compile)
+    {:ok, new_bundle} =
+      Ash.create(PolicyBundle, %{organization_id: org}, action: :compile, authorize?: false)
 
     new_bundle =
       new_bundle
@@ -217,12 +219,12 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
       |> Enum.sort()
 
     values = %{
-      status: :active,
-      jurisdiction: :regulated,
-      risk_tier: :high,
-      email_domain: "example.org",
-      account_owner: :customer,
-      account_balance: 250
+      "status" => "active",
+      "jurisdiction" => "regulated",
+      "risk_tier" => "high",
+      "email_domain" => "example.org",
+      "account_owner" => "customer",
+      "account_balance" => 250
     }
 
     for name <- names, value = Map.get(values, name) do

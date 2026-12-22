@@ -2,7 +2,7 @@ defmodule AshEnterprise.Accounts.Validations.NoManagerCycle do
   @moduledoc """
   Rejects a management chain that loops back on itself.
 
-  Without this, `AshEnterprise.Security.Hierarchy`'s descendant walk would either
+  Without this, `AshPlatform.Security.Hierarchy`'s descendant walk would either
   not terminate or — because it is depth-bounded — terminate having computed a
   *wrong* subordinate set. The second is the dangerous one: it produces incorrect
   authorization with no error anywhere.

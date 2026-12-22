@@ -73,8 +73,9 @@ defmodule AshEnterpriseWeb.PinnedAppLive do
 
   @impl true
   def handle_async(:app, {:ok, {:ok, app, {:ok, surface}}}, socket) do
-    {socket, presentation} =
-      Host.present(socket, Host.dynamic(surface, app.title), actor_opts(socket))
+    opts = actor_opts(socket)
+    presentation = Host.dynamic(surface, app.title, opts[:tenant])
+    {socket, presentation} = Host.present(socket, presentation, opts)
 
     Process.send_after(self(), :freshness_tick, @tick_ms)
 

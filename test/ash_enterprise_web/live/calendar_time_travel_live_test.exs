@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
   and another person sees none of it. SYNTHETIC data only.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures
@@ -63,6 +63,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
 
     {:ok, view, html} = live(conn, week_path(DateTime.add(moved, -1, :minute)))
     assert html =~ "Your calendar as it was known on"
+    assert has_element?(view, "#context-as-of")
 
     model = bootstrap(view)
     window = model["query"]["table"]["window"]
@@ -73,7 +74,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
     assert days(model) == [{"SYNTHETIC design review", "2030-03-19"}]
 
     # The reschedule is a mark on the scrubber, linked to its own instant.
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#calendar-timeline-mark-0", "Moved: SYNTHETIC design review")
 
     assert has_element?(
@@ -93,8 +94,9 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
       live(sign_in(build_conn(), ctx.user), "/app/calendar?week=2030-03-18")
 
     refute html =~ "as it was known"
+    refute has_element?(live_view, "#context-as-of")
     assert days(bootstrap(live_view)) == [{"SYNTHETIC design review", "2030-03-20"}]
-    render_async(live_view)
+    render_async(live_view, 5_000)
     assert has_element?(live_view, "#calendar-timeline-mark-0", "Moved: SYNTHETIC design review")
   end
 
@@ -121,7 +123,7 @@ defmodule AshEnterpriseWeb.CalendarTimeTravelLiveTest do
 
     assert days(bootstrap(view)) == []
 
-    render_async(view)
+    render_async(view, 5_000)
     refute has_element?(view, "#calendar-timeline-mark-0")
     assert has_element?(view, "#calendar-no-moves")
   end

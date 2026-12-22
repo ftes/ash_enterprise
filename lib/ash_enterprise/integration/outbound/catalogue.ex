@@ -74,7 +74,7 @@ defmodule AshEnterprise.Integration.Outbound.Catalogue do
   end
 
   defp published?(resource) do
-    AshEnterprise.Platform.SystemAttributes in Ash.Resource.Info.extensions(resource) and
+    AshPlatform.SystemAttributes in Ash.Resource.Info.extensions(resource) and
       not is_nil(Spark.Dsl.Extension.get_opt(resource, [:platform], :api_type, nil))
   end
 

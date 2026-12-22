@@ -20,6 +20,10 @@ defmodule AshEnterpriseWeb.Plugs.LoadActorContext do
 
   ## Cost
 
+  When one of them fails there is no context, and no request either: it ends with 503
+  (`AshPlatform.Security.ActorContext.Unavailable`). Going on with what was read would show
+  the person less than they have, as though it had been taken from them.
+
   About five queries. Without it, each of the three grant paths wants a query per
   policy check per row, and policy checks run on every read of every resource.
   """
@@ -27,6 +31,7 @@ defmodule AshEnterpriseWeb.Plugs.LoadActorContext do
   @behaviour Plug
 
   alias AshEnterprise.Security.ActorContext
+  alias AshPlatform.Security.ActorContext.Unavailable
 
   @impl true
   def init(opts), do: opts
@@ -56,5 +61,8 @@ defmodule AshEnterpriseWeb.Plugs.LoadActorContext do
         |> Ash.PlugHelpers.set_actor(actor)
         |> Ash.PlugHelpers.set_tenant(context.organization_id)
     end
+  rescue
+    # With the request as it is here: the error is then answered in its format and language.
+    error in Unavailable -> Plug.Conn.WrapperError.reraise(conn, :error, error, __STACKTRACE__)
   end
 end

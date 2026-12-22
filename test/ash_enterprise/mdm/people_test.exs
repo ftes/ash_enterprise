@@ -409,6 +409,44 @@ defmodule AshEnterprise.Mdm.PeopleTest do
     assert queue(ctx) == []
   end
 
+  test "a namesake pair drawn for a random check waits for a steward, and stays apart on reject",
+       ctx do
+    previous = Application.get_env(:ash_enterprise, AshEnterprise.Mdm.Audit)
+    on_exit(fn -> Application.put_env(:ash_enterprise, AshEnterprise.Mdm.Audit, previous) end)
+    Application.put_env(:ash_enterprise, AshEnterprise.Mdm.Audit, per_10_000: [omit: 10_000])
+
+    north = person!(ctx, "alex@north.test", "Alex Kim")
+    south = person!(ctx, "alex@south.test", "Alex Kim")
+    conversation!(ctx, "gmail", ctx.gmail, [north, person!(ctx, "a@one.test", "One")])
+    conversation!(ctx, "slack", ctx.slack, [south, person!(ctx, "b@two.test", "Two")])
+
+    assert {:ok, _} = Pipeline.run(ctx.tenant)
+
+    # The table would keep them apart; the draw asks a steward first.
+    assert [candidate] = Enum.filter(queue(ctx), &(&1.audit_of == :omit))
+    assert candidate.band == :review
+    assert candidate.golden_id in [north.id, south.id]
+    assert Ash.get!(StagedRecord, candidate.staged_record_id, system(ctx)).status == :review
+
+    decided =
+      candidate
+      |> Ash.Changeset.for_update(:reject, %{}, tenant: ctx.tenant, actor: ctx.actor)
+      |> Ash.update!(tenant: ctx.tenant, actor: ctx.actor)
+
+    verdict =
+      Ash.get!(AshEnterprise.SystemOne.HumanVerdict, decided.human_verdict_ref["verdict_id"],
+        tenant: ctx.tenant,
+        authorize?: false
+      )
+
+    assert verdict.basis == :audit_sample
+    refute reload(ctx, north).merged
+    refute reload(ctx, south).merged
+
+    assert {:ok, _} = Pipeline.run(ctx.tenant)
+    assert queue(ctx) == []
+  end
+
   test "the steward-decision task decides a people pair exactly as the queue does", ctx do
     publish_steward_review!()
     jane = jane!(ctx)

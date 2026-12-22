@@ -27,6 +27,19 @@ defmodule AshEnterprise.Mdm.MatchObservation do
   @doc "The family the steward verdicts calibrate."
   def family, do: @family
 
+  @doc """
+  What gave the score: the rule set, by its content hash. A calibration run and
+  the certification it earns are evidence about these rules and no others
+  (`AshEnterprise.Mdm.LearnedRules`).
+  """
+  def instrument(rule_set_hash) when is_binary(rule_set_hash) do
+    %{
+      model_version: "mdm-match-1",
+      model_digest: "sha256:" <> rule_set_hash,
+      runtime_version: "0.9.0"
+    }
+  end
+
   @doc "A steward's verdict in the question's answer space."
   def human_value("confirm"), do: "true"
   def human_value("reject"), do: "false"
@@ -41,6 +54,9 @@ defmodule AshEnterprise.Mdm.MatchObservation do
     question = question()
     state = state(candidate)
     digest = JudgedState.digest(state)
+    # A candidate scored before its rules were recorded names only what was judged.
+    instrument =
+      instrument(candidate.rule_set_hash || String.replace_prefix(digest, "sha256:", ""))
 
     Judgment
     |> Ash.Changeset.for_create(
@@ -59,9 +75,9 @@ defmodule AshEnterprise.Mdm.MatchObservation do
         probabilities: probabilities(candidate.score),
         confidence: nil,
         model_spec_requested: "ash_mdm:rules-as-data",
-        model_version: "mdm-match-1",
-        model_digest: digest,
-        runtime_version: "0.9.0",
+        model_version: instrument.model_version,
+        model_digest: instrument.model_digest,
+        runtime_version: instrument.runtime_version,
         profile: "ash_mdm",
         latency_us: 0,
         mode: :live,

@@ -13,7 +13,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     non-negotiables, ADR 0038's rule on where a model may be called, the
     iron laws (ash_agent_tools' `usage-rules/iron-laws.md`; how this
     repository applies them is `docs/IRON-LAWS.md`) and
-    `docs/HOUSE-STYLE.md`. This domain holds the twenty-three confirmed
+    `docs/HOUSE-STYLE.md`. This domain holds the twenty-four confirmed
     questions about them, declared on `AshEnterprise.Standards.CodeUnit`,
     and the machinery that asks them:
 

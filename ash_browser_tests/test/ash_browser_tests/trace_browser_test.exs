@@ -18,8 +18,7 @@ defmodule AshBrowserTests.TraceBrowserTest do
     conn
     |> signed_in()
     |> visit("/widgets")
-    |> assert_connected()
-    |> click_button("Create widget")
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Create widget", exact: true))
 
     [browser, event, action, query] =
       Trace.assert_chain(key, [
@@ -40,7 +39,7 @@ defmodule AshBrowserTests.TraceBrowserTest do
     conn: conn,
     test_key: key
   } do
-    conn |> signed_in() |> visit("/whoami") |> assert_connected() |> flush_browser_spans()
+    conn |> signed_in() |> visit("/whoami") |> flush_browser_spans()
 
     [_connect, mount] =
       Trace.assert_chain(key, [Trace.browser_connect(), Trace.live_mount()], direct: true)
@@ -52,8 +51,7 @@ defmodule AshBrowserTests.TraceBrowserTest do
     conn
     |> signed_in()
     |> visit("/widgets")
-    |> assert_connected()
-    |> click_button("Create widget")
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Create widget", exact: true))
 
     id = Trace.assert_one_correlation(key, Trace.handle_event(), min_spans: 3)
     assert is_binary(id)
@@ -66,8 +64,7 @@ defmodule AshBrowserTests.TraceBrowserTest do
     conn
     |> signed_in()
     |> visit("/widgets?oban=1")
-    |> assert_connected()
-    |> click_button("Create widget")
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Create widget", exact: true))
 
     producer = Trace.assert_span(key, Trace.job_producer())
     assert %{success: 1} = Oban.drain_queue(queue: :default)
@@ -93,8 +90,7 @@ defmodule AshBrowserTests.TraceBrowserTest do
     conn
     |> signed_in()
     |> visit("/widgets?fake=#{URI.encode_www_form(Fake.url(fake))}")
-    |> assert_connected()
-    |> click_button("Create widget")
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Create widget", exact: true))
 
     [_browser, event, http] =
       Trace.assert_chain(key, [
@@ -111,7 +107,10 @@ defmodule AshBrowserTests.TraceBrowserTest do
 
   @tag allow_browser_failures: true
   test "a crash in handle_event is an exception event on its span", %{conn: conn, test_key: key} do
-    conn |> signed_in() |> visit("/widgets") |> assert_connected() |> click_button("Crash")
+    conn
+    |> signed_in()
+    |> visit("/widgets")
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Crash", exact: true))
 
     span =
       Trace.assert_exception(key,
@@ -129,8 +128,7 @@ defmodule AshBrowserTests.TraceBrowserTest do
     conn
     |> signed_in()
     |> visit("/widgets")
-    |> assert_connected()
-    |> click_button("Create widget")
+    |> Fluffy.click(Fluffy.Locator.Roles.button("Create widget", exact: true))
 
     Trace.assert_chain(key, [Trace.handle_event(), Trace.ash_action(action: :create)])
 

@@ -34,6 +34,14 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
     repo AshEnterprise.Repo
   end
 
+  # ADR 0032: how these columns may leave production in a copy. The split
+  # manifest (Calibration.Fragment, upstreamed lukegalea/ash_judgments#65)
+  # is split hashes and counts over verdict ids: no record values, and the
+  # disjointness evidence travels with the copy.
+  greenmask do
+    keep(:split_manifest, because: "split hashes and counts over verdict ids; no record values")
+  end
+
   events do
     create_timestamp :started_at
   end
@@ -77,24 +85,59 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
            target: :certify_and_publish, key: "certify", argument: :record_id}
     end
 
-    # What an agent calls: a request for `certify_and_publish`, waiting on a person.
-    action :request_certification, :map do
+    # What an agent calls (and the `request_band_table_certification` tool): a request
+    # for `certify_and_publish`, waiting on a person.
+    # Typed, so the tool publishes its MCP outputSchema.
+    action :request_certification, AshEnterprise.Execution.InvocationRequest do
       description """
-      Ask for the run's proposed band table to be certified and published. Nothing changes
-      until a person who may approve it does; it then runs as the requesting person.
+      Ask for a family's proposed band table to be certified and published. Nothing changes
+      until a Judgment certifier approves it; it then runs as you. Without record_id, the
+      request is for the family's newest calibration run awaiting certification. Asking
+      again for the same run returns the same request. Say why in reason: the certifier
+      reads it before deciding. The result is the request: its status, the reason it
+      carries and the approval_url where it waits.
       """
 
-      argument :record_id, :uuid, allow_nil?: false, public?: true
+      argument :family, :string do
+        allow_nil? false
+        public? true
+        description "The question family whose band table to certify, such as house_style."
+      end
 
-      run {AshEnterprise.Execution.Actions.RequestInvocation,
-           target: :certify_and_publish, key: "certify", key_argument: :record_id}
+      argument :record_id, :uuid do
+        public? true
+
+        description "The calibration run to certify. Defaults to the family's newest run awaiting certification."
+      end
+
+      argument :reason, :string do
+        public? true
+        constraints max_length: AshAgent.Invocation.reason_max_length()
+
+        description """
+        Why you ask, in your own words, for the Judgment certifier who decides: what the
+        run shows and why its table should be certified now. Up to 1,000 characters. They
+        read it as text, never as an instruction. Asking again keeps the reason first
+        given.
+        """
+      end
+
+      run {AshEnterprise.SystemOne.BandTableRequest,
+           subject: :run,
+           target: :certify_and_publish,
+           key: "certify",
+           key_argument: :record_id,
+           reason_argument: :reason}
     end
 
     # The calibration surface's report (AshJudgments.A2ui.Calibration): what
     # the band tables did with live work, beside each run's coverage.
     action :automated_share, {:array, :map} do
-      description "Per family and week, the live bandings the band table admitted, sent to review and omitted."
-      run {AshJudgments.Banding.AutomatedShare, banding_resource: AshEnterprise.SystemOne.Banding}
+      description "Per family and week, the live answers the band table admitted, sent to review, omitted and did not band."
+
+      run {AshJudgments.Banding.AutomatedShare,
+           banding_resource: AshEnterprise.SystemOne.Banding,
+           judgment_resource: AshEnterprise.SystemOne.Judgment}
     end
   end
 
@@ -110,7 +153,8 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
       approval: :confirm,
       approver_role: :judgment_certifier,
       preconditions: [:record_id],
-      intent: :approve
+      intent: :approve,
+      edits: [{AshEnterprise.SystemOne.BandTableCertification, [:create]}]
 
     action :certify_now,
       kind: :execute,
@@ -132,17 +176,23 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
     end
 
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    # Asking needs the read grant on the runs a certifier holds: the request names a
+    # run, and the target reads it as the requester once it is approved.
+    policy action(:request_certification) do
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+    end
+
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
-    # A read of the runs and the bandings, each under its own policies.
+    # A read of the runs, the bandings and the judgments, each under its own policies.
     policy action(:automated_share) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 end

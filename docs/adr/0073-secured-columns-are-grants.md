@@ -25,7 +25,7 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
 **A secured column is granted like a row: by a privilege a role holds at a depth.**
 
 1. `AshEnterprise.Platform.Resource` takes `secured_fields: [:field, ...]`. For each field the base writes a field
-   policy that authorizes through `{AshEnterprise.Security.Checks.RoleGrant, field: name}`, plus
+   policy that authorizes through `{AshPlatform.Security.Checks.RoleGrant, field: name}`, plus
    `field_policy :* do authorize_if always() end`. No `forbid_if`: a column is reached by a grant or not at all, and
    the grants stay a union.
 2. The privilege catalogue (`Platform.Seeder`, rewritten at every boot) writes one `:read` privilege per secured column,
@@ -41,7 +41,8 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
    Administrator with no step. This is Dataverse's posture for its administrator.
 5. A sweep of "every read privilege" does not take a column. The demo Auditor role reads everything and is not handed
    the columns: a column is secured so that it is granted by name. A column's privilege is reserved or owner-only
-   exactly when its resource's are (`Privilege.base_resource_name/1`).
+   exactly when its resource's are (`AshPlatform.Security.PrivilegeCatalogue.base_resource_name/1`, formerly
+   `Privilege.base_resource_name/1`).
 6. A filter that reaches a secured column matches only where the reader may see it. Ash rewrites a client's filter; a
    filter the application builds for a person (a search box, a lookup through a relationship) is trusted as written,
    and would answer "which row has this number" one question at a time. So every authorized read of a platform
@@ -60,7 +61,7 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
    > Consequences scans only the calculations and aggregates the application declares; one built by the code that reads
    > returned the value to a reader without the grant. `SecuredFieldRefs` walks a load as it walks a sort, and the
    > refusal names the column.
-7. `AshEnterprise.Platform.Verifiers.SecuredFields` refuses a name that is not an attribute, the primary key (Ash shows
+7. `AshPlatform.Verifiers.SecuredFields` refuses a name that is not an attribute, the primary key (Ash shows
    it to everyone), an ownership or tenant column (authorization reads them), a column that is not `sensitive?` (the
    audit log keeps every other changed value, and is read through a row grant), and a resource that also declares
    field policies of its own. `LinkedAccount` keeps its hand-written policy, which is a different rule (visible only through
@@ -77,6 +78,13 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
    > (`AshEnterpriseWeb.HiddenField`). Pages still show the masked text. Until `ash_a2ui` renders a hidden value as
    > masked, a surface over a secured resource does not title its rows by a secured column: the credentialing
    > workspace titles a credential by its clinician.
+
+   > **2026-11-21.** `ash_a2ui` now renders a hidden value as masked text, never empty: the cell, card, badge and
+   > detail line show its translated word "Hidden", the record carries the reason at a reserved `_masked/<field>` key,
+   > and nothing of the struct reaches the wire. The edit buffers (`/form`, `_edit_<field>`) and CSV exports keep `null`
+   > or an empty cell, so a submit never writes the masked word back and `KeepHiddenSecuredFields` is unchanged. The
+   > credentials table is tested for it (`SecuredFieldsTest`: a reader without the grant sees the masked number and its
+   > reason, a holder sees the number and no mask).
 
 
 The first secured column is `Credentialing.Credential.number`. The coordinator who records numbers holds it through a

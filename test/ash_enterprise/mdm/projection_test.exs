@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.ProjectionTest do
   not resurrected.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 
@@ -19,7 +19,8 @@ defmodule AshEnterprise.Mdm.ProjectionTest do
     %{organization: organization, user: admin} =
       AshEnterprise.Platform.Seeder.seed_tenant(
         name: "Replay #{System.unique_integer([:positive])}",
-        unique_name: "replay-#{System.unique_integer([:positive])}"
+        unique_name: "replay-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{org: organization.id, admin: admin}

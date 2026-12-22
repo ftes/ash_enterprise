@@ -1,0 +1,622 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+  "declaration_hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "revoke_a_leavers_access",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-47883855654",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "leaver",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 0,
+        "to": 0
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "launcher",
+          "type": "open"
+        }
+      ],
+      "label": "01-leaver_is_signed_in",
+      "name": "leaver_is_signed_in",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "page",
+          "status": "measured",
+          "text": "- main:\n  - heading \"Key interfaces\" [level=1]\n  - paragraph: Everything you run in Ash Enterprise, one link away — signed in as dana@example.com.\n  - text: Filter your apps\n  - searchbox \"Filter your apps\"\n  - paragraph: From any page, ctrl k opens this list and ctrl p runs a command or asks the agent. Enter on a licence number or a run id opens that record.\n  - navigation \"Show the apps for\":\n    - list:\n      - listitem:\n        - link \"Everyone\":\n          - /url: /app\n      - listitem:\n        - link \"Members\":\n          - /url: /app?for=member\n      - listitem:\n        - link \"Reviewers\":\n          - /url: /app?for=reviewer\n      - listitem:\n        - link \"Builders\":\n          - /url: /app?for=builder\n      - listitem:\n        - link \"Operators\":\n          - /url: /app?for=operator\n  - status\n  - alert\n  - link \"Today No morning brief yet Your morning brief, today's agenda and the day's pulse. Approvals none waiting Action items nothing open Next up nothing in the next two weeks Syncs no linked accounts Inbox held back until zone admission (ADR 0042) Slack held back until zone admission (ADR 0042)\":\n    - /url: /app/today\n    - heading \"Today\" [level=2]\n    - text: No morning brief yet\n    - paragraph: Your morning brief, today's agenda and the day's pulse.\n    - term: Approvals\n    - definition: none waiting\n    - term: Action items\n    - definition: nothing open\n    - term: Next up\n    - definition: nothing in the next two weeks\n    - term: Syncs\n    - definition: no linked accounts\n    - term: Inbox\n    - definition: held back until zone admission (ADR 0042)\n    - term: Slack\n    - definition: held back until zone admission (ADR 0042)\n  - heading \"My day\" [level=2]\n  - paragraph: Your calendar, mail, people and the approvals waiting on you.\n  - list:\n    - listitem:\n      - link \"Agent Ask about your calendar, mail, Slack, people and approvals. Answers cite the records they came from; the model runs in the zone.\":\n        - /url: /app/agent\n        - heading \"Agent\" [level=3]\n        - paragraph: Ask about your calendar, mail, Slack, people and approvals. Answers cite the records they came from; the model runs in the zone.\n    - listitem:\n      - link \"Calendar nothing in the next two weeks Your events on a month or week grid, with today, tomorrow, this week and the next two weeks as quick ranges.\":\n        - /url: /app/calendar\n        - heading \"Calendar\" [level=3]\n        - text: nothing in the next two weeks\n        - paragraph: Your events on a month or week grid, with today, tomorrow, this week and the next two weeks as quick ranges.\n    - listitem:\n      - link \"Inbox held back until zone admission (ADR 0042) Gmail threads, newest first.\":\n        - /url: /app/inbox\n        - heading \"Inbox\" [level=3]\n        - text: held back until zone admission (ADR 0042)\n        - paragraph: Gmail threads, newest first.\n    - listitem:\n      - link \"Slack held back until zone admission (ADR 0042) Slack channels, group DMs and DMs, newest first.\":\n        - /url: /app/slack\n        - heading \"Slack\" [level=3]\n        - text: held back until zone admission (ADR 0042)\n        - paragraph: Slack channels, group DMs and DMs, newest first.\n    - listitem:\n      - link \"People Everyone you correspond and meet with, and their events.\":\n        - /url: /app/people\n        - heading \"People\" [level=3]\n        - paragraph: Everyone you correspond and meet with, and their events.\n    - listitem:\n      - 'link \"Action items nothing open Everything you have to do: captured items in Inbox, Today, Later and Done, with the process tasks waiting on you beside them.\"':\n        - /url: /app/action-items\n        - heading \"Action items\" [level=3]\n        - text: nothing open\n        - paragraph: \"Everything you have to do: captured items in Inbox, Today, Later and Done, with the process tasks waiting on you beside them.\"\n    - listitem:\n      - link \"Approvals none waiting The tasks waiting on your decision.\":\n        - /url: /app/approvals\n        - heading \"Approvals\" [level=3]\n        - text: none waiting\n        - paragraph: The tasks waiting on your decision.\n  - heading \"Operator\" [level=2]\n  - paragraph: Linked accounts, their syncs, erasure, lineage and the audit trail.\n  - list:\n    - listitem:\n      - link \"Accounts & syncs Your linked accounts and how their syncs are doing.\":\n        - /url: /app/accounts\n        - heading \"Accounts & syncs\" [level=3]\n        - paragraph: Your linked accounts and how their syncs are doing.\n    - listitem:\n      - link \"Recovery Settle an uncertain outcome, simulate or rerun a request, or cancel one, saying why.\":\n        - /url: /app/recovery\n        - heading \"Recovery\" [level=3]\n        - paragraph: Settle an uncertain outcome, simulate or rerun a request, or cancel one, saying why.\n    - listitem:\n      - link \"Webhook endpoints Where this organization's events are sent, what each endpoint is sent, and whether it is working.\":\n        - /url: /app/webhook-endpoints\n        - heading \"Webhook endpoints\" [level=3]\n        - paragraph: Where this organization's events are sent, what each endpoint is sent, and whether it is working.\n    - listitem:\n      - link \"Outbound deliveries Each event sent to a webhook endpoint, with its attempts and the receiver's last answer.\":\n        - /url: /app/webhook-deliveries\n        - heading \"Outbound deliveries\" [level=3]\n        - paragraph: Each event sent to a webhook endpoint, with its attempts and the receiver's last answer.\n  - heading \"Processes\" [level=2]\n  - paragraph: The processes this tenant runs, the decisions they consult, and what starts them.\n  - list:\n    - listitem:\n      - 'link \"My tasks Every process task routed to you: claim it, complete it, or hand it on.\"':\n        - /url: /app/tasks\n        - heading \"My tasks\" [level=3]\n        - paragraph: \"Every process task routed to you: claim it, complete it, or hand it on.\"\n    - listitem:\n      - link \"Acknowledgements The policies you have been asked to read and acknowledge, and the ones you already have.\":\n        - /url: /app/acknowledgements\n        - heading \"Acknowledgements\" [level=3]\n        - paragraph: The policies you have been asked to read and acknowledge, and the ones you already have.\n    - listitem:\n      - link \"Stalled reviews Reviews and other process tasks you can see that are past their due date, or have waited more than two days with none.\":\n        - /url: /app/reviews/stalled\n        - heading \"Stalled reviews\" [level=3]\n        - paragraph: Reviews and other process tasks you can see that are past their due date, or have waited more than two days with none.\n    - listitem:\n      - link \"Flight view One process run on its diagram, with a marker on the step it is on now.\":\n        - /url: /app/flights\n        - heading \"Flight view\" [level=3]\n        - paragraph: One process run on its diagram, with a marker on the step it is on now.\n    - listitem:\n      - link \"Brief approvals in flight Every running morning brief, on the step it is on now.\":\n        - /url: /app/flights/briefs\n        - heading \"Brief approvals in flight\" [level=3]\n        - paragraph: Every running morning brief, on the step it is on now.\n    - listitem:\n      - link \"Stewardship in flight Every match under steward review, on the step it is on now.\":\n        - /url: /app/flights/stewardship\n        - heading \"Stewardship in flight\" [level=3]\n        - paragraph: Every match under steward review, on the step it is on now.\n    - listitem:\n      - 'link \"Processes Every BPMN process this tenant can run: baselines and its own customizations.\"':\n        - /url: /app/processes\n        - heading \"Processes\" [level=3]\n        - paragraph: \"Every BPMN process this tenant can run: baselines and its own customizations.\"\n    - listitem:\n      - link \"Decisions The DMN decisions processes route on, resolved when they are asked.\":\n        - /url: /app/decisions\n        - heading \"Decisions\" [level=3]\n        - paragraph: The DMN decisions processes route on, resolved when they are asked.\n    - listitem:\n      - 'link \"Triggers What starts a process: a watched write, a guard, and what it starts.\"':\n        - /url: /app/triggers\n        - heading \"Triggers\" [level=3]\n        - paragraph: \"What starts a process: a watched write, a guard, and what it starts.\"\n    - listitem:\n      - link \"Artifacts Every version of what is authored here, what it references, whether it checks out and what changed.\":\n        - /url: /app/artifacts\n        - heading \"Artifacts\" [level=3]\n        - paragraph: Every version of what is authored here, what it references, whether it checks out and what changed.\n    - listitem:\n      - link \"Document wording The clauses documents may carry, and what admitting a draft would change in documents already issued.\":\n        - /url: /app/documents/document-wording\n        - heading \"Document wording\" [level=3]\n        - paragraph: The clauses documents may carry, and what admitting a draft would change in documents already issued.\n    - listitem:\n      - link \"Clause tables The tables that put clauses in documents, and which issued documents a draft would gain or lose them for.\":\n        - /url: /app/documents/clause-tables\n        - heading \"Clause tables\" [level=3]\n        - paragraph: The tables that put clauses in documents, and which issued documents a draft would gain or lose them for.\n  - heading \"Judgments\" [level=2]\n  - paragraph: \"What the judgment loop leaves for a person: verdicts, band tables to certify, and what calibration earned.\"\n  - list:\n    - listitem:\n      - link \"Verdicts Judgments the band table sent to review, awaiting your verdict.\":\n        - /url: /app/judgments\n        - heading \"Verdicts\" [level=3]\n        - paragraph: Judgments the band table sent to review, awaiting your verdict.\n    - listitem:\n      - link \"Band tables to certify Band tables a calibration run earned, awaiting a person's certification.\":\n        - /url: /app/judgments/band-tables\n        - heading \"Band tables to certify\" [level=3]\n        - paragraph: Band tables a calibration run earned, awaiting a person's certification.\n    - listitem:\n      - link \"Certified band tables The band tables in force, with who certified them.\":\n        - /url: /app/judgments/certifications\n        - heading \"Certified band tables\" [level=3]\n        - paragraph: The band tables in force, with who certified them.\n    - listitem:\n      - 'link \"Calibration Every calibration run: what it measured and the threshold it earned.\"':\n        - /url: /app/judgments/calibration\n        - heading \"Calibration\" [level=3]\n        - paragraph: \"Every calibration run: what it measured and the threshold it earned.\"\n    - listitem:\n      - link \"Facts The facts current now, per subject, with the admission behind each.\":\n        - /url: /app/judgments/facts\n        - heading \"Facts\" [level=3]\n        - paragraph: The facts current now, per subject, with the admission behind each.\n    - listitem:\n      - link \"Question proposals Questions drafted from policy text, awaiting a person's confirmation.\":\n        - /url: /app/judgments/question-proposals\n        - heading \"Question proposals\" [level=3]\n        - paragraph: Questions drafted from policy text, awaiting a person's confirmation.\n  - heading \"Agent quality\" [level=2]\n  - paragraph: How agent versions did on the same evaluation cases, with safety kept apart from quality.\n  - list:\n    - listitem:\n      - link \"Compare candidates Evaluation runs side by side, case by case, with safety in a lane of its own.\":\n        - /url: /app/quality/compare\n        - heading \"Compare candidates\" [level=3]\n        - paragraph: Evaluation runs side by side, case by case, with safety in a lane of its own.\n    - listitem:\n      - link \"Release review The model answers a release certification leaves for QA to admit, reject or leave unknown.\":\n        - /url: /app/certification/review\n        - heading \"Release review\" [level=3]\n        - paragraph: The model answers a release certification leaves for QA to admit, reject or leave unknown.\n  - heading \"Credentialing\" [level=2]\n  - paragraph: A synthetic clinic activating its clinicians' credentials through governed requests, an agent reading their licence documents, and the tour over it.\n  - list:\n    - listitem:\n      - 'link \"Credentials The clinic''s credentials: ask to activate one, and see what the registry holds.\"':\n        - /url: /app/credentialing\n        - heading \"Credentials\" [level=3]\n        - paragraph: \"The clinic's credentials: ask to activate one, and see what the registry holds.\"\n    - listitem:\n      - 'link \"Credentialing tour A guided tour of governed activation: ask, approve, and what happens when the world changes in between.\"':\n        - /url: /app/showcase/credentialing\n        - heading \"Credentialing tour\" [level=3]\n        - paragraph: \"A guided tour of governed activation: ask, approve, and what happens when the world changes in between.\"\n  - heading \"Guides\" [level=2]\n  - paragraph: How to do a task here, step by step, as a passing run of it in the browser showed it.\n  - list:\n    - listitem:\n      - link \"Create a team and rename it A new team is set up, under the name it should have.\":\n        - /url: /app/guide/create_and_rename_a_team\n        - heading \"Create a team and rename it\" [level=3]\n        - paragraph: A new team is set up, under the name it should have.\n    - listitem:\n      - link \"Revoke a leaver's access The person who is leaving can no longer use the app.\":\n        - /url: /app/guide/revoke_a_leavers_access\n        - heading \"Revoke a leaver's access\" [level=3]\n        - paragraph: The person who is leaving can no longer use the app.\n  - heading \"Organization\" [level=2]\n  - paragraph: Who can sign in, the teams and units they belong to, and their roles.\n  - list:\n    - listitem:\n      - link \"Users People with accounts in this application.\":\n        - /url: /app/users\n        - heading \"Users\" [level=3]\n        - paragraph: People with accounts in this application.\n      - paragraph:\n        - text: How do I…\n        - link \"Revoke a leaver's access\":\n          - /url: /app/guide/revoke_a_leavers_access\n    - listitem:\n      - link \"Teams Teams, which own records alongside users.\":\n        - /url: /app/teams\n        - heading \"Teams\" [level=3]\n        - paragraph: Teams, which own records alongside users.\n      - paragraph:\n        - text: How do I…\n        - link \"Create a team and rename it\":\n          - /url: /app/guide/create_and_rename_a_team\n    - listitem:\n      - link \"Roles Named bundles of privileges a user can hold.\":\n        - /url: /app/roles\n        - heading \"Roles\" [level=3]\n        - paragraph: Named bundles of privileges a user can hold.\n    - listitem:\n      - link \"Business units The hierarchy that authorization depth expands over.\":\n        - /url: /app/business-units\n        - heading \"Business units\" [level=3]\n        - paragraph: The hierarchy that authorization depth expands over.\n  - heading \"Projections\" [level=2]\n  - paragraph: Tables this application owns, projected from elsewhere.\n  - list:\n    - listitem:\n      - link \"Directory The legacy estate's people, projected into a table this application owns.\":\n        - /url: /app/directory\n        - heading \"Directory\" [level=3]\n        - paragraph: The legacy estate's people, projected into a table this application owns.\n  - heading \"Master data\" [level=2]\n  - paragraph: Customer files imported, matched into golden records, and the matches a person decides.\n  - list:\n    - listitem:\n      - link \"Steward queue Review-banded matches awaiting a person's confirm, reject or unsure.\":\n        - /url: /app/mdm\n        - heading \"Steward queue\" [level=3]\n        - paragraph: Review-banded matches awaiting a person's confirm, reject or unsure.\n    - listitem:\n      - link \"Import CSV Upload a customer file, map its columns onto the golden record, run the import.\":\n        - /url: /app/mdm/import\n        - heading \"Import CSV\" [level=3]\n        - paragraph: Upload a customer file, map its columns onto the golden record, run the import.\n    - listitem:\n      - link \"Golden records The merged view of the customer, with merge lineage.\":\n        - /url: /app/mdm/golden\n        - heading \"Golden records\" [level=3]\n        - paragraph: The merged view of the customer, with merge lineage.\n    - listitem:\n      - link \"Time travel Who a person resolved to, and what was true about them, at any moment.\":\n        - /url: /app/time-travel\n        - heading \"Time travel\" [level=3]\n        - paragraph: Who a person resolved to, and what was true about them, at any moment.\n    - listitem:\n      - 'link \"MDM mappings The mapping version chain: no-deploy onboarding.\"':\n        - /url: /app/mdm/mappings\n        - heading \"MDM mappings\" [level=3]\n        - paragraph: \"The mapping version chain: no-deploy onboarding.\"\n    - listitem:\n      - link \"Proposed match rules Match-rule weights learned from steward verdicts, replayed over them, for a person to activate.\":\n        - /url: /app/mdm/match-rules\n        - heading \"Proposed match rules\" [level=3]\n        - paragraph: Match-rule weights learned from steward verdicts, replayed over them, for a person to activate.\n    - listitem:\n      - link \"Import batches Every import by status, with its counts and its staged rows.\":\n        - /url: /app/mdm/batches\n        - heading \"Import batches\" [level=3]\n        - paragraph: Every import by status, with its counts and its staged rows.\n  - heading \"Legacy\" [level=2]\n  - paragraph: The old system, read live through compatibility views.\n  - list:\n    - listitem:\n      - link \"Legacy users The old system's people, read live through a compatibility view.\":\n        - /url: /app/legacy-users\n        - heading \"Legacy users\" [level=3]\n        - paragraph: The old system's people, read live through a compatibility view.\n  - heading \"Helpers\" [level=2]\n  - link \"Helper\":\n    - /url: /agent\n  - link \"Legacy helper\":\n    - /url: /legacy/agent"
+        },
+        "data_model": {
+          "detail": "the surface has no A2UI UI, so no data model",
+          "reason": "no_surface",
+          "status": "unmeasured"
+        },
+        "url": {
+          "path": "/app",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": false
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 0,
+        "to": 0
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Users\" [level=1]\n  - paragraph: People with accounts in this application.\n  - text: As of 17:57\n  - heading \"Users\" [level=1]\n  - tabpanel \"List\":\n    - text: Search\n    - textbox \"Search\"\n    - button \"Apply\":\n      - paragraph: Apply\n    - table \"user\":\n      - rowgroup:\n        - row \"Email Lifecycle status Created Actions\":\n          - columnheader \"Email\":\n            - button \"Email\"\n          - columnheader \"Lifecycle status\"\n          - columnheader \"Created\":\n            - button \"Created\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"dana@example.com Active Mar 2, 2026, 9:30 AM Select user Deactivate\":\n          - rowheader \"dana@example.com\"\n          - cell \"Active\"\n          - cell \"Mar 2, 2026, 9:30 AM\"\n          - cell \"Select user Deactivate\":\n            - button \"Select user\"\n            - button \"Deactivate\"\n        - row \"admin@example.com Active Mar 2, 2026, 9:00 AM Select user Deactivate\":\n          - rowheader \"admin@example.com\"\n          - cell \"Active\"\n          - cell \"Mar 2, 2026, 9:00 AM\"\n          - cell \"Select user Deactivate\":\n            - button \"Select user\"\n            - button \"Deactivate\"\n    - checkbox \"Email\" [checked]\n    - text: Email\n    - checkbox \"Lifecycle status\" [checked]\n    - text: Lifecycle status\n    - checkbox \"Created\" [checked]\n    - text: Created\n    - button \"Export CSV\":\n      - paragraph: Export CSV\n  - tabpanel \"Record\":\n    - heading \"User detail\" [level=3]\n    - term: Email\n    - definition: —\n    - term: Lifecycle status\n    - definition: —\n    - term: Created\n    - definition: —\n    - term: Manager\n    - definition: —\n    - term: Direct reports\n    - definition: —"
+          },
+          "file": "find_the_person.people.png",
+          "file_sha256": "2f2c7e34538980c8f006ceadaf01a99cae4d3434c3f43ff35d48212b419c2e9a",
+          "height": 800,
+          "highlight": {
+            "height": 34.296875,
+            "width": 853.140625,
+            "x": 34.0,
+            "y": 401.0
+          },
+          "name": "people",
+          "raster_sha256": "53327dde7249e2cb788c59f7968217726ab6b7f39d3da002e0b82c7c3af5595d",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "users",
+          "type": "open"
+        }
+      ],
+      "label": "02-find_the_person",
+      "name": "find_the_person",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Users\" [level=1]\n- tabpanel \"List\":\n  - text: Search\n  - textbox \"Search\"\n  - button \"Apply\":\n    - paragraph: Apply\n  - table \"user\":\n    - rowgroup:\n      - row \"Email Lifecycle status Created Actions\":\n        - columnheader \"Email\":\n          - button \"Email\"\n        - columnheader \"Lifecycle status\"\n        - columnheader \"Created\":\n          - button \"Created\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"dana@example.com Active Mar 2, 2026, 9:30 AM Select user Deactivate\":\n        - rowheader \"dana@example.com\"\n        - cell \"Active\"\n        - cell \"Mar 2, 2026, 9:30 AM\"\n        - cell \"Select user Deactivate\":\n          - button \"Select user\"\n          - button \"Deactivate\"\n      - row \"admin@example.com Active Mar 2, 2026, 9:00 AM Select user Deactivate\":\n        - rowheader \"admin@example.com\"\n        - cell \"Active\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"Select user Deactivate\":\n          - button \"Select user\"\n          - button \"Deactivate\"\n  - checkbox \"Email\" [checked]\n  - text: Email\n  - checkbox \"Lifecycle status\" [checked]\n  - text: Lifecycle status\n  - checkbox \"Created\" [checked]\n  - text: Created\n  - button \"Export CSV\":\n    - paragraph: Export CSV\n- tabpanel \"Record\":\n  - heading \"User detail\" [level=3]\n  - term: Email\n  - definition: —\n  - term: Lifecycle status\n  - definition: —\n  - term: Created\n  - definition: —\n  - term: Manager\n  - definition: —\n  - term: Direct reports\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "users",
+          "value": {
+            "_empty_message": "No user records yet.",
+            "_empty_visible": [],
+            "context": {
+              "user": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "user": {}
+            },
+            "errors": {},
+            "export": {
+              "table": {
+                "columns": {
+                  "created_on": true,
+                  "email": true,
+                  "lifecycle_status": true
+                }
+              }
+            },
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 of 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "desc",
+                "field": "created_on"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_actions": [
+                  "deactivate"
+                ],
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "_visible_activate": [],
+                "_visible_deactivate": [
+                  {
+                    "id": "3e2c90e5-14fb-4aa4-975b-dc6e80a49779"
+                  }
+                ],
+                "created_on": "2026-03-02T09:30:00.000000Z",
+                "email": "dana@example.com",
+                "id": "3e2c90e5-14fb-4aa4-975b-dc6e80a49779",
+                "lifecycle_status": "Active"
+              },
+              {
+                "_actions": [
+                  "deactivate"
+                ],
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "_visible_activate": [],
+                "_visible_deactivate": [
+                  {
+                    "id": "1cef3d44-250e-4bab-ab5b-50fa0c0d6f5e"
+                  }
+                ],
+                "created_on": "2026-03-02T09:00:00.000000Z",
+                "email": "admin@example.com",
+                "id": "1cef3d44-250e-4bab-ab5b-50fa0c0d6f5e",
+                "lifecycle_status": "Active"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "deactivate",
+          "record": "3e2c90e5-14fb-4aa4-975b-dc6e80a49779",
+          "resource": "AshEnterprise.Accounts.User",
+          "rows": [
+            "01a251a7-767d-7c36-bb1a-dbfe9eabb811"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "07e119dc-202b-40ae-b33f-f81577dc2e44",
+      "cursor": {
+        "from": 0,
+        "to": 81
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 4,
+          "status": "passed",
+          "type": "task"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "dialog",
+            "status": "measured",
+            "text": "- dialog \"Deactivate this record?\":\n  - heading \"Deactivate this record?\" [level=2]\n  - button \"Cancel\"\n  - button \"Deactivate\""
+          },
+          "file": "deactivate.confirm.png",
+          "file_sha256": "d0c7a33e56a1d858c101ac06f120bd05b5b342e72bd515c941536ef4dc76ed07",
+          "height": 114,
+          "highlight": null,
+          "name": "confirm",
+          "raster_sha256": "ffb822849d4ac77ced9893ee4662325756bf2d62a00da5bef7ea904c783ff2b9",
+          "settled": true,
+          "width": 448
+        },
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "row",
+            "status": "measured",
+            "text": "- row \"dana@example.com Inactive Mar 2, 2026, 9:30 AM Select user Activate\":\n  - rowheader \"dana@example.com\"\n  - cell \"Inactive\"\n  - cell \"Mar 2, 2026, 9:30 AM\"\n  - cell \"Select user Activate\":\n    - button \"Select user\"\n    - button \"Activate\""
+          },
+          "file": "deactivate.deactivated.png",
+          "file_sha256": "6a76337727dc4987f485c7726ae2f9a34d795a5254f2178c0a01306a3f19e548",
+          "height": 35,
+          "highlight": null,
+          "name": "deactivated",
+          "raster_sha256": "6668cbfaa10e8fe32fa79e3306edbbaac5aa8927fb47fadaba1cb8b1251c972f",
+          "settled": true,
+          "width": 854
+        }
+      ],
+      "interactions": [
+        {
+          "id": "table.deactivate",
+          "node": 0,
+          "record": "3e2c90e5-14fb-4aa4-975b-dc6e80a49779",
+          "status": "performed",
+          "surface": "users",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-deactivate",
+      "name": "deactivate",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Users\" [level=1]\n- status: Deactivate completed.\n- tabpanel \"List\":\n  - text: Search\n  - textbox \"Search\"\n  - button \"Apply\":\n    - paragraph: Apply\n  - table \"user\":\n    - rowgroup:\n      - row \"Email Lifecycle status Created Actions\":\n        - columnheader \"Email\":\n          - button \"Email\"\n        - columnheader \"Lifecycle status\"\n        - columnheader \"Created\":\n          - button \"Created\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"dana@example.com Inactive Mar 2, 2026, 9:30 AM Select user Activate\":\n        - rowheader \"dana@example.com\"\n        - cell \"Inactive\"\n        - cell \"Mar 2, 2026, 9:30 AM\"\n        - cell \"Select user Activate\":\n          - button \"Select user\"\n          - button \"Activate\"\n      - row \"admin@example.com Active Mar 2, 2026, 9:00 AM Select user Deactivate\":\n        - rowheader \"admin@example.com\"\n        - cell \"Active\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"Select user Deactivate\":\n          - button \"Select user\"\n          - button \"Deactivate\"\n  - checkbox \"Email\" [checked]\n  - text: Email\n  - checkbox \"Lifecycle status\" [checked]\n  - text: Lifecycle status\n  - checkbox \"Created\" [checked]\n  - text: Created\n  - button \"Export CSV\":\n    - paragraph: Export CSV\n- tabpanel \"Record\":\n  - heading \"User detail\" [level=3]\n  - term: Email\n  - definition: —\n  - term: Lifecycle status\n  - definition: —\n  - term: Created\n  - definition: —\n  - term: Manager\n  - definition: —\n  - term: Direct reports\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "users",
+          "value": {
+            "_empty_message": "No user records yet.",
+            "_empty_visible": [],
+            "context": {
+              "user": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "user": {}
+            },
+            "errors": {},
+            "export": {
+              "table": {
+                "columns": {
+                  "created_on": true,
+                  "email": true,
+                  "lifecycle_status": true
+                }
+              }
+            },
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 of 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "desc",
+                "field": "created_on"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_actions": [
+                  "activate"
+                ],
+                "_badge_lifecycle_status": "Inactive",
+                "_values": {
+                  "lifecycle_status": "inactive"
+                },
+                "_visible_activate": [
+                  {
+                    "id": "3e2c90e5-14fb-4aa4-975b-dc6e80a49779"
+                  }
+                ],
+                "_visible_deactivate": [],
+                "created_on": "2026-03-02T09:30:00.000000Z",
+                "email": "dana@example.com",
+                "id": "3e2c90e5-14fb-4aa4-975b-dc6e80a49779",
+                "lifecycle_status": "Inactive"
+              },
+              {
+                "_actions": [
+                  "deactivate"
+                ],
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "_visible_activate": [],
+                "_visible_deactivate": [
+                  {
+                    "id": "1cef3d44-250e-4bab-ab5b-50fa0c0d6f5e"
+                  }
+                ],
+                "created_on": "2026-03-02T09:00:00.000000Z",
+                "email": "admin@example.com",
+                "id": "1cef3d44-250e-4bab-ab5b-50fa0c0d6f5e",
+                "lifecycle_status": "Active"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "a778c710-aa46-4c1e-90e0-480cd10d69e0",
+                "kind": "success",
+                "message": "Deactivate completed.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "4d63fe33fd9bec58",
+        "1649759439a21854",
+        "6a39f4efe185520a",
+        "28ef9700dd90dfa5",
+        "3d4faf344a091cc9",
+        "1c6b21dbfc743af5",
+        "31722c489e16a952",
+        "db8d48173f751e38",
+        "5255cc4973c5b1e6",
+        "1dd4060a1011a232",
+        "42c93bda777e78c8",
+        "fdcd0df3a2160b8d",
+        "1932e7b24a6eb7a9",
+        "19ab9ed02746b5b7",
+        "016b1958f8e80e16",
+        "117015e5cd6b9cdf",
+        "42945868e776deea",
+        "c46e079b9045718f",
+        "62f1bc34714793f4",
+        "95ca47fdf399be42",
+        "951da38fe90773ad",
+        "180b69cc4b36c3fc",
+        "31fffc0edddc3fb0",
+        "ece9d64a78223d9a",
+        "03f3ff04ad60d977",
+        "2f116447075e1ea9",
+        "1202d58e14cae993",
+        "bc5ac48bb72187fa",
+        "c1427a979b2481f2",
+        "d8058b2f307cdf0c",
+        "c62fbf9b8da43a34",
+        "df28166a56163dad",
+        "8e3eed5c07158146",
+        "20d5f704ca5537d8",
+        "47ce4c874f285add",
+        "30ad8de3330d5719",
+        "23d95fcad676fd48",
+        "5eb18e97fc945b72",
+        "93738cda5d43736f",
+        "37a48429258a4a67",
+        "3c8aa7c254787996",
+        "3ba231afc90e08c2",
+        "cbf38b5dfd74f508",
+        "fe61d6bd5a345711",
+        "3393b8de669fce0d",
+        "401e8de00eca207c",
+        "0a856e1a4a6301ad",
+        "13cbed2103c153ca",
+        "3d295e9dd0b66832",
+        "50144ecafe8d8d2a",
+        "bbbf67d93aad5285"
+      ],
+      "status": "passed",
+      "tasks": [
+        {
+          "instance": "66ce115c-e89f-4d83-a96d-a3a49fe5f2e5",
+          "process": "accounts.offboard_leaver",
+          "state": "waiting",
+          "subject": "leaver",
+          "task": "Review"
+        }
+      ],
+      "tour_checked": true
+    },
+    {
+      "actor": "leaver",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 81,
+        "to": 100
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- link:\n  - /url: /\n  - img\n- link:\n  - /url: /\n- link \"Ash Enterprise\":\n  - /url: /\n- text: Email\n- textbox \"Email\"\n- text: Password\n- textbox \"Password\"\n- link \"Forgot your password?\":\n  - /url: /reset\n- link \"Need an account?\":\n  - /url: /register\n- button \"Sign in\"\n- text: or\n- link \"Sign in with single sign-on\":\n  - /url: /auth/user/oidc\n  - img\n  - text: Sign in with single sign-on"
+          },
+          "file": "their_next_action_signs_them_out.sign_in.png",
+          "file_sha256": "2e9a62dd4bd868e88fb30ad5829715b7b46575cb70d224f962010609b662a30a",
+          "height": 800,
+          "highlight": null,
+          "name": "sign_in",
+          "raster_sha256": "20bdb38f38ff1ca0aff83f4db7c230e4555a1dbf9178369f2f43203c6744b132",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "launcher",
+          "type": "open"
+        }
+      ],
+      "label": "04-their_next_action_signs_them_out",
+      "name": "their_next_action_signs_them_out",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "page",
+          "status": "measured",
+          "text": "- link:\n  - /url: /\n  - img\n- link:\n  - /url: /\n- link \"Ash Enterprise\":\n  - /url: /\n- text: Email\n- textbox \"Email\"\n- text: Password\n- textbox \"Password\"\n- link \"Forgot your password?\":\n  - /url: /reset\n- link \"Need an account?\":\n  - /url: /register\n- button \"Sign in\"\n- text: or\n- link \"Sign in with single sign-on\":\n  - /url: /auth/user/oidc\n  - img\n  - text: Sign in with single sign-on"
+        },
+        "data_model": {
+          "detail": "the surface has no A2UI UI, so no data model",
+          "reason": "no_surface",
+          "status": "unmeasured"
+        },
+        "url": {
+          "path": "/sign-in",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": false
+    }
+  ],
+  "texts": {
+    "deactivate.narration.1": "Choose Deactivate on their row, and confirm.",
+    "deactivate.narration.2": "The next thing they do in the app sends them to sign in.",
+    "deactivate.narration.3": "An administrator then reviews what they held.",
+    "deactivate.ui.action": "Deactivate",
+    "find_the_person.narration.1": "Open Users and find the person who is leaving.",
+    "find_the_person.ui.surface": "Users",
+    "goal": "The person who is leaving can no longer use the app.",
+    "leaver_is_signed_in.narration.1": "The person who is leaving is still signed in, with the app open.",
+    "outcome": "Their account is inactive, and the next thing they do in the app sends them to sign in.",
+    "their_next_action_signs_them_out.narration.1": "The next time they open the app, they are sent to sign in.",
+    "title": "Revoke a leaver's access"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+    "id": "c63eca0a743e181abdee2639a859eb2a94cbf4ac"
+  },
+  "version": 2
+}

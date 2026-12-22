@@ -37,6 +37,27 @@ defmodule AshEnterprise.Integration.Outbound.OutboundWebhookTest do
     assert subject == after_team.id
   end
 
+  test "a labelled non-live event is never delivered, and the cursor still advances", %{
+    admin: admin
+  } do
+    receiver!()
+    endpoint = endpoint!(admin)
+
+    scenario_team = team!(admin, "Scenario", %{execution_context: :scenario})
+    fan_out!(endpoint)
+
+    assert deliveries(endpoint) == []
+    advanced = reload(endpoint)
+    assert advanced.cursor_sequence > endpoint.cursor_sequence
+
+    live_team = team!(admin, "Live")
+    fan_out!(advanced)
+
+    assert [%Delivery{subject_id: subject}] = deliveries(endpoint)
+    assert subject == live_team.id
+    refute subject == scenario_team.id
+  end
+
   test "a disclosure-gate refusal sends nothing and records the delivery refused", %{admin: admin} do
     receiver!()
     endpoint = endpoint!(admin)

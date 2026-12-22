@@ -1,7 +1,7 @@
 defmodule AshEnterprise.SystemOne.ReviewQueue do
   @moduledoc """
   What awaits a person (S1-62's review queue, data surface — no UI):
-  one ordered, paginated read across the four kinds of pending work.
+  one ordered, paginated read across the five kinds of pending work.
 
   | Kind | Awaits | Source |
   |---|---|---|
@@ -10,6 +10,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
   | `:review_band` | a person's verdict | Banding, band `:review`, no HumanVerdict for any of its observations |
   | `:certification_revocation` | a person's revocation — the run behind the certification has aged past the family's `max_age_days` | BandTableCertification, status `:certified`, aged run |
   | `:mdm_match` | a steward's confirm/reject of a review-banded match (ADR 0054) | Mdm.MatchCandidate, band `:review`, status `:pending` |
+  | `:induction_proposal` | a person's adoption of a mined law detector, gate table or decision table (ADR 0079, ADR 0096) — the item carries the refutations the search already recorded, so the reviewer sees what the recorded examples defeated | LawProposal / GateProposal / DmnTableProposal, status `:proposed` |
 
   Ordered oldest-first across kinds, paginated (`:limit`, `:offset`).
   Reads are person-readable in the platform's ordinary sense: pass
@@ -23,10 +24,14 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
 
   require Ash.Query
 
+  alias AshEnterprise.Induction.Review
   alias AshEnterprise.SystemOne.Banding
   alias AshEnterprise.SystemOne.BandTableCertification
   alias AshEnterprise.SystemOne.CalibrationRun
+  alias AshEnterprise.SystemOne.DmnTableProposal
+  alias AshEnterprise.SystemOne.GateProposal
   alias AshEnterprise.SystemOne.HumanVerdict
+  alias AshEnterprise.SystemOne.LawProposal
   alias AshEnterprise.SystemOne.QuestionProposal
   alias AshJudgments.Calibration.FamilyConfig
 
@@ -35,32 +40,38 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     :band_table_proposal,
     :review_band,
     :certification_revocation,
-    :mdm_match
+    :mdm_match,
+    :induction_proposal
   ]
 
   @doc """
   The pending work, oldest first. Opts: `:actor`, `:tenant`, `:limit`
-  (default 50), `:offset` (default 0), `:kinds` (default all four).
+  (default 50), `:offset` (default 0), `:kinds` (default all five).
   Returns `{:ok, %{items: [...], total: n}}`.
   """
   def pending(opts \\ []) do
     kinds = Keyword.get(opts, :kinds, @kinds)
     read_opts = read_opts(opts)
+    offset = max(Keyword.get(opts, :offset, 0), 0)
+    limit = max(Keyword.get(opts, :limit, 50), 0)
 
     items =
       kinds
-      |> Enum.flat_map(&collect(&1, read_opts))
+      |> Enum.flat_map(&collect(&1, read_opts, offset + limit))
       |> Enum.sort_by(& &1.queued_since, DateTime)
-      |> Enum.drop(max(Keyword.get(opts, :offset, 0), 0))
-      |> Enum.take(max(Keyword.get(opts, :limit, 50), 0))
+      |> Enum.drop(offset)
+      |> Enum.take(limit)
 
     {:ok, %{items: items, total: length(items)}}
   end
 
-  defp collect(:question_proposal, read_opts) do
+  # `first` is how many items a page can need of one kind: a kind with a record per item asks
+  # for its oldest `first` and no more. The others are found by comparing records.
+  defp collect(:question_proposal, read_opts, first) do
     {:ok, proposals} =
       QuestionProposal
       |> Ash.Query.for_read(:awaiting_confirmation)
+      |> Ash.Query.limit(first)
       |> Ash.read(read_opts)
 
     Enum.map(proposals, fn proposal ->
@@ -76,7 +87,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     end)
   end
 
-  defp collect(:band_table_proposal, read_opts) do
+  defp collect(:band_table_proposal, read_opts, _first) do
     with {:ok, runs} <- proposed_runs(read_opts),
          {:ok, certifications} <- active_certifications(read_opts) do
       certified_keys = MapSet.new(certifications, & &1.definition_key)
@@ -90,7 +101,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     end
   end
 
-  defp collect(:certification_revocation, read_opts) do
+  defp collect(:certification_revocation, read_opts, _first) do
     with {:ok, certifications} <- active_certifications(read_opts) do
       certifications
       |> Enum.filter(&run_aged?(&1, read_opts))
@@ -101,10 +112,11 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
   # The steward queue's own read: review band, pending, and only where the
   # reader may read the golden — a candidate for a golden they cannot read
   # would disclose that golden's existence (ADR 0017, ADR 0054).
-  defp collect(:mdm_match, read_opts) do
+  defp collect(:mdm_match, read_opts, first) do
     {:ok, candidates} =
       AshEnterprise.Mdm.MatchCandidate
       |> Ash.Query.for_read(:review_queue)
+      |> Ash.Query.limit(first)
       |> Ash.read(read_opts)
 
     Enum.map(candidates, fn candidate ->
@@ -121,13 +133,86 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
     end)
   end
 
-  defp collect(:review_band, read_opts) do
+  defp collect(:review_band, read_opts, _first) do
     with {:ok, bandings} <- review_bandings(read_opts),
          {:ok, verdict_ids} <- verdict_ids_for(bandings, read_opts) do
       bandings
       |> Enum.reject(&fully_verdicted?(&1, verdict_ids))
       |> Enum.map(&review_band_item/1)
     end
+  end
+
+  # The induction queue is the S1 surfacing: a mined artifact awaits a
+  # person's adoption exactly like every other proposal, and the item
+  # carries the refutations the recorded examples already defeated on the
+  # same space. Refutations are digests and case references only, and this
+  # read never touches the search itself.
+  defp collect(:induction_proposal, read_opts, first) do
+    tenant = read_opts[:tenant]
+
+    Enum.flat_map(
+      [
+        {LawProposal, "laws"},
+        {GateProposal, "gate"},
+        {DmnTableProposal, "dmn_table"}
+      ],
+      fn {resource, space} ->
+        {:ok, proposals} =
+          resource
+          |> Ash.Query.for_read(:read)
+          |> Ash.Query.filter(status == :proposed)
+          |> Ash.Query.sort(proposed_at: :asc, id: :asc)
+          |> Ash.Query.limit(first)
+          |> Ash.read(read_opts)
+
+        refutations = Review.refutations(space, tenant)
+
+        Enum.map(proposals, &induction_item(&1, space, refutations))
+      end
+    )
+  end
+
+  defp induction_item(proposal, space, refutations) do
+    %{
+      kind: :induction_proposal,
+      id: proposal.id,
+      family: space,
+      summary: induction_summary(proposal, space, refutations),
+      queued_since: proposal.proposed_at,
+      record: proposal,
+      refutations: refutations
+    }
+  end
+
+  defp induction_summary(proposal, "laws", refutations) do
+    "mined law detector #{proposal.law_id} (held-out precision #{precision(proposal.held_out)})" <>
+      refuted(refutations)
+  end
+
+  defp induction_summary(proposal, "gate", refutations) do
+    "mined gate table #{proposal.base_digest} " <>
+      "(held-out precision #{precision(proposal.held_out)})" <> refuted(refutations)
+  end
+
+  defp induction_summary(proposal, "dmn_table", refutations) do
+    "proposed decision table #{proposal.decision_key}" <> refuted(refutations)
+  end
+
+  defp precision(held_out) when is_map(held_out) do
+    case held_out["precision"] do
+      nil -> "none"
+      p when is_float(p) -> :erlang.float_to_binary(p, decimals: 2)
+      p -> to_string(p)
+    end
+  end
+
+  defp precision(_other), do: "none"
+
+  defp refuted([]), do: ""
+
+  defp refuted(refutations) do
+    n = refutations |> Enum.map(& &1.count) |> Enum.sum()
+    "; #{n} candidate refutation(s) recorded on this space"
   end
 
   defp read_opts(opts) do

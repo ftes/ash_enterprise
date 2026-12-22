@@ -18,17 +18,17 @@ const ADR_CONCERNS = [
   ['Data model and tenancy', ['0001', '0003', '0049', '0051', '0053', '0059']],
   ['Authorization and identity', ['0023', '0043', '0052', '0066', '0071', '0073', '0084']],
   ['Audit, retention and compliance', ['0002', '0020', '0021', '0022', '0024', '0025', '0035', '0037', '0064']],
-  ['Processes and decisions', ['0004', '0009', '0015', '0027', '0028', '0029', '0030', '0036', '0062', '0069', '0080']],
+  ['Processes and decisions', ['0004', '0009', '0015', '0027', '0028', '0029', '0030', '0036', '0062', '0069', '0080', '0097', '0098']],
   [
     'Agents and judgments',
-    ['0026', '0038', '0039', '0040', '0041', '0042', '0044', '0045', '0046', '0047', '0048', '0055', '0056', '0057', '0058', '0079', '0082'],
+    ['0026', '0038', '0039', '0040', '0041', '0042', '0044', '0045', '0046', '0047', '0048', '0055', '0056', '0057', '0058', '0079', '0082', '0089', '0096', '0099'],
   ],
   [
     'Data platform and integration',
     ['0008', '0010', '0011', '0012', '0013', '0014', '0017', '0019', '0031', '0032', '0054', '0063', '0075', '0078', '0081', '0083'],
   ],
-  ['Surfaces and documents', ['0005', '0006', '0033', '0034', '0050', '0060', '0061', '0067', '0068', '0074', '0076', '0077']],
-  ['Engineering and operations', ['0007', '0016', '0018', '0065', '0070', '0072']],
+  ['Surfaces and documents', ['0005', '0006', '0033', '0034', '0050', '0060', '0061', '0067', '0068', '0074', '0076', '0077', '0090', '0091', '0092', '0093', '0094', '0095']],
+  ['Engineering and operations', ['0007', '0016', '0018', '0065', '0070', '0072', '0085', '0086', '0087', '0088']],
 ];
 
 /*
@@ -174,6 +174,15 @@ export default defineConfig({
             { label: 'Roadmap', link: '/docs/roadmap/' },
             { label: 'Dependencies not on Hex', link: '/docs/bleeding-edge/' },
             { label: 'House style', link: '/docs/house-style/' },
+          ],
+        },
+        {
+          // Written by `mix ash_journeys.export`, one directory per locale.
+          label: 'Guides',
+          items: [
+            { label: 'All guides', link: '/docs/journeys/' },
+            { label: 'English', items: [{ autogenerate: { directory: 'docs/journeys/en' } }] },
+            { label: 'Français', items: [{ autogenerate: { directory: 'docs/journeys/fr' } }] },
           ],
         },
         { label: 'Decision records', items: adrSidebar() },

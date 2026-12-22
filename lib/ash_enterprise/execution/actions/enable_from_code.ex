@@ -19,8 +19,13 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
   (`AshEnterprise.Security.AgentStartGrant`): both stay people's own acts. The result
   says what remains: `outcome` (`"requested"`, `"already_requested"` or
   `"already_published"`), the version, and for a waiting request its `invocation_id`,
-  `approval_url` and `self_approval`, whether the caller may approve it themselves
-  under the posture in force (`AshEnterprise.Execution.Approval.rule/1`).
+  `approval_url`, `self_approval`, whether the caller may approve it themselves,
+  `no_approver`, whether nobody may (the request cannot be decided as it stands),
+  and `approver_role`, the role its approvers are drawn from — all three where
+  the caller stands on its approval task under the posture in force
+  (`AshEnterprise.Execution.Approval.standing/3`, the rule the decision uses) —
+  and `in_use`, the tenant's published version that runs keep starting on until
+  the request is approved (nil when the tenant has none: nothing runs yet).
 
   Called through `AshEnterprise.Execution.enable_agent_from_code/2`; from a shell,
   `mix ash_enterprise.assistant.enable`.
@@ -109,6 +114,8 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
 
   defp request_fields(version, row, opts, outcome) do
     requester_id = opts[:actor] && Map.get(opts[:actor], :id)
+    task = approval_task(row)
+    standing = task && Approval.standing(row, task, requester_id)
 
     version
     |> version_fields()
@@ -117,34 +124,39 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
       "invocation_id" => row.id,
       "status" => Atom.to_string(row.status),
       "error_code" => row.error_code,
-      "approval_url" => approval_url(row),
-      "self_approval" => self_approval?(row, requester_id, opts)
+      "approval_url" => task && url(~p"/app/r/approvals/#{task.id}"),
+      "self_approval" => match?(%{decide?: true}, standing),
+      "no_approver" => match?(%{nobody?: true}, standing),
+      "approver_role" => standing && standing.role,
+      "in_use" => in_use(version, opts[:tenant])
     })
   end
 
-  # The rule in force names the requester a candidate and does not exclude them:
-  # under `:small_team` (they hold the role, or nobody does and any administrator
-  # decides) or `:implementation`. Under `:standard`, or once an implementation
-  # window has ended, another administrator decides.
-  defp self_approval?(row, requester_id, _opts) do
-    rule = Approval.rule(row)
-
-    row.owner_id == requester_id and not is_nil(rule.candidates) and
-      not rule.exclude_requester?
+  # The version new runs start on until this request is approved. Read without
+  # authorization (action logic), as the waiting request is.
+  defp in_use(version, tenant) do
+    case Execution.latest_published_agent_version(version.key,
+           authorize?: false,
+           tenant: tenant
+         ) do
+      {:ok, %{version: number}} -> number
+      _none -> nil
+    end
   end
 
   defp version_fields(version),
     do: %{"version_id" => version.id, "key" => version.key, "version" => version.version}
 
-  # Only the task's address leaves here, as `request_publish` returns it.
-  defp approval_url(%{status: :awaiting_approval} = row) do
+  # The waiting request's approval task; only its address and where the caller
+  # stands on it leave here.
+  defp approval_task(%{status: :awaiting_approval} = row) do
     case Ash.load(row, :approval_task, authorize?: false) do
-      {:ok, %{approval_task: %{id: id}}} -> url(~p"/app/r/approvals/#{id}")
+      {:ok, %{approval_task: %{} = task}} -> task
       _no_task -> nil
     end
   end
 
-  defp approval_url(_row), do: nil
+  defp approval_task(_row), do: nil
 
   defp invalid(message),
     do: Ash.Error.Changes.InvalidArgument.exception(field: :agent, message: message)

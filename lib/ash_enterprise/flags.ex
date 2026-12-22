@@ -47,6 +47,6 @@ defmodule AshEnterprise.Flags do
   end
 
   defp context(%ActorContext{} = context), do: context
-  defp context(%{__ash_enterprise_context__: %ActorContext{} = context}), do: context
+  defp context(%{__ash_platform_context__: %ActorContext{} = context}), do: context
   defp context(_actor), do: %ActorContext{}
 end

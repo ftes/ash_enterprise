@@ -7,7 +7,7 @@ defmodule AshEnterprise.Integration.Outbound.Changes.Deliver do
   | Outcome | State | Endpoint |
   |---|---|---|
   | 2xx | `delivered` | its run of dead letters resets |
-  | refused before sending (disclosure gate, egress guard, a shredded secret) | `refused`, never retried | an egress refusal sets it `failing` |
+  | refused before sending (disclosure gate, egress guard, a shredded secret, an execution context that is not live) | `refused`, never retried | an egress refusal sets it `failing` |
   | anything else (a 4xx, a 5xx, a timeout, no connection) | `pending` again, after the next wait | |
   | anything else, on the sixth attempt | `dead` | three in a row set it `failing` |
 
@@ -18,6 +18,7 @@ defmodule AshEnterprise.Integration.Outbound.Changes.Deliver do
 
   use Ash.Resource.Change
 
+  alias AshEnterprise.Integration.Operations.Live
   alias AshEnterprise.Integration.Outbound.{CloudEvent, Endpoint, Receiver}
   alias AshEnterprise.Platform.SystemActor
 
@@ -54,7 +55,10 @@ defmodule AshEnterprise.Integration.Outbound.Changes.Deliver do
       })
 
     result =
-      Receiver.deliver(arguments, actor: SystemActor.oban(), tenant: delivery.organization_id)
+      Receiver.deliver(
+        arguments,
+        Live.opts(actor: SystemActor.oban(), tenant: delivery.organization_id)
+      )
 
     changeset
     |> Ash.Changeset.force_change_attribute(:attempts, attempt)
@@ -106,7 +110,7 @@ defmodule AshEnterprise.Integration.Outbound.Changes.Deliver do
   defp describe(_other), do: {"error", nil, nil}
 
   defp refused?(%AshOperations.Error{reason: reason})
-       when reason in [:disclosure_refused, :not_configured],
+       when reason in [:disclosure_refused, :not_configured, :effect_refused],
        do: true
 
   defp refused?(_failure), do: false

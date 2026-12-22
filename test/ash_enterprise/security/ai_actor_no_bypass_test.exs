@@ -13,7 +13,7 @@ defmodule AshEnterprise.Security.AiActorNoBypassTest do
 
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.Checks.SystemActor, as: SystemActorCheck
+  alias AshPlatform.Security.Checks.SystemActor, as: SystemActorCheck
 
   describe "the SystemActor bypass check" do
     test "the ai actor never matches" do

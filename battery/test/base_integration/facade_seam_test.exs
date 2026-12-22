@@ -10,7 +10,7 @@ defmodule Battery.Integration.FacadeSeamTest do
 
   Asserted here: the secured column (a viewer without the grant reads
   `%Ash.ForbiddenField{}` for the number and for anything computed from it,
-  a filter on the guarded number matches nothing, a granted actor reads in
+  a filter on the guarded number is refused as forbidden, a granted actor reads in
   full, and no actor is no value); the compile-time refusal of a write
   through a read-only lens, quoting the lens's declared reason, with a
   control probe identical but for the write compiling without it; the
@@ -49,7 +49,7 @@ defmodule Battery.Integration.FacadeSeamTest do
   end
 
   describe "secured column" do
-    test "a viewer without the grant reads forbidden fields, and a filter on the guarded number matches nothing",
+    test "a viewer without the grant reads forbidden fields, and a filter on the guarded number is refused",
          %{
            viewer: viewer
          } do
@@ -64,10 +64,10 @@ defmodule Battery.Integration.FacadeSeamTest do
       # Never a computed value from a forbidden part.
       assert %Ash.ForbiddenField{field: :display} = card.display
 
-      assert [] =
+      assert {:error, %Ash.Error.Forbidden{}} =
                CredentialCard
                |> Ash.Query.filter(number == ^"N-#{n}")
-               |> Ash.read!(actor: viewer, authorize?: true)
+               |> Ash.read(actor: viewer, authorize?: true)
     end
 
     test "a granted actor reads the number and the display in full", %{granted: granted} do

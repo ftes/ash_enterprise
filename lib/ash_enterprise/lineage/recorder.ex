@@ -144,7 +144,8 @@ defmodule AshEnterprise.Lineage.Recorder do
       outputs: datasets(event["outputs"]),
       error: error_message(event),
       tenant: meta[:tenant],
-      linked_account_id: meta[:linked_account_id]
+      linked_account_id: meta[:linked_account_id],
+      execution_context: meta[:execution_context]
     }
   end
 
@@ -315,9 +316,21 @@ defmodule AshEnterprise.Lineage.Recorder do
       job_label: old[:job_label] || label(root),
       linked_account_id:
         old[:linked_account_id] || Enum.find_value(group, & &1.linked_account_id),
+      execution_context: execution_context(group, old),
       first_event_at: earliest([old[:first_event_at], hd(group).at]),
       last_event_at: latest([old[:last_event_at], List.last(group).at])
     }
+  end
+
+  # A correlation's context is the first one its events state, with a non-live
+  # value sticky: an operation is never made more live by a later event, and an
+  # unlabelled first event does not erase a labelled one (ADR 0080).
+  defp execution_context(group, old) do
+    contexts =
+      [old[:execution_context] | Enum.map(group, & &1.execution_context)]
+      |> Enum.reject(&is_nil/1)
+
+    Enum.find(contexts, &(&1 != :live)) || List.first(contexts)
   end
 
   defp sorted(group), do: Enum.sort_by(group, & &1.at, DateTime)

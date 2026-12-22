@@ -27,6 +27,7 @@ defmodule AshEnterpriseWeb.A2ui.AccountsUI do
 
     context :account do
       resource AshEnterprise.Integration.LinkedAccount
+      record_name :provider
       picker false
     end
 
@@ -62,6 +63,7 @@ defmodule AshEnterpriseWeb.A2ui.AccountsUI do
 
     component :detail, :account_detail do
       context :account
+      no_record_text "Choose an account to see it here."
 
       fields [
         :provider,
@@ -87,6 +89,7 @@ defmodule AshEnterpriseWeb.A2ui.AccountsUI do
     end
 
     action :deactivate do
+      tone :danger
       visible_when lifecycle_status: :active
     end
 
@@ -203,6 +206,7 @@ defmodule AshEnterpriseWeb.A2ui.ErasureUI do
 
     component :detail, :scope_detail do
       context :scope
+      no_record_text "Choose an erasure scope to see it here."
 
       fields [
         :label,
@@ -222,6 +226,7 @@ defmodule AshEnterpriseWeb.A2ui.ErasureUI do
     end
 
     action :shred do
+      tone :danger
       prompt_fields [:confirm, :reason]
 
       prompt_title "Shred permanently: type this scope's ref in Confirm, and give a reason (audited). Its key is destroyed; this cannot be undone."
@@ -318,6 +323,7 @@ defmodule AshEnterpriseWeb.A2ui.ErasureReadOnlyUI do
 
     component :detail, :scope_detail do
       context :scope
+      no_record_text "Choose an erasure scope to see it here."
 
       fields [
         :label,

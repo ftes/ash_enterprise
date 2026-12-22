@@ -3,18 +3,21 @@ defmodule AshEnterprise.Standards.QuestionsTest do
   AST-138: the confirmed standards questions, declared, and the candidate
   rung that decides which code units each one is asked about.
 
-  The twenty-three questions on `AshEnterprise.Standards.CodeUnit` are
+  The twenty-four questions on `AshEnterprise.Standards.CodeUnit` are
   rendered by `QuestionProposal.to_dsl/2` from the entries Luke Galea
   confirms, each with its projection and that projection's shape:
 
     * the seventeen confirmed on 2026-10-21 (three confirmation records,
       `test/fixtures/standards/confirmed.json`), re-declared at version 2
       with a `state_shape` (`confirmed-v2.json`);
-    * the six ADR 0038 questions at version 1 (`adr-0038-confirmed.json`).
+    * the six ADR 0038 questions at version 1 (`adr-0038-confirmed.json`);
+    * the iron law 06 yes/no question at version 1
+      (`law06-confirmed.json`), declared beside the
+      `association_query_strategy` choice.
 
   `confirmed-v2.json` and `adr-0038-confirmed.json` are the exports of
-  the two records Luke confirmed on 2026-10-29. No model is
-  called here.
+  the two records Luke confirmed on 2026-10-29, and `law06-confirmed.json`
+  of the record confirmed on 2026-11-29. No model is called here.
   """
 
   use ExUnit.Case, async: true
@@ -39,6 +42,10 @@ defmodule AshEnterprise.Standards.QuestionsTest do
 
   @v2_records %{"43864d09-edbc-4ba1-b3f1-48e0017c5409" => 17}
   @adr_records %{"9f91e62a-ce8c-4729-8e4b-0342fde5f26d" => 6}
+  @law06_records %{"f994b4a6-7979-4bfc-831a-6806348cb490" => 1}
+
+  # The question hash the 2026-11-29 confirmation recorded.
+  @law06_hash "sha256:035a2535c18d2be9cdeb4fa0981eb44222e5302461e8f49bc79f7e2785501c4f"
 
   @adr_questions [
     :policy_check_calls_no_model,
@@ -62,20 +69,30 @@ defmodule AshEnterprise.Standards.QuestionsTest do
   defp v1, do: entries("confirmed.json", @v1_records, "confirmed")
   defp v2, do: entries("confirmed-v2.json", @v2_records, "confirmed")
   defp adr, do: entries("adr-0038-confirmed.json", @adr_records, "confirmed")
+  defp law06, do: entries("law06-confirmed.json", @law06_records, "confirmed")
+
+  # Every confirmed entry in clause order: the law 06 yes/no question sits
+  # right after the law 06 choice.
+  defp all_entries do
+    {before, [choice | rest]} =
+      Enum.split_while(v2(), &(&1["name"] != "association_query_strategy"))
+
+    before ++ [choice | law06()] ++ rest ++ adr()
+  end
 
   # Every declared question with the entry it was rendered from.
   defp declared_with_entries do
-    Enum.map(v2() ++ adr(), fn entry ->
+    Enum.map(all_entries(), fn entry ->
       {Info.question(CodeUnit, String.to_existing_atom(entry["name"])), entry}
     end)
   end
 
   describe "the declared questions" do
-    test "are the seventeen v2 entries and the six ADR 0038 entries, in clause order" do
+    test "are the v2, law 06 and ADR 0038 entries, in clause order" do
       declared = Info.questions(CodeUnit)
 
       assert Enum.map(declared, &Atom.to_string(&1.name)) ==
-               Enum.map(v2() ++ adr(), & &1["name"])
+               Enum.map(all_entries(), & &1["name"])
 
       assert Enum.map(declared, & &1.name) == Questions.names()
       assert Enum.take(Questions.names(), -6) == @adr_questions
@@ -86,7 +103,7 @@ defmodule AshEnterprise.Standards.QuestionsTest do
 
       assert Enum.map(v2(), wording) == Enum.map(v1(), wording)
 
-      for entry <- v2() ++ adr() do
+      for entry <- all_entries() do
         question = Questions.fetch!(String.to_existing_atom(entry["name"]))
         assert entry["state_shape"] == question.projection.shape(), entry["name"]
         assert entry["clause_ref"] == question.clause, entry["name"]
@@ -134,7 +151,7 @@ defmodule AshEnterprise.Standards.QuestionsTest do
       end
 
       assert Info.questions(CodeUnit) |> Enum.map(& &1.version) |> Enum.frequencies() ==
-               %{1 => 6, 2 => 17}
+               %{1 => 7, 2 => 17}
     end
 
     test "hashes: normalise hashes at v1, and a declared hash differs from it only by version" do
@@ -207,6 +224,41 @@ defmodule AshEnterprise.Standards.QuestionsTest do
                "type" => "AshEnterprise.Standards.CodeUnit",
                "id" => "r:lib/m.ex#M"
              }
+    end
+  end
+
+  describe "the iron law 06 yes/no question" do
+    test "its declaration hashes to the question hash confirmed on 2026-11-29" do
+      [entry] = law06()
+      question = Questions.declared(:association_queries_follow_law_06)
+
+      assert entry["question_hash"] == @law06_hash
+      assert question.question_hash == @law06_hash
+      assert question.version == 1
+
+      lock = @lock_file |> File.read!() |> Jason.decode!()
+      assert lock[question.question_id] == %{"hash" => @law06_hash, "version" => 1}
+    end
+
+    test "is a yes/no in family query_strategy, true compliant, beside the choice" do
+      declared = Questions.declared(:association_queries_follow_law_06)
+      question = Questions.fetch!(:association_queries_follow_law_06)
+      choice = Questions.fetch!(:association_query_strategy)
+
+      assert declared.type == AshAi.Evaluate.Noul
+      assert declared.family == :query_strategy
+      assert Questions.declared(:association_query_strategy).family == :query_strategy
+      assert question.clause == choice.clause
+      assert question.projection == choice.projection
+      assert question.holds_value == true
+      assert Questions.violation?(:association_queries_follow_law_06, false)
+      refute Questions.violation?(:association_queries_follow_law_06, true)
+      assert Questions.violating_status(:association_queries_follow_law_06) == :out
+
+      names = Questions.names()
+
+      assert Enum.find_index(names, &(&1 == :association_queries_follow_law_06)) ==
+               Enum.find_index(names, &(&1 == :association_query_strategy)) + 1
     end
   end
 
@@ -464,6 +516,7 @@ defmodule AshEnterprise.Standards.QuestionsTest do
 
       assert names(units, :comments_are_durable_facts_only) == ["Demo.Worker.authors/1"]
       assert names(units, :association_query_strategy) == ["Demo.Worker.authors/1"]
+      assert names(units, :association_queries_follow_law_06) == ["Demo.Worker.authors/1"]
       assert names(units, :oban_args_string_keyed) == ["Demo.Worker.enqueue/1"]
       assert names(units, :stores_ids_not_structs) == ["Demo.Worker.enqueue/1"]
       assert names(units, :third_party_api_wrapped) == ["Demo.Worker.fetch/1"]

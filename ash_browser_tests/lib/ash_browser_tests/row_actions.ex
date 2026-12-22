@@ -74,9 +74,12 @@ defmodule AshBrowserTests.RowActions do
   (values by field name; a choice picker selects the option whose value it
   is), and confirms through the prompt's `confirm_label` when one is
   declared.
+
+  `confirm: false` stops before confirming, leaving the prompt or confirmation
+  dialog open (to capture it, say); `confirm/2` then confirms it.
   """
-  @spec perform(struct(), map(), map()) :: struct()
-  def perform(conn, %{id: row_id, text: row_text, inputs: inputs}, row_action) do
+  @spec perform(struct(), map(), map(), keyword()) :: struct()
+  def perform(conn, %{id: row_id, text: row_text, inputs: inputs}, row_action, opts \\ []) do
     conn = wait_for_row(conn, row_id, row_text, row_action)
     conn = click(conn, row_id, row_text, row_action)
 
@@ -85,9 +88,18 @@ defmodule AshBrowserTests.RowActions do
         fill_prompt(acc, field, Map.fetch!(inputs || %{}, field.name))
       end)
 
+    if Keyword.get(opts, :confirm, true), do: confirm(conn, row_action), else: conn
+  end
+
+  @doc """
+  Confirms `row_action`'s open prompt or confirmation dialog through its
+  `confirm_label` control. Does nothing for an action that declares none.
+  """
+  @spec confirm(struct(), map()) :: struct()
+  def confirm(conn, row_action) do
     case row_action[:confirm_label] do
       nil -> conn
-      label -> confirm(conn, label)
+      label -> click_confirm(conn, label)
     end
   end
 
@@ -97,7 +109,7 @@ defmodule AshBrowserTests.RowActions do
   # closed dialogs included, and a text-only click lands in the first of
   # them. Only the clicked action's prompt is open, so the visible confirm
   # is the right one.
-  defp confirm(conn, label) do
+  defp click_confirm(conn, label) do
     expression = """
     (() => {
       #{Browser.walker()}
@@ -111,7 +123,15 @@ defmodule AshBrowserTests.RowActions do
           (visible(el) ||
             (el.shadowRoot && [...el.shadowRoot.querySelectorAll("button")].some(visible)))
       )
-      const el = candidates[0]
+      // A confirmation dialog's control before a same-named one behind it (the
+      // row's own button, for a destructive action confirmed under its name).
+      const inDialog = (el) => {
+        for (let node = el; node; node = node.parentNode || node.host) {
+          if (node.matches && node.matches('[role="dialog"], [role="alertdialog"], dialog[open]')) return true
+        }
+        return false
+      }
+      const el = candidates.find(inDialog) || candidates[0]
       if (!el) return false
       const inner = el.shadowRoot && el.shadowRoot.querySelector("button")
       ;(inner || el).click()
@@ -119,7 +139,7 @@ defmodule AshBrowserTests.RowActions do
     })()
     """
 
-    case eval(conn, expression) do
+    case Fluffy.Playwright.evaluate(conn, expression) do
       true ->
         conn
 
@@ -155,7 +175,7 @@ defmodule AshBrowserTests.RowActions do
   end
 
   defp do_wait_for_row(conn, expression, deadline, row_text) do
-    case eval(conn, expression) do
+    case Fluffy.Playwright.evaluate(conn, expression) do
       "yes" ->
         conn
 
@@ -165,7 +185,7 @@ defmodule AshBrowserTests.RowActions do
           do_wait_for_row(conn, expression, deadline, row_text)
         else
           state =
-            eval(conn, """
+            Fluffy.Playwright.evaluate(conn, """
             (() => {
               #{Browser.walker()}
               return JSON.stringify({
@@ -192,9 +212,14 @@ defmodule AshBrowserTests.RowActions do
 
     # The manifest's own selector is `[data-a2ui-action="<action>"]`; scoping
     # it to the row keeps a label shared by two actions unambiguous.
+    # The click lands on the native button a person presses, through
+    # `AshBrowserTests.Browser.native/0` (an atlas-a2ui-button wraps an
+    # atlas-button whose own shadow root draws the button), so it bubbles
+    # through every host's listener.
     expression = """
-    (() => {
+    (async () => {
       #{Browser.walker()}
+      #{Browser.native()}
       #{@deep_text_js}
       const row = deep(document, `[__ROW_ATTR__=__ROW_ID__]`)[0]
       if (!row) return "no row"
@@ -205,18 +230,42 @@ defmodule AshBrowserTests.RowActions do
       const label = __LABEL__
       const byName = (el) =>
         (el.getAttribute("aria-label") || deepText(el) || "").trim() === label
-      const control =
+      let control =
         controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
-      if (!control) return "no control named " + label
-      // The click lands on the native button a person presses: the first
-      // button or link under the control, through shadow roots (an
-      // atlas-a2ui-button wraps an atlas-button whose own shadow root draws
-      // the button), so it bubbles through every host's listener.
-      const native = control.matches("button, a")
-        ? control
-        : [control, ...(control.shadowRoot ? [control.shadowRoot] : [])]
-            .flatMap((root) => deep(root, "button, a"))[0]
-      ;(native || control).click()
+      // Contract row 3, and the compact band's single inline action: from
+      // the nth action on, a row's actions sit in the row's "More actions"
+      // menu — and a closed menu draws nothing, so the control may not
+      // exist in the DOM at all until the reveal opens it.
+      if (!control) {
+        // `deep` collects every match: the row has exactly one reveal.
+        const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
+        if (!reveal) return "no control named " + label + " and no More actions button"
+        native(reveal).click()
+        await new Promise((done) => setTimeout(done, 50))
+        control =
+          controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
+        if (!control) return "no control named " + label + " after opening More actions"
+      }
+      // Contract row 3: from the third declared action on, a row's actions
+      // sit in the "More actions" menu, not in the row. When the named
+      // control is not visible, activate the row's reveal button first,
+      // then the control (whose accessible name does not change). The
+      // visibility check lands on the native control: a manifest wrapper
+      // draws display: contents and has no box of its own.
+      const visible = (el) => (el.checkVisibility ? el.checkVisibility() : !!(el.offsetParent || el.offsetHeight))
+      const target = native(control)
+      if (!visible(target)) {
+        // `deep` collects every match: the row has exactly one reveal.
+        const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
+        if (!reveal) return "no control named " + label + " and no More actions button"
+        native(reveal).click()
+        await new Promise((done) => setTimeout(done, 50))
+        const reopened = controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
+        if (!reopened) return "no control named " + label + " after opening More actions"
+        native(reopened).click()
+        return "clicked"
+      }
+      target.click()
       return "clicked"
     })()
     """
@@ -228,7 +277,7 @@ defmodule AshBrowserTests.RowActions do
       |> String.replace("__ROW_ID__", Jason.encode!(row_id))
       |> String.replace("__LABEL__", Jason.encode!(row_action.label))
 
-    case eval(conn, expression) do
+    case Fluffy.Playwright.evaluate(conn, expression) do
       "clicked" ->
         conn
 
@@ -257,35 +306,27 @@ defmodule AshBrowserTests.RowActions do
         raise ArgumentError,
               "prompt field #{inspect(field.label)} has no option #{inspect(value)}"
 
-    PhoenixTest.select(conn, field.label, option: option)
+    Fluffy.select_option(conn, Fluffy.Locator.by_label(field.label, exact: true), %{label: option})
   end
 
   defp fill_prompt(conn, %{widget: :check_box} = field, true),
-    do: PhoenixTest.check(conn, field.label)
+    do: Fluffy.check(conn, Fluffy.Locator.by_label(field.label, exact: true))
 
   defp fill_prompt(conn, %{widget: :check_box} = field, false),
-    do: PhoenixTest.uncheck(conn, field.label)
+    do: Fluffy.uncheck(conn, Fluffy.Locator.by_label(field.label, exact: true))
 
   defp fill_prompt(conn, field, value) when is_struct(value, DateTime) do
-    PhoenixTest.fill_in(conn, field.label,
-      with: DateTime.to_iso8601(value) |> String.slice(0, 16)
+    Fluffy.fill(
+      conn,
+      Fluffy.Locator.by_label(field.label, exact: true),
+      DateTime.to_iso8601(value) |> String.slice(0, 16)
     )
   end
 
   defp fill_prompt(conn, field, value) when is_struct(value, Date),
-    do: PhoenixTest.fill_in(conn, field.label, with: Date.to_iso8601(value))
+    do:
+      Fluffy.fill(conn, Fluffy.Locator.by_label(field.label, exact: true), Date.to_iso8601(value))
 
-  defp fill_prompt(conn, field, value), do: PhoenixTest.fill_in(conn, field.label, with: value)
-
-  defp eval(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, result} -> result
-    after
-      5_000 -> raise ExUnit.AssertionError, message: "the page did not answer evaluate"
-    end
-  end
+  defp fill_prompt(conn, field, value),
+    do: Fluffy.fill(conn, Fluffy.Locator.by_label(field.label, exact: true), value)
 end

@@ -1,6 +1,6 @@
 # ADR 0076 — What to ask is what a requirement cannot yet decide
 
-- **Status:** accepted, not built (2026-11-18)
+- **Status:** accepted, built in part (2026-11-18): the question machinery is built (`AshCompliance.Status.questions/2`, `AshDecisions.Evaluator` with `require_inputs: :declared`, the paper-question resources); the clinic-letter end-to-end path is not
 - **Date:** 2026-11-18
 - **Related:** [ADR 0035](0035-compliance-is-projected-from-events.md) (rules as data, `unknown` is never compliant),
   [ADR 0038](0038-models-observe-declarations-decide.md) (models observe, declarations decide),

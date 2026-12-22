@@ -25,11 +25,24 @@ defmodule AshEnterprise.Standards.BandTableTest do
 
   @family "house_style"
 
+  # What a table at λ̂ admits from the run's two items: the yes, and no
+  # false one (`AshJudgments.Calibration.conformal_thresholds/2`).
+  @admitted %{"admitted_yes" => "1", "admitted_yes_false" => "0", "n_yes" => "1"}
+
   setup do
     Correlation.start_new()
 
     # The family's policy data, shrunk for tests (law 5: config, not code).
-    put_family!(@family, %{min_n: 2, min_n_per_class: nil, alpha: 0.016, max_age_days: 90})
+    # At n 2 no admitted yes can meet the default bound on the admitted
+    # yeses, so the bound and the floor on yeses shrink with min_n.
+    put_family!(@family, %{
+      min_n: 2,
+      min_n_per_class: nil,
+      alpha: 0.016,
+      max_age_days: 90,
+      max_admitted_yes_risk: 1.0,
+      min_n_yes: 1
+    })
 
     org = Ash.UUID.generate()
     %{org: org, person: person(tenant: org)}
@@ -42,7 +55,10 @@ defmodule AshEnterprise.Standards.BandTableTest do
     assert length(inputs) == 8
     assert "hs1_lead_with_outcome_or_ask__p_true" in inputs
     refute Enum.any?(inputs, &String.starts_with?(&1, "hs9_"))
-    assert Questions.score_inputs(:query_strategy) == []
+
+    assert Questions.score_inputs(:query_strategy) == [
+             "association_queries_follow_law_06__p_true"
+           ]
   end
 
   test "the rendered table bands every question of the family, one answer at a time", ctx do
@@ -116,7 +132,7 @@ defmodule AshEnterprise.Standards.BandTableTest do
 
   test "an earned three-range table admits a confident yes as true and a confident no as false",
        ctx do
-    publish_earned!(ctx, %{"threshold" => "0.9", "threshold_low" => "0.12"})
+    publish_earned!(ctx, Map.merge(@admitted, %{"threshold" => "0.9", "threshold_low" => "0.12"}))
 
     # The family's configured low band admits the confident no.
     assert AshJudgments.Calibration.FamilyConfig.low_band(@family) == :admit_no
@@ -154,7 +170,7 @@ defmodule AshEnterprise.Standards.BandTableTest do
 
   test "an :omit low band drops a confident no: a banding, and no fact", ctx do
     put_family!(@family, %{low_band: :omit})
-    publish_earned!(ctx, %{"threshold" => "0.9", "threshold_low" => "0.12"})
+    publish_earned!(ctx, Map.merge(@admitted, %{"threshold" => "0.9", "threshold_low" => "0.12"}))
 
     assert {:ok, %{band: :omit, banding: dropped}} =
              band(ctx, :hs1_lead_with_outcome_or_ask, 0.05)
@@ -267,7 +283,7 @@ defmodule AshEnterprise.Standards.BandTableTest do
       metrics: %{},
       ece: "0.03",
       brier: "0.08",
-      conformal_thresholds: %{"0.016" => %{"threshold" => "0.9"}},
+      conformal_thresholds: %{"0.016" => Map.put(@admitted, "threshold", "0.9")},
       source: :eval_set,
       created_by: "calibration-harness",
       observations_digest: "sha256:" <> String.duplicate("d", 64),

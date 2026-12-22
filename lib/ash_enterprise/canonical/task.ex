@@ -147,17 +147,21 @@ defmodule AshEnterprise.Canonical.Task do
   changes do
     change {AshEnterprise.Erasure.Changes.SealUnderScope, fields: [:commitment, :evidence]},
       on: [:create, :update]
+
+    change AshEnterprise.Canonical.Changes.StampPlan,
+      on: [:update],
+      where: action_is([:schedule, :unschedule])
   end
 
   # What keeps the Action items board and Today live: a capture over ACP, or
   # a move or a completion on another page, refreshes every open page, which
-  # re-reads as its own actor (`AshEnterprise.Surfaces.topics/1` reads these).
+  # re-reads as its own actor (`AshEnterprise.Surfaces.topics/2` reads these).
   pub_sub do
     module AshEnterpriseWeb.Endpoint
     prefix "canonical_tasks"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
   end
 
   judgments do
@@ -312,6 +316,31 @@ defmodule AshEnterprise.Canonical.Task do
       public? true
       constraints max_length: 512
       description "Source-of pair: that system's id for the task."
+    end
+
+    attribute :planning_candidate_id, :uuid do
+      description """
+      The planning candidate whose apply wrote the current schedule. Nil when the schedule was
+      written by hand, or never written.
+      """
+    end
+
+    attribute :planning_snapshot_digest, :string do
+      constraints max_length: 64
+
+      description """
+      The digest of the snapshot the applied plan was made from. Nil unless the schedule came
+      from a plan.
+      """
+    end
+
+    attribute :planning_execution_context, :atom do
+      constraints one_of: [:live, :scenario]
+
+      description """
+      The execution context the applied plan ran in (ADR 0080). Nil unless the schedule came
+      from a plan.
+      """
     end
 
     create_timestamp :inserted_at
@@ -744,7 +773,8 @@ defmodule AshEnterprise.Canonical.Task do
       idempotent?: true,
       open_world?: false,
       approval: :confirm,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Canonical.Task, [:update]}]
   end
 
   # The assistant's names for them (`AshEnterprise.Assistant.Agent`).

@@ -6,8 +6,9 @@ defmodule AshEnterprise.Assistant.Agent do
 
     * **Instructions** — `AshEnterprise.Assistant.Prompt.instructions/0`, the same for
       every run; the time, the conversation so far and the question are the run's input.
-    * **Tools** — fifteen reads a run takes in its loop (fourteen lookups and the composer,
-      `AshEnterprise.Assistant`), and nine changes it may only ask for: actions of
+    * **Tools** — eighteen reads a run takes in its loop (fourteen lookups and the
+      composer, `AshEnterprise.Assistant`, and the three guide reads that answer "how do
+      I…", `AshEnterprise.Journeys.JourneyGuide`), and nine changes it may only ask for: actions of
       their own resources whose effects say `approval: :confirm`. A call to one of those
       is a governed invocation (ADR 0055) requested as the person; the answer ends
       there, and the person's Confirm on the page runs it as them
@@ -19,6 +20,11 @@ defmodule AshEnterprise.Assistant.Agent do
       minutes, and one repair of an empty answer. A run that reaches a limit is not
       lifted: the answer fails and says why.
 
+  A run offers the tools of the version it is pinned to, never the code's: a tenant whose
+  published version predates the guide reads offers none of them until an administrator
+  publishes the next one (`mix ash_enterprise.assistant.enable` asks for it and says which
+  version stays in use until then).
+
   A tenant runs the assistant once an administrator has registered it
   (`AshEnterprise.Execution.register_agent_from_code/2`), had its publish approved by
   another, and given members its start grant (`AshEnterprise.Security.AgentStartGrant`).
@@ -29,8 +35,11 @@ defmodule AshEnterprise.Assistant.Agent do
   (`--posture small_team`, `AshEnterprise.Execution.Approval`).
   """
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   use AshAgent.Agent,
     key: "assistant",
+    label: dgettext_noop("agents", "Assistant"),
     instructions: AshEnterprise.Assistant.Prompt.instructions(),
     model_profile: "in_zone_generative",
     tools: [
@@ -49,6 +58,9 @@ defmodule AshEnterprise.Assistant.Agent do
       {AshEnterprise.Assistant.Lookup.WorkEntry, :trace},
       {AshEnterprise.Assistant.Lookup.WorkEntry, :explain},
       {AshEnterprise.Assistant.Compose, :compose_surface},
+      {AshEnterprise.Journeys.JourneyGuide, :read},
+      {AshEnterprise.Journeys.JourneyGuide, :for_surface},
+      {AshEnterprise.Journeys.JourneyGuide, :get},
       {AshEnterprise.Canonical.Task, :capture},
       {AshEnterprise.Canonical.Task, :complete_mine},
       {AshEnterprise.Assistant.ReplyDraft, :draft},

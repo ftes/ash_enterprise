@@ -43,16 +43,31 @@ defmodule AshEnterpriseWeb.Layouts do
   attr :page, :map,
     default: nil,
     doc: """
-    The chrome `AshEnterpriseWeb.SurfaceDoor` assigns: `%{surface:, nav:, as_of:, actor:, context:}`.
+    The chrome `AshEnterpriseWeb.SurfaceDoor` assigns: `%{surface:, nav:, as_of:, actor:, context:, attention:}`.
     `nav` draws the grouped menus (only the surfaces whose door is open for the
     viewer); `surface` marks the current item and, when present, draws the page
-    header -- the registry's label and blurb, and the as-of line. With an
+    header -- the registry's label and blurb, and when the page loaded. With an
     `actor`, the page gets the command palette and launcher (`AshEnterpriseWeb.Shell`).
     `context` draws the context band under the menus: tenant, identity and
-    impersonation (`context_band/1`).
+    impersonation (`context_band/1`), with what needs the person beside them (`attention`).
+    """
+
+  attr :as_of, :any,
+    default: nil,
+    doc: """
+    The instant this page reads its records at, or `nil` for now. A page that honours
+    `?as_of=` (`AshA2ui.AsOf`) passes what it parsed, and the context band says so. Never
+    pass one a page ignores: the band would call today's records old ones.
     """
 
   slot :toolbar, doc: "controls on the right of the page header (surface pages only)"
+
+  slot :rail,
+    doc: """
+    Links to what belongs with this page, in a column at its start side from `lg` up and
+    above it on a narrower screen. A page without one is laid out as if the slot did not exist.
+    """
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -61,9 +76,10 @@ defmodule AshEnterpriseWeb.Layouts do
     assigns =
       assigns
       |> assign(:surface, page[:surface])
-      |> assign(:as_of, page[:as_of])
+      |> assign(:loaded_at, page[:as_of])
       |> assign(:shell_actor, page[:actor])
       |> assign(:context, page[:context])
+      |> assign(:attention, page[:attention])
       |> assign(:menus, menus(page[:nav] || [], page[:surface]))
 
     ~H"""
@@ -167,22 +183,43 @@ defmodule AshEnterpriseWeb.Layouts do
           </ul>
         </nav>
       </div>
-      <.context_band :if={@context} context={@context} />
+      <.context_band :if={@context} context={@context} as_of={@as_of} attention={@attention} />
     </header>
 
     <%!-- The command palette (ctrl+p) and surface launcher (ctrl+k), on every
           page: AshA2ui.Shell.Component, fed by AshEnterpriseWeb.Shell from the
-          same lists ACP serves. Signed-in pages only; it reads nothing until
-          it opens. --%>
+          same lists ACP serves, with the records a reference names. Signed-in pages only;
+          it reads nothing until it opens. --%>
     <.live_component
       :if={@shell_actor}
       module={AshA2ui.Shell.Component}
       id="a2ui-shell"
       host={AshEnterpriseWeb.Shell}
-      context={@shell_actor}
+      context={AshEnterpriseWeb.Shell.context(@shell_actor, @surface)}
+      {AshEnterpriseWeb.Locale.a2ui_opts(Gettext.get_locale(AshEnterpriseWeb.Gettext))}
     />
 
-    <main class="px-4 py-10 sm:px-6 lg:px-8">
+    <%!-- Plays a guide's tour on the page ("Show me", AshEnterpriseWeb.Tour): the
+          ash_a2ui player, which draws its own popover and keeps nothing here. --%>
+    <div :if={@shell_actor} id="a2ui-tour" phx-hook="AshA2uiTour" phx-update="ignore" hidden></div>
+
+    <%!-- Beside a rail the content is a grid item, and its auto margins would shrink it to
+          fit: hence the full width, up to the page's own. --%>
+    <main class={[
+      "px-4 py-10 sm:px-6 lg:px-8"
+      | if(@rail != [],
+          do: ["lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:[&>div]:w-full"],
+          else: []
+        )
+    ]}>
+      <nav
+        :if={@rail != []}
+        id="page-rail"
+        aria-label={gettext("Related pages")}
+        class="mb-8 text-sm lg:mb-0"
+      >
+        {render_slot(@rail)}
+      </nav>
       <div class={["mx-auto space-y-4", @width]}>
         <.page_header
           :if={@surface}
@@ -190,8 +227,8 @@ defmodule AshEnterpriseWeb.Layouts do
           title={AshEnterprise.Surfaces.translate(@surface.label)}
           blurb={AshEnterprise.Surfaces.translate(@surface.blurb)}
           icon={@surface.icon}
-          as_of={@as_of}
-          live={AshEnterprise.Surfaces.live?(@surface)}
+          as_of={if is_nil(@as_of), do: @loaded_at}
+          live={is_nil(@as_of) and AshEnterprise.Surfaces.live?(@surface)}
         >
           <:toolbar>{render_slot(@toolbar)}</:toolbar>
         </.page_header>
@@ -205,7 +242,8 @@ defmodule AshEnterpriseWeb.Layouts do
 
   @doc """
   The context band: the tenant the person is working in, whom they act as,
-  and, when they act on someone else's behalf, the operator really there.
+  when they act on someone else's behalf, the operator really there, and, on a page
+  read at an instant, that instant.
   Drawn under the menus on every page whose chrome `AshEnterpriseWeb.SurfaceDoor`
   built; `context` is `AshEnterpriseWeb.SessionContext.for_actor/1`'s.
 
@@ -213,6 +251,11 @@ defmodule AshEnterpriseWeb.Layouts do
   in the warning colour even when the operator cannot be named.
   """
   attr :context, :map, required: true
+  attr :as_of, :any, default: nil, doc: "the instant the page reads at, or nil for now"
+
+  attr :attention, :any,
+    default: nil,
+    doc: "what needs the person (`AshEnterpriseWeb.AttentionBadge`), or nil to draw no badge"
 
   def context_band(assigns) do
     ~H"""
@@ -246,6 +289,15 @@ defmodule AshEnterpriseWeb.Layouts do
         <dd class="font-heading">{impersonator_label(@context.impersonator)}</dd>
         <dd>{gettext("Both are recorded on everything done here.")}</dd>
       </div>
+      <div :if={@as_of} id="context-as-of" class="flex gap-1.5">
+        <dt class="opacity-70">{gettext("As of")}</dt>
+        <dd class="font-heading">
+          <time datetime={DateTime.to_iso8601(@as_of)}>
+            {AshEnterprise.Platform.LocalTime.dated(@as_of)}
+          </time>
+        </dd>
+      </div>
+      <AshEnterpriseWeb.AttentionBadge.badge :if={@attention} attention={@attention} />
     </dl>
     """
   end
@@ -371,14 +423,15 @@ defmodule AshEnterpriseWeb.Layouts do
   """
   def theme_toggle(assigns) do
     ~H"""
-    <%!-- A segmented control: the blue block slides under the active choice,
-          and the active icon switches to black ink so it reads on the blue.
+    <%!-- A segmented control: the accent block slides under the active choice,
+          and the active icon takes the accent's own ink. A skin sets the two
+          together (--main, --main-foreground), so the icon reads on both.
           Dark is active when nothing is stored (data-theme-source="default"). --%>
     <div class="relative flex h-8 w-[6.5rem] flex-row items-center overflow-hidden rounded-full border-2 border-border bg-secondary-background shadow-press">
       <div class="absolute left-0 h-full w-1/3 rounded-full bg-main transition-[left] [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0" />
 
       <button
-        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [[data-theme-source=system]_&]:text-on-vivid"
+        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [[data-theme-source=system]_&]:text-main-foreground"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="system"
         aria-label={gettext("Use system theme")}
@@ -387,7 +440,7 @@ defmodule AshEnterpriseWeb.Layouts do
       </button>
 
       <button
-        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=light]:not([data-theme-source=system])_&]:text-on-vivid"
+        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=light]:not([data-theme-source=system])_&]:text-main-foreground"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="light"
         aria-label={gettext("Use light theme")}
@@ -396,7 +449,7 @@ defmodule AshEnterpriseWeb.Layouts do
       </button>
 
       <button
-        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=dark]:not([data-theme-source=system])_&]:text-on-vivid"
+        class="relative flex w-1/3 cursor-pointer justify-center p-1.5 text-foreground [html[data-theme=dark]:not([data-theme-source=system])_&]:text-main-foreground"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
         aria-label={gettext("Use dark theme")}

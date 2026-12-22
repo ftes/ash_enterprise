@@ -2,8 +2,11 @@ defmodule AshEnterprise.Accounts.ApiKey do
   @moduledoc """
   A bearer key for a user: API, MCP and ACP callers that are not a browser session.
 
-  Three things hold for every key:
+  Four things hold for every key:
 
+    * A person issues one only for themselves, whatever role they hold
+      (`AshEnterprise.Accounts.Validations.IssuedToSelf`). Reading and revoking a
+      colleague's keys follow the grants, as on any other resource.
     * It expires. `expires_at` is required, in the future when issued, and no
       further out than `max_lifetime_days/0`.
     * It is only as alive as its owner. `User.valid_api_keys` (the relationship
@@ -94,11 +97,14 @@ defmodule AshEnterprise.Accounts.ApiKey do
     defaults [:read, :destroy]
 
     create :issue do
-      description "Issues a key for a user. The plaintext key is in the result's `plaintext_api_key` metadata, once."
+      description "Issues a key for the person asking. The plaintext key is in the result's `plaintext_api_key` metadata, once."
       accept [:user_id, :name, :expires_at]
 
+      validate AshEnterprise.Accounts.Validations.IssuedToSelf
       validate AshEnterprise.Accounts.Validations.ApiKeyExpiry
-      validate AshEnterprise.Accounts.Validations.ActiveOwner
+
+      # Looks at the owner's row, so only once the actor may name them.
+      validate AshEnterprise.Accounts.Validations.ActiveOwner, only_when_valid?: true
 
       change {AshAuthentication.Strategy.ApiKey.GenerateApiKey, prefix: :aek, hash: :api_key_hash}
       change AshEnterprise.Accounts.Changes.RecordApiKeyIssue

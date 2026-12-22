@@ -18,7 +18,7 @@ defmodule AshEnterpriseWeb.SessionContext do
   """
 
   alias AshEnterprise.Accounts
-  alias AshEnterprise.Security.{ActorContext, Impersonation}
+  alias AshEnterprise.Security.ActorContext
 
   @type t :: %{
           tenant: {:named, String.t()} | :none | :unknown,
@@ -34,7 +34,7 @@ defmodule AshEnterpriseWeb.SessionContext do
     %{
       tenant: tenant(ActorContext.tenant(actor)),
       identity: identity(actor),
-      impersonator: impersonator(Impersonation.impersonator_id(actor))
+      impersonator: impersonator(AshPlatform.Attribution.operator_id(actor))
     }
   end
 
@@ -59,7 +59,7 @@ defmodule AshEnterpriseWeb.SessionContext do
   defp identity(_actor), do: nil
 
   # The operator is named from the id the impersonating actor carries, which
-  # only the server sets (`Impersonation.acting_as/2`). The customer they act
+  # only the server sets (`AshPlatform.Attribution.acting_as/2`). The customer they act
   # as may not read the operator's record, and the band must still say who is
   # there, so this one read is not made as the actor; it answers the email and
   # nothing else.

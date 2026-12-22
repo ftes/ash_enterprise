@@ -164,4 +164,66 @@ defmodule AshEnterprise.Platform.SeederTest do
     assert is_nil(user.confirmed_at)
     assert_email_sent(subject: "Confirm your email address", to: [{"", email}])
   end
+
+  test "the seeder's catalogue and grants write no audit event; a person's grant still does" do
+    count = fn -> Ash.count!(AshEnterprise.Audit.EventLog, authorize?: false) end
+
+    seeded? = fn ->
+      Ash.exists?(
+        Ash.Query.filter(AshEnterprise.Audit.EventLog, contains(resource, "Privilege")),
+        authorize?: false
+      )
+    end
+
+    # test_helper.exs commits the catalogue once for the run; drop it inside this
+    # test's sandbox so the seeder writes it again here.
+    AshEnterprise.Repo.delete_all("privileges")
+    before = count.()
+
+    assert Seeder.seed_privileges() > 0
+    assert count.() == before
+    refute seeded?.()
+
+    ctx =
+      Seeder.seed_tenant(
+        unique_name: "unaudited-#{unique()}",
+        email: "unaudited-#{unique()}@example.test",
+        password: "password1234"
+      )
+
+    # The catalogue and the seeder's grants land outside the event log; the
+    # tenant's own records (organization, business unit, team, roles, users)
+    # keep theirs.
+    refute seeded?.()
+    after_tenant = count.()
+
+    tenant = ctx.organization.id
+
+    role =
+      AshEnterprise.Security.Role
+      |> Ash.Query.filter(name == "Administrator")
+      |> Ash.read_one!(actor: AshEnterprise.Platform.SystemActor.seed(), tenant: tenant)
+
+    privilege =
+      AshEnterprise.Security.Privilege
+      |> Ash.Query.filter(access_right == :read)
+      |> Ash.Query.limit(1)
+      |> Ash.read_one!(actor: AshEnterprise.Platform.SystemActor.seed())
+
+    AshEnterprise.Security.RolePrivilege
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        role_id: role.id,
+        privilege_id: privilege.id,
+        depth: AshPlatform.Security.PrivilegeCatalogue.widest_depth(privilege)
+      },
+      actor: AshEnterprise.Platform.SystemActor.seed(),
+      tenant: tenant
+    )
+    |> Ash.create!()
+
+    assert count.() == after_tenant + 1
+    assert seeded?.()
+  end
 end

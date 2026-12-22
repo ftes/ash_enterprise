@@ -3,7 +3,7 @@ defmodule AshEnterprise.Accounts.Validations.NoPositionCycle do
   Rejects a position whose parent chain would loop back to itself.
 
   A cycle here is worse than an error: the descendant walk in
-  `AshEnterprise.Security.Hierarchy` would either run forever or, with the depth
+  `AshPlatform.Security.Hierarchy` would either run forever or, with the depth
   cap, quietly terminate having produced a wrong subordinate set. Both fail
   silently as *authorization* bugs rather than as visible faults.
 

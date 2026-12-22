@@ -1,0 +1,1677 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+  "declaration_hash": "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "fr",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "decide_a_match_candidate",
+  "locale": "fr",
+  "retries": 0,
+  "run_id": "ci-47883855654",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 94,
+        "to": 159
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"File du gardien\" [level=1]\n  - paragraph: Appariements classés « à revoir », en attente que quelqu’un les confirme, les rejette ou se déclare incertain.\n  - text: Au 17:58\n  - heading \"File du gardien\" [level=1]\n  - tabpanel \"Queue\":\n    - table \"candidat de correspondance\":\n      - rowgroup:\n        - row \"Enregistrement en transit Doublon possible de Actions\":\n          - columnheader \"Enregistrement en transit\"\n          - columnheader \"Doublon possible de\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Cand 1 1 Cand 1 1 Existing Sélectionner un candidat Plus d'actions\":\n          - rowheader \"Cand 1 1\"\n          - cell \"Cand 1 1 Existing\":\n            - link \"Cand 1 1 Existing\":\n              - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n          - cell \"Sélectionner un candidat Plus d'actions\":\n            - button \"Sélectionner un candidat\"\n            - button \"Plus d'actions\"\n        - row \"Cand 2 1 Cand 2 1 Existing Sélectionner un candidat Plus d'actions\":\n          - rowheader \"Cand 2 1\"\n          - cell \"Cand 2 1 Existing\":\n            - link \"Cand 2 1 Existing\":\n              - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n          - cell \"Sélectionner un candidat Plus d'actions\":\n            - button \"Sélectionner un candidat\"\n            - button \"Plus d'actions\"\n        - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n          - rowheader \"Cand 3 1\"\n          - cell \"Cand 3 1 Existing\":\n            - link \"Cand 3 1 Existing\":\n              - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n          - cell \"Sélectionner un candidat Plus d'actions\":\n            - button \"Sélectionner un candidat\"\n            - button \"Plus d'actions\"\n  - tabpanel \"La paire\":\n    - heading \"Paire\" [level=3]\n    - term: Nom (en transit)\n    - definition: —\n    - term: Nom (référence)\n    - definition: —\n    - term: Nom conservé à la confirmation\n    - definition: —\n    - term: Courriel (en transit)\n    - definition: —\n    - term: Courriel (référence)\n    - definition: —\n    - term: Courriel conservé à la confirmation\n    - definition: —\n    - term: Score\n    - definition: —\n  - tabpanel \"Preuve\":\n    - heading \"Preuve\" [level=3]\n    - term: Pourquoi cela correspond\n    - definition: —\n    - term: Doublon possible de\n    - definition: —\n    - term: En transit dans\n    - definition: —\n    - term: Revue\n    - definition: —\n    - heading \"Second avis\" [level=3]\n    - term: Second avis du modèle\n    - definition: —"
+          },
+          "file": "open_the_queue.queue.png",
+          "file_sha256": "46fee8c865e529012defd0d038de56be1bf9d23262addcde4b5e5110d32ad6ef",
+          "height": 800,
+          "highlight": null,
+          "name": "queue",
+          "raster_sha256": "a33c8ecff6c08de2cbf7a3d0dbe84b2795b5b96757c4b314122836c191744c82",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "steward",
+          "type": "open"
+        }
+      ],
+      "label": "01-open_the_queue",
+      "name": "open_the_queue",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"File du gardien\" [level=1]\n- tabpanel \"Queue\":\n  - table \"candidat de correspondance\":\n    - rowgroup:\n      - row \"Enregistrement en transit Doublon possible de Actions\":\n        - columnheader \"Enregistrement en transit\"\n        - columnheader \"Doublon possible de\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 1 1 Cand 1 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 1 1\"\n        - cell \"Cand 1 1 Existing\":\n          - link \"Cand 1 1 Existing\":\n            - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n      - row \"Cand 2 1 Cand 2 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 2 1\"\n        - cell \"Cand 2 1 Existing\":\n          - link \"Cand 2 1 Existing\":\n            - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n      - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n- tabpanel \"La paire\":\n  - heading \"Paire\" [level=3]\n  - term: Nom (en transit)\n  - definition: —\n  - term: Nom (référence)\n  - definition: —\n  - term: Nom conservé à la confirmation\n  - definition: —\n  - term: Courriel (en transit)\n  - definition: —\n  - term: Courriel (référence)\n  - definition: —\n  - term: Courriel conservé à la confirmation\n  - definition: —\n  - term: Score\n  - definition: —\n- tabpanel \"Preuve\":\n  - heading \"Preuve\" [level=3]\n  - term: Pourquoi cela correspond\n  - definition: —\n  - term: Doublon possible de\n  - definition: —\n  - term: En transit dans\n  - definition: —\n  - term: Revue\n  - definition: —\n  - heading \"Second avis\" [level=3]\n  - term: Second avis du modèle\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "Aucun enregistrement candidat de correspondance pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "candidate": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–3 sur 3",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 3
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+                  }
+                ],
+                "golden_label": "Cand 1 1 Existing",
+                "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+                "score": "0.72",
+                "staged_label": "Cand 1 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "golden_label": "Cand 2 1 Existing",
+                "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+                "score": "0.72",
+                "staged_label": "Cand 2 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "a0340652-2386-4d03-8bf7-0e495944e175",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 159,
+        "to": 226
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"File du gardien\" [level=1]\n  - paragraph: Appariements classés « à revoir », en attente que quelqu’un les confirme, les rejette ou se déclare incertain.\n  - text: Au 17:58\n  - heading \"File du gardien\" [level=1]\n  - tabpanel \"Queue\":\n    - table \"candidat de correspondance\":\n      - rowgroup:\n        - row \"Enregistrement en transit Doublon possible de Actions\":\n          - columnheader \"Enregistrement en transit\"\n          - columnheader \"Doublon possible de\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Cand 1 1 Cand 1 1 Existing Sélectionner un candidat Plus d'actions\":\n          - rowheader \"Cand 1 1\"\n          - cell \"Cand 1 1 Existing\":\n            - link \"Cand 1 1 Existing\":\n              - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n          - cell \"Sélectionner un candidat Plus d'actions\":\n            - button \"Sélectionner un candidat\"\n            - button \"Plus d'actions\"\n        - row \"Cand 2 1 Cand 2 1 Existing Sélectionner un candidat Plus d'actions\":\n          - rowheader \"Cand 2 1\"\n          - cell \"Cand 2 1 Existing\":\n            - link \"Cand 2 1 Existing\":\n              - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n          - cell \"Sélectionner un candidat Plus d'actions\":\n            - button \"Sélectionner un candidat\"\n            - button \"Plus d'actions\"\n        - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n          - rowheader \"Cand 3 1\"\n          - cell \"Cand 3 1 Existing\":\n            - link \"Cand 3 1 Existing\":\n              - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n          - cell \"Sélectionner un candidat Plus d'actions\":\n            - button \"Sélectionner un candidat\"\n            - button \"Plus d'actions\"\n  - tabpanel \"La paire\":\n    - heading \"Paire\" [level=3]\n    - term: Nom (en transit)\n    - definition: Cand 1 1\n    - term: Nom (référence)\n    - definition: Cand 1 1 Existing\n    - term: Nom conservé à la confirmation\n    - definition: golden\n    - term: Courriel (en transit)\n    - definition: cand-1-57986@example.test\n    - term: Courriel (référence)\n    - definition: —\n    - term: Courriel conservé à la confirmation\n    - definition: staged\n    - term: Score\n    - definition: 0,72\n  - tabpanel \"Preuve\":\n    - heading \"Preuve\" [level=3]\n    - term: Pourquoi cela correspond\n    - definition: \"email_exact: 1.0\"\n    - term: Doublon possible de\n    - definition:\n      - link \"Cand 1 1 Existing\":\n        - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n    - term: En transit dans\n    - definition:\n      - link \"Import batch\":\n        - /url: /app/r/mdm_batches/8285513a-e6de-47a5-a2c0-c735c875e798\n    - term: Revue\n    - definition: —\n    - heading \"Second avis\" [level=3]\n    - term: Second avis du modèle\n    - definition: —"
+          },
+          "file": "read_the_pair_and_the_evidence.pair_and_evidence.png",
+          "file_sha256": "99e4ecf9b0adcad4f618da953663319ef7431bd2a890e7bf49ac6fcc7f84936d",
+          "height": 800,
+          "highlight": null,
+          "name": "pair_and_evidence",
+          "raster_sha256": "59230f359cca548ba5fd2ba0517f75ecc7c589f37fb99fd379a21fa54ffe308b",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+          "status": "performed",
+          "surface": "steward",
+          "table": "table",
+          "type": "open_row"
+        }
+      ],
+      "label": "02-read_the_pair_and_the_evidence",
+      "name": "read_the_pair_and_the_evidence",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"File du gardien\" [level=1]\n- tabpanel \"Queue\":\n  - table \"candidat de correspondance\":\n    - rowgroup:\n      - row \"Enregistrement en transit Doublon possible de Actions\":\n        - columnheader \"Enregistrement en transit\"\n        - columnheader \"Doublon possible de\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 1 1 Cand 1 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 1 1\"\n        - cell \"Cand 1 1 Existing\":\n          - link \"Cand 1 1 Existing\":\n            - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n      - row \"Cand 2 1 Cand 2 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 2 1\"\n        - cell \"Cand 2 1 Existing\":\n          - link \"Cand 2 1 Existing\":\n            - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n      - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n- tabpanel \"La paire\":\n  - heading \"Paire\" [level=3]\n  - term: Nom (en transit)\n  - definition: Cand 1 1\n  - term: Nom (référence)\n  - definition: Cand 1 1 Existing\n  - term: Nom conservé à la confirmation\n  - definition: golden\n  - term: Courriel (en transit)\n  - definition: cand-1-57986@example.test\n  - term: Courriel (référence)\n  - definition: —\n  - term: Courriel conservé à la confirmation\n  - definition: staged\n  - term: Score\n  - definition: 0,72\n- tabpanel \"Preuve\":\n  - heading \"Preuve\" [level=3]\n  - term: Pourquoi cela correspond\n  - definition: \"email_exact: 1.0\"\n  - term: Doublon possible de\n  - definition:\n    - link \"Cand 1 1 Existing\":\n      - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n  - term: En transit dans\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/8285513a-e6de-47a5-a2c0-c735c875e798\n  - term: Revue\n  - definition: —\n  - heading \"Second avis\" [level=3]\n  - term: Second avis du modèle\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "Aucun enregistrement candidat de correspondance pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+                "search": "",
+                "value": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/8285513a-e6de-47a5-a2c0-c735c875e798",
+                    "label": "Import batch",
+                    "recordId": "8285513a-e6de-47a5-a2c0-c735c875e798",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 1 1 Existing",
+                "golden_name": "Cand 1 1 Existing",
+                "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-57986@example.test",
+                "staged_name": "Cand 1 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–3 sur 3",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 3
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+                  }
+                ],
+                "golden_label": "Cand 1 1 Existing",
+                "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+                "score": "0.72",
+                "staged_label": "Cand 1 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "golden_label": "Cand 2 1 Existing",
+                "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+                "score": "0.72",
+                "staged_label": "Cand 2 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "a0340652-2386-4d03-8bf7-0e495944e175",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "7e7cbc72-73d8-48f7-b292-24d95381e093",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "reject",
+          "record": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+          "resource": "AshEnterprise.Mdm.MatchCandidate",
+          "rows": [
+            "01a251a8-050f-7215-91ed-0335237dad25"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "efefeba9-40ac-4b32-a699-e6d487a07a9e",
+      "cursor": {
+        "from": 226,
+        "to": 364
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"candidat de correspondance\":\n  - rowgroup:\n    - row \"Enregistrement en transit Doublon possible de Actions\":\n      - columnheader \"Enregistrement en transit\"\n      - columnheader \"Doublon possible de\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Cand 2 1 Cand 2 1 Existing Sélectionner un candidat Plus d'actions\":\n      - rowheader \"Cand 2 1\"\n      - cell \"Cand 2 1 Existing\":\n        - link \"Cand 2 1 Existing\":\n          - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n      - cell \"Sélectionner un candidat Plus d'actions\":\n        - button \"Sélectionner un candidat\"\n        - button \"Plus d'actions\"\n    - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n      - rowheader \"Cand 3 1\"\n      - cell \"Cand 3 1 Existing\":\n        - link \"Cand 3 1 Existing\":\n          - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n      - cell \"Sélectionner un candidat Plus d'actions\":\n        - button \"Sélectionner un candidat\"\n        - button \"Plus d'actions\""
+          },
+          "file": "reject_the_match.rejected.png",
+          "file_sha256": "a5deaf87e3401bba70411bace1700094bc35d845458618b95c7c4d264e3a208d",
+          "height": 147,
+          "highlight": null,
+          "name": "rejected",
+          "raster_sha256": "f5e33b6cb5a0ab8905550c3b4d11ff842065b68d65140d78ee15a9208fa2ca65",
+          "settled": true,
+          "width": 543
+        }
+      ],
+      "interactions": [
+        {
+          "id": "table.reject",
+          "node": 0,
+          "record": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+          "status": "performed",
+          "surface": "steward",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-reject_the_match",
+      "name": "reject_the_match",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"File du gardien\" [level=1]\n- status: \"Rejeter la correspondance : terminé.\"\n- tabpanel \"Queue\":\n  - table \"candidat de correspondance\":\n    - rowgroup:\n      - row \"Enregistrement en transit Doublon possible de Actions\":\n        - columnheader \"Enregistrement en transit\"\n        - columnheader \"Doublon possible de\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 2 1 Cand 2 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 2 1\"\n        - cell \"Cand 2 1 Existing\":\n          - link \"Cand 2 1 Existing\":\n            - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n      - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n- tabpanel \"La paire\":\n  - heading \"Paire\" [level=3]\n  - term: Nom (en transit)\n  - definition: Cand 1 1\n  - term: Nom (référence)\n  - definition: Cand 1 1 Existing\n  - term: Nom conservé à la confirmation\n  - definition: golden\n  - term: Courriel (en transit)\n  - definition: cand-1-57986@example.test\n  - term: Courriel (référence)\n  - definition: —\n  - term: Courriel conservé à la confirmation\n  - definition: staged\n  - term: Score\n  - definition: 0,72\n- tabpanel \"Preuve\":\n  - heading \"Preuve\" [level=3]\n  - term: Pourquoi cela correspond\n  - definition: \"email_exact: 1.0\"\n  - term: Doublon possible de\n  - definition:\n    - link \"Cand 1 1 Existing\":\n      - /url: /app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d\n  - term: En transit dans\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/8285513a-e6de-47a5-a2c0-c735c875e798\n  - term: Revue\n  - definition: —\n  - heading \"Second avis\" [level=3]\n  - term: Second avis du modèle\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "Aucun enregistrement candidat de correspondance pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+                "search": "",
+                "value": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "8f1030f8-8fbf-41a5-a7ed-4957bb0ff78d",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/8285513a-e6de-47a5-a2c0-c735c875e798",
+                    "label": "Import batch",
+                    "recordId": "8285513a-e6de-47a5-a2c0-c735c875e798",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 1 1 Existing",
+                "golden_name": "Cand 1 1 Existing",
+                "id": "7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-57986@example.test",
+                "staged_name": "Cand 1 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 sur 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+                  }
+                ],
+                "golden_label": "Cand 2 1 Existing",
+                "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+                "score": "0.72",
+                "staged_label": "Cand 2 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "a0340652-2386-4d03-8bf7-0e495944e175",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "952d4179-dcc6-45ac-98c3-ce791043a5da",
+                "kind": "success",
+                "message": "Rejeter la correspondance : terminé.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=7524a2ff-40c3-4c75-a48f-f73eb7b0e700",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "f2c713c78dae136b",
+        "266d7d284c65a22c",
+        "cff08249ce8a74f0",
+        "7ac33f01b2697ba3",
+        "9858e0bc4ee91dbd",
+        "3333561c5db9cc45",
+        "fbcdbe379f8b7446",
+        "ba1f2a8aa2440518",
+        "ae6f07368f541d6c",
+        "df209adbb4e37251",
+        "8df11130f073ce5c",
+        "e30f4b283f6d5d68",
+        "6d94896c05a41301",
+        "9a730c62b2309609",
+        "30e0957cf2b77820",
+        "e7018978e39539f4",
+        "1b0812649e078afa",
+        "f01b1cb14d6c8569",
+        "ebf84ab0c6a0c9c5",
+        "14a6142198d6280c",
+        "0a454305609d779c",
+        "1bb6ff87ec13caa8",
+        "13399c89f21c0b71",
+        "653f22bf0a758329",
+        "f0158aa65e44876d",
+        "86462b433f223090",
+        "e44b93456830d95e",
+        "25d48da2bd3c505c",
+        "6e7ae2bdc9f71c81",
+        "fc2ccf1124e34af8",
+        "923e586a8fcac955",
+        "323632f5a8f208ee",
+        "ccc2a4f79b002b59",
+        "5cfc8bc39754c94b",
+        "41f8afb3a2490df6",
+        "5ab39f22f3173082",
+        "e09cf817a3616a90",
+        "a272a253931c4dde",
+        "6dc69e0e404f26d1",
+        "6856dbc9c5c47c50",
+        "71da6d5f744ae454",
+        "e7b80479f5558615",
+        "4f701b15a3c61de6",
+        "b69404e449134bc0",
+        "61e783b8db056109",
+        "ffa632b7f69da24b",
+        "775e6d3718c083e0",
+        "2863f5a3a403586b",
+        "93c4f5837d5e7d2c",
+        "2cff11f81d9268f3",
+        "1afce705711a7278",
+        "71d0c9a1fdf254c5",
+        "a80fb06037e13af2",
+        "1b55cf159cdff6a9",
+        "21d80ab4dbde2386",
+        "cfe4ab2dc0b6b30e",
+        "f29269b31a09bd43",
+        "c34b5c75f127bb98",
+        "2d2eecf0bf35ed02",
+        "12f952f8862f772e",
+        "ed1b711146f61240",
+        "6a7be2edfa21a5fe",
+        "b131d51df5eebba7",
+        "246350ebce16a748",
+        "2f8931520a8363dd",
+        "008bb43b0875f51e",
+        "4c0703b6f63c6999",
+        "83f20dc3bc65ac4c",
+        "c24fdff616d6244b",
+        "313ebf574cdc13a5",
+        "51d4dc7f58ec957b",
+        "c793d66acad00949",
+        "fda17fef7c0737ea",
+        "a211b1faf4d02723",
+        "d6316ea5e7f9f1f8",
+        "7c4f79a54480cd25",
+        "5e672ae853d0c976",
+        "983828dd98a62f38",
+        "7e5e71303576ad92",
+        "ecf1590d58005b42",
+        "d2a5adc8f2e0ebba",
+        "1564ddfca2fa659b",
+        "ee5b765381d5a1a6",
+        "6190d9014d0b5802",
+        "81f03c39ae88f16e",
+        "02f7f8b851e9a500",
+        "80058676a146af2e",
+        "18b3e38dba99ad98",
+        "5503390e22046ca4",
+        "c38a3aee41cb167f",
+        "3efdaf35644e673e",
+        "faf8bd438a15cb96",
+        "1ac903a1f218f125",
+        "038d70b479abdcce",
+        "ad3fd1771fd1ccfc",
+        "d494be04ede7e2be",
+        "15f9b6d6bbb274fe",
+        "f9a853392cfba58e",
+        "414d6078f8887939",
+        "d6a02290690f271a",
+        "fb23f791a06310bc",
+        "e98e21aa3aa03c36",
+        "1af8b6f97a8b7095",
+        "08df3cb47c2c2d34",
+        "c742b8f1f9485e91",
+        "501853899487634e",
+        "9f23d93cd0a2ad49",
+        "41e21e1c340c5d19",
+        "09da8b34b0955709",
+        "3b1d3e2482c014a6",
+        "7048f9ca42826969",
+        "acd9d5a36cfcbebb",
+        "1ae5911de533bbdb",
+        "099b9638d59d810c",
+        "44cbbfeccfd458dc",
+        "59a85c49a234ae5c",
+        "a42c73694495adf1",
+        "22770fdaf6f346fd",
+        "e13ffa39e630e80e",
+        "f2bb7e1dc016c792",
+        "9bf53fe280ee174c",
+        "2cd6ecf1c95ebfed",
+        "3c650892343c495a",
+        "3b907463546f0a63",
+        "09ff92d89a2f0bae",
+        "6354746c35b96ebf",
+        "051bc4bfdc7dd09e",
+        "1ad632f9c4135799",
+        "fdd8d1b8936fd12f",
+        "1bb29c407c9dafd5",
+        "d3ca02cb289d3ba6",
+        "a0c297bbe8512d81",
+        "4689984bf7ce2d80",
+        "715b3299956e0a94"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "confirm",
+          "record": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+          "resource": "AshEnterprise.Mdm.MatchCandidate",
+          "rows": [
+            "01a251a8-0902-77b2-9ece-5a4c231fb6b9"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "efefeba9-40ac-4b32-a699-e6d487a07a9e",
+      "cursor": {
+        "from": 364,
+        "to": 578
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+          "status": "performed",
+          "surface": "steward",
+          "table": "table",
+          "type": "open_row"
+        },
+        {
+          "id": "table.confirm",
+          "node": 1,
+          "record": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+          "status": "performed",
+          "surface": "steward",
+          "type": "row_action"
+        }
+      ],
+      "label": "04-confirm_the_match",
+      "name": "confirm_the_match",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"File du gardien\" [level=1]\n- status: \"Confirmer la correspondance : terminé.\"\n- tabpanel \"Queue\":\n  - table \"candidat de correspondance\":\n    - rowgroup:\n      - row \"Enregistrement en transit Doublon possible de Actions\":\n        - columnheader \"Enregistrement en transit\"\n        - columnheader \"Doublon possible de\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n- tabpanel \"La paire\":\n  - heading \"Paire\" [level=3]\n  - term: Nom (en transit)\n  - definition: Cand 2 1\n  - term: Nom (référence)\n  - definition: Cand 2 1 Existing\n  - term: Nom conservé à la confirmation\n  - definition: golden\n  - term: Courriel (en transit)\n  - definition: cand-1-58050@example.test\n  - term: Courriel (référence)\n  - definition: —\n  - term: Courriel conservé à la confirmation\n  - definition: staged\n  - term: Score\n  - definition: 0,72\n- tabpanel \"Preuve\":\n  - heading \"Preuve\" [level=3]\n  - term: Pourquoi cela correspond\n  - definition: \"email_exact: 1.0\"\n  - term: Doublon possible de\n  - definition:\n    - link \"Cand 2 1 Existing\":\n      - /url: /app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3\n  - term: En transit dans\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/a7f3bd77-5d9d-4638-8deb-194d47091926\n  - term: Revue\n  - definition: —\n  - heading \"Second avis\" [level=3]\n  - term: Second avis du modèle\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "Aucun enregistrement candidat de correspondance pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+                "search": "",
+                "value": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "bf71a58a-32f1-4e95-95c5-c19a26de5ad3",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/a7f3bd77-5d9d-4638-8deb-194d47091926",
+                    "label": "Import batch",
+                    "recordId": "a7f3bd77-5d9d-4638-8deb-194d47091926",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 2 1 Existing",
+                "golden_name": "Cand 2 1 Existing",
+                "id": "e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-58050@example.test",
+                "staged_name": "Cand 2 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 sur 1",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "a0340652-2386-4d03-8bf7-0e495944e175",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "e205d386-c318-4828-b67f-b8d0fb018ac1",
+                "kind": "success",
+                "message": "Confirmer la correspondance : terminé.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=e391b7c1-00ae-45f3-8ba1-2de9e91ed646",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "026762745812c5f0",
+        "62980184c443654e",
+        "e96becf47cc73d78",
+        "cbd8aa8f33c3822d",
+        "6c9bef214ac104d3",
+        "b50898b1650291fd",
+        "321d686496573451",
+        "eab534418beebd46",
+        "31ef5fbfe7ccd100",
+        "01348036be3818b5",
+        "2faed6dd1c6ca08c",
+        "5b79f8f4345b059c",
+        "fc5c1339d336e0ec",
+        "015e439fd177d952",
+        "9f5d2fae16aec4b3",
+        "6e776ab2a61739b8",
+        "443f831d0b409da7",
+        "ed3fa899269fc642",
+        "958955e7847cf77d",
+        "69273d92326e087a",
+        "212776331882a25b",
+        "a1fb462ed9e7d01c",
+        "2582f08a6388a62c",
+        "7432e194c0a3b5cd",
+        "1702956b812c70fb",
+        "88aec9e57e153bff",
+        "7e2e06d7a67cc716",
+        "fc0e50e013782c91",
+        "10b61c4ad7469b48",
+        "f91f7a0b3b3ac8a9",
+        "ec2e34e337e8f3bb",
+        "48b1b6ab7af59fe5",
+        "9e23de03f83f7874",
+        "d91a2b01ce99964b",
+        "18aec935e66833a6",
+        "d86d91d68c9a749a",
+        "57adb548c62471bd",
+        "7a810b871dcbc995",
+        "7e6d2830200f8361",
+        "b41e6efdf6157441",
+        "b84103579b747183",
+        "7a1cbd38184f52a5",
+        "f18d2b6f84563d04",
+        "e780494a0b41c4bc",
+        "46f6815b140a15fe",
+        "25de0ee034472509",
+        "e12171983ceeb4a1",
+        "791161f7c7316bf9",
+        "35e5054a23544f9b",
+        "febc914e41e0f430",
+        "b3da8fde47303644",
+        "bdc10bb697945923",
+        "06ce2ff20fb8efa6",
+        "447ee9c3b9f1c6be",
+        "ffa9156308d3d4b7",
+        "fdfcd65bc7a6538e",
+        "0568e2183d2ab3ae",
+        "c81e217099167cae",
+        "4028dfe938dc44a5",
+        "85ba37f1819aaa30",
+        "3f8e940c4ecc995a",
+        "18bc620b36f57048",
+        "ec548f4a297a8119",
+        "3729f432a0ebe897",
+        "9429bd62984cb0e8",
+        "412f1752622627dc",
+        "1dfcdf8ea4e40ef4",
+        "13143092f3a5c6b6",
+        "72a2069575529afd",
+        "66d1f4ac3aa34e67",
+        "814ec4b8611b47ee",
+        "386c29c797974c8a",
+        "6fcfb1f0471c5fc3",
+        "9cd39d745bccbd2a",
+        "52deff4b8fd8b123",
+        "bda2393dbaabe951",
+        "639e61f1fcde8566",
+        "e9e6da6b2756702a",
+        "71da694f21e70ac3",
+        "dfd833eb29459449",
+        "b8a9d6970741c3c0",
+        "959e518d77be2c42",
+        "0835f4587a106ddc",
+        "5cb02ee74f02e358",
+        "7c2feeff482478c1",
+        "0b8c833c0c8959a1",
+        "0efb46b646112d53",
+        "1b32a2f0ff49b887",
+        "16eaf5cd46be9f64",
+        "d23d615a609d77a3",
+        "a3a97cc6ec6fc3dc",
+        "1331a482399ba8fe",
+        "9e52f08c3bf1416a",
+        "60fa8efdf57b93a4",
+        "d3baa56ba23bb37c",
+        "bd426478ef611c0d",
+        "a68e01d1ec3bcff4",
+        "9dbd585eba4bc747",
+        "08ab933d0cab81ea",
+        "345a0d1899fe1272",
+        "265ea781dc7a9a1f",
+        "c97a550a76520512",
+        "ce28270a2b30317a",
+        "2653bf2a08cec0bb",
+        "447e6db9d289944c",
+        "77d20ca2bdd8b9e6",
+        "90fd41cccfb14555",
+        "6ca06f0727fce3e9",
+        "5800d04651320386",
+        "df450f744a04040c",
+        "2f643f8a30017797",
+        "d67d3ffbedfdde9f",
+        "85fa3592735058c2",
+        "e3de6709f007beb1",
+        "2aa8e0ce4306375e",
+        "f980fd21d65ac48d",
+        "5797a828cfabcb36",
+        "01311a2d2c323e60",
+        "8665d9888db4d31b",
+        "66cfd0d9ab98e5bd",
+        "7fc38c6c3a9f9ea6",
+        "14d600ee99dcc5d5",
+        "c5928d82b57f582d",
+        "45b7106ba97014c5",
+        "256e52222f280b5d",
+        "a2c0b02beca28fa9",
+        "7ce41a51fae71ab7",
+        "8b46c3cecb2553a9",
+        "3d52dd259330a998",
+        "ad5b721463247543",
+        "2c23043b338069a8",
+        "c2b2d1cdb26cdd90",
+        "4ec75cb8b4df85c0",
+        "b526d928e7cff310",
+        "9859940786254edf",
+        "4a745b9285657c57",
+        "30194afd081b0639",
+        "30935084318b6f27",
+        "bebb2ad58c1f73ff",
+        "06037ac7f652f2c1",
+        "4c4ca2be5940579e",
+        "03bf5ba7d99095dd",
+        "21f1769f3c3d2802",
+        "cc858b7bba002df3",
+        "dcececb6574df3db",
+        "691011b977a1246f",
+        "3677523163fca9eb",
+        "430d9ec64f8c157f",
+        "cc74c94f3e3bdf4e",
+        "524343f9fc98b475",
+        "8b39c378aa71b7ed",
+        "ae75dca32424b6ea",
+        "12fa75c93fac6968",
+        "a4d74a8545129925",
+        "0c50bcf7019d9978",
+        "f8e7ce771f06e015",
+        "bca46cf87180a974",
+        "ebf4b36abcd53563",
+        "51e008acd548a4c9",
+        "5e1fd3ec72996740",
+        "5ded0d371f1d2bbd",
+        "57b42042ddefa35b",
+        "b05e6c82f9e79881",
+        "f7d0328a43933081",
+        "46d51f1ded73a5c1",
+        "f2ebebaa4a1ac566",
+        "7cf64fa7c933a18e",
+        "dfc9d11e949cc516",
+        "8b456a15a6041b27",
+        "71651f6915566873",
+        "b4e51380ec0ec2f1",
+        "92209816373b1844",
+        "31aaf540b7cbdb2c",
+        "f92e88790f4060e4",
+        "50e7bfb2a128342d",
+        "2d4f70fb033b14b0",
+        "4d1d11c218c081d4",
+        "91bcc352bdcd3e2e",
+        "195d2b92a3198ec0",
+        "5f161ff98b9be8af",
+        "3488d5fb8258968c",
+        "a8787152c357e05b",
+        "a424f540d0f8a9b3",
+        "0cba5fe2203db77b",
+        "5ebeda89ee91a0e9",
+        "00913cbdd41db115",
+        "93c23e1e3d75e849",
+        "a0bcdab9512f51f4",
+        "b965bcedb49ad1d8",
+        "4696034275cbf7b0",
+        "f137e519e36318f0",
+        "47a7482faaa02cb9",
+        "92e493ffe98954c7",
+        "995e3c436e34015e",
+        "3c17d27215f8c98b",
+        "aaf79f7204b95990",
+        "c84a3d464cdaa1af",
+        "fde10af8fddd8a8a",
+        "23b7cd806bf49a26",
+        "a045a1ce6fd44152",
+        "cfecba5da77b23cf",
+        "0771c50fdf954e17",
+        "0551f0866303b1d3",
+        "f2a91b1dbbcdf654",
+        "7d2f48d1f9a2787b",
+        "aebaead274bd7bdf",
+        "88d15beea60251b3",
+        "f1c460d5d849f6db",
+        "cea27e751d3b2c37",
+        "e32afdd8ba507551"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "escalate",
+          "record": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+          "resource": "AshEnterprise.Mdm.MatchCandidate",
+          "rows": [
+            "01a251a8-0b4e-7874-8b51-923b46c8aaee"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "efefeba9-40ac-4b32-a699-e6d487a07a9e",
+      "cursor": {
+        "from": 578,
+        "to": 717
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+          "status": "performed",
+          "surface": "steward",
+          "table": "table",
+          "type": "open_row"
+        },
+        {
+          "id": "table.escalate",
+          "node": 1,
+          "record": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+          "status": "performed",
+          "surface": "steward",
+          "type": "row_action"
+        }
+      ],
+      "label": "05-mark_it_unsure",
+      "name": "mark_it_unsure",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"File du gardien\" [level=1]\n- status: \"Marquer comme incertain : terminé.\"\n- tabpanel \"Queue\":\n  - table \"candidat de correspondance\":\n    - rowgroup:\n      - row \"Enregistrement en transit Doublon possible de Actions\":\n        - columnheader \"Enregistrement en transit\"\n        - columnheader \"Doublon possible de\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 3 1 Cand 3 1 Existing Sélectionner un candidat Plus d'actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n        - cell \"Sélectionner un candidat Plus d'actions\":\n          - button \"Sélectionner un candidat\"\n          - button \"Plus d'actions\"\n- tabpanel \"La paire\":\n  - heading \"Paire\" [level=3]\n  - term: Nom (en transit)\n  - definition: Cand 3 1\n  - term: Nom (référence)\n  - definition: Cand 3 1 Existing\n  - term: Nom conservé à la confirmation\n  - definition: golden\n  - term: Courriel (en transit)\n  - definition: cand-1-58114@example.test\n  - term: Courriel (référence)\n  - definition: —\n  - term: Courriel conservé à la confirmation\n  - definition: staged\n  - term: Score\n  - definition: 0,72\n- tabpanel \"Preuve\":\n  - heading \"Preuve\" [level=3]\n  - term: Pourquoi cela correspond\n  - definition: \"email_exact: 1.0\"\n  - term: Doublon possible de\n  - definition:\n    - link \"Cand 3 1 Existing\":\n      - /url: /app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175\n  - term: En transit dans\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/b6e6e8ab-eb30-4a79-be3c-032278ae1726\n  - term: Revue\n  - definition: —\n  - heading \"Second avis\" [level=3]\n  - term: Second avis du modèle\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "Aucun enregistrement candidat de correspondance pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "search": "",
+                "value": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "a0340652-2386-4d03-8bf7-0e495944e175",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/b6e6e8ab-eb30-4a79-be3c-032278ae1726",
+                    "label": "Import batch",
+                    "recordId": "b6e6e8ab-eb30-4a79-be3c-032278ae1726",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 3 1 Existing",
+                "golden_name": "Cand 3 1 Existing",
+                "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-58114@example.test",
+                "staged_name": "Cand 3 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 sur 1",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/a0340652-2386-4d03-8bf7-0e495944e175",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "a0340652-2386-4d03-8bf7-0e495944e175",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "4daf0457-cf8b-4eeb-a08d-6243367c312c",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "ab106b6d-29e3-4f16-b5f6-1df11c049a7a",
+                "kind": "success",
+                "message": "Marquer comme incertain : terminé.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=4daf0457-cf8b-4eeb-a08d-6243367c312c",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "2ff9c7b2e7b9546e",
+        "15e7ab031fbc14d0",
+        "c32a1ee492f97f5d",
+        "31cdf13afc60cfa5",
+        "7aae336e73d1d5ba",
+        "a704bd4ffc5a0547",
+        "93832ec1a441c974",
+        "c73db427c7bd5784",
+        "ccc4b67ae9dc5828",
+        "59fa07911397a7cd",
+        "0fe6e92716895bf7",
+        "e9ea94d35268f163",
+        "791559cac84f3d84",
+        "bc70773a292a317f",
+        "33ab28e62d455783",
+        "8cf59b4b935efd80",
+        "12f8301a4984701f",
+        "bbb3507b1657c969",
+        "f41fb9f414b0c04b",
+        "a0a7b50e8a19bae0",
+        "b041bfc0a218e878",
+        "8f565976b1742d6e",
+        "1ce0a477c60768d4",
+        "18de7eeb24de8a56",
+        "e711c3a7c65f4113",
+        "2141230f97f03a0b",
+        "495d2a93bbb62527",
+        "57fae5270e6349cc",
+        "dde7e098a5437504",
+        "d2bddfde35e744cf",
+        "bf32d360d3d51062",
+        "42d09f2b52588e8e",
+        "054d577ff0d76dd0",
+        "f5ae9fafc9af0c60",
+        "4d977f61cca1edf9",
+        "0c6fbf8c3bc6a8e1",
+        "031c9cf25f6e5d7b",
+        "38c14bcd7a9c0e34",
+        "6a52ab86cf2ea701",
+        "0352fab6c6b5d8c2",
+        "4fd4992705dfa0fc",
+        "6a1a921bc4562f27",
+        "d63a5f946fd5383c",
+        "10607eb5282cdaba",
+        "009376f01c789d6d",
+        "17faeebaf0db07c5",
+        "68c1ba94faca5e6e",
+        "8f9bd77d56f27e5e",
+        "4c7573c40ac03c9e",
+        "e34d75c6ca139349",
+        "66e946bc57f941bb",
+        "255f2db3e457dc1f",
+        "78d7e31612597fe9",
+        "398dab169a5673a1",
+        "db77f1f62d440959",
+        "7095a9f1f0bc98e1",
+        "525d556e8924e2e7",
+        "fbcc99c9cfe13be2",
+        "65b02b80b49e486d",
+        "5d18d6e85235df20",
+        "1cce58b0681c8678",
+        "2d621fedf853125f",
+        "fc4192df94b515df",
+        "23853a989d41afa7",
+        "9b3ba9fd85474599",
+        "cddfa1ccf6c5d9eb",
+        "40edd279acdbce5f",
+        "e0e06fb49b78fa7e",
+        "bc86f22e30ce673a",
+        "28945c388edb4c92",
+        "33a4a72c6f46afd7",
+        "b5f6c3a121e0d9ca",
+        "a4645805f41dc63a",
+        "721b49b40f4ac38d",
+        "bba1af71ef7a1806",
+        "5eb4ab36669d5f4e",
+        "721c701cb55cc81b",
+        "408f40ee0d4c6676",
+        "0cd9528c8487b4c3",
+        "04ddd6621c74076b",
+        "972bf338a2a5080d",
+        "4302bc7cec41103e",
+        "9b3023c9287f92d5",
+        "95909f0007d4b2dc",
+        "c38001c6fd25568e",
+        "27c497a50d5e6e49",
+        "49a11908d3626ba1",
+        "5c59f97a213d6a07",
+        "7dce2ae30115b680",
+        "2c2906170749be0f",
+        "d2f0963c520b01fd",
+        "62efa1f7ac2f65fb",
+        "11e04c72625260e0",
+        "d72f444ef03310de",
+        "d799a749767284f8",
+        "15762521d452a390",
+        "882e1c0c6a7523cf",
+        "0ecc131d57ec52d1",
+        "b7819103b42ebcde",
+        "2382479fb10e5082",
+        "8b1ffb4e135a7a3d",
+        "ee4dfeff8bb4a246",
+        "4946061a8e54a15e",
+        "71387bf0c6c68627",
+        "9bf3a59a6adac0d4",
+        "b6cd0ea64c5fcb0f",
+        "61f710492069763a",
+        "b33ad079131c6d74",
+        "99ff081e5cdb5e00",
+        "863a06247f9b0ab7",
+        "e4566e340fe8edfc",
+        "a4603b1f8792f67d",
+        "dce33a05fa8bf0ef",
+        "5679619c1954c386",
+        "29909cd641305882",
+        "961c90dc4351d4d2",
+        "70d0266ec421a81f",
+        "7d194e8b986683e5",
+        "9505be09f8e3fe3d",
+        "587f84a73433cbc4",
+        "18a6e79474e30595",
+        "fe02e93fb45820ef",
+        "937673d260dbd183",
+        "3fe0d24d9a9cfd7f",
+        "e0099f6d44c35953",
+        "9387b2130d589730",
+        "6341a19f0cf471ff",
+        "1f5d085d08889c1c",
+        "9da109b0f66f7504",
+        "97d01a2808067736",
+        "188a614b6d979ca0",
+        "4b3a11a851356f83",
+        "925da613b2c70f98",
+        "5b2209d8cdcc11a5",
+        "ca39dfc1d61bdeb7"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "confirm_the_match.narration.1": "Quand c'est la même personne, Confirmer la correspondance fusionne l'enregistrement en transit dans le golden.",
+    "confirm_the_match.ui.action": "Confirmer la correspondance",
+    "goal": "Chaque candidat de la file du gardien reçoit le verdict d'une personne.",
+    "mark_it_unsure.narration.1": "Incertain ? Marquer comme incertain enregistre votre verdict et laisse le candidat ouvert pour un gardien senior.",
+    "mark_it_unsure.ui.action": "Marquer comme incertain",
+    "open_the_queue.narration.1": "Ouvrez File du gardien. La file liste chaque candidat en attente d'un verdict ; choisissez-en un pour lire la paire à côté.",
+    "open_the_queue.ui.surface": "File du gardien",
+    "outcome": "Chaque candidat reçoit un verdict : rejeté, confirmé ou marqué incertain.",
+    "read_the_pair_and_the_evidence.narration.1": "L'enregistrement en transit et le doublon possible sont côte à côte, avec la raison de la correspondance à droite.",
+    "reject_the_match.narration.1": "Quand ce sont deux personnes distinctes, Rejeter la correspondance garde l'enregistrement en transit comme enregistrement à part entière.",
+    "reject_the_match.ui.action": "Rejeter la correspondance",
+    "title": "Statuer sur un candidat"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+    "id": "c63eca0a743e181abdee2639a859eb2a94cbf4ac"
+  },
+  "version": 1
+}

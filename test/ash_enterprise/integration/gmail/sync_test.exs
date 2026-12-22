@@ -25,8 +25,8 @@ defmodule AshEnterprise.Integration.Gmail.SyncTest do
   alias AshEnterprise.Integration.Nango.Proxy
   alias AshEnterprise.Platform.Seeder
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.ActorContext.Grant
   alias AshEnterprise.Test.{GmailRecordingLander, GmailSyntheticMailbox}
+  alias AshPlatform.Security.ActorContext.Grant
 
   @fake_secret "nango-test-secret-not-a-real-key"
   @nango_env AshEnterprise.Integration.Nango

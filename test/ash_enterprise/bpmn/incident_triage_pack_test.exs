@@ -38,7 +38,7 @@ defmodule AshEnterprise.Bpmn.IncidentTriagePackTest do
     TaskCandidate
   }
 
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security.{Role, UserRole}
 
   @pack "incident_triage"
@@ -60,7 +60,7 @@ defmodule AshEnterprise.Bpmn.IncidentTriagePackTest do
   # A colleague given the starter On-call role, with an actor built after the assignment.
   defp on_call!(admin) do
     person = colleague!(admin)
-    role_name = Seeder.on_call_role()
+    role_name = StarterRoles.fetch!(:on_call).name
 
     [role] =
       Role

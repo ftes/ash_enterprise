@@ -31,4 +31,12 @@ defmodule AshEnterprise.Integration.OperationsFailureClassTest do
 
     assert FailureClass.classify(error(:unprocessable)) == {:permanent, "unprocessable"}
   end
+
+  test "a call refused for its execution context is denied with its code, never retried" do
+    for code <- ["not_live", "execution_context_missing", "execution_context_unknown"] do
+      assert FailureClass.classify(error(:effect_refused, provider_code: code)) == {:denied, code}
+    end
+
+    assert FailureClass.classify(error(:effect_refused)) == {:denied, "effect_refused"}
+  end
 end

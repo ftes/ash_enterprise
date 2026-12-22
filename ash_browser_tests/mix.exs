@@ -45,9 +45,8 @@ defmodule AshBrowserTests.MixProject do
   defp deps do
     [
       # --- The browser harness -----------------------------------------------------
-      {:phoenix_test, "~> 0.14"},
-      {:phoenix_test_playwright, "~> 0.19", runtime: false},
-      {:playwright_ex, "~> 0.16"},
+      {:fluffy, "~> 0.9.1"},
+      {:playwright, "~> 1.65.1", hex: :playwright_ex},
       {:phoenix, "~> 1.8"},
       {:phoenix_live_view, "~> 1.1"},
       {:phoenix_ecto, "~> 4.5"},
@@ -75,8 +74,22 @@ defmodule AshBrowserTests.MixProject do
       #
       # Deliberately a dependency of the *test harness* on the UI library, never
       # the reverse: `ash_a2ui` must not grow a dependency on
-      # `phoenix_test_playwright` and `bandit` in order to be testable.
-      {:ash_a2ui, github: "lukegalea/ash_a2ui", optional: true, only: :test}
+      # `fluffy` and `bandit` in order to be testable.
+      {:ash_a2ui, github: "lukegalea/ash_a2ui", optional: true, only: :test},
+
+      # --- Journeys, optional --------------------------------------------------------
+      # `AshBrowserTests.Journeys` runs the journeys a host declares with
+      # `ash_journeys` and writes its run manifests. A host with journeys declares
+      # `ash_journeys` itself (its journeys live in its own code); a host without
+      # them never compiles a journey test and needs nothing here. The dependency
+      # points one way: `ash_journeys` never depends on this package.
+      #
+      # Not `only: :test`, unlike `ash_a2ui`: a host compiles this package as a
+      # dependency, in `:prod`, where an `only: :test` dependency is not in its
+      # code path, and `AshBrowserTests.Journeys` is compiled only when
+      # `AshJourneys` is there to compile against. So `ash`, which it requires,
+      # is optional in every environment too (`fixture_deps/0`).
+      {:ash_journeys, github: "lukegalea/ash_journeys", optional: true}
     ] ++ telemetry_dep() ++ fixture_deps()
   end
 
@@ -95,7 +108,7 @@ defmodule AshBrowserTests.MixProject do
   # real LiveView, so the chain assertions run against spans a browser produced.
   defp fixture_deps do
     [
-      {:ash, "~> 3.0", only: :test},
+      {:ash, "~> 3.0", optional: true},
       {:ash_postgres, "~> 2.6", only: :test},
       {:oban, "~> 2.19", only: :test},
       {:postgrex, ">= 0.0.0", only: :test}

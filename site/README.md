@@ -5,7 +5,7 @@ The project site: an Astro build that pairs a hand-written landing page with the
 <https://lukegalea.github.io/ash_enterprise> by `.github/workflows/deploy-site.yml`.
 
 It is a **separate npm project**. It has nothing to do with `assets/`, the Phoenix asset pipeline, or
-`devenv`. Node >= 22.12 (Astro 7 requires it); `devenv.nix` already provides `nodejs_22`.
+`devenv`. Node >= 22.12 (Astro 7 requires it); `devenv.nix` provides `nodejs_24`.
 
 ```bash
 cd site

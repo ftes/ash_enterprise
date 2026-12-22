@@ -207,6 +207,13 @@ defmodule AshEnterprise.Quality.Suite do
   end
 
   calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+
     calculate :samples_jsonl, :string, AshEnterprise.Quality.Calculations.SamplesJsonl do
       public? true
       description "The cases as Inspect `Sample` JSONL."

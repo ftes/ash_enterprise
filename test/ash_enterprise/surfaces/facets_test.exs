@@ -16,7 +16,7 @@ defmodule AshEnterprise.Surfaces.FacetsTest do
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true
 
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1]
   import Phoenix.LiveViewTest
 
   alias AshBpmn.Runtime.Oban.TestJobs
@@ -75,7 +75,10 @@ defmodule AshEnterprise.Surfaces.FacetsTest do
     end
 
     test "/app?for= shows that audience's launcher", %{conn: conn} do
-      admin = tenant!()
+      # The Builders view is the one an actor must hold the grant for
+      # (`ActorContext.builder?/1`): this test is about the audience tag, so the
+      # viewer holds the recipe.
+      admin = tenant!(builder?: true)
       conn = sign_in(conn, admin.user)
 
       {:ok, view, _html} = live(conn, "/app?for=builder")
@@ -190,11 +193,13 @@ defmodule AshEnterprise.Surfaces.FacetsTest do
       broken = %{Surfaces.fetch!(:credentials) | searchable: [:no_such_attribute]}
 
       assert %{hits: [], failed: [%Surface{key: :credentials}]} =
-               Search.find(credential.number, coordinator, [broken])
+               Search.find(credential.number, coordinator, surfaces: [broken])
 
       # The others still answer beside it.
       assert %{hits: [_], failed: [_]} =
-               Search.find(credential.number, coordinator, [broken, Surfaces.fetch!(:credentials)])
+               Search.find(credential.number, coordinator,
+                 surfaces: [broken, Surfaces.fetch!(:credentials)]
+               )
     end
 
     test "Enter on the launcher opens the case found by its reference or its run",

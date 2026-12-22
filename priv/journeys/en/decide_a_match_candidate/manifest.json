@@ -1,0 +1,1677 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+  "declaration_hash": "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "decide_a_match_candidate",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-47883855654",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 94,
+        "to": 159
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Steward queue\" [level=1]\n  - paragraph: Review-banded matches awaiting a person's confirm, reject or unsure.\n  - text: As of 17:58\n  - heading \"Steward queue\" [level=1]\n  - tabpanel \"Queue\":\n    - table \"match candidate\":\n      - rowgroup:\n        - row \"Staged record Possible duplicate of Score Actions\":\n          - columnheader \"Staged record\"\n          - columnheader \"Possible duplicate of\"\n          - columnheader \"Score\":\n            - button \"Score\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Cand 1 1 Cand 1 1 Existing 0.72 Select candidate More actions\":\n          - rowheader \"Cand 1 1\"\n          - cell \"Cand 1 1 Existing\":\n            - link \"Cand 1 1 Existing\":\n              - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n          - cell \"0.72\"\n          - cell \"Select candidate More actions\":\n            - button \"Select candidate\"\n            - button \"More actions\"\n        - row \"Cand 2 1 Cand 2 1 Existing 0.72 Select candidate More actions\":\n          - rowheader \"Cand 2 1\"\n          - cell \"Cand 2 1 Existing\":\n            - link \"Cand 2 1 Existing\":\n              - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n          - cell \"0.72\"\n          - cell \"Select candidate More actions\":\n            - button \"Select candidate\"\n            - button \"More actions\"\n        - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n          - rowheader \"Cand 3 1\"\n          - cell \"Cand 3 1 Existing\":\n            - link \"Cand 3 1 Existing\":\n              - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n          - cell \"0.72\"\n          - cell \"Select candidate More actions\":\n            - button \"Select candidate\"\n            - button \"More actions\"\n  - tabpanel \"The pair\":\n    - heading \"Pair\" [level=3]\n    - term: Name (staged)\n    - definition: —\n    - term: Name (golden)\n    - definition: —\n    - term: Name kept on confirm\n    - definition: —\n    - term: Email (staged)\n    - definition: —\n    - term: Email (golden)\n    - definition: —\n    - term: Email kept on confirm\n    - definition: —\n    - term: Score\n    - definition: —\n  - tabpanel \"Evidence\":\n    - heading \"Evidence\" [level=3]\n    - term: Why it matched\n    - definition: —\n    - term: Possible duplicate of\n    - definition: —\n    - term: Staged in\n    - definition: —\n    - term: Review\n    - definition: —\n    - heading \"Second opinion\" [level=3]\n    - term: Model's second opinion\n    - definition: —"
+          },
+          "file": "open_the_queue.queue.png",
+          "file_sha256": "70291911fe44c3fea63260a3f09384c218ddea61ab87da1cb3b7a5c593aed63f",
+          "height": 800,
+          "highlight": null,
+          "name": "queue",
+          "raster_sha256": "ddb49ae4148aa6cb4552393a7811a8d0c8611fee1c96bc152da56e63d217a4a6",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "steward",
+          "type": "open"
+        }
+      ],
+      "label": "01-open_the_queue",
+      "name": "open_the_queue",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Steward queue\" [level=1]\n- tabpanel \"Queue\":\n  - table \"match candidate\":\n    - rowgroup:\n      - row \"Staged record Possible duplicate of Score Actions\":\n        - columnheader \"Staged record\"\n        - columnheader \"Possible duplicate of\"\n        - columnheader \"Score\":\n          - button \"Score\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 1 1 Cand 1 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 1 1\"\n        - cell \"Cand 1 1 Existing\":\n          - link \"Cand 1 1 Existing\":\n            - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n      - row \"Cand 2 1 Cand 2 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 2 1\"\n        - cell \"Cand 2 1 Existing\":\n          - link \"Cand 2 1 Existing\":\n            - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n      - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n- tabpanel \"The pair\":\n  - heading \"Pair\" [level=3]\n  - term: Name (staged)\n  - definition: —\n  - term: Name (golden)\n  - definition: —\n  - term: Name kept on confirm\n  - definition: —\n  - term: Email (staged)\n  - definition: —\n  - term: Email (golden)\n  - definition: —\n  - term: Email kept on confirm\n  - definition: —\n  - term: Score\n  - definition: —\n- tabpanel \"Evidence\":\n  - heading \"Evidence\" [level=3]\n  - term: Why it matched\n  - definition: —\n  - term: Possible duplicate of\n  - definition: —\n  - term: Staged in\n  - definition: —\n  - term: Review\n  - definition: —\n  - heading \"Second opinion\" [level=3]\n  - term: Model's second opinion\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "No match candidate records yet.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "candidate": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–3 of 3",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 3
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+                  }
+                ],
+                "golden_label": "Cand 1 1 Existing",
+                "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+                "score": "0.72",
+                "staged_label": "Cand 1 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "golden_label": "Cand 2 1 Existing",
+                "id": "61db1055-b425-4948-94f0-f4f0c4055e39",
+                "score": "0.72",
+                "staged_label": "Cand 2 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 159,
+        "to": 226
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Steward queue\" [level=1]\n  - paragraph: Review-banded matches awaiting a person's confirm, reject or unsure.\n  - text: As of 17:58\n  - heading \"Steward queue\" [level=1]\n  - tabpanel \"Queue\":\n    - table \"match candidate\":\n      - rowgroup:\n        - row \"Staged record Possible duplicate of Score Actions\":\n          - columnheader \"Staged record\"\n          - columnheader \"Possible duplicate of\"\n          - columnheader \"Score\":\n            - button \"Score\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Cand 1 1 Cand 1 1 Existing 0.72 Select candidate More actions\":\n          - rowheader \"Cand 1 1\"\n          - cell \"Cand 1 1 Existing\":\n            - link \"Cand 1 1 Existing\":\n              - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n          - cell \"0.72\"\n          - cell \"Select candidate More actions\":\n            - button \"Select candidate\"\n            - button \"More actions\"\n        - row \"Cand 2 1 Cand 2 1 Existing 0.72 Select candidate More actions\":\n          - rowheader \"Cand 2 1\"\n          - cell \"Cand 2 1 Existing\":\n            - link \"Cand 2 1 Existing\":\n              - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n          - cell \"0.72\"\n          - cell \"Select candidate More actions\":\n            - button \"Select candidate\"\n            - button \"More actions\"\n        - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n          - rowheader \"Cand 3 1\"\n          - cell \"Cand 3 1 Existing\":\n            - link \"Cand 3 1 Existing\":\n              - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n          - cell \"0.72\"\n          - cell \"Select candidate More actions\":\n            - button \"Select candidate\"\n            - button \"More actions\"\n  - tabpanel \"The pair\":\n    - heading \"Pair\" [level=3]\n    - term: Name (staged)\n    - definition: Cand 1 1\n    - term: Name (golden)\n    - definition: Cand 1 1 Existing\n    - term: Name kept on confirm\n    - definition: golden\n    - term: Email (staged)\n    - definition: cand-1-55458@example.test\n    - term: Email (golden)\n    - definition: —\n    - term: Email kept on confirm\n    - definition: staged\n    - term: Score\n    - definition: \"0.72\"\n  - tabpanel \"Evidence\":\n    - heading \"Evidence\" [level=3]\n    - term: Why it matched\n    - definition: \"email_exact: 1.0\"\n    - term: Possible duplicate of\n    - definition:\n      - link \"Cand 1 1 Existing\":\n        - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n    - term: Staged in\n    - definition:\n      - link \"Import batch\":\n        - /url: /app/r/mdm_batches/330f0387-ce46-448b-97a2-da06a743d939\n    - term: Review\n    - definition: —\n    - heading \"Second opinion\" [level=3]\n    - term: Model's second opinion\n    - definition: —"
+          },
+          "file": "read_the_pair_and_the_evidence.pair_and_evidence.png",
+          "file_sha256": "2e8a0c691bf51424de7d93dfdbdcff12be7d7be732d268acbcabdd14b4f2cba4",
+          "height": 800,
+          "highlight": null,
+          "name": "pair_and_evidence",
+          "raster_sha256": "5d963da5f7aaeef94123d46326224ac801ba2ada806c2828da658c6d4d45c8f6",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+          "status": "performed",
+          "surface": "steward",
+          "table": "table",
+          "type": "open_row"
+        }
+      ],
+      "label": "02-read_the_pair_and_the_evidence",
+      "name": "read_the_pair_and_the_evidence",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Steward queue\" [level=1]\n- tabpanel \"Queue\":\n  - table \"match candidate\":\n    - rowgroup:\n      - row \"Staged record Possible duplicate of Score Actions\":\n        - columnheader \"Staged record\"\n        - columnheader \"Possible duplicate of\"\n        - columnheader \"Score\":\n          - button \"Score\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 1 1 Cand 1 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 1 1\"\n        - cell \"Cand 1 1 Existing\":\n          - link \"Cand 1 1 Existing\":\n            - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n      - row \"Cand 2 1 Cand 2 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 2 1\"\n        - cell \"Cand 2 1 Existing\":\n          - link \"Cand 2 1 Existing\":\n            - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n      - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n- tabpanel \"The pair\":\n  - heading \"Pair\" [level=3]\n  - term: Name (staged)\n  - definition: Cand 1 1\n  - term: Name (golden)\n  - definition: Cand 1 1 Existing\n  - term: Name kept on confirm\n  - definition: golden\n  - term: Email (staged)\n  - definition: cand-1-55458@example.test\n  - term: Email (golden)\n  - definition: —\n  - term: Email kept on confirm\n  - definition: staged\n  - term: Score\n  - definition: \"0.72\"\n- tabpanel \"Evidence\":\n  - heading \"Evidence\" [level=3]\n  - term: Why it matched\n  - definition: \"email_exact: 1.0\"\n  - term: Possible duplicate of\n  - definition:\n    - link \"Cand 1 1 Existing\":\n      - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n  - term: Staged in\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/330f0387-ce46-448b-97a2-da06a743d939\n  - term: Review\n  - definition: —\n  - heading \"Second opinion\" [level=3]\n  - term: Model's second opinion\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "No match candidate records yet.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+                "search": "",
+                "value": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/330f0387-ce46-448b-97a2-da06a743d939",
+                    "label": "Import batch",
+                    "recordId": "330f0387-ce46-448b-97a2-da06a743d939",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 1 1 Existing",
+                "golden_name": "Cand 1 1 Existing",
+                "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-55458@example.test",
+                "staged_name": "Cand 1 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–3 of 3",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 3
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+                  }
+                ],
+                "golden_label": "Cand 1 1 Existing",
+                "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+                "score": "0.72",
+                "staged_label": "Cand 1 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "golden_label": "Cand 2 1 Existing",
+                "id": "61db1055-b425-4948-94f0-f4f0c4055e39",
+                "score": "0.72",
+                "staged_label": "Cand 2 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "6f47474b-96b9-4636-bf57-31504e842b36",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "reject",
+          "record": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+          "resource": "AshEnterprise.Mdm.MatchCandidate",
+          "rows": [
+            "01a251a7-f032-7688-8e17-7676b8e0a0ef"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "b67ed1d0-e4fa-4952-ab42-9a6a3e8c605e",
+      "cursor": {
+        "from": 226,
+        "to": 364
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"match candidate\":\n  - rowgroup:\n    - row \"Staged record Possible duplicate of Score Actions\":\n      - columnheader \"Staged record\"\n      - columnheader \"Possible duplicate of\"\n      - columnheader \"Score\":\n        - button \"Score\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Cand 2 1 Cand 2 1 Existing 0.72 Select candidate More actions\":\n      - rowheader \"Cand 2 1\"\n      - cell \"Cand 2 1 Existing\":\n        - link \"Cand 2 1 Existing\":\n          - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n      - cell \"0.72\"\n      - cell \"Select candidate More actions\":\n        - button \"Select candidate\"\n        - button \"More actions\"\n    - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n      - rowheader \"Cand 3 1\"\n      - cell \"Cand 3 1 Existing\":\n        - link \"Cand 3 1 Existing\":\n          - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n      - cell \"0.72\"\n      - cell \"Select candidate More actions\":\n        - button \"Select candidate\"\n        - button \"More actions\""
+          },
+          "file": "reject_the_match.rejected.png",
+          "file_sha256": "da462420a0e9535c1a5cfe8018265da675149d2c6b6a3a21d4998c613cf044bd",
+          "height": 148,
+          "highlight": null,
+          "name": "rejected",
+          "raster_sha256": "55a6546b6b350f89718843543d66770f209b23d4ba5e2a1d34551319ee75ab14",
+          "settled": true,
+          "width": 543
+        }
+      ],
+      "interactions": [
+        {
+          "id": "table.reject",
+          "node": 0,
+          "record": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+          "status": "performed",
+          "surface": "steward",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-reject_the_match",
+      "name": "reject_the_match",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Steward queue\" [level=1]\n- status: \"Reject match: done.\"\n- tabpanel \"Queue\":\n  - table \"match candidate\":\n    - rowgroup:\n      - row \"Staged record Possible duplicate of Score Actions\":\n        - columnheader \"Staged record\"\n        - columnheader \"Possible duplicate of\"\n        - columnheader \"Score\":\n          - button \"Score\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 2 1 Cand 2 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 2 1\"\n        - cell \"Cand 2 1 Existing\":\n          - link \"Cand 2 1 Existing\":\n            - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n      - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n- tabpanel \"The pair\":\n  - heading \"Pair\" [level=3]\n  - term: Name (staged)\n  - definition: Cand 1 1\n  - term: Name (golden)\n  - definition: Cand 1 1 Existing\n  - term: Name kept on confirm\n  - definition: golden\n  - term: Email (staged)\n  - definition: cand-1-55458@example.test\n  - term: Email (golden)\n  - definition: —\n  - term: Email kept on confirm\n  - definition: staged\n  - term: Score\n  - definition: \"0.72\"\n- tabpanel \"Evidence\":\n  - heading \"Evidence\" [level=3]\n  - term: Why it matched\n  - definition: \"email_exact: 1.0\"\n  - term: Possible duplicate of\n  - definition:\n    - link \"Cand 1 1 Existing\":\n      - /url: /app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3\n  - term: Staged in\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/330f0387-ce46-448b-97a2-da06a743d939\n  - term: Review\n  - definition: —\n  - heading \"Second opinion\" [level=3]\n  - term: Model's second opinion\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "No match candidate records yet.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+                "search": "",
+                "value": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "label": "Cand 1 1 Existing",
+                    "recordId": "45d56848-e8a1-4797-a161-7d28f4bfa0a3",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/330f0387-ce46-448b-97a2-da06a743d939",
+                    "label": "Import batch",
+                    "recordId": "330f0387-ce46-448b-97a2-da06a743d939",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 1 1 Existing",
+                "golden_name": "Cand 1 1 Existing",
+                "id": "a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-55458@example.test",
+                "staged_name": "Cand 1 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 of 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "61db1055-b425-4948-94f0-f4f0c4055e39"
+                  }
+                ],
+                "golden_label": "Cand 2 1 Existing",
+                "id": "61db1055-b425-4948-94f0-f4f0c4055e39",
+                "score": "0.72",
+                "staged_label": "Cand 2 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              },
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "9d723223-a530-4233-8451-305a00bf46ca",
+                "kind": "success",
+                "message": "Reject match: done.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=a710dbb3-f446-4aaa-b95f-ed63352ab0a4",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "f6e27b2c5dba7ba9",
+        "c23ba5fc45cf978c",
+        "9e1df1e8f9f26a1f",
+        "e738c3fa0759dcdb",
+        "a17a095e20c5fda7",
+        "aa69cfcb1960f0f0",
+        "b0a28e9399c33fcb",
+        "246ce70ba48631e4",
+        "7594834db3e74bba",
+        "5db3f85c0f4bd3ea",
+        "a199523ca57965f2",
+        "94f333ec82e87901",
+        "0e2e3d613e87dce1",
+        "cd7b4f793583f93e",
+        "c7496d5af81cb8c1",
+        "f54cad5a24373004",
+        "f42cb155dfc69e1c",
+        "b34f65d58c59add5",
+        "6aaee53e28539070",
+        "f95d66ac4675b064",
+        "0c92c791613a672c",
+        "48904089c8774146",
+        "ea4686ed3f17f5dc",
+        "0f3e83535c35370d",
+        "2d926bc384a234c6",
+        "c18e40cbf3370b0e",
+        "383d092653caba09",
+        "6f7d5f784b84f398",
+        "8b2ae3b8c5ede7cb",
+        "4304c0134b7aea76",
+        "cb81b906593b96b0",
+        "5e16af7fb35aabfe",
+        "a2b8fbbd6142a5fb",
+        "038923e8f29273dc",
+        "6e8b3e7759f4dab5",
+        "e1921274afbce315",
+        "52c3f3d84588336d",
+        "a3e00b14e6f9842f",
+        "1cd8375e7d1d7b53",
+        "ae856d40f23261f0",
+        "2b5274a3b79f7ddd",
+        "df2a0ae11b8f388c",
+        "a014c030869b0dcd",
+        "6d18046416871032",
+        "8de593e7a78389b0",
+        "e97d66432806457f",
+        "c3235d7184f390c1",
+        "9c9eb59ed3e7cf78",
+        "ed1876ef7fa8f5ee",
+        "7c261ad7aa404d73",
+        "4bf34ce9c97ac4ff",
+        "c9bb9685981a4edc",
+        "112bf77b8392c272",
+        "d2212cca88dbcd4c",
+        "c98eb276b3201088",
+        "27372a76f7a71ede",
+        "103cb7836cf0089d",
+        "11477faca794009c",
+        "6b81f2f55695753f",
+        "b0127cebdaa9158a",
+        "cf993dcca1365ee4",
+        "ff621f667b9637d4",
+        "2c738367655970bc",
+        "d08e230f25d7ccb0",
+        "eaeb4ae4afc898a2",
+        "a630b50036963e84",
+        "92109fe26bc24bbe",
+        "8fa9fa24b32bc39d",
+        "fbfeff626a15b1a9",
+        "c68e9c51b8ab60aa",
+        "374d3f562df17906",
+        "bd9f3542d1c87942",
+        "d186273065e33c58",
+        "bee21cc0b19c57af",
+        "05a471a94f62bb98",
+        "63d3a53944a7a227",
+        "e16ea96347292ae5",
+        "8fd735ce1a0bd57e",
+        "990f9fd5b14a5221",
+        "eb201b170f307aff",
+        "68da1e0f689bc16f",
+        "5a5b29cb7beb9b42",
+        "652a3f159d9821ec",
+        "436e4174baede6a8",
+        "11731752cefb4df6",
+        "20323f7d5a182bd0",
+        "8d356cc3013068fe",
+        "7cb8214c307fdd3d",
+        "15f7a6e96e419e43",
+        "fbfaaed10fd59cea",
+        "eb43245cdef9e885",
+        "2cec665a9a5744b2",
+        "1eff39ba9fd7b0a7",
+        "c7bbbec99254dfb0",
+        "28b02842e70e1945",
+        "5f20682b47789b48",
+        "00ac5b44384b5673",
+        "9d99527f67297ff6",
+        "9ea6712458765839",
+        "217c788734639633",
+        "e8e539e8bd0ac08e",
+        "26ebde4f1184e17b",
+        "fd5e69dc79a35bb7",
+        "b319ec8cf11b466e",
+        "bea3a17fa2e31276",
+        "8652f9021cbfcfb0",
+        "cbb28299bed683d4",
+        "c5edddac960cdb0b",
+        "2ce261ea60cd7317",
+        "09fc46dbf43981ae",
+        "dffd816a1219587b",
+        "ff04fcf1d5790f31",
+        "68e6a503b19c8da0",
+        "a2272e4f384def70",
+        "f6daf152f0d5b3c2",
+        "494329b33bd2f8ef",
+        "42d4a7cc7cf81c8e",
+        "cd9d4d1ae054ab99",
+        "60fa830e09c0e41f",
+        "c47cfa547577dfb6",
+        "2dd845375e7a235f",
+        "fb34a5294a17af92",
+        "5da2c75c84a74168",
+        "e0999a77358311fb",
+        "f391ff64ac21f315",
+        "b90751049505d001",
+        "12fdc6bf736b4f16",
+        "2bfcff3748c401d9",
+        "a0133f272cef51b0",
+        "adeb485e682d36e1",
+        "1227baa9a49ec095",
+        "2418489437ae7b88",
+        "afd4daecc9158e83",
+        "efa6b54d342db1e5"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "confirm",
+          "record": "61db1055-b425-4948-94f0-f4f0c4055e39",
+          "resource": "AshEnterprise.Mdm.MatchCandidate",
+          "rows": [
+            "01a251a7-f429-728a-8f11-441bf8be3dfb"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "b67ed1d0-e4fa-4952-ab42-9a6a3e8c605e",
+      "cursor": {
+        "from": 364,
+        "to": 578
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "61db1055-b425-4948-94f0-f4f0c4055e39",
+          "status": "performed",
+          "surface": "steward",
+          "table": "table",
+          "type": "open_row"
+        },
+        {
+          "id": "table.confirm",
+          "node": 1,
+          "record": "61db1055-b425-4948-94f0-f4f0c4055e39",
+          "status": "performed",
+          "surface": "steward",
+          "type": "row_action"
+        }
+      ],
+      "label": "04-confirm_the_match",
+      "name": "confirm_the_match",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Steward queue\" [level=1]\n- status: \"Confirm match: done.\"\n- tabpanel \"Queue\":\n  - table \"match candidate\":\n    - rowgroup:\n      - row \"Staged record Possible duplicate of Score Actions\":\n        - columnheader \"Staged record\"\n        - columnheader \"Possible duplicate of\"\n        - columnheader \"Score\":\n          - button \"Score\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n- tabpanel \"The pair\":\n  - heading \"Pair\" [level=3]\n  - term: Name (staged)\n  - definition: Cand 2 1\n  - term: Name (golden)\n  - definition: Cand 2 1 Existing\n  - term: Name kept on confirm\n  - definition: golden\n  - term: Email (staged)\n  - definition: cand-1-55714@example.test\n  - term: Email (golden)\n  - definition: —\n  - term: Email kept on confirm\n  - definition: staged\n  - term: Score\n  - definition: \"0.72\"\n- tabpanel \"Evidence\":\n  - heading \"Evidence\" [level=3]\n  - term: Why it matched\n  - definition: \"email_exact: 1.0\"\n  - term: Possible duplicate of\n  - definition:\n    - link \"Cand 2 1 Existing\":\n      - /url: /app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb\n  - term: Staged in\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/77ada0a6-ab3a-4c22-b071-3cf24896deaf\n  - term: Review\n  - definition: —\n  - heading \"Second opinion\" [level=3]\n  - term: Model's second opinion\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "No match candidate records yet.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "61db1055-b425-4948-94f0-f4f0c4055e39",
+                "search": "",
+                "value": "61db1055-b425-4948-94f0-f4f0c4055e39"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "label": "Cand 2 1 Existing",
+                    "recordId": "4ed974bf-bab1-4d21-8166-9497483431bb",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/77ada0a6-ab3a-4c22-b071-3cf24896deaf",
+                    "label": "Import batch",
+                    "recordId": "77ada0a6-ab3a-4c22-b071-3cf24896deaf",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 2 1 Existing",
+                "golden_name": "Cand 2 1 Existing",
+                "id": "61db1055-b425-4948-94f0-f4f0c4055e39",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-55714@example.test",
+                "staged_name": "Cand 2 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 of 1",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "14865511-eab6-42d9-aa33-6f21f1e32776",
+                "kind": "success",
+                "message": "Confirm match: done.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=61db1055-b425-4948-94f0-f4f0c4055e39",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "149058a32ac78881",
+        "42b425c2ae4a4817",
+        "56e7a75158ed42a8",
+        "291e1ebc87e9cf8d",
+        "1fadc29e64a9eecf",
+        "ad122461f8f8ec7f",
+        "4e4c557fed9e976e",
+        "015169084c8ddd13",
+        "78afe0e869e49e0c",
+        "c13e1c495c0723d5",
+        "063f307dcda0c6f1",
+        "8f4a7c3ead2fb90f",
+        "61b019f6153408af",
+        "69b8ab526b8de240",
+        "02a725c2ca3532cf",
+        "33edb7502e877e5e",
+        "183e3b0d31a2bf12",
+        "6852427d0f637288",
+        "8ab8349f220a5bc9",
+        "d6e53c6e519ed775",
+        "bfb575b3eba850e5",
+        "b79508dde5d2ec9e",
+        "67df9664f048c79d",
+        "f604e006be248085",
+        "87dfee9d207d180f",
+        "741a127d842014c1",
+        "b2ee5cfd83ee9277",
+        "21be0b83a3670619",
+        "e726849f4f560da0",
+        "5f1d8fb0f9a9fe01",
+        "dbd44192a3a5660e",
+        "735e6e3cfbbdfbe2",
+        "ee498288337df629",
+        "546988ea082a3c24",
+        "c8249aaa5946a581",
+        "e59f5327375e690e",
+        "c47f147532893942",
+        "8cb414f1c470ccf4",
+        "62b15027b443f61e",
+        "3095939a05b90189",
+        "b645c7ce274ffc58",
+        "50d0f7d8e1bf90bd",
+        "5292f843b22ee338",
+        "e93479e9c6fb8a0d",
+        "39be6e0959bb85d3",
+        "6ae87c90b68571ee",
+        "a3b3cefaf22dec62",
+        "0e723f420e390764",
+        "309286fd9cb060dd",
+        "50816767ba4ea93b",
+        "10f2775860f2e54f",
+        "554bb5adbc716a0a",
+        "497ec5489d184c16",
+        "b85e7109fda6b5e5",
+        "a2be9891fca2b473",
+        "19bb1a3d83c9c4e7",
+        "bc5ed9176f755138",
+        "bd831ee4c2a3c059",
+        "1147f87b9f63b1d9",
+        "d01794a01d79e8e8",
+        "fe7da6e5f8654b8c",
+        "07703f369544e1fe",
+        "1e5dc53883edd3a8",
+        "096d8f24806265dc",
+        "9e2d0a770a0b527a",
+        "befe687e425d8116",
+        "c6c9c612ce2a89eb",
+        "9dcb3a44db410389",
+        "c5c169499d0afa1c",
+        "81b136facd65e1d6",
+        "c9cc1f9136aec6a9",
+        "60b81541bbe31844",
+        "cd2494c053008577",
+        "ae78c9a43a0ac6d7",
+        "63ddef4ceb4fe620",
+        "da652b8850f7f620",
+        "45d5666bd8c7f4c8",
+        "d9a401f902f49388",
+        "d96a6b7bb965efe9",
+        "ec97b34c20a0c339",
+        "97538c2e4de347b7",
+        "64a2d2039d024359",
+        "e3fa8b4991f068d7",
+        "a9769865d3c3f8c5",
+        "38cd2a4d60bac239",
+        "f5f3e0f9641f4c35",
+        "b8035ca0d23676c0",
+        "4d88006bf65e82e4",
+        "3cf8c463b1720539",
+        "8333ee2499eeb0b2",
+        "dd152560d85ccc40",
+        "a3e8bc9a011cddb3",
+        "aad4cbce39a27646",
+        "495f36cd89f2444e",
+        "4923617568fa8c46",
+        "5d31ee791b026bc2",
+        "35f870874ea6e668",
+        "56f9be1c4eb3e569",
+        "07293bcd6a7fe5a0",
+        "cc0a98e3eb8b1a5f",
+        "0d2374d239f9ea5f",
+        "4a2c1b5e2f7814ff",
+        "1725dcb3c335b75c",
+        "e29eae49a301940b",
+        "59d4fddfbe4f9c3d",
+        "98aa6ab6aef8b75c",
+        "998197f8178d53de",
+        "fabcc2230db455f2",
+        "e62d89cc82fe651d",
+        "650623b859696c69",
+        "eb96cea6330d6b65",
+        "ce7870b8c7ef279e",
+        "6d7a0b2be3a40d0f",
+        "69d65e6bba246e6c",
+        "dfc5659ee832fc0e",
+        "d2bc6c6b3ad04127",
+        "8221300e069e026d",
+        "58ed78189977290f",
+        "419846d56dc04ba1",
+        "fed0bfcaa96ab84b",
+        "95655105698ce9dd",
+        "d069bb92dfce4eb3",
+        "7fe8c4ac08fe50e8",
+        "6f7821234da7bb33",
+        "11908ddaf5b90480",
+        "7059a0fb218784e7",
+        "5f4e3a9ee77d5cec",
+        "ffebb5a4ce8037af",
+        "6157cb367bd033e2",
+        "4ab3023c00d9e4a1",
+        "2a84b6d607d49365",
+        "bcb8b1e41ff8cf84",
+        "2557cb150fb83c57",
+        "05d877be803e530c",
+        "6fd6b519afb87d9e",
+        "c09c3c0fb3da3890",
+        "2faeb11ddd7a7749",
+        "7fb63ca1496ee4f4",
+        "bd3debe293b12d7c",
+        "13c64f2f9bc3b43d",
+        "49ed1bc21d3a3011",
+        "748aae700e6b9cf1",
+        "2767c561aebcf7ae",
+        "3dc0addb82e888cc",
+        "01da734b5f56b71a",
+        "5710ee234b55a793",
+        "af8285d12d6d80bf",
+        "ad2843f630672835",
+        "30bfe1740b253af1",
+        "c8d9334457cbda8a",
+        "483a3e27e580618e",
+        "b3f3bab59558949a",
+        "47ae99b7d257746d",
+        "8cc19d65286a03ba",
+        "e7a0a2777500d3c6",
+        "6cfdf3821ec7fe40",
+        "552ff7661a69fffb",
+        "a61f2068384a0586",
+        "ea9b82a7ce77399a",
+        "948ff44dcd5e1d1e",
+        "868dc1e6db2b8f09",
+        "4407a2ba884e3be3",
+        "46cb5aa4e0d30aba",
+        "0702f88c81c85318",
+        "47ccb728ac6fa316",
+        "7d5dde4fbbe41b9e",
+        "7d3007361ce9e35c",
+        "b5a71cc771e4094e",
+        "a529a95ea04e675a",
+        "0176a5e33d8b5965",
+        "8ea6f9d7abd89df8",
+        "83f5666613322a3c",
+        "f2844bec5efd07de",
+        "0655e37589583a01",
+        "270ea263a9409034",
+        "e6cac07a50dc7026",
+        "e59f36af2028ce1c",
+        "a37f7f0bb75805dc",
+        "6b1717da0b581c14",
+        "8b3b1dd9afaaa59a",
+        "8c9100f47f6ab78a",
+        "d29a618cce44d537",
+        "aeb3e171b7e09a35",
+        "2195ebb5b6f3a238",
+        "2db3de3e75e4cd40",
+        "0a2a4f379004440c",
+        "89062dd493f284d0",
+        "16c8d12514be63f3",
+        "6445b9940facc8b4",
+        "e8eecf1d248aae6d",
+        "c6e76a3c120e2217",
+        "abc37a9402dd540c",
+        "ee52e2a17a17adb2",
+        "4592b7ee1e6a52d0",
+        "be7fbf511890d4cf",
+        "65f283e3da800988",
+        "4121cfb5d663a92f",
+        "c9072528bff740b4",
+        "c5c19f0ec6f2ecbb",
+        "160e24ce79a880b5",
+        "a4584cfd5d8989c2",
+        "bbf45e5ef425e384",
+        "5795b09e02228c46",
+        "eccb026910587e83",
+        "abac52e1bbfd551c",
+        "7eca034042c7c924",
+        "4781745ce0f0952d",
+        "7b997b961b8815e5",
+        "d9a08ebf9faddd50",
+        "b2cba1a8edfec3ed"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "steward",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "escalate",
+          "record": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+          "resource": "AshEnterprise.Mdm.MatchCandidate",
+          "rows": [
+            "01a251a7-f66f-7dcb-8845-a97e7735385a"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "b67ed1d0-e4fa-4952-ab42-9a6a3e8c605e",
+      "cursor": {
+        "from": 578,
+        "to": 717
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+          "status": "performed",
+          "surface": "steward",
+          "table": "table",
+          "type": "open_row"
+        },
+        {
+          "id": "table.escalate",
+          "node": 1,
+          "record": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+          "status": "performed",
+          "surface": "steward",
+          "type": "row_action"
+        }
+      ],
+      "label": "05-mark_it_unsure",
+      "name": "mark_it_unsure",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Steward queue\" [level=1]\n- status: \"Mark unsure: done.\"\n- tabpanel \"Queue\":\n  - table \"match candidate\":\n    - rowgroup:\n      - row \"Staged record Possible duplicate of Score Actions\":\n        - columnheader \"Staged record\"\n        - columnheader \"Possible duplicate of\"\n        - columnheader \"Score\":\n          - button \"Score\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Cand 3 1 Cand 3 1 Existing 0.72 Select candidate More actions\":\n        - rowheader \"Cand 3 1\"\n        - cell \"Cand 3 1 Existing\":\n          - link \"Cand 3 1 Existing\":\n            - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n        - cell \"0.72\"\n        - cell \"Select candidate More actions\":\n          - button \"Select candidate\"\n          - button \"More actions\"\n- tabpanel \"The pair\":\n  - heading \"Pair\" [level=3]\n  - term: Name (staged)\n  - definition: Cand 3 1\n  - term: Name (golden)\n  - definition: Cand 3 1 Existing\n  - term: Name kept on confirm\n  - definition: golden\n  - term: Email (staged)\n  - definition: cand-1-55778@example.test\n  - term: Email (golden)\n  - definition: —\n  - term: Email kept on confirm\n  - definition: staged\n  - term: Score\n  - definition: \"0.72\"\n- tabpanel \"Evidence\":\n  - heading \"Evidence\" [level=3]\n  - term: Why it matched\n  - definition: \"email_exact: 1.0\"\n  - term: Possible duplicate of\n  - definition:\n    - link \"Cand 3 1 Existing\":\n      - /url: /app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021\n  - term: Staged in\n  - definition:\n    - link \"Import batch\":\n      - /url: /app/r/mdm_batches/4e7d26f8-9dbb-4513-87fc-741ff2d7ffc5\n  - term: Review\n  - definition: —\n  - heading \"Second opinion\" [level=3]\n  - term: Model's second opinion\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mdm_steward",
+          "value": {
+            "_empty_message": "No match candidate records yet.",
+            "_empty_visible": [],
+            "context": {
+              "candidate": {
+                "label": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "search": "",
+                "value": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+              }
+            },
+            "detail": {
+              "candidate": {
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "surface": "mdm_golden"
+                  },
+                  "staged_batch_label": {
+                    "href": "/app/r/mdm_batches/4e7d26f8-9dbb-4513-87fc-741ff2d7ffc5",
+                    "label": "Import batch",
+                    "recordId": "4e7d26f8-9dbb-4513-87fc-741ff2d7ffc5",
+                    "surface": "mdm_batches"
+                  }
+                },
+                "email_survivor": "staged",
+                "explanation_text": "email_exact: 1.0",
+                "golden_email": null,
+                "golden_label": "Cand 3 1 Existing",
+                "golden_name": "Cand 3 1 Existing",
+                "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "name_survivor": "golden",
+                "review_stage": "",
+                "score": "0.72",
+                "score_why": null,
+                "second_opinion_text": null,
+                "staged_batch_label": "Import batch",
+                "staged_email": "cand-1-55778@example.test",
+                "staged_name": "Cand 3 1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 of 1",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "created_on"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "_actions": [
+                  "confirm",
+                  "reject",
+                  "escalate"
+                ],
+                "_links": {
+                  "golden_label": {
+                    "href": "/app/r/mdm_golden/24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "label": "Cand 3 1 Existing",
+                    "recordId": "24085dae-937f-49e9-8acf-9eab9db6a021",
+                    "surface": "mdm_golden"
+                  }
+                },
+                "_visible_confirm": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_escalate": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "_visible_reject": [
+                  {
+                    "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2"
+                  }
+                ],
+                "golden_label": "Cand 3 1 Existing",
+                "id": "32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+                "score": "0.72",
+                "staged_label": "Cand 3 1",
+                "waiting_since": "Mon 7 Dec 17:58 · just now"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "cc580003-261d-482a-8367-24e34bf46b1a",
+                "kind": "success",
+                "message": "Mark unsure: done.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/mdm?ctx[candidate]=32bfbe5a-b3e8-4bed-8694-e65215cd63e2",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "d542c0e4a0607726",
+        "d461969f078e2fe5",
+        "44b7d7935f37f92b",
+        "ec119f4f5e88f458",
+        "71c13b63ee1b297e",
+        "7cc6bac13b36cf07",
+        "6cf2465a2adc3034",
+        "ed839071b250e772",
+        "5caa53ab845875a3",
+        "02339848dfc85180",
+        "fd6496712ed3fae8",
+        "3c8d31639993f54e",
+        "48f1db094280ba4b",
+        "a91d342bdf464c0a",
+        "3fc46a2740c13faf",
+        "649db64366bb60d9",
+        "0a6428911a2d36e7",
+        "2d017e322a2c8602",
+        "2364e08820a60fc1",
+        "4935fbb5227d67f2",
+        "47276b008dcb7eaa",
+        "105dd501cec3ee78",
+        "41600373439f4fcb",
+        "d8d8757985e2ff58",
+        "5a1a3ed153f016fe",
+        "728075961f9dd8b3",
+        "f3d92950d7bd867c",
+        "74490ec0efbcc370",
+        "e743866ab50226c7",
+        "1aef0c52c5d64f33",
+        "06f6d71f4c43d1cf",
+        "7e625d31cf61589f",
+        "28fe1efb10c27121",
+        "ebb0c6b11fe8f28d",
+        "eadc3ff8d9a32ce3",
+        "a91a16e3c18b67f3",
+        "0e57400fabadd813",
+        "6e4e9eb19e420fc5",
+        "08ac8694800594ef",
+        "9a0a81fd1e36de81",
+        "b90549ce4795f2ef",
+        "c2e89be7e4ed2f2e",
+        "2a9bbc37cfe23010",
+        "0838f6adf55d9b4a",
+        "edf8536dd6e3eaee",
+        "31d99ca50ff511fd",
+        "281944e9a11ea516",
+        "131a05ca29d12555",
+        "196f2962d0e8ff4f",
+        "919ecbf8bc1cfe0e",
+        "159593b2380b12dc",
+        "71bf9b0aedae116c",
+        "80c33ddae230a82c",
+        "5a696345389cb5b7",
+        "055f630302127377",
+        "683fdde172c7e1ef",
+        "4696e81b90fd191c",
+        "d626914553b8dcd2",
+        "3ea8638a6278ddac",
+        "b26e086f5d640bf6",
+        "a2b9aecf5809647e",
+        "af9435cde7616644",
+        "1169fcf7586e446a",
+        "37e9ce12fc18b632",
+        "c4667956f337b8b9",
+        "f21cfc102e740f48",
+        "c331e9fcb4517fff",
+        "a696249b214304d4",
+        "8d204a26d12cb1c6",
+        "58ddd3801f8f5c26",
+        "68107bf255fb8a5a",
+        "4a44be2cc41bc6e5",
+        "7c0cb8e9bc4083cb",
+        "c69471e5db6333fd",
+        "6258b647947b11a7",
+        "3eac11629fd283c5",
+        "6e071e01a876470b",
+        "92ecb396aad7dde7",
+        "e968559868551080",
+        "1a9919cd8f3576d5",
+        "676b174ec523f9d6",
+        "fc3b66a811c45084",
+        "d619d345df65541c",
+        "284073005f7c6a72",
+        "3e219e0bf019b677",
+        "f84d0d8ea16c6df7",
+        "5caefc15681428a1",
+        "2778f8e2408c4a73",
+        "ee0bb6a98cf5c026",
+        "47f64544c97d8cf6",
+        "0da8c30a0e50bb0e",
+        "4850b9cf0442aaa4",
+        "8aadab9be2705692",
+        "7dca919b2863c474",
+        "1d95528d6847dacf",
+        "9f2c9baf68778261",
+        "e3d89d8efd4c0386",
+        "6c0d066e032899da",
+        "80a6d89ea2ad7587",
+        "c5b750c5766826dd",
+        "d642916b52c2b132",
+        "7448c22bc7c21718",
+        "660df50a5ce4f4ac",
+        "0e1a2b9755a9eaeb",
+        "a49c4368917aa225",
+        "4674d5cbe995d01d",
+        "0cc2a3016619ef3f",
+        "608ebdcc1d01dabc",
+        "0412b44ec6720624",
+        "921befe87ab5b1e9",
+        "804581303b3796d2",
+        "9eb28253c9b5156f",
+        "850c55912a8de2a9",
+        "e11a5d28a9089a47",
+        "2efdf9d333496999",
+        "6766f84b09e22de5",
+        "283b30f941988a8b",
+        "c8ead2c2066901f4",
+        "94d94f65de478a92",
+        "1a7fb52f43632099",
+        "004bf9b164a22cb7",
+        "857c432600ec09d0",
+        "2899ebbb0f39bcb9",
+        "33481a541b7add5f",
+        "9161815565442909",
+        "c39a1faa2ba02b67",
+        "e17120a4d4a9f044",
+        "a38a97bb5d005674",
+        "eb3446e54e5579c8",
+        "b64b928c5f9630a4",
+        "ead87d691fa67d7c",
+        "f82034e59f8a3847",
+        "8c2a9ee583d1ecc1",
+        "98532fa776511e11",
+        "d9aa5ea2c85b1272"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "confirm_the_match.narration.1": "When they are the same person, Confirm match merges the staged record into the golden one.",
+    "confirm_the_match.ui.action": "Confirm match",
+    "goal": "Each candidate in the steward queue gets a person's verdict.",
+    "mark_it_unsure.narration.1": "Not sure? Mark unsure records your verdict and keeps the candidate open for a senior steward.",
+    "mark_it_unsure.ui.action": "Mark unsure",
+    "open_the_queue.narration.1": "Open Steward queue. The queue lists every candidate waiting for a verdict; choose one to read the pair beside it.",
+    "open_the_queue.ui.surface": "Steward queue",
+    "outcome": "Each candidate has a verdict: rejected, confirmed, or marked unsure.",
+    "read_the_pair_and_the_evidence.narration.1": "The staged record and the possible duplicate sit side by side, with the reason they matched on the right.",
+    "reject_the_match.narration.1": "When they are different people, Reject match keeps the staged record as a record of its own.",
+    "reject_the_match.ui.action": "Reject match",
+    "title": "Decide a match candidate"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+    "id": "c63eca0a743e181abdee2639a859eb2a94cbf4ac"
+  },
+  "version": 1
+}

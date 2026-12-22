@@ -1,4 +1,4 @@
-# Thesis 8 — Models observe; declarations decide
+# Thesis 8 — Models observe; induction proposes; declarations decide
 
 > A probabilistic model is an instrument that produces observations. Only declarations — actions, policies, decision
 > tables, rules — turn observations into anything with authority.
@@ -15,7 +15,11 @@ principal never bypasses grants, although system actors do; the `ai` system acto
 decision moves to the moment a grant is made; ADR 0042 narrows ADR 0026 to flows that leave a zone. *Generalised
 2026-09-28 (proposed, [ADR 0048](../adr/0048-a-judgment-is-a-predicate-over-any-set.md)):* a judgment is a predicate
 over any set, so filters, search, segments and standing queries consume the same vocabulary rules do; compliance is one
-consumer among several.
+consumer among several. *Amended 2026-12-08 (proposed, [ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md),
+built in part):* symbolic induction joins the pipeline between observing and deciding — a pure, deterministic search
+over recorded evidence proposes candidate declarations inside a closed IR, ranked with an explicit out-of-model share,
+gated by disjoint splits and ending, like every learner, in a proposal only a person activates. The kernel never
+decides, never authorizes, and its probabilities are advisory until calibrated on held-out data.
 
 ## Why this needs saying
 
@@ -248,7 +252,11 @@ model output against declared types is the subject of TypeChat (2023) and type-c
   search, segments and standing queries as consumers of the same vocabulary (proposed)
 - [ADR 0046 — the declaration is the output contract](../adr/0046-the-declaration-is-the-output-contract.md) and
   [ADR 0047 — learning produces proposals](../adr/0047-learning-produces-proposals.md)
+- [ADR 0096 — symbolic induction produces proposals](../adr/0096-symbolic-induction-produces-proposals.md) — the
+  induction rung: a pure kernel over closed IRs, Gate 0 split discipline, and the hard red lines (proposed)
 - [`../plans/system-one.md`](../plans/system-one.md) — the execution plan, and the decisions still open
+- [`../plans/ash-induction.md`](../plans/ash-induction.md) — the induction programme: verified audit, gap map,
+  upstream split-discipline spec, and the phased blueprint
 - [ADR 0026 — AI governance is disclosure](../adr/0026-ai-governance-is-disclosure.md)
 - [ADR 0035 — compliance is projected from events](../adr/0035-compliance-is-projected-from-events.md)
 - [PolicyGuard: from organizational policies to neuro-symbolic compliance review engines](https://arxiv.org/abs/2606.32004)

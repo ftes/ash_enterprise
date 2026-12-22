@@ -18,7 +18,20 @@ defmodule AshEnterprise.Planning.Candidate do
       system-actor bypass reaches them, so only the calling person's own grants authorize
       one. A person's decision is never made by machinery, and an agent reaches `apply` only
       through a governed invocation a person approves.
-    * `read` is a self-service read bounded to the actor's own candidates.
+    * `read` is a self-service read bounded to the actor's own candidates, and `fork_world` a
+      self-service act over their own runs: it asks for a plan under a new scenario, has it
+      solved, and answers with its ref (`AshEnterprise.Planning.Actions.ForkScenario`, ADR 0080).
+
+  ## Apply and preview
+
+  `apply` runs the package's apply (`AshPlanning.Changes.ApplyCandidate`) with the run's
+  model, `AshEnterprise.Planning.PersonalWeek`: the candidate re-read `FOR UPDATE`, the one
+  fence (`AshPlanning.Fence`: every input as it is now against the snapshot, on status,
+  version number and content hash, and an input that appeared or went missing), the writes as
+  the approving person, and the settlement of a refused apply (`mark_stale` by the machinery,
+  then `reject` by the person). `preview_status`, `preview_schedules` and
+  `preview_unschedules` are what applying it now would write, computed without writing
+  (`AshEnterprise.Planning.Calculations.Preview`).
 
   ## Ownership and sealing
 
@@ -34,7 +47,7 @@ defmodule AshEnterprise.Planning.Candidate do
     ownership: :user_owned,
     lifecycle?: false,
     archival?: false,
-    self_service: [:read],
+    self_service: [:read, :fork_world],
     machinery_only: [:propose, :record_check, :mark_stale, :supersede],
     human_only: [:approve, :reject, :apply],
     extra_extensions: [AshCloak],
@@ -64,9 +77,60 @@ defmodule AshEnterprise.Planning.Candidate do
     change {AshEnterprise.Erasure.Changes.SealUnderScope, fields: [:assignments]},
       on: [:create, :update]
 
-    change AshEnterprise.Planning.Changes.ApplyCandidate,
+    change AshEnterprise.Planning.Changes.StampExecutionContext
+
+    # The package locks the candidate, and `PersonalWeek` the sources, before the apply
+    # writes anything audited.
+    change AshEnterprise.Audit.Changes.AuditLockFirst,
       on: [:update],
       where: action_is(:apply)
+
+    change {AshPlanning.Changes.ApplyCandidate,
+            models: [AshEnterprise.Planning.PersonalWeek],
+            machinery_actor: {AshEnterprise.Platform.SystemActor, :oban, []},
+            unseal: {AshEnterprise.Planning.SnapshotBuilder, :unseal, []}},
+           on: [:update],
+           where: action_is(:apply)
+  end
+
+  actions do
+    action :fork_world, :string do
+      description "Ask for a plan like one of the actor's own under a new scenario, and return the scenario's ref."
+
+      argument :from, :string do
+        description "The ref of the scenario to start from. Nil for the actor's newest operational run."
+      end
+
+      # The run and the job that solves it are written together or not at all.
+      transaction? true
+      run AshEnterprise.Planning.Actions.ForkScenario
+    end
+  end
+
+  calculations do
+    calculate :preview_status,
+              :atom,
+              {AshEnterprise.Planning.Calculations.Preview, part: :status} do
+      public? true
+      constraints one_of: [:ready, :stale, :decided, :no_preview, :erased, :unreadable, :scenario]
+
+      description "Whether applying the candidate now has a preview, and why not when it has none."
+    end
+
+    calculate :preview_schedules,
+              :integer,
+              {AshEnterprise.Planning.Calculations.Preview, part: :schedules} do
+      public? true
+      description "How many tasks applying the candidate now would place. Nil without a preview."
+    end
+
+    calculate :preview_unschedules,
+              :integer,
+              {AshEnterprise.Planning.Calculations.Preview, part: :unschedules} do
+      public? true
+
+      description "How many tasks applying the candidate now would take off the calendar. Nil without a preview."
+    end
   end
 
   relationships do

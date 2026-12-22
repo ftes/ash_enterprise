@@ -64,6 +64,7 @@ defmodule AshEnterprise.Quality.Questions do
 
   @by_name Map.new(@questions, &{&1.name, &1})
 
+  # law-10: compile-time — attribute over the literal @questions list
   @judge_actions Map.new(@questions, &{&1.name, :"judge_#{&1.name}"})
 
   @doc "The family every question here is declared in."

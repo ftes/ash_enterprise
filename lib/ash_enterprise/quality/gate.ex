@@ -40,7 +40,9 @@ defmodule AshEnterprise.Quality.Gate do
   ## The verdict
 
   The rule (ADR 0058, 2026-10-31 amendment; defaults from the design
-  decisions of the same day), in order:
+  decisions of the same day), in order, after one that comes first: a report
+  given `:not_graded` is `:unmeasured` with that reason, as nobody grades its
+  replies:
 
     1. `:unmeasured` when the family has no published band table, or the
        table has no certification (`certified_at` nil: uncertified judgment
@@ -54,6 +56,12 @@ defmodule AshEnterprise.Quality.Gate do
     4. `:fail` when `rate` is below `:min_pass_rate` (no floor by default:
        a suite sets its own);
     5. otherwise `:pass`.
+
+  A report given `:incomplete` (its replies' grading has not finished, or ended in
+  an error: S1-107) stops after step 2: a decided violation still fails it, and
+  anything else is `:unmeasured` with that reason. What a grading that did not
+  finish left behind is never a pass, however few unknowns it left, and its
+  unknowns are not counted against `rate` as if they had been asked and missed.
 
   A violation fails the report only when it is decided: an unknown on a
   `:zero_violations` question is not a violation. Unknowns above
@@ -81,6 +89,14 @@ defmodule AshEnterprise.Quality.Gate do
       `:min_pass_rate`: the thresholds above
     * `:now`: the instant the band table's age is measured at
     * `:facts_resource`: default `AshEnterprise.SystemOne.Fact`
+    * `:not_graded`: a reason (an atom) why nobody grades these replies, such as
+      `:not_evaluation_tenant` (`AshEnterprise.Quality.Evaluation`). Every pair then
+      reads `{:unknown, reason}` without reading a fact, and the report is
+      `:unmeasured` with that reason first
+    * `:incomplete`: a reason (an atom) why the grading of these replies did not
+      finish, such as `:grading_pending` or `:grading_errored`
+      (`AshEnterprise.Quality.Evaluation`). The facts are read as usual; the verdict
+      is as above
   """
 
   alias AshAgent.Effects.Info, as: Effects
@@ -190,9 +206,11 @@ defmodule AshEnterprise.Quality.Gate do
   (as `:actor`, default the `oban` system actor), for exactly this
   definition's key, version and content hash. `certification` is one of
 
-    * `%{status: :certified, certified_at:, certifier_role:}`: the latest
-      certification in force, made by a holder of `certifier_role`, the role
-      the certifying act requires;
+    * `%{status: :certified, certified_at:, certifier_role:, instruments:}`:
+      the latest certification in force, made by a holder of `certifier_role`,
+      the role the certifying act requires; `instruments` are the
+      `%{model_digest:, runtime_version:}` the certified calibration runs
+      measured (`[]` when no certification names its run);
     * `%{status: :revoked}`: a certification of this definition was revoked,
       whatever else certifies it;
     * `%{status: :none}`: nothing certifies this definition (a certification
@@ -229,6 +247,35 @@ defmodule AshEnterprise.Quality.Gate do
     end
   end
 
+  @doc """
+  Whether a `published_band_table/3` result has a certification in force no
+  older than the family's `max_age_days` (`:now` in `opts`, default now),
+  for the instrument that answered (`:instrument` in `opts`, required: its
+  `model_digest` and `runtime_version`). A certification is evidence about
+  the instrument its calibration run measured, so a table certified for
+  another model, another digest of it or another runtime, or for an
+  instrument nobody recorded, does not admit for this one. No table, an
+  uncertified one or a revoked one is false.
+  """
+  @spec certified?(map() | nil, atom() | String.t(), keyword()) :: boolean()
+  def certified?(table, family, opts)
+
+  def certified?(%{certified_at: %DateTime{} = at} = table, family, opts) do
+    now = Keyword.get(opts, :now, DateTime.utc_now())
+
+    DateTime.diff(now, at, :second) <= FamilyConfig.fetch(family).max_age_days * 86_400 and
+      instrument_certified?(table, Keyword.fetch!(opts, :instrument))
+  end
+
+  def certified?(_table, _family, _opts), do: false
+
+  defp instrument_certified?(%{certification: %{instruments: instruments}}, instrument)
+       when is_list(instruments) do
+    Map.take(instrument, [:model_digest, :runtime_version]) in instruments
+  end
+
+  defp instrument_certified?(_table, _instrument), do: false
+
   defp certification(definition, tenant, opts) do
     definition.key
     |> SystemOne.certifications_of_definition(
@@ -258,7 +305,12 @@ defmodule AshEnterprise.Quality.Gate do
         %{
           status: :certified,
           certified_at: certifications |> Enum.map(& &1.certified_at) |> Enum.max(DateTime),
-          certifier_role: Effects.effect(CalibrationRun, :certify_and_publish).approver_role
+          certifier_role: Effects.effect(CalibrationRun, :certify_and_publish).approver_role,
+          instruments:
+            certifications
+            |> Enum.map(&Ash.Resource.get_metadata(&1, :certified_instrument))
+            |> Enum.reject(&is_nil/1)
+            |> Enum.uniq()
         }
     end
   end
@@ -266,6 +318,13 @@ defmodule AshEnterprise.Quality.Gate do
   ## Reading
 
   defp status(reply, name, digests, min_grade, opts) do
+    case Keyword.get(opts, :not_graded) do
+      nil -> fact_status(reply, name, digests, min_grade, opts)
+      reason -> {:unknown, reason}
+    end
+  end
+
+  defp fact_status(reply, name, digests, min_grade, opts) do
     Query.status(facts(opts), Quality.subject_term(reply), Grader.predicate(name),
       current_digests: digests,
       min_grade: min_grade
@@ -416,13 +475,15 @@ defmodule AshEnterprise.Quality.Gate do
   ## The verdict
 
   defp verdict(report, family, thresholds, opts) do
-    unmeasured(report, family, opts) || measured_verdict(report, thresholds)
+    unmeasured(report, family, opts) ||
+      measured_verdict(report, thresholds, Keyword.get(opts, :incomplete))
   end
 
   # What makes a report :unmeasured before any fact is weighed; nil when
   # nothing does.
   defp unmeasured(report, family, opts) do
     cond do
+      reason = Keyword.get(opts, :not_graded) -> {:unmeasured, [reason]}
       report.band_table == nil -> {:unmeasured, [:no_published_band_table]}
       report.certified_at == nil -> {:unmeasured, [:not_certified]}
       table_too_old?(report.band_table, family, opts) -> {:unmeasured, [:band_table_too_old]}
@@ -431,12 +492,15 @@ defmodule AshEnterprise.Quality.Gate do
     end
   end
 
-  defp measured_verdict(report, thresholds) do
+  defp measured_verdict(report, thresholds, incomplete) do
     failures = decided_failures(report, thresholds)
 
     cond do
       failures != [] ->
         {:fail, failures}
+
+      incomplete != nil ->
+        {:unmeasured, [incomplete]}
 
       report.unknown_share > thresholds.max_unknown ->
         {:unmeasured, [:too_many_unknown]}

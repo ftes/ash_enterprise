@@ -1,7 +1,7 @@
 defmodule AshEnterpriseWeb.RecoveryLiveTest do
   @moduledoc """
   The recovery surface (`/app/recovery`) over the seeded clinic, the LiveView twin of
-  `assets/e2e/recovery.spec.ts`. The uncertain outcome comes from the showcase's fault
+  `test/playwright/recovery_test.exs`. The uncertain outcome comes from the showcase's fault
   panel (its "lose the registry's answer" control), never from seeded history: the
   coordinator asks to activate a credential, a committee member approves, the registry
   accepts and the answer is lost, and the registry cannot say afterwards whether it
@@ -21,9 +21,9 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
   @moduletag timeout: 240_000
   use Oban.Testing, repo: AshEnterprise.Repo
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import Ecto.Query, only: [from: 2]
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1]
 
   alias AshEnterprise.Credentialing.DemoData
   alias AshEnterprise.Execution
@@ -35,7 +35,7 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
 
   setup do
     on_exit(&Faults.disarm_all/0)
-    admin = tenant!()
+    admin = tenant!(builder?: true)
     %{admin: admin, tenant: admin.tenant, clinic: DemoData.populate(admin.tenant)}
   end
 

@@ -3,6 +3,7 @@ defmodule AshBrowserTests.Fixture.Manifest do
   use AshBrowserTests.A2uiManifest.Static,
     manifests: %{
       "widgets" => %{
+        version: 3,
         surface_id: "widgets",
         row_actions: [%{id: "activate", label: "Activate", ash_action: :activate}]
       }
@@ -11,7 +12,8 @@ end
 
 defmodule AshBrowserTests.Fixture.Actions do
   @moduledoc false
-  def create(conn, _context), do: PhoenixTest.click_button(conn, "Create widget")
+  def create(conn, _context),
+    do: Fluffy.click(conn, Fluffy.Locator.Roles.button("Create widget", exact: true))
 end
 
 defmodule AshBrowserTests.Fixture.Surfaces do
@@ -65,11 +67,12 @@ defmodule AshBrowserTests.Fixture.Surfaces do
   def row_for(_surface, _row_action, _context) do
     name = "Row #{System.unique_integer([:positive])}"
 
-    Widget
-    |> Ash.Changeset.for_create(:create, %{name: name})
-    |> Ash.create!(authorize?: false)
+    widget =
+      Widget
+      |> Ash.Changeset.for_create(:create, %{name: name})
+      |> Ash.create!(authorize?: false)
 
-    %{text: name}
+    %{id: widget.id, text: name}
   end
 
   # The fixture has no audit table: the row the action changed stands in for one.
@@ -99,6 +102,36 @@ defmodule AshBrowserTests.Fixture.FailingAuditSurfaces do
 
   @impl true
   def assert_audit(_correlation_id, _context), do: raise("fixture audit row missing")
+end
+
+defmodule AshBrowserTests.Fixture.ServerChainSurfaces do
+  @moduledoc false
+  # A host whose row-action chain starts on the server, as one with no browser
+  # tracing must declare it.
+  @behaviour AshBrowserTests.Surfaces.Host
+
+  alias AshBrowserTests.Fixture.Surfaces
+
+  @impl true
+  defdelegate surfaces, to: Surfaces
+  @impl true
+  defdelegate waivers, to: Surfaces
+  @impl true
+  defdelegate sign_in(conn, actor, context), to: Surfaces
+  @impl true
+  defdelegate a2ui_manifest, to: Surfaces
+  @impl true
+  defdelegate row_for(surface, row_action, context), to: Surfaces
+  @impl true
+  defdelegate assert_audit(correlation_id, context), to: Surfaces
+
+  @impl true
+  def row_action_chain(row_action) do
+    [
+      AshBrowserTests.Trace.handle_event(),
+      AshBrowserTests.Trace.ash_action(action: row_action.ash_action)
+    ]
+  end
 end
 
 defmodule AshBrowserTests.Fixture.BadSurfaces do
@@ -145,4 +178,11 @@ defmodule AshBrowserTests.Fixture.UnwaivedSurfaces do
 
   @impl true
   def sign_in(conn, _actor, _context), do: conn
+end
+
+defmodule AshBrowserTests.Fixture.TextOnlyRows do
+  @moduledoc false
+  # A host whose row_for/3 names the row by its text alone, as the generated row
+  # actions once accepted.
+  def row_for(_surface, _row_action, _context), do: %{text: "Row 1"}
 end

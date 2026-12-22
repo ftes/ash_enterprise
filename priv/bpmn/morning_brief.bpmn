@@ -8,6 +8,13 @@
                    id="Definitions_morning_brief"
                    targetNamespace="https://ash-enterprise.example/bpmn">
   <bpmn2:process id="Process_morning_brief" name="Morning brief" isExecutable="true">
+    <bpmn2:extensionElements>
+      <!-- One brief waits on its owner at a time. Each day's run supersedes the
+           owner's earlier brief still waiting for approval: its task closes,
+           and the instance records which run replaced it and why. A brief
+           whose task the owner has claimed is left with them. -->
+      <ash:recurrence key="subject.owner_id" mode="supersede"/>
+    </bpmn2:extensionElements>
 
     <bpmn2:startEvent id="Start">
       <bpmn2:outgoing>Flow_to_compose</bpmn2:outgoing>

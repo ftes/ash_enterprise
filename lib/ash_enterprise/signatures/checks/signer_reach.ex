@@ -18,7 +18,7 @@ defmodule AshEnterprise.Signatures.Checks.SignerReach do
   ## Who it admits
 
   A person (`user_id` in the context) whose account is active, acting in their own
-  tenant, as `AshEnterprise.Security.Checks.SelfService` admits them. Never a system
+  tenant, as `AshPlatform.Security.Checks.SelfService` admits them. Never a system
   context and never an automation principal, even one acting for the person: signing,
   consenting and declining are the person's own acts (ADR 0074, the package's rule 4).
   Each condition contributes `false` to the union; none is a `forbid_if`.

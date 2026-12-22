@@ -1,0 +1,129 @@
+[
+  {
+    "candidate": "Vaadin core",
+    "checks": {
+      "tags": true,
+      "undefinedTags": [],
+      "render": true,
+      "singleLit": true,
+      "litNote": "one",
+      "theme": true,
+      "themeDetail": {
+        "after": {
+          "hostBg": "rgb(0, 111, 222)",
+          "innerBg": "rgb(0, 111, 222)",
+          "innerColor": "rgb(255, 255, 255)"
+        }
+      },
+      "compact": false,
+      "heights": {
+        "button": 32,
+        "input": 56
+      },
+      "sideEffects": {
+        "sheets": 3,
+        "htmlAttrs": [
+          "lang",
+          "theme",
+          "style"
+        ]
+      },
+      "axe": {
+        "pass": true,
+        "violations": []
+      },
+      "gzipBytes": 124860
+    }
+  },
+  {
+    "candidate": "IBM Carbon web components",
+    "checks": {
+      "tags": true,
+      "undefinedTags": [],
+      "render": true,
+      "singleLit": true,
+      "litNote": "one",
+      "theme": false,
+      "themeDetail": {
+        "after": {
+          "hostBg": "rgba(0, 0, 0, 0)",
+          "innerBg": "rgb(15, 98, 254)",
+          "innerColor": "rgb(255, 255, 255)"
+        }
+      },
+      "compact": true,
+      "heights": {
+        "button": 32,
+        "input": 32
+      },
+      "sideEffects": {
+        "sheets": 0,
+        "htmlAttrs": [
+          "lang",
+          "style"
+        ]
+      },
+      "axe": {
+        "pass": true,
+        "violations": []
+      },
+      "gzipBytes": 263463
+    }
+  },
+  {
+    "candidate": "SAP UI5 web components",
+    "checks": {
+      "tags": true,
+      "undefinedTags": [],
+      "render": true,
+      "singleLit": true,
+      "litNote": "one",
+      "theme": true,
+      "themeDetail": {
+        "after": {
+          "hostBg": "rgb(0, 111, 222)",
+          "innerBg": "rgba(0, 0, 0, 0)",
+          "innerColor": "rgb(0, 100, 217)"
+        }
+      },
+      "compact": true,
+      "heights": {
+        "button": 24,
+        "input": 26
+      },
+      "sideEffects": {
+        "sheets": 0,
+        "htmlAttrs": [
+          "lang",
+          "style"
+        ]
+      },
+      "axe": {
+        "pass": false,
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": [
+              {
+                "target": "ui5-button bdi",
+                "data": [
+                  {
+                    "fgColor": "#0064d9",
+                    "bgColor": "#006fde",
+                    "contrastRatio": 1.13,
+                    "fontSize": "10.5pt (14px)",
+                    "fontWeight": "normal",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gzipBytes": 270301
+    }
+  }
+]

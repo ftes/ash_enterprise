@@ -40,10 +40,12 @@ mix ash_agent.laws FILE --ignore-comments     # comments and @doc are not code
 ```
 
 Default floor is `likely`: review-tier hits stay out of `violations` but are
-always visible in `counts`. Seven laws are behavioral (see
-`laws_without_detectors`) — apply them as a review checklist; the judge is
-grep-tier, not a parser, so read a hit's `hint` and judge context (a
-compile-time-constant `String.to_atom` is the documented exception).
+always visible in `counts`. Five laws are behavioral (#06, #18, #20, #22,
+#26; see `laws_without_detectors`, where #18 and #22 say
+`detectable_from: "session"`) — apply them as a review checklist. The judge is
+grep-tier, with one parse-based exception: #08 and #09 parse the source and
+look at the args of an Oban job being built (`Oban.Job.new`, `Some.Worker.new`,
+anything given to `Oban.insert*`). So read a hit's `hint` and judge context.
 
 The judge reads text, so a comment or a `@doc` that mentions a pattern
 trips the law about it. `--ignore-comments` (`ignore_comments: true`) blanks
@@ -133,17 +135,68 @@ end
   declare `unique:` and make `perform/1` replay-safe.
 - **#08 — Args are string-keyed.** Oban serializes through JSON; atom keys
   come back as strings and `perform/1` pattern matches silently miss.
+  Detected (`:likely` on a recognised job constructor, `:review` on a
+  `...Job.new`) when the args map literal has an atom key at any depth.
 - **#09 — Store IDs, not structs.** Structs freeze state at enqueue time;
-  pass the id and re-read fresh.
+  pass the id and re-read fresh. Detected the same way for a struct literal,
+  a `__struct__` key, or a variable bound to a struct literal in the same
+  function; `user.id` and `Map.from_struct/1` are not hits.
 
 ### Security
 
 - **#10 — No `String.to_atom` on user input.** The atom table never GCs:
-  DoS. `String.to_existing_atom/1` or a fixed allow-list. The same holds
-  for `List.to_atom/1`, `:erlang.list_to_atom/1` and
-  `:erlang.binary_to_atom/2`; the judge flags all four.
+  DoS. Keep the value a string, or use `String.to_existing_atom/1` or a
+  fixed allow-list. The same holds for `List.to_atom/1`,
+  `:erlang.list_to_atom/1` and `:erlang.binary_to_atom/2`, and for an atom
+  built by interpolation: a quoted atom (`:"prefix_#{x}"`, `:'#{x}'`) is
+  `definite`, and a quoted keyword or map key (`["#{x}": 1]`,
+  `%{"#{x}": v}`) is `likely`, because a JSON or YAML template in a
+  heredoc has the same shape. The word-list sigil `~w(... #{x} ...)a` is
+  `definite` too: lowercase `~w` interpolates and `a` makes each word an
+  atom. Any delimiter counts and the sigil may span lines; the hit is the
+  line it opens on. Quoted atoms with no interpolation (`:"foo-bar"`),
+  `~W(...)a`, `~w(foo bar)a` and interpolation in other strings and
+  sigils are not hits.
+  Do not baseline a #10 hit: fix the code. A conversion that is safe today
+  becomes a denial of service once a caller passes it input.
+
+  Some atoms must be built at compile time: a Spark transformer that names
+  a generated action after a declared question, a macro, a module
+  attribute, a fixed pool. A reviewed one carries a marker on its own line
+  directly above the code, where review sees it:
+
+  ```elixir
+  # law-10: compile-time — named after a declared question
+  name = :"answer_#{question.name}"
+  ```
+
+  `mix format` moves a trailing comment onto its own line above the code,
+  so write it there. A marker on the hit's own line also counts. The
+  separator after `compile-time` may be `—`, `–`, `-` or `:`, and the
+  reason needs three words or more. The judge then lists the hit under the
+  report's `marked` (with its `reason`) instead of `violations`, and leaves
+  it out of `counts`. A marker line covers only the line right below it:
+  a marker two lines up, or with a blank line, a code line or another
+  comment between it and the hit, does not count. A marker with no reason,
+  or a shorter one, leaves the hit in place with a hint asking for it. The
+  marker is read from the raw lines, so it holds under `--ignore-comments`
+  and `--diff`. In a diff the line above is the nearest context or added
+  line in the same hunk; a hit on a hunk's first line (as `git diff -U0`
+  produces) has none, so only a same-line marker counts there. The marker
+  covers interpolated atoms, keys and `~w(...)a` sigils only: `String.to_atom/1`,
+  `List.to_atom/1`, `:erlang.list_to_atom/1` and
+  `:erlang.binary_to_atom/2` cannot be marked.
+
+  Files with a `test/` directory in their path (`test/...`,
+  `apps/a/test/...`, `test/support/...`) may interpolate atoms: those
+  detectors skip them. In `--diff` mode the path is the hunk's `+++` path;
+  a `--code` snippet has no path and is judged in full. `String.to_atom` and
+  its relatives still fire in tests.
 - **#11 — Authorize in EVERY `handle_event`.** An event handler is a public
-  endpoint; route through Ash actions with policies or check `Ash.can?`.
+  endpoint; route through Ash actions with policies or check `Ash.can?`. The
+  judge reads a file as authorizing when it calls `Ash.can?` or is an
+  `AshA2ui.LiveRenderer` with an `actor_fn`: the renderer runs every A2UI event
+  as that actor through Ash policies.
 - **#12 — Never `raw/1` untrusted content.** `raw/1` marks content safe
   HTML: stored XSS. Sanitize first or drop it.
 
@@ -173,6 +226,13 @@ end
   exceptions; the judge's existence is this law mechanized for style.
 - **#26 — Comments aren't commit messages.** Only durable facts in code;
   narrative belongs to the commit.
+
+## The judge over MCP
+
+`ash_laws` serves the same judge from the daemon and the ash_ai router:
+`{source | file | diff, min_tier?, laws?, ignore_comments?}` in, the report
+above out. `file` is read relative to the project root and nothing outside
+it. Call it with `diff` before proposing a change.
 
 ## Why this section exists
 

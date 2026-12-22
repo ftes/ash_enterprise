@@ -1,8 +1,9 @@
 defmodule AshEnterprise.Security.AuditedDeploymentTest do
   @moduledoc """
   The audited deployment class: `DEPLOYMENT_CLASS=audited` boots only under the production
-  configuration, with self-registration and the showcase's fault panel off, and names each
-  missing piece. Unset, nothing is checked: a demo boots as it always has.
+  configuration, with self-registration and the showcase's fault panel off and the commit it
+  runs named as a full git sha, and names each missing piece. Unset, nothing is checked: a
+  demo boots as it always has.
 
   The `config/runtime.exs` tests set OS environment variables, which are global: not async.
   """
@@ -10,7 +11,8 @@ defmodule AshEnterprise.Security.AuditedDeploymentTest do
 
   alias AshEnterprise.Security.AuditedDeployment
 
-  @audited %{"DEPLOYMENT_CLASS" => "audited"}
+  @sha "0123456789abcdef0123456789abcdef01234567"
+  @audited %{"DEPLOYMENT_CLASS" => "audited", "DEPLOYMENT_COMMIT" => @sha}
 
   describe "problems/2" do
     test "a production audited environment has none" do
@@ -19,7 +21,11 @@ defmodule AshEnterprise.Security.AuditedDeploymentTest do
     end
 
     test "no class checks nothing, whatever else is set" do
-      env = %{"SELF_REGISTRATION" => "true", "SHOWCASE_FAULT_CONTROLS" => "1"}
+      env = %{
+        "SELF_REGISTRATION" => "true",
+        "SHOWCASE_FAULT_CONTROLS" => "1",
+        "DEPLOYMENT_COMMIT" => "not a sha"
+      }
 
       for config_env <- [:dev, :test, :prod] do
         assert AuditedDeployment.problems(env, config_env) == []
@@ -59,15 +65,50 @@ defmodule AshEnterprise.Security.AuditedDeploymentTest do
       assert problem =~ "SHOWCASE_FAULT_CONTROLS"
     end
 
+    test "no commit named: missing or empty" do
+      assert [problem] =
+               AuditedDeployment.problems(Map.delete(@audited, "DEPLOYMENT_COMMIT"), :prod)
+
+      assert problem =~ "names no commit"
+      assert problem =~ "DEPLOYMENT_COMMIT"
+
+      assert [^problem] =
+               AuditedDeployment.problems(Map.put(@audited, "DEPLOYMENT_COMMIT", ""), :prod)
+    end
+
+    test "a commit that is not a full git sha" do
+      for value <- [
+            " ",
+            String.slice(@sha, 0, 7),
+            @sha <> "8",
+            String.upcase(@sha),
+            " " <> @sha,
+            @sha <> "\n",
+            "main",
+            String.duplicate("g", 40)
+          ] do
+        assert [problem] =
+                 AuditedDeployment.problems(Map.put(@audited, "DEPLOYMENT_COMMIT", value), :prod)
+
+        assert problem =~ "DEPLOYMENT_COMMIT must be the full git sha"
+        assert problem =~ inspect(value)
+      end
+    end
+
     test "every problem is named at once" do
-      env = Map.merge(@audited, %{"SELF_REGISTRATION" => "1", "SHOWCASE_FAULT_CONTROLS" => "1"})
-      assert length(AuditedDeployment.problems(env, :dev)) == 3
+      env =
+        @audited
+        |> Map.merge(%{"SELF_REGISTRATION" => "1", "SHOWCASE_FAULT_CONTROLS" => "1"})
+        |> Map.delete("DEPLOYMENT_COMMIT")
+
+      assert length(AuditedDeployment.problems(env, :dev)) == 4
 
       error = assert_raise RuntimeError, fn -> AuditedDeployment.assert!(env, :dev) end
       assert error.message =~ "DEPLOYMENT_CLASS=audited"
       assert error.message =~ "MIX_ENV=prod"
       assert error.message =~ "SELF_REGISTRATION"
       assert error.message =~ "SHOWCASE_FAULT_CONTROLS"
+      assert error.message =~ "DEPLOYMENT_COMMIT"
     end
   end
 
@@ -82,7 +123,7 @@ defmodule AshEnterprise.Security.AuditedDeploymentTest do
       "PHX_HOST" => "audited.example.test"
     }
 
-    @cleared ~w(DEPLOYMENT_CLASS SELF_REGISTRATION SHOWCASE_FAULT_CONTROLS)
+    @cleared ~w(DEPLOYMENT_CLASS DEPLOYMENT_COMMIT SELF_REGISTRATION SHOWCASE_FAULT_CONTROLS)
 
     defp read(env, config_env) do
       keys = Enum.uniq(Map.keys(env) ++ @cleared)
@@ -104,7 +145,16 @@ defmodule AshEnterprise.Security.AuditedDeploymentTest do
       config = read(Map.merge(@prod, @audited), :prod)
 
       assert get_in(config, [:ash_enterprise, :deployment_class]) == :audited
+      assert get_in(config, [:ash_enterprise, :deployment_commit]) == @sha
       assert get_in(config, [:ash_enterprise, :self_registration?]) == nil
+    end
+
+    test "an audited deployment that names no commit does not boot, and the message names it" do
+      env = @prod |> Map.merge(@audited) |> Map.delete("DEPLOYMENT_COMMIT")
+
+      error = assert_raise RuntimeError, fn -> read(env, :prod) end
+      assert error.message =~ "audited"
+      assert error.message =~ "DEPLOYMENT_COMMIT"
     end
 
     test "an audited deployment with self-registration on does not boot, and the message names it" do
@@ -127,6 +177,7 @@ defmodule AshEnterprise.Security.AuditedDeploymentTest do
       config = read(env, :prod)
 
       assert get_in(config, [:ash_enterprise, :deployment_class]) == nil
+      assert get_in(config, [:ash_enterprise, :deployment_commit]) == nil
       assert get_in(config, [:ash_enterprise, :self_registration?]) == true
     end
   end

@@ -19,6 +19,13 @@ defmodule AshEnterprise.Compliance do
     `AshEnterprise.Compliance.PolicyAcknowledgementProjector` folds into findings for
     CC1.1, CC2.2 and CC5.3 under its own rules
     (`AshEnterprise.Compliance.PolicyAcknowledgementRules`), not the KYC bundle.
+  * `AshEnterprise.Compliance.RuleTrial` — what a draft rule-set revision would change,
+    measured against the recorded evaluations, with each flip
+    (`AshEnterprise.Compliance.RuleTrialFlip`) acknowledged by a person
+    (`AshEnterprise.Compliance.RuleTrialAcknowledgement`) before the draft goes into force
+    (ADR 0077).
+  * `AshEnterprise.Journeys.OperatedRun` — an operated run of a journey against this
+    deployment, begun and finished by its runner, proven and dated here (ADR 0086).
 
   The `ash_compliance` resources themselves (catalogs, profiles, bundles,
   findings, evaluations, evidence) are listed in this domain unchanged: they
@@ -53,6 +60,10 @@ defmodule AshEnterprise.Compliance do
 
     resource AshEnterprise.Compliance.EventLog
 
+    # The forge's declared operations (CC8.1's repository-settings sweep reads through
+    # them). A gateway: no rows, no policies of its own.
+    resource AshEnterprise.Compliance.GithubApi
+
     resource AshEnterprise.Compliance.Policy do
       define :publish_policy, action: :publish, args: [:policy_key, :title, :content]
       define :current_policies, action: :current
@@ -66,6 +77,30 @@ defmodule AshEnterprise.Compliance do
       define :policy_versions, action: :versions_of, args: [:policy_key]
       define :mint_policy, action: :mint
       define :supersede_policy, action: :supersede
+    end
+
+    resource AshEnterprise.Compliance.RuleTrial do
+      define :measure_rule_set, action: :measure, args: [:rule_set_revision_id]
+      define :rule_trials_for_revision, action: :for_revision, args: [:rule_set_revision_id]
+      define :get_rule_trial, action: :read, get_by: [:id]
+      define :put_rule_set_into_force, action: :put_into_force
+    end
+
+    resource AshEnterprise.Compliance.RuleTrialFlip
+
+    resource AshEnterprise.Compliance.RuleTrialAcknowledgement do
+      define :acknowledge_flip, action: :acknowledge, args: [:rule_trial_flip_id]
+      define :acknowledge_flips, action: :acknowledge_batch, args: [:rule_trial_flip_ids]
+    end
+
+    resource AshEnterprise.Journeys.OperatedRun do
+      define :begin_operated_run,
+        action: :begin,
+        args: [:journey, :locale, :version, :declaration_hash]
+
+      define :finish_operated_run, action: :finish, args: [:manifest]
+      define :close_operated_run_walk, action: :close_walk
+      define :get_operated_run, action: :read, get_by: [:id]
     end
 
     # The projector engine's own bookkeeping. Listed for codegen and for the

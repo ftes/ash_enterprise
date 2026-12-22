@@ -10,8 +10,10 @@ changes** — several things here look unusual on purpose, and the reasoning is 
 
 ## Environment
 
-Everything runs inside `devenv`. Do not invoke `mix` directly — it will not find the right Elixir, and it will write to
-`~/.mix` instead of the project-local `MIX_HOME`.
+Everything runs inside `devenv`. Do not invoke `mix` outside it: it will not find the right Elixir, and it will write to
+`~/.mix` instead of the project-local `MIX_HOME`. `.envrc` loads devenv for direnv (`direnv allow` once), and the
+elixir-workbench plugin's SessionStart hook applies it to Claude Code's Bash calls; when its `ex-doctor` line says
+`OK env`, bare `mix` is devenv's. Otherwise prefix commands with `devenv shell --`.
 
 ```bash
 devenv up -d                       # start Postgres (infrastructure only)
@@ -56,11 +58,15 @@ That is why `processes.phoenix` is deliberately absent from `devenv.nix`.
 
 ## Shipping a change
 
-Finished work goes straight to `main`, through CI. Work in your own worktree, run the local checks
-and the tests you touched, push to a `ci/<name>` branch, and wait for CI there. It runs the whole
-suite and every blocking check in about 25 minutes, where the whole suite run locally takes about
-two hours. Then rebase and push to `main`. Do not run the whole suite locally to prove a change. The
-worktree pre-flight, the rebase rules and how to share the host are in the `ship-a-change` skill
+Every change reaches `main` through a pull request, never a direct push, and nothing is ever
+force-pushed. Work in your own worktree, run the local checks and the tests you touched, push to a
+`ci/<name>` branch and open a pull request from it. CI on the pull request runs the whole suite and every
+blocking check in about 25 minutes, where the whole suite run locally takes about two hours. When it is
+green, squash-merge the pull request. To bring in other work, merge `origin/main` into your branch;
+do not rebase a pushed branch. Do not run the whole suite locally to prove a change: `mix precommit`
+runs the static checks and the tests your change affects (`mix test.changed`), and `mix precommit.full`,
+which runs the whole suite, is for a deliberate local run. The worktree
+pre-flight, the merge rules and how to share the host are in the `ship-a-change` skill
 (`.claude/skills/ship-a-change/SKILL.md`).
 
 ## Adding or changing a dependency
@@ -79,7 +85,12 @@ Prefer adopting from the CDM corpus over inventing entities — see `docs/manife
 `.mcp.json` wires **Tidewave** (`project_eval`, `execute_sql_query`, version-pinned `get_docs`). Tidewave 0.9 removed the
 `get_ash_resources` tool; use `project_eval` or `mix ash_agent.describe` for resource questions.
 It talks to the running dev server, so start `iex-server` first or it shows disconnected. `project_eval` is usually a
-faster way to answer a question about this app than reading files.
+faster way to answer a question about this app than reading files. The ash_agent_tools daemon (`ash-agent`, :4197)
+runs in its own terminal: `devenv shell -- mix ash_agent.serve --port 4197`.
+
+The **elixir-workbench** plugin (enabled in `.claude/settings.json`) brings the Expert language server and serena, both
+started inside devenv, and a SessionStart hook that applies devenv's environment to every Bash call and prints which agent
+tools are up (`ex-doctor`). omp loads the same workbench through `.omp/`. Details: `scripts/mcp-sync.md`.
 
 ## AGENTS.md
 

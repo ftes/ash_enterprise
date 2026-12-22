@@ -8,8 +8,8 @@ ADR 0035.
 
 ## Decisions already made
 
-- Two new private repos: `lukegalea/ash_rules`, `lukegalea/ash_compliance` (created).
-  Documentation written public-ready.
+- Two new repositories: `lukegalea/ash_rules`, `lukegalea/ash_compliance` (both public).
+  Documentation is written for a public audience.
 - Wongi engine (`wongi_engine`, MIT, ~0.9.20) is an **optional dependency**; the
   direct-matching evaluator is the default and always available.
 - `ash_compliance` ships **no API layer** — no AshJsonApi/AshGraphql exposure.

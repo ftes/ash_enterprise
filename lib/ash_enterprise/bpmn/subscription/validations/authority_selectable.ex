@@ -15,7 +15,7 @@ defmodule AshEnterprise.Bpmn.Subscription.Validations.AuthoritySelectable do
   use Ash.Resource.Validation
 
   alias AshEnterprise.Bpmn.Subscription.Authority
-  alias AshEnterprise.Platform.SystemActor
+  alias AshPlatform.SystemActor
 
   @impl true
   def validate(changeset, _opts, context) do

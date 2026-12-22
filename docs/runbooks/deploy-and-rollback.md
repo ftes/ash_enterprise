@@ -13,6 +13,23 @@ of it proves. Companion to `backup-and-restore.md`: a rollback undoes a schema c
 
 Migrate and start are separate so a failed migration stops the deploy before anything new is serving.
 
+## What the planning solver needs
+
+Asking for a plan (`Run.request`), or copying one ("Plan a scenario from here" on `/app/planning`), has it solved on the
+node that runs the `planning` queue
+([ADR 0062](../adr/0062-planning-proposes-declarations-and-people-commit.md)). That node needs:
+
+| What | Docker image | devenv | Without it, the run ends |
+|---|---|---|---|
+| `minizinc` 2.10.1 on `PATH` | yes | yes | `backend_failed`, `backend_error` |
+| `prlimit` on `PATH` (util-linux; Linux only) | yes | yes, on Linux | `backend_failed`, `resource_governor_unavailable` |
+| `PLANNING_MODEL_DIR`, with `<key>/<key>.mzn`, `<key>/<key>.mzc.mzn` and `<key>/validator.ex` for each published model version, as reviewed (their hashes are checked) | no: mount it | no: set it | `backend_failed`, `model_missing` |
+
+The model files are the deployment's own and are not in this repository. One solve runs at a time
+(`max_heavy_sessions` in `config/config.exs`), and others wait for it. Each takes at most the memory and CPU time its model
+version declares, below `planning_memory_bytes` and `planning_cpu_seconds`. `validator.ex` is compiled and run inside the
+application, so the directory must be writable only by whoever may deploy code.
+
 ## Rolling back a migration
 
 ```

@@ -16,6 +16,9 @@ defmodule AshEnterprise.AI.RequestClassifier do
   # not auto-imported by the extension.
   import AshAi.Actions, only: [prompt: 2]
 
+  alias AshEnterprise.AI.OutsideCatalogue
+  alias AshEnterprise.Surfaces
+
   code_interface do
     define :interpret_request, args: [:request]
     define :compose_surface, args: [:request]
@@ -31,6 +34,12 @@ defmodule AshEnterprise.AI.RequestClassifier do
       """
 
       argument :request, :string, allow_nil?: false
+
+      # The surfaces this call may answer with. Narrows the live catalogue
+      # (`AshEnterprise.Surfaces.names/0` at call time), never widens it: a name
+      # outside the catalogue is ignored. Nil means the whole catalogue. The
+      # helper console passes the surfaces whose door is open for its viewer.
+      argument :surfaces, {:array, :string}, allow_nil?: true
 
       # A capture, not a call. `prompt/2` is a macro and its arguments are
       # evaluated while this module compiles, so `AshEnterprise.AI.model()`
@@ -53,6 +62,12 @@ defmodule AshEnterprise.AI.RequestClassifier do
             req_llm: AshEnterprise.AI.Models.GuardedReqLLM,
             req_llm_opts: [caller: "ai.interpret_request"],
             transform_flow: &AshEnterprise.AI.Disclosure.stamp/2,
+            # ADR 0046 item 4: the `surface` a model may return is narrowed per
+            # call to the catalogue as it is now, on the wire where the runtime
+            # can enforce it, and checked again on the way back. A surface
+            # outside the catalogue fails the cast; nothing picks one for it.
+            response_schema: &AshEnterprise.AI.RequestClassifier.response_schema/2,
+            cast_response: &AshEnterprise.AI.RequestClassifier.cast_intent/3,
             prompt: """
             You classify administrative requests for an enterprise access-control
             system.
@@ -68,7 +83,7 @@ defmodule AshEnterprise.AI.RequestClassifier do
                 update themselves. Put the surface's name in `surface`, copied
                 exactly from this list:
 
-            <%= AshEnterprise.Surfaces.catalogue() %>
+            <%= AshEnterprise.AI.RequestClassifier.catalogue_prose(@input) %>
 
               - :design_surface -- the request is for a table of users, teams,
                 business units, roles or legacy users, but no declared surface
@@ -163,6 +178,122 @@ defmodule AshEnterprise.AI.RequestClassifier do
             <% end %>
             """
           )
+    end
+  end
+
+  @doc """
+  The surface names an `:interpret_request` call may answer with: the live
+  catalogue (`AshEnterprise.Surfaces.names/0`, read now), narrowed to the
+  call's `surfaces` argument when it has one. In the catalogue's order. A name
+  the catalogue does not hold is dropped, so a caller can narrow the choice but
+  never widen it.
+  """
+  @spec catalogue(Ash.ActionInput.t() | map()) :: [String.t()]
+  def catalogue(%{arguments: arguments}) do
+    live = Surfaces.names()
+
+    case Map.get(arguments, :surfaces) do
+      nil -> live
+      allowed -> Enum.filter(live, &(&1 in allowed))
+    end
+  end
+
+  @doc """
+  The call's catalogue as prose for the prompt: each surface with the
+  description that tells a model when to choose it.
+  """
+  @spec catalogue_prose(Ash.ActionInput.t() | map()) :: String.t()
+  def catalogue_prose(input) do
+    case catalogue(input) do
+      [] ->
+        "    (none: no declared surface is available for this request, so never " <>
+          "choose :show_surface)"
+
+      names ->
+        Surfaces.helper()
+        |> Enum.filter(&(Atom.to_string(&1.key) in names))
+        |> Enum.map_join("\n", &"  - #{&1.key}: #{&1.description}")
+    end
+  end
+
+  @doc """
+  The JSON Schema `:interpret_request`'s result is decoded against, built for
+  this call (ADR 0046 item 4).
+
+  It is the schema ash_ai derives from `AshEnterprise.AI.Intent` (the same
+  mapping and the same strict form it would send unnarrowed), with two
+  properties narrowed to the call's `catalogue/1`:
+
+    * `surface` is one of the catalogue's names, or null;
+    * `kind` loses `show_surface` when the catalogue is empty, since no
+      surface could answer it.
+
+  So a grammar-capable runtime cannot decode a surface that does not exist.
+  The schema is the constraint the decoder holds; `cast_intent/3` is the
+  check of record.
+  """
+  @spec response_schema(Ash.ActionInput.t() | map(), term()) :: map()
+  def response_schema(input, _context) do
+    names = catalogue(input)
+    base = intent_schema()
+
+    base
+    |> put_in(["properties", "surface"], surface_schema(base["properties"]["surface"], names))
+    |> update_in(["properties", "kind"], &kind_schema(&1, names))
+  end
+
+  # ash_ai's own type-to-schema mapping and strict form over the action's
+  # declared return, as `prompt/2` applies them when no `response_schema` is
+  # given (ADR 0046 item 2: one mapping). The declared constraints carry the
+  # `Intent` struct's fields; the bare type does not.
+  defp intent_schema do
+    %{returns: returns, constraints: constraints} =
+      Ash.Resource.Info.action(__MODULE__, :interpret_request)
+
+    %{name: :result, type: returns, constraints: constraints}
+    |> AshAi.OpenApi.resource_write_attribute_type(nil, :create)
+    |> Jason.encode!()
+    |> Jason.decode!()
+    |> AshAi.Tool.Schema.make_strict_schema()
+  end
+
+  defp surface_schema(base, []),
+    do: base |> Map.drop(["enum", "anyOf"]) |> Map.put("type", "null")
+
+  defp surface_schema(base, names),
+    do:
+      base
+      |> Map.drop(["anyOf"])
+      |> Map.merge(%{"type" => ["string", "null"], "enum" => names ++ [nil]})
+
+  defp kind_schema(kind, []), do: Map.update!(kind, "enum", &List.delete(&1, "show_surface"))
+  defp kind_schema(kind, _names), do: kind
+
+  @doc """
+  Checks the model's decoded intent against the call's catalogue before Ash
+  casts it into `AshEnterprise.AI.Intent`.
+
+  A surface outside the catalogue, or a `show_surface` with no surface, fails
+  with `AshEnterprise.AI.OutsideCatalogue`. Nothing is substituted: a runtime
+  that did not hold the schema while decoding gets an error here, never a
+  default surface.
+  """
+  @spec cast_intent(term(), Ash.ActionInput.t() | map(), term()) ::
+          {:ok, term()} | {:error, Exception.t()}
+  def cast_intent(response, input, _context) do
+    names = catalogue(input)
+
+    case response do
+      %{"surface" => surface} when is_binary(surface) ->
+        if surface in names,
+          do: {:ok, response},
+          else: {:error, OutsideCatalogue.exception(surface: surface, catalogue: names)}
+
+      %{"kind" => "show_surface"} ->
+        {:error, OutsideCatalogue.exception(surface: nil, catalogue: names)}
+
+      other ->
+        {:ok, other}
     end
   end
 

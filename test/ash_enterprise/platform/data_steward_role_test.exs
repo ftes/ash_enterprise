@@ -3,7 +3,7 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
   The starter Data Steward role (ADR 0054, addendum of 2026-10-17): seeded
   with every tenant, carrying the steward-queue grants and the MDM egress
   grant and nothing else; existing tenants receive it through
-  `Seeder.regrant_data_steward/1`, which is a dry run unless told otherwise,
+  `Seeder.regrant/2`, which is a dry run unless told otherwise,
   additive, and idempotent.
   """
 
@@ -11,7 +11,7 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
 
   require Ash.Query
 
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security
 
   setup do
@@ -24,7 +24,7 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
 
   defp steward_role(org) do
     Security.Role
-    |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+    |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
     |> Ash.read_one!(ash(org))
   end
 
@@ -63,7 +63,7 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
   test "a 16-character unique_name is a name, not a raw uuid" do
     %{organization: org} = Seeder.seed_tenant(name: "Sixteen", unique_name: "e2e-steward-1605")
 
-    assert [%{tenant: id}] = Seeder.regrant_data_steward(tenant: "e2e-steward-1605")
+    assert [%{tenant: id}] = Seeder.regrant(:data_steward, tenant: "e2e-steward-1605")
     assert id == org.id
   end
 
@@ -73,7 +73,7 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
     drop_grant!(role, missing, org)
 
     assert [%{role: :exists, dry_run?: true, added: [^missing]}] =
-             Seeder.regrant_data_steward(tenant: name)
+             Seeder.regrant(:data_steward, tenant: name)
 
     refute MapSet.member?(grants(role, org), missing)
   end
@@ -84,12 +84,12 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
     drop_grant!(role, missing, org)
 
     assert [%{role: :exists, added: [^missing]}] =
-             Seeder.regrant_data_steward(tenant: org, dry_run?: false)
+             Seeder.regrant(:data_steward, tenant: org, dry_run?: false)
 
     assert MapSet.member?(grants(role, org), missing)
 
     assert [%{role: :exists, added: []}] =
-             Seeder.regrant_data_steward(tenant: name, dry_run?: false)
+             Seeder.regrant(:data_steward, tenant: name, dry_run?: false)
   end
 
   test "a tenant without the role gets it created; nobody is assigned it", %{org: org} do
@@ -98,13 +98,13 @@ defmodule AshEnterprise.Platform.DataStewardRoleTest do
     |> Ash.Changeset.for_update(:update, %{name: "Old stewards"}, ash(org))
     |> Ash.update!()
 
-    assert %{role: :would_create, added: added} = Seeder.ensure_data_steward_role(org)
-    assert length(added) == length(Seeder.data_steward_grants())
+    assert %{role: :would_create, added: added} = Seeder.ensure_role(org, :data_steward)
+    assert length(added) == length(StarterRoles.fetch!(:data_steward).grants)
     refute steward_role(org)
 
-    assert %{role: :created} = Seeder.ensure_data_steward_role(org, dry_run?: false)
+    assert %{role: :created} = Seeder.ensure_role(org, :data_steward, dry_run?: false)
     role = steward_role(org)
-    assert MapSet.size(grants(role, org)) == length(Seeder.data_steward_grants())
+    assert MapSet.size(grants(role, org)) == length(StarterRoles.fetch!(:data_steward).grants)
 
     refute Security.UserRole
            |> Ash.Query.filter(role_id == ^role.id)

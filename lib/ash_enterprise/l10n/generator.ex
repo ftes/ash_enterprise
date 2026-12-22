@@ -19,6 +19,11 @@ defmodule AshEnterprise.L10n.Generator do
       empty strings, placeholder and plural mismatches) or the whole run is
       refused and the catalog left as it was. The composed catalog must parse
       again before it is returned.
+    * **Provisional, not blocked.** Every message it fills carries the
+      translator comment `# review: machine <model> <YYYY-MM-DD>`
+      (`AshEnterprise.L10n.ReviewQueue.marker/2`). The message is served at
+      once, because it is not `#, fuzzy`; the comment puts it in the review
+      queue (`mix l10n.review_queue`) until a person accepts it.
     * **Idempotent.** A catalog with nothing to translate comes back byte for
       byte, and a run's output fed back in is a no-op.
 
@@ -26,6 +31,7 @@ defmodule AshEnterprise.L10n.Generator do
   extracted comments), and a glossary pins the product's own words.
   """
 
+  alias AshEnterprise.L10n.ReviewQueue
   alias AshEnterprise.L10n.Validator
   alias Expo.Message
   alias Expo.Messages
@@ -43,6 +49,9 @@ defmodule AshEnterprise.L10n.Generator do
     * `:translator_opts` — passed to the translator untouched.
     * `:domain` — the catalog's name, for the model's context.
     * `:glossary` — `%{source term => required translation}`.
+    * `:model` — a label for the marker comment (default `"l10n.generate"`);
+      the task passes the model it calls.
+    * `:date` — the marker's date (default today, UTC).
     * `:batch_size` — messages per request, 1..#{@max_batch_size}
       (default #{@default_batch_size}).
 
@@ -71,7 +80,7 @@ defmodule AshEnterprise.L10n.Generator do
     request = base_request(locale, nplurals, opts)
 
     with {:ok, translations} <- translate_batches(batches, request, opts),
-         {:ok, composed} <- compose(po, translations) do
+         {:ok, composed} <- compose(po, translations, marker(opts)) do
       {:ok, composed, %{translated: map_size(translations), batches: length(batches)}}
     end
   end
@@ -215,13 +224,20 @@ defmodule AshEnterprise.L10n.Generator do
 
   # -- writing -----------------------------------------------------------------
 
-  defp compose(po, translations) do
+  defp marker(opts) do
+    ReviewQueue.marker(
+      Keyword.get(opts, :model) || "l10n.generate",
+      Keyword.get(opts, :date) || Date.utc_today()
+    )
+  end
+
+  defp compose(po, translations, marker) do
     messages =
       po.messages
       |> Enum.with_index()
       |> Enum.map(fn {message, index} ->
         case Map.fetch(translations, index) do
-          {:ok, translation} -> apply_translation(message, translation)
+          {:ok, translation} -> message |> apply_translation(translation) |> mark(marker)
           :error -> message
         end
       end)
@@ -235,6 +251,13 @@ defmodule AshEnterprise.L10n.Generator do
       {:error, error} ->
         {:error, [{nil, "composed PO does not parse: " <> Exception.message(error)}]}
     end
+  end
+
+  # One marker per message: a re-filled message keeps its own, not two.
+  defp mark(message, marker) do
+    comments = Enum.reject(message.comments, &ReviewQueue.marker?/1)
+    # Expo keeps the space after `#` inside the comment text.
+    %{message | comments: comments ++ [" " <> marker]}
   end
 
   defp apply_translation(%Message.Singular{} = message, {:singular, msgstr}),

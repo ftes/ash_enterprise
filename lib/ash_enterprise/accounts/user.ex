@@ -26,9 +26,11 @@ defmodule AshEnterprise.Accounts.User do
     # Each moves what a user's grants, or a manager's, reach.
     changes_authority: [:assign_manager, :assign_position, :assign_to_business_unit],
     # The holder of a task reads whom it may be handed to (the task board's
-    # Delegate picker), with no grant on users: see `delegate_candidates`.
+    # Delegate picker), with no grant on users: see `delegate_candidates`. The
+    # platform operator reaches the people in no business unit, and nobody else does.
     extra_grants: [
-      {AshEnterprise.Security.Checks.TaskDelegates, reads: [:delegate_candidates]}
+      {AshEnterprise.Security.Checks.TaskDelegates, reads: [:delegate_candidates]},
+      AshEnterprise.Security.Checks.UnplacedPeople
     ],
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
@@ -157,10 +159,29 @@ defmodule AshEnterprise.Accounts.User do
       the audit log as `assign_to_business_unit` rather than as an anonymous
       update, which is the difference between an auditable reorganization and a
       row that changed for unknown reasons.
+
+      A person moves only within their organization: the unit must be in the
+      actor's (`AshPlatform.Changes.OwnTenantReferences`). A person in
+      no unit is in no organization, and only the platform operator places them,
+      in any organization's unit. So a person changes organization in two acts:
+      their administrator takes them out of their unit, and the operator places
+      them in the other's.
       """
 
       accept [:owning_business_unit_id]
       require_atomic? false
+      change AshEnterprise.Accounts.Changes.StampUnplaced
+    end
+
+    read :unplaced do
+      description """
+      The active people in no business unit: who waits to be placed. Like every read of
+      them, it answers the platform operator alone
+      (`AshEnterprise.Security.Checks.UnplacedPeople`).
+      """
+
+      filter expr(is_nil(owning_business_unit_id) and lifecycle_status == :active)
+      pagination offset?: true, keyset?: true, countable: true, required?: false
     end
 
     read :get_by_subject do
@@ -473,6 +494,14 @@ defmodule AshEnterprise.Accounts.User do
     end
   end
 
+  # The deactivation is generated per lifecycle transition by the platform base, so its
+  # guard is declared here rather than inside an action block.
+  validations do
+    validate AshEnterprise.Accounts.Validations.NotSelf,
+      on: :update,
+      where: action_is(:deactivate)
+  end
+
   changes do
     change AshEnterprise.Accounts.Changes.RevokeTokensOnDeactivation,
       on: :update,
@@ -503,8 +532,23 @@ defmodule AshEnterprise.Accounts.User do
       intent: :inspect
   end
 
-  # No `policies` block: the `ash_authentication` bypass is contributed by
-  # `AshEnterprise.Security.Policies`, which detects the extension. Declaring it
+  policies do
+    # A user carries no `organization_id`, so a `:global` grant on users alone would reach
+    # every tenant's people. Beside the grant union: the person is in the actor's tenant,
+    # or in none and the actor is the platform operator.
+    # Sign-in and system actors never reach it; their bypasses are declared first. Where
+    # the union does not apply (`GrantReach`: an automation principal moving a person)
+    # neither does this, or it would be the only policy left and would authorize it.
+    policy [
+      AshPlatform.Security.Checks.GrantReach,
+      action_type([:read, :update, :destroy])
+    ] do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+    end
+  end
+
+  # The `ash_authentication` bypass is not in that block: it is contributed by
+  # `AshPlatform.Security.Policies`, which detects the extension. Declaring it
   # here instead would place it *after* the inherited grant union -- policies run
   # in declaration order and the inherited set is injected by `use` -- so the
   # union would forbid the nil actor first and sign-in would collapse to
@@ -527,6 +571,17 @@ defmodule AshEnterprise.Accounts.User do
     end
 
     attribute :confirmed_at, :utc_datetime_usec
+
+    attribute :unplaced_on, :utc_datetime_usec do
+      description "When the person was taken out of their business unit; empty for one who is in a unit or never was."
+    end
+  end
+
+  calculations do
+    calculate :waiting_since, :utc_datetime_usec, expr(unplaced_on || created_on) do
+      public? true
+      description "Since when somebody in no business unit has been in none."
+    end
   end
 
   relationships do
@@ -558,6 +613,13 @@ defmodule AshEnterprise.Accounts.User do
     # to the OIDC strategy so the relationship exists whether or not it is configured.
     has_many :identities, AshEnterprise.Accounts.UserIdentity do
       destination_attribute :user_id
+    end
+
+    # The units a person may be placed in, of every organization: what the operator picks from
+    # (`AshEnterpriseWeb.A2ui.PlacementUI`). Not where the person is.
+    has_many :placement_units, AshEnterprise.Accounts.PlacementUnit do
+      public? true
+      no_attributes? true
     end
 
     has_many :direct_reports, __MODULE__ do

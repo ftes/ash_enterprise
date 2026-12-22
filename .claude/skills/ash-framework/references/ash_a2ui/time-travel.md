@@ -46,12 +46,46 @@ what the data looked like then.
   builds the surface at that instant and assigns it as `:ash_a2ui_as_of`.
 - When `?as_of=` changes, the LiveView navigates to the new URL, which
   rebuilds the surface. A pinned surface and a live one have different
-  controls, so a data-model refresh is not enough.
+  controls, so a data-model refresh is not enough. The navigation replaces
+  the patched entry: one Back leaves the instant.
 
-## The scrubber
+## A timeline on the surface: `component :tape`
 
-`AshA2ui.TimeScrubber.scrubber/1` is a Phoenix function component: a range
-input over a span, the span's marks (moments worth landing on, such as a
+```elixir
+component :tape, :history do
+  label "Plan history"
+  source MyApp.PlanHistory     # AshA2ui.Tape.Source
+  window {:hours, 24}          # or window/2 in the source
+  live_end? true
+end
+```
+
+- The source answers `marks/2`: a list of `%{at: DateTime, label: text}`, with
+  an optional `tone` and `description`. It gets `%{name:, surface_id:,
+  contexts:}` and `[actor:, tenant:, as_of:, locale:]`. Read as that actor and
+  tenant: a timeline is a read like any other.
+- `window {unit, n}` is the last n minutes, hours, days or weeks up to now. A
+  source whose window is its own (the life of one record) exports `window/2`,
+  which answers `{from, to}`, and the component leaves `window` out.
+- `live_end? true` says that the right-hand end is now. It holds only while
+  the window does end now. Without it the end is a moment like any other.
+- The surface must be drawn by `AshA2ui.LiveRenderer` with `time_travel:
+  true`, which writes the moment to `?as_of=`. Without it the compiler warns:
+  a move would change nothing. In a LiveView of your own, read the moment of
+  the `"tape"` action with `AshA2ui.Tape.requested/1` and patch to
+  `AshA2ui.AsOf.put_param/2`.
+- A window with no time in it, moments outside the window, moments that are
+  malformed and a source that raises or answers `{:error, _}` are each said in
+  words. The reason is logged and never sent to the reader.
+- The admin catalog draws a `timeScrubber`: the keyboard moves the handle and
+  says the moment, Enter shows it, Escape puts it back. The basic catalog has a
+  date and time field (UTC), the moments as buttons and "Return to now".
+
+## The scrubber in a page of your own
+
+On a surface, use a `:tape`. `AshA2ui.TimeScrubber.scrubber/1`
+is the Phoenix function component for a page that is not one: a range input
+over a span, the span's marks (moments worth landing on, such as a
 merge), a "Return to now" link and a status readout.
 
 - The host owns the data: the span, the marks and a `path` function from an

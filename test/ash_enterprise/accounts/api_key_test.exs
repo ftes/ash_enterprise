@@ -10,8 +10,13 @@ defmodule AshEnterprise.Accounts.ApiKeyTest do
 
   use AshEnterprise.DataCase, async: false
 
+  alias Ash.Resource.Info
   alias AshEnterprise.Accounts.{ApiKey, User}
+  alias AshEnterprise.Platform.{AutomationPrincipal, SystemActor}
+  alias AshEnterprise.Security.ActorContext
+  alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.Plugs.LoadFromBearer
+  alias AshPlatform.Attribution
 
   @password "test-password-1234"
 
@@ -156,6 +161,162 @@ defmodule AshEnterprise.Accounts.ApiKeyTest do
     stored = Ash.get!(ApiKey, key.id, authorize?: false)
     refute String.contains?(inspect(stored.api_key_hash), plaintext(key))
     assert byte_size(stored.api_key_hash) == 32
+  end
+
+  describe "whom a key is issued for" do
+    setup do
+      admin = DailyFixtures.tenant!()
+      operator = DailyFixtures.tenant!(operator?: true)
+
+      %{
+        admin: admin,
+        operator: operator,
+        colleague: DailyFixtures.member!(admin, "Member", []),
+        issuer:
+          DailyFixtures.member!(admin, "Key holder", [
+            {ApiKey, :create, :global},
+            {ApiKey, :read, :global}
+          ])
+      }
+    end
+
+    defp input(user),
+      do: %{user_id: user.id, name: "ci", expires_at: DateTime.add(DateTime.utc_now(), 3600)}
+
+    defp issue_as(actor, user, opts \\ []) do
+      ApiKey
+      |> Ash.Changeset.for_create(:issue, input(user), [actor: actor] ++ opts)
+      |> Ash.create()
+    end
+
+    defp refusal({:error, %Ash.Error.Invalid{errors: errors}}),
+      do: errors |> Enum.map(&{&1.field, &1.message}) |> Enum.sort()
+
+    defp refusal({:error, %Ash.Error.Forbidden{}}), do: :forbidden
+    defp refusal({:ok, _key}), do: :issued
+
+    @only_you {:user_id, "must be you: a person issues an API key only for themselves"}
+    @acting {:user_id, "an API key cannot be issued while acting as someone else"}
+
+    defp keys(user),
+      do: ApiKey |> Ash.Query.filter_input(%{user_id: user.id}) |> Ash.count!(authorize?: false)
+
+    test "themselves, for anyone who holds the grant", ctx do
+      for person <- [ctx.admin, ctx.operator, ctx.issuer] do
+        assert {:ok, key} = issue_as(person.actor, person.user)
+        assert authenticated_as(call(plaintext(key))) == person.user.id
+      end
+
+      assert refusal(issue_as(ctx.colleague.actor, ctx.colleague.user)) == :forbidden
+    end
+
+    test "nobody else, whatever the role, in words that say nothing of whom they named", ctx do
+      inactive = DailyFixtures.member!(ctx.admin, "Leaver", [])
+      deactivate!(inactive.user)
+      strangers = [ctx.colleague.user, inactive.user, %{id: Ash.UUID.generate()}]
+
+      for person <- [ctx.admin, ctx.operator, ctx.issuer],
+          named <- strangers ++ (Enum.map([ctx.admin, ctx.operator], & &1.user) -- [person.user]) do
+        assert refusal(issue_as(person.actor, named)) == [@only_you]
+      end
+
+      assert keys(ctx.colleague.user) == 0
+    end
+
+    test "nor with the call's authorization off, or its tenant named", ctx do
+      named = ctx.colleague.user
+
+      for opts <- [[authorize?: false], [tenant: ctx.admin.tenant]] do
+        assert refusal(issue_as(ctx.admin.actor, named, opts)) == [@only_you]
+      end
+    end
+
+    test "in a bulk issue, row by row", ctx do
+      result =
+        Ash.bulk_create(
+          [input(ctx.admin.user), input(ctx.colleague.user)],
+          ApiKey,
+          :issue,
+          actor: ctx.admin.actor,
+          return_errors?: true
+        )
+
+      assert %{status: :partial_success, errors: [error]} = result
+      assert Enum.map(error.errors, &{&1.field, &1.message}) == [@only_you]
+      assert keys(ctx.admin.user) == 1
+      assert keys(ctx.colleague.user) == 0
+    end
+
+    test "nobody at all while acting as someone else", ctx do
+      acting = Attribution.acting_as(ctx.issuer.actor, ctx.admin.user)
+
+      for named <- [ctx.issuer.user, ctx.admin.user, ctx.colleague.user] do
+        assert refusal(issue_as(acting, named)) == [@acting]
+        assert refusal(issue_as(acting, named, authorize?: false)) == [@acting]
+      end
+    end
+
+    test "nobody when an automation principal runs the person's work", ctx do
+      context = ActorContext.for_actor(ctx.issuer.actor)
+
+      runner =
+        AutomationPrincipal.acting(
+          AutomationPrincipal.recipe_runner(),
+          ctx.issuer.user.id,
+          "agent",
+          context
+        )
+
+      for actor <- [runner, context, SystemActor.ai()], opts <- [[], [authorize?: false]] do
+        assert refusal(issue_as(actor, ctx.issuer.user, opts)) == [@only_you]
+      end
+    end
+
+    test "anyone, by the platform's own machinery", ctx do
+      for opts <- [[actor: SystemActor.seed()], [authorize?: false]] do
+        assert {:ok, key} =
+                 ApiKey
+                 |> Ash.Changeset.for_create(:issue, input(ctx.colleague.user), opts)
+                 |> Ash.create()
+
+        assert authenticated_as(call(plaintext(key))) == ctx.colleague.user.id
+      end
+    end
+
+    test "a colleague's key is still read and revoked by an administrator", ctx do
+      key = issue!(ctx.colleague.user)
+
+      assert {:ok, %{id: id}} = Ash.get(ApiKey, key.id, actor: ctx.admin.actor)
+      assert id == key.id
+      assert :ok = Ash.destroy(key, actor: ctx.admin.actor)
+      assert call(plaintext(key)).status == 401
+    end
+
+    # `:issue` is the one action that writes an owner, and no protocol offers it: a door
+    # opened later meets the validation above, and this says one was opened.
+    test "through the action alone: no API, tool or agent effect offers it" do
+      assert [:issue] =
+               for(
+                 action <- Info.actions(ApiKey),
+                 action.type in [:create, :update],
+                 not String.starts_with?(to_string(action.name), "ash_events_replay"),
+                 :user_id in Map.get(action, :accept, []),
+                 do: action.name
+               )
+
+      for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains) do
+        offered =
+          Enum.flat_map(
+            [[:tools], [:effects], [:json_api, :routes], [:graphql, :mutations]],
+            &Spark.Dsl.Extension.get_entities(domain, &1)
+          )
+
+        refute inspect(offered, limit: :infinity) =~ "ApiKey", inspect(domain)
+      end
+
+      refute AshJsonApi.Resource in Spark.extensions(ApiKey)
+      refute AshGraphql.Resource in Spark.extensions(ApiKey)
+    end
   end
 
   describe "malformed and missing keys are never a pass" do

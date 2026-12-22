@@ -59,6 +59,7 @@ and `/ash_agent/mcp`. Pair it with `FIXED_SEED_PASSWORD=false` at runtime.
 
 ```bash
 scripts/pre-ci                     # CI's static checks, in CI's order (no test run)
+scripts/pre-ci --only push         # the push subset: the pre-push hook and CI's `static` job
 devenv shell -- check              # the static checks plus the whole suite (about two hours)
 devenv shell -- mix test
 devenv shell -- mix ash.codegen --check   # schema drift gate
@@ -78,6 +79,48 @@ planning candidate refused, and the clinic's labelled simulation run and four-ey
 It also checks that MiniZinc and `prlimit` are on `PATH`; `TOUR_MINIZINC=report` prints
 their absence and carries on for a host that has none yet. The header of the script lists
 its environment (`TOUR_PORT`, `TOUR_DB`, `TOUR_KEEP`).
+
+## The provenance demo
+
+```bash
+CLINIC_DEMO_DIR=/path/to/clinic-demo devenv shell -- scripts/provenance-demo.sh
+```
+
+Seeds the demo tenant (`mix ash_enterprise.demo`, which includes `AshEnterprise.Provenance.DemoData`)
+on a loopback instance of its own, fills it a second time to show the seed changes nothing, and
+asks "where did this value come from" through `AshEnterprise.Provenance.explain/2` as the person
+each step names: a task's title and its derived lane, a judged fact and one whose document was
+erased, a viewer who may not read the source, and a task a recipe's steps wrote. The assistant
+step waits for the Why surface and prints PENDING until then. The clinic's scenario-apply guard
+and per-run rows close the run. Its environment is `PROV_PORT`, `PROV_DB` and `PROV_KEEP`.
+
+## The MDM why demo
+
+```bash
+devenv shell -- scripts/mdm-why-demo.sh
+```
+
+Seeds the demo tenant (`mix ash_enterprise.demo`, which includes `AshEnterprise.Mdm.WhyDemoData`)
+on a loopback instance of its own, fills it a second time to show the seed changes nothing, and
+asks "where did this person's value come from" as the person each step names: a golden name with
+a competing source, the same for the address with and without the rule-set grant, a name that came
+from a merged record, and a match candidate's score. The steward's links to the Why page and the
+assistant's explain tool close the run. Its environment is `WHY_PORT`, `WHY_DB` and `WHY_KEEP`.
+
+## The planning demo
+
+```bash
+CLINIC_DEMO_DIR=/path/to/clinic-demo devenv shell -- scripts/planning-demo.sh
+```
+
+Seeds the demo tenant (`mix ash_enterprise.demo`, which includes `AshEnterprise.Planning.DemoData`
+when `PLANNING_MODEL_DIR` names a directory it may write the demo model's files to; the script
+sets it) on a loopback instance of its own, fills it a second time to show the seed changes
+nothing, and walks the planning loop as the person each step names: a candidate's preview counts
+and that it writes nothing, a plan whose source moved being refused and settled stale, and an
+applied time explained down to the snapshot's inputs. The solve is a recorded answer. The clinic's
+golden digest and paired what-if tests close the run. Its environment is `PLAN_PORT`, `PLAN_DB`
+and `PLAN_KEEP`.
 
 ## The agent console needs a key
 

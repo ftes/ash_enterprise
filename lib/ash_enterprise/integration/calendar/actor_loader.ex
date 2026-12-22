@@ -42,7 +42,9 @@ defmodule AshEnterprise.Integration.Calendar.ActorLoader do
       {:ok, user} ->
         {:ok, ActorContext.attach(user, ActorContext.build(user, tenant: organization_id))}
 
-      {:error, _} ->
+      {:error, error} ->
+        # A user who could not be read is not one who is gone: the job fails and is retried.
+        ActorContext.ensure_readable!(error, User)
         {:error, :user_not_found}
     end
   end

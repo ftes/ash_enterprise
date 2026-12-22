@@ -7,7 +7,7 @@ defmodule AshEnterprise.Canonical.ActionItemsTest do
   move from the wrong status is refused by the update itself.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 

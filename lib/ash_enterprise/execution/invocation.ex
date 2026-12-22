@@ -62,7 +62,9 @@ defmodule AshEnterprise.Execution.Invocation do
       `:four_eyes`, `:small_team` or `:implementation`), under the approval posture
       in force in the tenant (`AshEnterprise.Execution.Authority`).
       See `AshEnterprise.Execution.Approval`. Being asked to approve a row lets a person
-      read it (`AshEnterprise.Security.Checks.InvocationApprovalCandidacy`).
+      read it (`AshEnterprise.Security.Checks.InvocationApprovalCandidacy`). The
+      request's `reason`, the requester's own words, is shown to them in the review
+      packet as text; it binds nothing, and a copy of production nulls it (greenmask).
     * **A request for more information.** An approver who cannot decide yet answers
       the approval task with `HumanTask.request_info` and a question. `apply_decision`
       parks the row in `request_info` and opens the requester's task,
@@ -86,7 +88,12 @@ defmodule AshEnterprise.Execution.Invocation do
       `HumanTask.resolve` with `succeeded`, `failed` or `retry`
       (`AshEnterprise.Execution.Resolution`), and the `:apply_resolution` trigger applies
       the decision (`AshEnterprise.Execution.Changes.ReadResolution`). Never
-      `on_complete`.
+      `on_complete`. The task is due in a day and escalates after three. If the outside
+      system reports the outcome first, the task is withdrawn
+      (`AshEnterprise.Execution.Changes.WithdrawResolutionTask`).
+    * **Evidence that comes too late.** A callback about a row that is final changes
+      nothing but its `evidence`. One that contradicts the record is filed as a finding
+      (`AshEnterprise.Execution.Changes.FileContradiction`).
     * **An agent run's tool calls.** A run's call that is not an in-loop read is one of
       these rows, keyed `run:<run id>:<step seq>:<tool call id>` with the run as its
       parent; when it finishes, or is refused as it is made, it wakes the run
@@ -117,6 +124,7 @@ defmodule AshEnterprise.Execution.Invocation do
     self_service: [:invoke, :request, :confirm, :rerun],
     machinery_only: [
       :claim,
+      :renew_lease,
       :succeed,
       :fail,
       :defer,
@@ -159,6 +167,16 @@ defmodule AshEnterprise.Execution.Invocation do
     digest_key(AshEnterprise.Execution.DigestKey)
     release_manifest(AshEnterprise.Execution.Manifests)
     run(AshEnterprise.Execution.Run)
+
+    # Written through Ash beside any action, so never a target's own write (ADR 0082): the
+    # audit log, and the execution journal's workspaces, tool calls, checkpoints and objections.
+    footprint_machinery([
+      AshEnterprise.Audit.EventLog,
+      AshEnterprise.Execution.Workspace,
+      AshEnterprise.Execution.ToolCall,
+      AshEnterprise.Execution.Checkpoint,
+      AshEnterprise.Execution.Objection
+    ])
   end
 
   # Whoever waits on one row hears it move: `invocations:<id>` carries every update
@@ -191,6 +209,10 @@ defmodule AshEnterprise.Execution.Invocation do
 
     change AshEnterprise.Execution.Changes.SealingScope, on: [:create]
 
+    # A tool call of an eval or shadow run carries that run's mode; the audit event of
+    # every transition says so, never live (ADR 0080).
+    change AshEnterprise.Platform.Changes.StampModeExecutionContext
+
     change {AshEnterprise.Erasure.Changes.SealUnderScope,
             fields: [:args, :result, :rejection_details]},
            on: [:create, :update]
@@ -209,6 +231,13 @@ defmodule AshEnterprise.Execution.Invocation do
       where: [action_is(:request_resolution)]
 
     change AshEnterprise.Execution.Changes.ReadResolution, where: [action_is(:apply_resolution)]
+
+    change AshEnterprise.Execution.Changes.WithdrawResolutionTask,
+      where: [action_is(:complete_external)]
+
+    change AshEnterprise.Execution.Changes.FileContradiction,
+      where: [action_is(:complete_external)]
+
     change AshEnterprise.Execution.Changes.OpenInputTask, where: [action_is(:dispatch)]
 
     # A run's tool call that finishes wakes its run, in the same transaction. On create
@@ -266,6 +295,7 @@ defmodule AshEnterprise.Execution.Invocation do
   end
 
   oban do
+    # `lock_for_update? false`: see `AshEnterprise.Audit.EventLog`, "Lock order".
     triggers do
       # The ready row's job, enqueued in the transaction that made it ready. The
       # scheduler is the sweep: a ready row whose job was lost (pruned, cancelled, a
@@ -289,7 +319,7 @@ defmodule AshEnterprise.Execution.Invocation do
 
       # A person decided the row's approval, or it expired undecided: apply it. The
       # sweep is the only path, so a crash between the decision and its application
-      # heals on the next run. The update keeps ash_oban's default lock on the row.
+      # heals on the next run.
       trigger :apply_decision do
         action :apply_decision
 
@@ -304,6 +334,7 @@ defmodule AshEnterprise.Execution.Invocation do
         queue :execution
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
@@ -322,6 +353,7 @@ defmodule AshEnterprise.Execution.Invocation do
         queue :execution
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
@@ -369,6 +401,7 @@ defmodule AshEnterprise.Execution.Invocation do
         queue :execution
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         use_tenant_from_record? true
         actor_persister :none
         default_actor AshEnterprise.Platform.SystemActor.oban()
@@ -398,6 +431,18 @@ defmodule AshEnterprise.Execution.Invocation do
         worker_module_name AshEnterprise.Execution.Invocation.CollectInputWorker
         scheduler_module_name AshEnterprise.Execution.Invocation.CollectInputScheduler
       end
+    end
+  end
+
+  attributes do
+    # ADR 0082: the keyed digest of the edit set an approval was applied against, when the
+    # run's edits already existed to be read (`AshEnterprise.Execution.EditSet`). Nil when
+    # there was nothing to bind: a request approved before it ran has no edits yet.
+    attribute :approved_edit_set_digest, :string do
+      public? true
+      writable? false
+
+      description "The keyed digest of the edit set this approval was applied against, if the run's edits existed then."
     end
   end
 
@@ -482,6 +527,10 @@ defmodule AshEnterprise.Execution.Invocation do
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
   greenmask do
     transform(:lease_token_digest, :set_null)
+
+    # The requester's free text for the approver: it may name people or quote what
+    # they asked about, and a copy has no reader who needs it.
+    transform(:reason, :set_null)
 
     keep(:encrypted_args,
       because:

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anchor manifest report",
+  "description": "What the anchor-manifest generator could not make a stable anchor of: weak anchors (set, but the scan cannot know the value) and gaps (elements a user acts on with no stable anchor).",
+  "type": "object",
+  "required": ["format", "generator", "version", "counts", "weak", "gaps"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": 1},
+    "generator": {"type": "string"},
+    "version": {"type": "string"},
+    "counts": {
+      "type": "object",
+      "required": ["files", "anchors", "weak", "gaps"],
+      "additionalProperties": false,
+      "properties": {
+        "files": {"type": "integer", "minimum": 0},
+        "anchors": {"type": "integer", "minimum": 0},
+        "weak": {"type": "integer", "minimum": 0},
+        "gaps": {"type": "integer", "minimum": 0}
+      }
+    },
+    "weak": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "line", "element", "source", "prop", "in_list"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 0},
+          "element": {"type": "string"},
+          "surface": {"type": "string"},
+          "source": {"enum": ["testid", "name_key", "name"]},
+          "prop": {"type": "string"},
+          "pattern": {"description": "The literal start of a computed value, when there is one.", "type": "string"},
+          "in_list": {"type": "boolean"}
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "line", "element", "reason", "in_list"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 0},
+          "element": {"type": "string"},
+          "surface": {"type": "string"},
+          "scope": {"description": "The enclosing literal data-testid, when there is one.", "type": "string"},
+          "reason": {"description": "repeated-anchor-without-scope: a test id the surface also has inside two or more scopes, used here outside any, so no locator tells it apart.", "enum": ["no-anchor", "weak-anchor-only", "list-row-without-anchor", "repeated-anchor-without-scope"]},
+          "in_list": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

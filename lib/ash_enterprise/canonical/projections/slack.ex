@@ -426,7 +426,10 @@ defmodule AshEnterprise.Canonical.Projections.Slack do
                email,
                display_name(user),
                scope_id,
-               Map.put(context, :statement_observed_at, profile_updated(user))
+               Map.merge(context, %{
+                 statement_observed_at: profile_updated(user),
+                 statement_source_object_id: Map.get(record, :id)
+               })
              ) do
         # Linked to the golden record when MDM merged this member's row.
         {Map.put(people, user["id"], Golden.resolve(person, context.tenant_id)), failed}
@@ -438,7 +441,7 @@ defmodule AshEnterprise.Canonical.Projections.Slack do
   end
 
   defp live_person(email, name, scope_id, context) do
-    LiveScope.run([scope_id], fn live ->
+    LiveScope.run([scope_id], context.tenant_id, fn live ->
       if MapSet.member?(live, scope_id), do: upsert_person(email, name, context), else: {:ok, nil}
     end)
   end
@@ -495,6 +498,8 @@ defmodule AshEnterprise.Canonical.Projections.Slack do
         name: name,
         statement_source: "slack",
         statement_observed_at: context.statement_observed_at,
+        statement_source_object_id: Map.get(context, :statement_source_object_id),
+        statement_projector: inspect(__MODULE__),
         owner_id: context.owner_id,
         owner_type: :user,
         owning_user_id: context.owner_id,

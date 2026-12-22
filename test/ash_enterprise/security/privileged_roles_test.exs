@@ -12,7 +12,7 @@ defmodule AshEnterprise.Security.PrivilegedRolesTest do
 
   require Ash.Query
 
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security.{Privilege, PrivilegedRoles, Role, RolePrivilege, UserRole}
 
   defp privileged?(resource, verb), do: Privilege.privileged?(name(resource), verb)
@@ -78,9 +78,9 @@ defmodule AshEnterprise.Security.PrivilegedRolesTest do
       opts = [authorize?: false, tenant: admin.tenant]
 
       for name <- [
-            Seeder.data_steward_role(),
-            Seeder.judgment_certifier_role(),
-            Seeder.on_call_role()
+            StarterRoles.fetch!(:data_steward).name,
+            StarterRoles.fetch!(:judgment_certifier).name,
+            StarterRoles.fetch!(:on_call).name
           ] do
         refute PrivilegedRoles.privileged?(role_id(admin.tenant, name), opts), name
       end

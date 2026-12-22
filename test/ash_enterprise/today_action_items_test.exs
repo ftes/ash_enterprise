@@ -7,7 +7,7 @@ defmodule AshEnterprise.TodayActionItemsTest do
   appear.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
@@ -61,7 +61,7 @@ defmodule AshEnterprise.TodayActionItemsTest do
 
     {:ok, pulse} = Today.pulse(ctx.opts)
 
-    assert %{value: "2 for today · 1 in your inbox"} =
+    assert %{value: "2 for today · 1 in your inbox", count: 3} =
              Enum.find(pulse, &(&1.signal == "Action items"))
   end
 end

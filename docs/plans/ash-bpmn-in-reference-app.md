@@ -173,11 +173,11 @@ emits its policy set from `use` — ahead of anything the package adds. So a wor
 `AshEnterprise.Platform.Resource` reaches the engine's bypass *second*, the base's restrictive policies
 have already had their say, and **the engine is forbidden**.
 
-The fix is three lines in the right place. `AshEnterprise.Security.Policies` declares, in this order:
+The fix is three lines in the right place. `AshPlatform.Security.Policies` declares, in this order:
 
 1. `bypass AshBpmn.Checks.AshBpmnInteraction`
 2. `bypass AshDecisions.Checks.AshDecisionsInteraction`
-3. `bypass AshEnterprise.Security.Checks.SystemActor`
+3. `bypass AshPlatform.Security.Checks.SystemActor`
 4. …then the role model.
 
 The precedent for prepending was already there: the `authentication?:` option prepends
@@ -226,7 +226,7 @@ expensive one.
 ### 4.4 A system actor the policy set had never heard of
 
 A service task called host actions as `AshBpmn.SystemActor` — the package's own notion of a machine
-caller. `AshEnterprise.Security.Policies` has never heard of it. The action was **forbidden, silently,
+caller. `AshPlatform.Security.Policies` has never heard of it. The action was **forbidden, silently,
 mid-process**: the instance simply stopped advancing.
 
 This is the generic hazard of a package that ships an actor type. There are two ways out and only one is

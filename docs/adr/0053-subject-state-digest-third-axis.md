@@ -1,13 +1,13 @@
 # ADR 0053 — The subject-state digest is the third axis: evidence currency, kept on the fact row
 
-- **Status:** accepted (ruling 2026-10-09; C1+C2 ACCEPTED, no normative amended)
+- **Status:** accepted (maintainer decision 2026-10-09; C1+C2 ACCEPTED, no normative amended)
 - **Date:** 2026-10-09
 
 ## Context
 
-Luke's challenge: find a more elegant embrace of RFC v2 rather than holding onto v1 legacy —
+The challenge was to find a more elegant embrace of RFC v2 rather than holding onto v1 legacy —
 maybe `subject_state_digest` is required, but push hard on it. The memo
-(`phase4-digest-vs-v2-plan.md`, programme repo, cited under Sources)
+(an internal research note, cited under Sources)
 verified eight load-bearing uses (stale-proof detection, the tri-state unknown partition,
 provable-only freshness, materialiser idempotency identity, correction-ledger integrity,
 provenance pins, replay determinism, erasure survival) and exhausted every v2-native habitat:
@@ -48,8 +48,8 @@ legacy** — and land the elegance push as two mechanism refinements:
    (P4-S1). Closes the copy-gap by construction; deterministic on replay.
 2. **C2 (commended, host-side, permissive):** hosts MAY periodize the per-(subject, question)
    current-digest table; the `current_digests` read contract is unchanged and the system gains
-   as-of staleness, which the mutable-pointer shape cannot express. Reference implementation
-   landed vpm_poc `a950a4e` (P4-S2). The genuine v1 legacy was the host's mutable
+   as-of staleness, which the mutable-pointer shape cannot express. A reference implementation
+   landed in a downstream host (P4-S2). The genuine v1 legacy was the host's mutable
    current-digest pointer — and v2's embrace lands there, where it belonged all along.
 
 The queued RFC wording (C1's additive mechanism note, C2's MAY-sentence) is parked in
@@ -88,9 +88,9 @@ re-litigating the digest finds the exhaustion, not just the verdict.
 
 ## Sources
 
-- `system-one-program/research/phase4-digest-vs-v2-plan.md` — the decision memo and the §7
+- An internal research note — the decision memo and the §7
   counterfactual (ruling inputs and outcome).
-- `system-one-program/research/phase4-facts-swap-design.md` — §2 contract surface, §3 C1 spec,
+- An internal research note — §2 contract surface, §3 C1 spec,
   §4 C2 spec, §9 slice plan.
 - `docs/rfc/judgment-record-v2.md` — the frozen v2 (2026-10-08): §4.2, §5.4, §5.7, §7.2–7.4,
   §10, §13 Q20, Appendix B.

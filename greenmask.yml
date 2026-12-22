@@ -9,8 +9,39 @@
 #   - AshEnterprise.Audit.EventLog: rows not copied (exclude_data) — the hash-chained audit log: a transformed row breaks the chain, and its data and metadata carry the audited records' values inside JSON no column transform reaches
 #   - AshEnterprise.Audit.ArchivedEvent: rows not copied (exclude_data) — the hash-chained audit archive: a transformed row breaks the chain, and its data and metadata carry the audited records' values inside JSON no column transform reaches
 #   - AshEnterprise.Bpmn.Definition: :xml — a tenant's process design, not personal data; sensitive? keeps it out of log lines, and a copy without it runs no process
+#   - AshEnterprise.Forecast.ForecastSpec: :question — the declared question; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :judgments — question hashes and model digests; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :population — case counts; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :result — probabilities, ages, case counts and instance references; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :split_manifest — the Gate 0 manifest: split names and digests; no record values
+#   - AshEnterprise.Forecast.ForecastReview: :counts — outcome counts; no record values
+#   - AshEnterprise.Forecast.ForecastReview: :outcomes — instance references by subject; no record values
 #   - AshEnterprise.Decisions.Definition: :xml — a tenant's decision tables, not personal data; sensitive? keeps them out of log lines, and the stored bytes are what content_hash names
 #   - AshEnterprise.Compliance.EventLog: rows not copied (exclude_data) — the compliance event log: its data and metadata carry the reviewed records' values inside JSON no column transform reaches, and findings are projected from it
+#   - AshEnterprise.Compliance.RuleTrial: :counts — how many cases of each kind; no record values
+#   - AshEnterprise.Compliance.RuleTrial: :sample — how many evaluations were read; no record values
+#   - AshEnterprise.Compliance.RuleTrial: :warnings — rule ids and rule set names; no record values
+#   - AshEnterprise.Compliance.RuleTrialFlip: :changed_rules — rule ids with their outcomes; no record values
+#   - AshEnterprise.SystemOne.DmnTableProposal: :scores — error, complexity and per-case scores; no record values
+#   - AshEnterprise.SystemOne.DmnTableProposal: :search_stats — search counts and stop reason; no record values
+#   - AshEnterprise.SystemOne.DmnTableProposal: :split_manifest — split hashes and counts; no record values
+#   - AshEnterprise.SystemOne.DmnTableProposal: :xml — the proposed DMN declaration itself; no record values
+#   - AshEnterprise.SystemOne.LawDetectorOutcome: :line_text — the trimmed code line the detector matched; no person or record values
+#   - AshEnterprise.SystemOne.LawProposal: :detector — the proposed detector spec itself; no record values
+#   - AshEnterprise.SystemOne.LawProposal: :held_out — held-out precision and counts; no record values
+#   - AshEnterprise.SystemOne.LawProposal: :scores — error and per-line scores; no record values
+#   - AshEnterprise.SystemOne.LawProposal: :search_stats — search counts and stop reason; no record values
+#   - AshEnterprise.SystemOne.GateCallOutcome: :command_input — the normalized command the gate's rules match; no person or record values
+#   - AshEnterprise.SystemOne.GateCallOutcome: :path — the repo-relative path the call touched; no person or record values
+#   - AshEnterprise.SystemOne.GateProposal: :held_out — held-out precision and counts; no record values
+#   - AshEnterprise.SystemOne.GateProposal: :scores — error and per-case scores; no record values
+#   - AshEnterprise.SystemOne.GateProposal: :search_stats — search counts and stop reason; no record values
+#   - AshEnterprise.SystemOne.GateProposal: :xml — the proposed DMN table itself; no record values
+#   - AshEnterprise.SystemOne.InductionCheckpoint: :state — the kernel's resumable snapshot; detector specs and scores; no record values
+#   - AshEnterprise.SystemOne.CalibrationRun: :split_manifest — split hashes and counts over verdict ids; no record values
+#   - AshEnterprise.SystemOne.CalibrationSample: :split_manifest — split hashes and counts over verdict ids; no record values
+#   - AshEnterprise.SystemOne.InductionRefutation: :lineage — search seed, generation and candidate key digests; no record values
+#   - AshEnterprise.Induction.Verdict: :encrypted_reason — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Ingestion.SourceObject: :encrypted_raw_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Canonical.Person: :encrypted_email — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Canonical.Conversation: :encrypted_participants — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
@@ -26,22 +57,63 @@
 #   - AshEnterprise.Execution.Invocation: :encrypted_args — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_rejection_details — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Mission: :write_scope — the action targets and path globs a mission may change: configuration, no person's data
+#   - AshEnterprise.Execution.Run: :delegated — what a run gave its children of its budget: run ids and meters, numbers only
+#   - AshEnterprise.Execution.Run: :delegation — what narrowed a child run: its tools' names and digests, the mission's write scope (action names) and its meters, numbers
 #   - AshEnterprise.Execution.Run: :encrypted_input — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Run: :encrypted_output — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Run: :envelope — the mission's meters copied onto the run: token and tool-call limits and a deadline, numbers only
 #   - AshEnterprise.Execution.Step: :encrypted_parts — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.ToolCall: :encrypted_args — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.ToolCall: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.FilePatch: :encrypted_patch — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_acceptance — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_changes — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_failed_hypotheses — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_goal — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_next_action — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_open_uncertainties — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Checkpoint: :encrypted_tests_run — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Comment: :encrypted_body — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Comment: :symbol_id — the name of a declaration in this application's own code, never a person's data
 #   - AshEnterprise.Assistant.Thread: :encrypted_title — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
 #   - AshEnterprise.Assistant.Turn: :encrypted_content — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
 #   - AshEnterprise.Assistant.Turn: :encrypted_tool_calls — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
 #   - AshEnterprise.Assistant.ReplyDraft: :encrypted_body — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
+#   - AshEnterprise.Explore.SavedSet: rows not copied (exclude_data) — a name and a search somebody typed, and the ids of records they were looking at: a copy needs none of it
+#   - AshEnterprise.Mdm.MatchCandidate: :comparisons — agreed, differed or missing per compared field, and similarity scores; no values
+#   - AshEnterprise.Mdm.MatchCandidate: :shadow_keys — names of blocking keys; no values
+#   - AshEnterprise.Mdm.MatchRuleProposal: :changed_pairs — candidate ids with their verdict, bands and scores; no record values
+#   - AshEnterprise.Mdm.MatchRuleProposal: :replay — counts, bands and ratios over steward verdicts; no record values
+#   - AshEnterprise.Mdm.MatchRuleProposal: :tuning — rule names, weights and rates; no record values
+#   - AshEnterprise.Quality.JourneyRun: :figures — each figure's key and SHA-256; the figure bytes stay in the evidence store
+#   - AshEnterprise.Quality.JourneyRun: :reasons — a fixed reason code and a message built from the run's own journey, step and tree names; no person's data
+#   - AshEnterprise.Quality.CertificationCandidate: :content — a compiled candidate of demo or pseudonymised runs (L2): verdicts, digests, and the seeded world's text
+#   - AshEnterprise.Quality.CertificationCandidate: :revoke_reason — a reviewer's note about a release, not about a person
+#   - AshEnterprise.Quality.CertificationCandidate: :statement — digests, criterion ids, verdicts and the ids of the people who signed
+#   - AshEnterprise.Quality.CertificationCandidate: :summary — counts of criterion verdicts, no text and no people
+#   - AshEnterprise.Quality.CertificationReviewItem: :cited_atoms — evidence atoms of demo or pseudonymised journey runs (L2): text and digests
+#   - AshEnterprise.Quality.CertificationReviewItem: :claim — an acceptance criterion's claim, product text, not a person's
+#   - AshEnterprise.Quality.CertificationReviewItem: :decision_reason — a reviewer's note about a release, not about a person
+#   - AshEnterprise.Quality.CertificationReviewItem: :model_reason — a model's reason over demo or pseudonymised journey runs (L2)
+#   - AshEnterprise.Quality.CertificationWaiver: :reason — a reviewer's note about a release, not about a person
 #   - AshEnterprise.Planning.Run: :encrypted_problem_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Planning.Run: :encrypted_result_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Planning.Candidate: :encrypted_assignments — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Planning.CheckResult: :encrypted_violation_details — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Documents.PaperRun: :encrypted_facts — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Documents.PaperRun: :encrypted_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Documents.PaperRun: :encrypted_payload_hash_key — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Documents.PaperDraft: :encrypted_assignments — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Documents.PaperClause: :impact_report — counts, run ids and outcomes in the clear; every document's text and failure detail is ciphertext sealed under that run's erasure-scope key, which a copy replaces (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.Signer: :encrypted_email — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.Signer: :encrypted_name — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Signatures.SignerEvent: :encrypted_authority — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.SignerEvent: :encrypted_ip_address — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.SignerEvent: :encrypted_reason — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.SignerEvent: :encrypted_salt — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Signatures.SignerEvent: :encrypted_signed_name — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Signatures.SignerEvent: :encrypted_signed_title — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.SignerEvent: :encrypted_user_agent — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.Completion: :record — the completion record names the request, its documents and signers by id and holds hashes, roles, statuses and times; no personal field is in it (ash_signatures rule 6), and its record_hash must still verify
 # Large objects are not copied: this config sets `no-blobs`, so their content
@@ -62,6 +134,7 @@ dump:
       - "public.business_events"
       - "public.business_simulation_events"
       - "public.compliance_events"
+      - "public.explore_saved_sets"
       - "public.sign_in_lockouts"
       - "public.tokens"
       - "public.user_identities"
@@ -133,7 +206,52 @@ dump:
     - name: "bpmn_definitions"
       schema: "public"
       transformers: []
+    - name: "forecast_specs"
+      schema: "public"
+      transformers: []
+    - name: "forecast_runs"
+      schema: "public"
+      transformers: []
+    - name: "forecast_reviews"
+      schema: "public"
+      transformers: []
     - name: "dmn_definitions"
+      schema: "public"
+      transformers: []
+    - name: "compliance_rule_trials"
+      schema: "public"
+      transformers: []
+    - name: "compliance_rule_trial_flips"
+      schema: "public"
+      transformers: []
+    - name: "system_one_dmn_table_proposals"
+      schema: "public"
+      transformers: []
+    - name: "system_one_law_detector_outcomes"
+      schema: "public"
+      transformers: []
+    - name: "system_one_law_proposals"
+      schema: "public"
+      transformers: []
+    - name: "system_one_gate_call_outcomes"
+      schema: "public"
+      transformers: []
+    - name: "system_one_gate_proposals"
+      schema: "public"
+      transformers: []
+    - name: "system_one_induction_checkpoints"
+      schema: "public"
+      transformers: []
+    - name: "system_one_calibration_runs"
+      schema: "public"
+      transformers: []
+    - name: "system_one_calibration_samples"
+      schema: "public"
+      transformers: []
+    - name: "system_one_induction_refutations"
+      schema: "public"
+      transformers: []
+    - name: "induction_verdicts"
       schema: "public"
       transformers: []
     - name: "erasure_keys"
@@ -209,6 +327,31 @@ dump:
         - name: "SetNull"
           params:
             column: "lease_token_digest"
+        - name: "SetNull"
+          params:
+            column: "reason"
+    - name: "exec_agent_missions"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "approved_by"
+            value: "{}"
+        - name: "Replace"
+          params:
+            column: "criteria"
+            value: "{}"
+    - name: "exec_criterion_reviews"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "reason"
+            value: "SYNTHETIC: a reason"
+        - name: "Replace"
+          params:
+            column: "reviewed_by"
+            value: "{}"
     - name: "exec_agent_runs"
       schema: "public"
       transformers:
@@ -216,7 +359,23 @@ dump:
           params:
             column: "variables"
             value: "{}"
+        - name: "Replace"
+          params:
+            column: "verdict"
+            value: "{}"
     - name: "exec_agent_steps"
+      schema: "public"
+      transformers: []
+    - name: "exec_agent_tool_calls"
+      schema: "public"
+      transformers: []
+    - name: "exec_agent_file_patches"
+      schema: "public"
+      transformers: []
+    - name: "exec_agent_checkpoints"
+      schema: "public"
+      transformers: []
+    - name: "exec_comments"
       schema: "public"
       transformers: []
     - name: "assistant_threads"
@@ -253,6 +412,9 @@ dump:
           params:
             column: "raw_payload"
             value: "{}"
+    - name: "mdm_match_candidates"
+      schema: "public"
+      transformers: []
     - name: "mdm_attribute_assertions"
       schema: "public"
       transformers:
@@ -269,6 +431,9 @@ dump:
           params:
             column: "raw"
             value: "{}"
+    - name: "mdm_match_rule_proposals"
+      schema: "public"
+      transformers: []
     - name: "credentialing_clinicians"
       schema: "public"
       transformers:
@@ -284,6 +449,18 @@ dump:
         - name: "Hash"
           params:
             column: "number"
+    - name: "quality_journey_runs"
+      schema: "public"
+      transformers: []
+    - name: "quality_certification_candidates"
+      schema: "public"
+      transformers: []
+    - name: "quality_certification_review_items"
+      schema: "public"
+      transformers: []
+    - name: "quality_certification_waivers"
+      schema: "public"
+      transformers: []
     - name: "planning_runs"
       schema: "public"
       transformers: []
@@ -291,6 +468,15 @@ dump:
       schema: "public"
       transformers: []
     - name: "planning_check_results"
+      schema: "public"
+      transformers: []
+    - name: "paper_runs"
+      schema: "public"
+      transformers: []
+    - name: "paper_drafts"
+      schema: "public"
+      transformers: []
+    - name: "paper_clauses"
       schema: "public"
       transformers: []
     - name: "signature_signers"

@@ -17,7 +17,7 @@ Review pack for the v0 freeze (Luke, 2026-10-02). The record itself: judgment-re
 - **Q9 — a noul has no collapsed value.** `value: null` with a derived two-way distribution, so every decision answer has one shape.
 - **Q11 — `omitted`, not `unknown`** (settled 2026-09-28). "No fact written" is an admission value; `unknown` is an ash_rules outcome, and the word is never reused across layers (ADR 0038).
 - **Q14 — retrieval is provenance only.** The `{embedder_profile, embedder_digest, index_version}` block is not in the cache key and is not part of the verdict's identity in v0.
-- **Q19 — one fact per predicate and scope, carrying `admission_grade`** (`person` | `grant`); each consumer states the minimum grade it accepts. (Numbered SYNTHESIS §7 Q13 on the ticket.)
+- **Q19 — one fact per predicate and scope, carrying `admission_grade`** (`person` | `grant`); each consumer states the minimum grade it accepts. (Numbered Q13 in the ticket's internal research note.)
 - **AC-6 — the freeze is closed**: acceptance + S1-58 fold-in, 2026-10-02.
 - The remaining §13 items carry v0's proposed positions (Q1 `state_contract`, Q2 scheme proposal, Q5 shortest-round-trip, Q10, Q12, Q15–Q18, Q20–Q22); they are visible in the schema's `$comment`s and listed below as deferred, not silently dropped.
 

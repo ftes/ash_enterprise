@@ -18,10 +18,16 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   search/sort/filter/pagination.
 - `ash_a2ui:relationships` — `belongs_to` form selects (inference,
   `option_*` defaults, `/options/<field>`) and `source` table columns.
-- `ash_a2ui:layout` — `group` form sections (labeled N-column grids),
+- `ash_a2ui:layout` — `layout` work surfaces (two or three columns of existing components side by side), `page_flow` (a page that scrolls, or one that fits its window), `pinned_acts` (the acts of a page that stay in view), `group` form sections (labeled N-column grids),
   `step` wizard pages on forms (Back/Next with server-side per-step
-  validation, optional review step), `row_layout` card-style table rows
-  (title + badge header, metadata grid), `display :board` boards (lanes
+  validation, optional review step), `flow_progress` (a page's place in
+  a flow of several pages), `row_layout` card-style table rows
+  (title + badge header, metadata grid), `mark` (whether a value is a fact, a
+  suggestion or not known, `AshA2ui.Mark`) or `evidence` (what decides that,
+  `AshA2ui.Evidence`), `assurance` and `disagreement` (how far it was tested
+  and how far its sources disagree, `AshA2ui.Gauge`), `meter` (a number
+  against its limit, `AshA2ui.Meter`), `claims` (what each source says of a
+  value they disagree about, `AshA2ui.Claims`), `display :board` boards (lanes
   over an attribute's values, optionally split into swimlanes), and
   `display :calendar` calendars (a month/week/day window over a queried
   table), `display :timeline` timelines (a table in time order, each row
@@ -29,12 +35,17 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   of one attribute by another).
 - `ash_a2ui:contexts` — surface `context` entities (server-validated
   selections, dependent options, `context_filter`/`require_context`/
-  `select_context`) and `:detail` components.
+  `select_context`), `:detail` components, the `:receipt` component
+  (where a value came from, `AshA2ui.Receipt.Source`), the `:log_tail`
+  component (the newest lines of a log, `AshA2ui.LogTail.Source`), the
+  `:tree` component (entries with entries below them, `AshA2ui.Tree.Source`),
+  the `:diff` component (two sides line by line, `AshA2ui.Diff.Source`)
+  and the `:graph` component (things and what connects them, `AshA2ui.Graph.Source`).
 - `ash_a2ui:dynamic` — agent-composed surfaces (`AshA2ui.Dynamic`): the
   runtime JSON surface spec, the resource allowlist, the server-held
   surface contract, LLM tool integration, and the spec lifecycle
   (serialize/deserialize, diff, promote to a DSL module).
-- `ash_a2ui:reports` — `:report` components (aggregate/report queries over
+- `ash_a2ui:reports` — `:report` components (aggregate/report queries over, `:chart` components (a generic action's rows drawn as a line or a stacked bar, with an optional band)
   generic actions) and `export` blocks (CSV file export via the
   `downloadFile` renderer function).
 - `ash_a2ui:diagrams` — `diagram` entities: a host source returning a
@@ -43,7 +54,10 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
 - `ash_a2ui:documents` — `document_pane` entities: a record's source
   document beside the surface's sections, its regions from the `:detail`
   fields' review citations, the switch kept in the address, and pdf.js
-  loaded lazily by the host (`loadPdf`, `wasmUrl`).
+  loaded lazily by the host (`loadPdf`, `wasmUrl`); and `editable_document`
+  entities: a template's values edited in place (filled, missing,
+  reviewed, typed, empty), with unsaved rows and a total, parsed and submitted on the server;
+  a value can be a record the reader may read (`record_choice`).
 - `ash_a2ui:shell` — the command palette (ctrl+p), the surface launcher
   (ctrl+k) and `/open <surface> [id | n]`: `AshA2ui.Shell`'s key table and
   slash grammar, the `AshA2ui.Shell.Host` lists in ACP wire shapes, and
@@ -56,7 +70,13 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   and what is and is not translated.
 - `ash_a2ui:time-travel` — surfaces read as of an instant (`:as_of`,
   `?as_of=`, `AshA2ui.AsOf`) over Ash temporal resources, why a pinned
-  surface is view-only, and the `AshA2ui.TimeScrubber` control.
+  surface is view-only, the `:tape` component (a timeline on the surface,
+  `AshA2ui.Tape.Source`) and the `AshA2ui.TimeScrubber` control.
+- `ash_a2ui:worlds` — the same surface over records that are not the live
+  ones (`?world=`, `AshA2ui.World`): the host's `AshA2ui.World.Provider`,
+  what a refused reference shows, what an action carries, the sources and
+  `via` functions that must say they know worlds (`AshA2ui.World.Source`),
+  and `world :live` for a live baseline.
 - `ash_a2ui:zero-jank` — the Zero Jank Manifesto translated to A2UI
   surfaces: instant feedback is client-side (optimistic data-model writes,
   typed feedback, in-flight action buttons, the bootstrap skeleton), what
@@ -99,8 +119,10 @@ Work down this ladder and stop at the first rung that fits:
 3. The page needs bespoke interactions, custom widgets, or pixel-level
    control → **write plain LiveView** (or use Backpex for Ecto-first admin
    panels). Don't fight the fixed component catalog. A *linear* multi-step
-   form over one Ash action is not a reason to leave: declare form `step`s.
-   Branching flows, uploads and steps that wait on background jobs are.
+   form over one Ash action is not a reason to leave: declare form `step`s,
+   and a form field over an `Ash.Type.File` argument takes files (admin
+   catalog, through `AshA2ui.LiveRenderer`). Branching flows and steps that
+   wait on background jobs are.
 4. Only one Phoenix web client exists and nothing needs to consume a UI
    protocol → plain LiveView; the protocol indirection buys nothing yet.
 
@@ -241,6 +263,13 @@ end
   list fields explicitly.
 - Use `field` blocks for presentation (`label`, `widget`, `order`, `hidden`,
   `format`) instead of renaming attributes or adding calculated duplicates.
+- Name an action argument with an `argument` block (`label`, `help`,
+  `placeholder`), and the keys of a list-of-maps argument's items with
+  `column` inside it. A `field` names a resource field; a name is declared
+  by one or the other, never both.
+- A predicate (`:complete?`) is a name like any other. In a component's id it is
+  written `complete_x3F_`; in a data path it stays `complete?`. Find a component
+  through `AshA2ui.Manifest` or its data path, not by an id put together by hand.
 - `belongs_to` form fields (name matching the relationship's
   `source_attribute`) render as selects automatically; `source` field paths
   render table columns through loaded relationships — see
@@ -284,10 +313,14 @@ end
   carry (sections, inline editing, bulk actions, nested forms, wizard
   steps, boards) falls back to the basic composition for that subtree. A
   table's `export` keeps its `dataGrid`; the basic export controls (Export
-  CSV Button, column CheckBoxes) follow the grid. The catalog's binding schemas are built from `@a2ui/web_core`'s
-  own exported schema builders, so a host zod 4 does not break
-  reserved-path bindings. Hosts pin matching `@a2ui/lit` /
-  `@a2ui/web_core` versions (both catalogs are verified against 0.15.0).
+  CSV Button, column CheckBoxes) follow the grid. The admin catalog builds static props with the host's `zod`
+  and binding props with `@a2ui/web_core`'s exported schemas; the host must
+  resolve the same zod major as `@a2ui/web_core` (a mismatch throws at
+  catalog creation). Hosts pin matching `@a2ui/lit` /
+  `@a2ui/web_core` versions (both catalogs are verified against the zod 4 build of a2ui main 6f588cb, `lukegalea/a2ui`
+  commit 6823f1c). A host whose CSP has no `'unsafe-eval'` calls `z.config({jitless: true})` (from `zod`) in a module
+  that loads before any `@a2ui/*` import; zod 4 otherwise tests `new Function` once, which the browser reports as a CSP
+  violation.
   The Lit renderer registration ships in `priv/js/ash_admin_catalog.js`
   (`createAshAdminCatalog(deps)`, built with `basicCatalog.derive`).
 - A transport whose client sends A2UI client capabilities negotiates the
@@ -380,7 +413,9 @@ end
   `"export"` (`ash_a2ui:reports`), `"bulk_invoke"` / `"bulk_select"`
   (tables with `bulk_actions`), `"wizard_next"`, `"wizard_back"` (only
   on forms declaring `step`s — see `ash_a2ui:layout`), and
-  `"open_surface"` (the basic catalog's opt-in reference-link Buttons: the
+  `"document_check"` / `"document_submit"` (`editable_document`, and
+  `"option_search"` with `"document"` for its record choices, see
+  `ash_a2ui:documents`), `"open_surface"` (the basic catalog's opt-in reference-link Buttons: the
   field/surface pair is validated against the surface's to-one link
   fields, the record id is not; no follow-up messages, the transport
   navigates — see `ash_a2ui:relationships`).
@@ -389,6 +424,8 @@ end
 - Row actions that need user input declare `prompt_fields` on their
   `action` entity (Modal prompt — an admin dialog under `:admin_v1`;
   `invoke` then carries a `"values"` map filtered + cast to those fields).
+  A `header_action` or `act` that `run`s that action asks for the same
+  fields, from the chosen record (admin catalog 3.91).
   Prompt inputs get the widgets form fields get (relationship and enum
   pickers, searchable selects with `option_search`). A relationship prompt
   lists every option the actor reads; to offer only the row's options

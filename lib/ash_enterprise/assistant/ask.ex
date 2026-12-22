@@ -373,6 +373,11 @@ defmodule AshEnterprise.Assistant.Ask do
   defp failure(%{failure_class: :timeout}), do: :timeout
   defp failure(%{failure_class: :denied}), do: :denied
   defp failure(%{error_code: "output_uncastable"}), do: :empty_answer
+
+  # ash_agent#f5cef7c: a turn with no text and no tool call is retried on the repair
+  # budget, not repaired as an uncastable answer, and past the budget fails under its
+  # own code.
+  defp failure(%{error_code: "empty_turn"}), do: :empty_answer
   defp failure(_run), do: :internal
 
   defp answer(thread, progress, status, reason, opts) do

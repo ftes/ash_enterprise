@@ -95,10 +95,10 @@ defmodule AshEnterprise.SystemOne.Judgment do
 
   policies do
     # Categorically different from a grant: a system actor is not subject to
-    # the role model (see AshEnterprise.Security.Policies). The check
+    # the role model (see AshPlatform.Security.Policies). The check
     # structurally refuses the `ai` actor, so model-driven work can never
     # launder itself through this ledger as its own authority (ADR 0043).
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
@@ -116,7 +116,7 @@ defmodule AshEnterprise.SystemOne.Judgment do
     # the data layer, so a grant is "everything in the tenant", never
     # "everything".
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
     # No policy authorizes a write for anyone else: with an authorizer and

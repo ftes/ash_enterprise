@@ -34,6 +34,7 @@ defmodule AshEnterprise.Platform.DemoData do
 
   alias AshEnterprise.Accounts
   alias AshEnterprise.Platform.Seeder
+  alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
 
@@ -107,6 +108,22 @@ defmodule AshEnterprise.Platform.DemoData do
       teams: length(teams),
       roles: length(roles)
     }
+  end
+
+  @doc """
+  The platform privileges for `rights`, each `{resource_module, access_right}`: what a demo
+  role is granted (`ensure_role!/7`).
+  """
+  @spec privileges_for([{module() | String.t(), atom()}]) :: [Security.Privilege.t()]
+  def privileges_for(rights) do
+    wanted =
+      MapSet.new(rights, fn {resource, right} ->
+        {if(is_binary(resource), do: resource, else: inspect(resource)), right}
+      end)
+
+    Security.Privilege
+    |> Ash.read!(actor: SystemActor.seed())
+    |> Enum.filter(&MapSet.member?(wanted, {&1.resource_name, &1.access_right}))
   end
 
   @doc "The tenant's root business unit."
@@ -203,9 +220,10 @@ defmodule AshEnterprise.Platform.DemoData do
     end)
   end
 
-  # Each role grants something, and the three differ in *depth* rather than only
-  # in which privileges they hold -- depth is the part of this model that a list
-  # of role names cannot show.
+  # Each role grants something, and the first three differ in *depth* rather than
+  # only in which privileges they hold -- depth is the part of this model that a
+  # list of role names cannot show. All four are recipes: the Builder's grants,
+  # including the capability, are what make a person a builder.
   defp create_roles(root, tenant, actor) do
     privileges = Ash.read!(Security.Privilege, actor: actor)
 
@@ -213,12 +231,15 @@ defmodule AshEnterprise.Platform.DemoData do
     # tenant's golden records (ADR 0054), which an auditor that "changes
     # nothing" must not be handed by sweeping up every read. Nor a secured
     # column's privilege ("Resource#field"): a column is secured so that it is
-    # granted by name, and "every read" is a sweep, not a name.
+    # granted by name, and "every read" is a sweep, not a name. Nor the builder
+    # capability: reading everything is not building, and the Builder recipe is
+    # a separate role.
     reads =
       Enum.filter(
         privileges,
         &(&1.access_right == :read and &1.resource_name != inspect(AshEnterprise.Mdm.Egress) and
-            not String.contains?(&1.resource_name, "#"))
+            not String.contains?(&1.resource_name, "#") and
+            not Security.Privilege.builder_only?(&1.resource_name))
       )
 
     people_writes =
@@ -254,6 +275,18 @@ defmodule AshEnterprise.Platform.DemoData do
         "Reads people and teams in their own business unit only.",
         Enum.filter(people_writes, &(&1.access_right == :read)),
         :local,
+        root,
+        tenant,
+        actor
+      ),
+      # The builder recipe's grants, including the builder capability itself
+      # (`AshEnterprise.Security.Privilege.builder_capability/0`). A person holds
+      # it through this role; no page checks the role's name.
+      ensure_role!(
+        StarterRoles.fetch!(:builder).name,
+        "Builds processes, decisions and recipes, and follows their runs in the execution explorer.",
+        privileges_for(StarterRoles.fetch!(:builder).grants),
+        :global,
         root,
         tenant,
         actor
@@ -334,12 +367,16 @@ defmodule AshEnterprise.Platform.DemoData do
 
   # Scoped to the holder's own unit, not the root: a role assigned at the root
   # reaches the whole tenant regardless of its depth, which would hide the very
-  # distinction the three roles were built to show.
+  # distinction the roles were built to show.
   defp assign_roles(users, roles, units, tenant, actor) do
-    [auditor, team_lead, support] = roles
+    [auditor, team_lead, support, builder] = roles
 
     pairs = [
       {Enum.find(users, &(&1.email |> to_string() == "aisha@example.com")), team_lead,
+       units["Engineering"]},
+      # The team lead who also builds: two grants on one person, so the launcher's
+      # Builders view is visibly a *recipe* rather than a job title.
+      {Enum.find(users, &(&1.email |> to_string() == "aisha@example.com")), builder,
        units["Engineering"]},
       {Enum.find(users, &(&1.email |> to_string() == "soren@example.com")), team_lead,
        units["Operations"]},
@@ -365,19 +402,152 @@ defmodule AshEnterprise.Platform.DemoData do
           term()
         ) :: Security.UserRole.t()
   def ensure_user_role!(user, role, unit, tenant, actor) do
-    existing =
-      Security.UserRole
-      |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
-      |> Ash.read_one!(actor: actor, tenant: tenant)
+    Seeder.assign_role(user, role,
+      tenant: tenant,
+      actor: actor,
+      scoping_business_unit_id: unit.id
+    )
+  end
 
-    existing ||
-      Security.UserRole
-      |> Ash.Changeset.for_create(
-        :assign,
-        %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit.id},
-        actor: actor,
-        tenant: tenant
+  @doc """
+  The steward queue's demo data: `count` review-banded match candidates, the
+  same seven production actions the browser fixture
+  (`AshEnterprise.Mdm.TestSupport.staged_candidate!/4`) performs, in the same
+  order, under `tenant:` and `authorize?: false` (a seeder is machinery, not a
+  person), returning the candidates oldest first. `opts[:prefix]` names the
+  first candidate's staged record; the rest number from it.
+  """
+  def review_candidates(tenant, admin, count, opts \\ []) when count >= 1 do
+    prefix = Keyword.get(opts, :prefix, "Cand")
+
+    mapping =
+      AshEnterprise.Mdm.Mapping
+      |> Ash.Changeset.for_create(:draft,
+        direction: :ingress,
+        source: "manual_csv",
+        stream: "acme_contacts",
+        target_resource: "AshEnterprise.Canonical.Person",
+        field_rules: person_field_rules(),
+        observed_schema: %{"Email" => %{}, "Full Name" => %{}}
       )
-      |> Ash.create!()
+      |> Ash.create!(tenant: tenant, authorize?: false)
+
+    mapping =
+      mapping
+      |> Ash.Changeset.for_update(:validate, %{}, tenant: tenant, authorize?: false)
+      |> Ash.update!(tenant: tenant, authorize?: false)
+      |> Ash.reload!(tenant: tenant, authorize?: false)
+      |> Ash.Changeset.for_update(:activate, %{activation_note: "demo seeder"},
+        actor: admin,
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.update!(tenant: tenant, authorize?: false)
+
+    rule_set = review_rule_set!(tenant)
+
+    Enum.map(1..count, fn n ->
+      name = "#{prefix} #{n}"
+      email = "cand-#{n}-#{System.unique_integer([:positive])}@example.test"
+
+      golden =
+        AshEnterprise.Canonical.Person
+        |> Ash.Changeset.for_create(:upsert_from_source, %{
+          name: name <> " Existing",
+          email: nil,
+          owner_id: admin.id,
+          owning_business_unit_id: admin.owning_business_unit_id
+        })
+        |> Ash.create!(tenant: tenant, authorize?: false)
+
+      {:ok, source_record} =
+        AshEnterprise.Mdm.Landing.land_row(
+          tenant,
+          "acme_contacts",
+          %{"Full Name" => name, "Email" => email},
+          row_key: "cand-#{System.unique_integer([:positive])}"
+        )
+
+      batch =
+        AshEnterprise.Mdm.ImportBatch
+        |> Ash.Changeset.for_create(
+          :open,
+          %{mapping_id: mapping.id, source_slug: "acme_contacts"},
+          tenant: tenant,
+          authorize?: false
+        )
+        |> Ash.create!(tenant: tenant, authorize?: false)
+
+      staged =
+        AshEnterprise.Mdm.StagedRecord
+        |> Ash.Changeset.for_create(:stage, %{
+          batch_id: batch.id,
+          source_record_id: source_record.id,
+          mapped: %{"name" => name, "email" => email}
+        })
+        |> Ash.create!(tenant: tenant, authorize?: false)
+
+      AshEnterprise.Mdm.MatchCandidate
+      |> Ash.Changeset.for_create(:create, %{
+        staged_record_id: staged.id,
+        golden_resource: "AshEnterprise.Canonical.Person",
+        golden_id: golden.id,
+        score: Decimal.new("0.72"),
+        explanation: %{
+          "email_exact" => %{"w" => "0.2", "c" => "0", "missing" => true},
+          "name_fuzzy" => %{
+            "w" => "0.8",
+            "c" => "0.9",
+            "detail" => %{"similarity" => "0.9", "min" => "0.85"}
+          }
+        },
+        rule_set_hash: rule_set.content_hash
+      })
+      |> Ash.create!(tenant: tenant, authorize?: false)
+      |> then(fn candidate ->
+        candidate
+        |> Ash.Changeset.for_update(:update, %{band: :review}, tenant: tenant, authorize?: false)
+        |> Ash.update!(tenant: tenant, authorize?: false)
+      end)
+    end)
+  end
+
+  # The rules the demo pairs' explanation names, so the steward reads what
+  # agreed in words. A draft: it scores nothing and never replaces the
+  # tenant's active rules. Reused when it already exists.
+  @review_rules [
+    %{"name" => "email_exact", "kind" => "exact", "fields" => ["email"], "weight" => 1.0},
+    %{
+      "name" => "name_fuzzy",
+      "kind" => "fuzzy",
+      "field" => "name",
+      "algorithm" => "jaro",
+      "min" => 0.85,
+      "weight" => 4.0
+    }
+  ]
+
+  defp review_rule_set!(tenant) do
+    golden = "AshEnterprise.Canonical.Person"
+
+    AshEnterprise.Mdm.MatchRuleSet
+    |> Ash.Query.filter(golden_resource == ^golden)
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> Enum.find(&(&1.rules == @review_rules)) ||
+      AshEnterprise.Mdm.MatchRuleSet
+      |> Ash.Changeset.for_create(:draft, %{golden_resource: golden, rules: @review_rules},
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.create!(tenant: tenant, authorize?: false)
+  end
+
+  # The mapping's field rules for the demo queue: the same person rules the
+  # browser fixture drafts, written out so the seeder needs no test support.
+  defp person_field_rules do
+    [
+      %{"path" => "Email", "target" => "email", "op" => "trim", "args" => %{}},
+      %{"path" => "Full Name", "target" => "name", "op" => "identity", "args" => %{}}
+    ]
   end
 end

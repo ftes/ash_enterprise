@@ -49,11 +49,16 @@ defmodule AshEnterprise.Mdm.MatchCalibrationTest do
       Seeder.seed_tenant(name: "Calib #{n}", unique_name: "calib-#{n}")
 
     # The family's policy data, shrunk for tests (law 5: config, not code).
+    # Two admitted yeses with none false bound the false share at 0.776
+    # (level 0.05), so the bound on the admitted yeses and the floor on
+    # yeses shrink with min_n; the guard test below keeps the defaults.
     AshEnterprise.SystemOne.Support.put_family!(@family, %{
       min_n: 4,
       min_n_per_class: nil,
       alpha: 0.2,
-      max_age_days: 90
+      max_age_days: 90,
+      max_admitted_yes_risk: 0.8,
+      min_n_yes: 2
     })
 
     %{org: organization.id, admin: admin, platform: platform.id}
@@ -71,6 +76,67 @@ defmodule AshEnterprise.Mdm.MatchCalibrationTest do
 
     lock = "priv/judgments/lock.json" |> File.read!() |> Jason.decode!()
     assert lock[question.question_id]["hash"] == question.question_hash
+  end
+
+  test "the default bound on the admitted yeses refuses a run of 2 yeses" do
+    # Production's bound and floor, over this module's shrunk n and α: the
+    # refusal below is the bound on the admitted yeses alone.
+    defaults = FamilyConfig.fetch("a_family_no_config_names")
+    assert defaults.max_admitted_yes_risk == 0.1
+    assert defaults.admitted_yes_level == 0.05
+    assert defaults.min_n_yes == 29
+
+    AshEnterprise.SystemOne.Support.put_family!(@family, %{
+      max_admitted_yes_risk: defaults.max_admitted_yes_risk,
+      admitted_yes_level: defaults.admitted_yes_level,
+      min_n_yes: nil
+    })
+
+    assert FamilyConfig.fetch(@family).min_n_yes == 29
+
+    # The steward test's shape: two confirms above two rejects.
+    pairs = [
+      %{"p" => 0.97, "gold" => true},
+      %{"p" => 0.93, "gold" => true},
+      %{"p" => 0.45, "gold" => false},
+      %{"p" => 0.30, "gold" => false}
+    ]
+
+    doc = %{
+      "family" => @family,
+      "answer_kind" => "noul",
+      "question_hashes" => [MatchObservation.question().question_hash],
+      "model_version" => "mdm-match-1",
+      "model_digest" => "sha256:" <> String.duplicate("b", 64),
+      "runtime_version" => "0.9.0",
+      "region" => "ca",
+      "created_by" => "mdm-s1-104-test",
+      "pairs" => pairs
+    }
+
+    attrs = CalibrationInput.run_attrs(@family, CalibrationInput.input(doc, Jason.encode!(doc)))
+
+    assert %{"admitted_yes" => "2", "admitted_yes_false" => "0", "n_yes" => "2"} =
+             attrs.conformal_thresholds["0.2"]
+
+    band_input = %{question_hash: hd(attrs.question_hashes)}
+
+    assert {:error, [floor]} = AshJudgments.Calibration.propose_band_table(attrs, band_input)
+    assert floor.finding == :n_per_class_below_min
+    assert floor.class == "yes"
+    assert floor.actual == %{"yes" => 2}
+    assert floor.required_n_per_class == 29
+
+    # Without the floor, the bound itself refuses: 2 clean yeses bound the
+    # false share at 0.776, far above 0.1.
+    AshEnterprise.SystemOne.Support.put_family!(@family, %{min_n_yes: 0})
+
+    assert {:error, [risk]} = AshJudgments.Calibration.propose_band_table(attrs, band_input)
+    assert risk.finding == :admitted_yes_risk
+    assert risk.reason == :above_bound
+    assert risk.admitted_yes == 2
+    assert risk.admitted_yes_false == 0
+    assert_in_delta risk.upper_bound, 0.7764, 0.0001
   end
 
   test "steward verdicts earn mdm:match_bands", ctx do

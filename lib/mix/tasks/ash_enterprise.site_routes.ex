@@ -10,7 +10,9 @@ defmodule Mix.Tasks.AshEnterprise.SiteRoutes do
 
   It runs in the test environment (`preferred_envs` in mix.exs): the routes
   behind `:dev_routes` (the dashboard, the admin, clarity, the canvas, the two
-  API explorers) are not compiled there, so the file lists what a release serves.
+  API explorers) are not compiled there, so the file lists what a release serves. The
+  surfaces an extension adds (`AshEnterprise.Surfaces.Extension`) are left out: here they
+  are the suite's own.
 
   `test/ash_enterprise/site_data_test.exs` compares the file with the router on
   every CI run. A route added or removed fails that test until this task is run
@@ -78,11 +80,17 @@ defmodule Mix.Tasks.AshEnterprise.SiteRoutes do
     |> Kernel.<>("\n")
   end
 
-  @doc "Every route the router compiles in this environment, as plain maps."
+  @doc "Every route this application's router compiles in this environment, as plain maps."
   @spec routes() :: [map()]
   def routes do
+    added =
+      for {_extension, surfaces} <- AshEnterprise.Surfaces.extensions(),
+          surface <- surfaces,
+          do: surface.path
+
     AshEnterpriseWeb.Router
     |> Phoenix.Router.routes()
+    |> Enum.reject(&(&1.path in added))
     |> Enum.map(&describe/1)
     |> Enum.uniq()
     |> Enum.sort_by(&{&1["path"], &1["verb"]})

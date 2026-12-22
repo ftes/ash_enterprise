@@ -1,0 +1,21 @@
+{
+ "url": "https://api.github.com/repos/example-agency/handbook/branches/trunk/protection",
+ "required_status_checks": {
+  "strict": false,
+  "contexts": [],
+  "checks": []
+ },
+ "required_pull_request_reviews": {
+  "required_approving_review_count": 0,
+  "dismiss_stale_reviews": false
+ },
+ "allow_force_pushes": {
+  "enabled": true
+ },
+ "allow_deletions": {
+  "enabled": false
+ },
+ "enforce_admins": {
+  "enabled": false
+ }
+}

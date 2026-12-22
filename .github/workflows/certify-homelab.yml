@@ -1,0 +1,191 @@
+name: Certify (homelab)
+
+# Certifies one commit of main against this application's own acceptance criteria
+# (lib/ash_enterprise/acceptance/), with the homelab judge. A person starts it by hand:
+#
+#   gh workflow run certify-homelab.yml --ref main -f commit=<full sha of a main commit>
+#
+# A commit of main whose CI push run skipped (its tree was already green on its pull
+# request) has skipped checks, which `gate` refuses: run CI on main in full first,
+# `gh workflow run ci.yml --ref main`, then certify main's head.
+#
+# 1. `gate` refuses the commit unless main holds it and every check main's rules
+#    require, and the Journeys job, completed with success on it
+#    (`mix ash_enterprise.certify.checks`). Its Journeys run's `journey-runs` artifact
+#    is the evidence: only that run's first-attempt runs of this commit's tree count.
+# 2. `certify` runs in the `homelab-certify` environment, whose secrets nothing else can
+#    read: it joins the tailnet as an ephemeral node (a federated identity whose subject
+#    names this repository and that environment), checks the judge answers through its
+#    gateway, compiles the criteria (`mix ash_enterprise.certify.compile`), and uploads
+#    the candidate, its ledger and the runs it used as the `certification` artifact.
+#    A judge that is unavailable stops the job: no other model is tried.
+# 3. Whatever happened, the last step logs the node out of the tailnet, and checks it
+#    is gone.
+#
+# The candidate is then ingested on a deployment we operate
+# (`mix ash_enterprise.certification.ingest`), reviewed and signed by two people who
+# hold the QA role, and the release gate admits the tree.
+#
+# Only a dispatch by someone with write access starts it. No pull request event runs
+# it, so a fork's pull request can never reach the environment, its secrets or the
+# tailnet. No address, host name or credential is in this file: they are the
+# environment's secrets and variables.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full SHA of the commit of main to certify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One certifying run at a time, never cancelled half way: a cancelled run would still
+# have to log its node out.
+concurrency:
+  group: certify-homelab
+  cancel-in-progress: false
+
+env:
+  MIX_ENV: test
+
+jobs:
+  gate:
+    name: Every required check of the commit passed
+    if: >-
+      github.repository == 'lukegalea/ash_enterprise' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+      actions: read
+    outputs:
+      journeys_run_id: ${{ steps.checks.outputs.journeys_run_id }}
+      tree_id: ${{ steps.checks.outputs.tree_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      - uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      - run: mix deps.get
+      - run: mix compile
+
+      - name: Refuse the commit unless every required check and the Journeys job passed
+        id: checks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
+        run: mix ash_enterprise.certify.checks --commit "$COMMIT"
+
+  certify:
+    name: Compile the criteria with the homelab judge
+    needs: gate
+    runs-on: ubuntu-latest
+    environment: homelab-certify
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+      # For the tailnet's federated identity only.
+      id-token: write
+    steps:
+      # The commit's own criteria and journeys are what is certified.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      - uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      - run: mix deps.get
+      - run: mix compile
+
+      - name: Download the Journeys run's evidence of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.gate.outputs.journeys_run_id }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
+          [ "$head" = "$COMMIT" ] || { echo "CERTIFY_REFUSED the Journeys run $RUN_ID ran $head, not $COMMIT"; exit 3; }
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+            --jq '[.artifacts[] | select(.name == "journey-runs" and .expired == false)][0].id // empty')
+          [ -n "$id" ] || { echo "CERTIFY_REFUSED the Journeys run $RUN_ID kept no journey-runs artifact"; exit 3; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/journey-runs.zip"
+          mkdir -p "$RUNNER_TEMP/journey-runs"
+          unzip -q "$RUNNER_TEMP/journey-runs.zip" -d "$RUNNER_TEMP/journey-runs"
+
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_FEDERATED_CLIENT_ID }}
+          audience: ${{ secrets.TS_FEDERATED_AUDIENCE }}
+          tags: tag:ae-certify
+          hostname: ae-certify-${{ github.run_id }}
+          ping: ${{ vars.AE_JUDGE_GATEWAY_HOST }}
+
+      - name: The judge answers through its gateway, or the run stops
+        env:
+          AE_JUDGE_GATEWAY_TOKEN: ${{ secrets.AE_JUDGE_GATEWAY_TOKEN }}
+          GATEWAY: ${{ vars.AE_JUDGE_GATEWAY_HOST }}
+        run: |
+          set -uo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 \
+            -H @<(printf 'Authorization: Bearer %s\n' "$AE_JUDGE_GATEWAY_TOKEN") \
+            "http://$GATEWAY:8443/splash/v1/models")
+          [ "$code" = 200 ] || { echo "JUDGE_UNAVAILABLE stage=gateway reason=http-$code"; exit 10; }
+
+      - name: Compile the criteria into a candidate
+        env:
+          COMMIT: ${{ inputs.commit }}
+          TREE: ${{ needs.gate.outputs.tree_id }}
+          AE_JUDGE_BASE_URL: http://${{ vars.AE_JUDGE_GATEWAY_HOST }}:8443/splash/v1
+          AE_JUDGE_MODEL: ${{ vars.AE_JUDGE_MODEL }}
+          AE_JUDGE_DIGEST: ${{ vars.AE_JUDGE_DIGEST }}
+          AE_JUDGE_GATEWAY_TOKEN: ${{ secrets.AE_JUDGE_GATEWAY_TOKEN }}
+          VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}
+          AE_VOYAGE_ZERO_DAY_RETENTION: ${{ vars.AE_VOYAGE_ZERO_DAY_RETENTION }}
+        run: |
+          mix ash_enterprise.certify.compile --runs "$RUNNER_TEMP/journey-runs" \
+            --commit "$COMMIT" --tree "$TREE" --out "$RUNNER_TEMP/certification"
+
+      - name: Upload the candidate, its ledger and the runs it used
+        uses: actions/upload-artifact@v7
+        with:
+          name: certification
+          path: ${{ runner.temp }}/certification/
+          retention-days: 90
+
+      # Runs whatever happened before it, a compile that failed included, and leaves no
+      # node on the tailnet: the node is ephemeral, and a logged-out ephemeral node is
+      # removed at once.
+      - name: Leave the tailnet
+        if: always()
+        run: |
+          set -uo pipefail
+          if command -v tailscale >/dev/null; then
+            sudo tailscale logout || true
+            if sudo tailscale status --json 2>/dev/null | grep -q '"BackendState": *"Running"'; then
+              echo "the node is still on the tailnet"; exit 1
+            fi
+          fi
+          echo "no tailnet node left"

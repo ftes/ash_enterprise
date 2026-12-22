@@ -26,7 +26,9 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
   ## The rows around them
 
   Every attribute statement about those people, and any statement elsewhere spelling the
-  address; the MDM staged rows whose mapped address is this one; their attendances and
+  address; the MDM staged rows whose mapped address is this one; the match candidates still
+  pending that name one of those people or staged rows, which the erase supersedes (a
+  verdict on one would merge into, or stage from, what was erased); their attendances and
   conversation participations (derived joins that hold ids, as
   `AshEnterprise.Canonical.Derive.forget_scope/1` deletes on a shred). Messages and events
   stay, with their foreign keys to the blanked person.
@@ -51,7 +53,7 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
   alias AshEnterprise.Erasure
   alias AshEnterprise.Erasure.{BlindIndex, Scope}
   alias AshEnterprise.Execution.Changes.SealingScope
-  alias AshEnterprise.Mdm.{AttributeAssertion, StagedRecord}
+  alias AshEnterprise.Mdm.{AttributeAssertion, MatchCandidate, StagedRecord}
 
   @golden_resource "AshEnterprise.Canonical.Person"
 
@@ -61,6 +63,7 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
             survivor_ids: [],
             assertion_ids: [],
             staged_records: [],
+            candidate_ids: [],
             attendance_count: 0,
             participation_count: 0,
             scopes: [],
@@ -73,6 +76,7 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
           survivor_ids: [Ash.UUID.t()],
           assertion_ids: [Ash.UUID.t()],
           staged_records: [struct()],
+          candidate_ids: [Ash.UUID.t()],
           attendance_count: non_neg_integer(),
           participation_count: non_neg_integer(),
           scopes: [Scope.t()],
@@ -87,13 +91,15 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
     people = people(tenant, email, normalized)
     ids = Enum.map(people, & &1.id)
     account = account(tenant, normalized)
+    staged_records = staged_records(tenant, normalized)
 
     %__MODULE__{
       tenant: tenant,
       people: people,
       survivor_ids: survivors(people),
       assertion_ids: assertion_ids(tenant, ids, normalized),
-      staged_records: staged_records(tenant, normalized),
+      staged_records: staged_records,
+      candidate_ids: candidate_ids(tenant, ids, Enum.map(staged_records, & &1.id)),
       attendance_count: count(EventAttendee, tenant, ids),
       participation_count: count(ConversationParticipant, tenant, ids),
       scopes: scopes(Enum.map(people, & &1.erasure_scope_id)),
@@ -118,6 +124,7 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
       "account_scopes" => subject.account_scopes |> active() |> length(),
       "attribute_assertions" => length(subject.assertion_ids),
       "staged_records" => length(subject.staged_records),
+      "match_candidates" => length(subject.candidate_ids),
       "attendances" => subject.attendance_count,
       "participations" => subject.participation_count
     }
@@ -225,6 +232,21 @@ defmodule AshEnterprise.Erasure.PersonErasure.Subject do
     )
     |> Ash.Query.sort(id: :asc)
     |> read!(tenant)
+  end
+
+  defp candidate_ids(_tenant, [], []), do: []
+
+  defp candidate_ids(tenant, person_ids, staged_ids) do
+    MatchCandidate
+    |> Ash.Query.filter(
+      status == :pending and
+        (golden_id in ^person_ids or other_golden_id in ^person_ids or
+           staged_record_id in ^staged_ids)
+    )
+    |> Ash.Query.select([:id])
+    |> Ash.Query.sort(id: :asc)
+    |> read!(tenant)
+    |> Enum.map(& &1.id)
   end
 
   defp count(_resource, _tenant, []), do: 0

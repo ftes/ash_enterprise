@@ -12,7 +12,7 @@ defmodule AshEnterprise.Accounts.BusinessUnitTest do
   exactly the kind of failure nobody notices until an audit.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.BusinessUnit
 

@@ -77,91 +77,103 @@ defmodule AshEnterprise.Mdm.QualityReview do
            |> Ash.Query.filter(organization_id == ^tenant and name == "MDM Quality")
            |> Ash.read_one!(authorize?: false) do
         nil ->
-          Ash.create!(Catalog, %{
-            organization_id: tenant,
-            name: "MDM Quality",
-            description: "The MDM golden-record quality baseline (ADR 0054 §10).",
-            oscal_uuid: "00000000-0000-0000-0000-00000000bd00"
-          })
+          Ash.create!(
+            Catalog,
+            %{
+              organization_id: tenant,
+              name: "MDM Quality",
+              description: "The MDM golden-record quality baseline (ADR 0054 §10).",
+              oscal_uuid: "00000000-0000-0000-0000-00000000bd00"
+            },
+            authorize?: false
+          )
 
         catalog ->
           catalog
       end
 
-    Enum.each(
-      [
-        {"mdm.contact", "Golden records carry a contact address"},
-        {"mdm.provenance", "Golden records keep provenance open"},
-        {"mdm.freshness", "Golden records are freshly maintained"}
-      ],
-      fn {gap, title} ->
-        case Ash.create(Control, %{
-               organization_id: tenant,
-               catalog_id: catalog.id,
-               control_id: gap,
-               title: title
-             }) do
-          {:ok, control} ->
-            {:ok, _} =
-              Ash.create(ControlRevision, %{
-                control_id: control.id,
-                version: "1",
-                statement: title,
-                status: :active
-              })
-
-          {:error, _} ->
-            :ok
-        end
-      end
-    )
+    for {control_id, title} <- [
+          {"mdm.contact", "Golden records carry a contact address"},
+          {"mdm.provenance", "Golden records keep provenance open"},
+          {"mdm.freshness", "Golden records are freshly maintained"}
+        ],
+        not control?(tenant, control_id),
+        do: seed_control(tenant, catalog, control_id, title)
 
     :ok
   end
 
+  defp control?(tenant, control_id) do
+    Control
+    |> Ash.Query.filter(organization_id == ^tenant and control_id == ^control_id)
+    |> Ash.exists?(authorize?: false)
+  end
+
+  # Raises when it cannot write: a control that is there already was found above.
+  defp seed_control(tenant, catalog, control_id, title) do
+    control =
+      Ash.create!(
+        Control,
+        %{
+          organization_id: tenant,
+          catalog_id: catalog.id,
+          control_id: control_id,
+          title: title
+        },
+        authorize?: false
+      )
+
+    Ash.create!(
+      ControlRevision,
+      %{control_id: control.id, version: "1", statement: title, status: :active},
+      authorize?: false
+    )
+  end
+
   @doc """
   Starts a `mdm.quality_review` instance for one noncompliant finding —
-  the explicit-start path (Resolver + pinned definition struct), which
-  avoids the three subscription blockers: no audit-event matching, a
-  finding-shaped subject, and cross-tenant baseline resolution through the
-  host Resolver. Idempotent per (finding, golden): an instance already
-  running for the subject wins.
+  the explicit-start path (a start by key), which avoids the three
+  subscription blockers: no audit-event matching, a finding-shaped subject,
+  and cross-tenant baseline resolution, which the host's definition loader
+  answers. Idempotent per (finding, golden): an instance already running for
+  the subject wins.
   """
   def start_stewardship!(tenant, control_id, subject_id, subject \\ nil) do
-    case AshEnterprise.Process.Resolver.resolve(:process, "mdm.quality_review", tenant) do
-      {:ok, definition} ->
-        if quality_instance_running?(tenant, subject_id) do
-          :ok
-        else
-          subject =
-            subject ||
-              %{
-                id: subject_id,
-                __struct__: AshEnterprise.Canonical.Person
-              }
+    if quality_instance_running?(tenant, subject_id) do
+      :ok
+    else
+      subject =
+        subject ||
+          %{
+            id: subject_id,
+            __struct__: AshEnterprise.Canonical.Person
+          }
 
-          AshBpmn.start_instance!(AshEnterprise.Bpmn,
-            definition: definition,
-            subject: subject,
-            actor: AshEnterprise.Platform.SystemActor.system(),
-            tenant: tenant,
-            correlation_id: control_id
-          )
-
-          :ok
-        end
-
-      {:error, reason} ->
-        {:error, reason}
+      case AshBpmn.start_instance(AshEnterprise.Bpmn,
+             process: "mdm.quality_review",
+             subject: subject,
+             actor: AshEnterprise.Platform.SystemActor.system(),
+             execution_context: :live,
+             tenant: tenant,
+             correlation_id: control_id
+           ) do
+        {:ok, _instance} -> :ok
+        # Nothing is published for the key, for this tenant or as a baseline.
+        {:error, "no published definition found for process" <> _ = reason} -> {:error, reason}
+        {:error, reason} -> raise "cannot start mdm.quality_review: #{inspect(reason)}"
+      end
     end
   end
 
   defp quality_instance_running?(tenant, subject_id) do
     require Ash.Query
 
+    # As the engine stores it: the module's own name, "Elixir." included.
+    person = to_string(AshEnterprise.Canonical.Person)
+
     AshEnterprise.Bpmn.Instance
     |> Ash.Query.filter(
-      subject_type == "AshEnterprise.Canonical.Person" and subject_id == ^subject_id and
+      subject_type == ^person and subject_id == ^subject_id and
         status == ^:running
     )
     |> Ash.exists?(tenant: tenant, authorize?: false)

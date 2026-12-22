@@ -271,6 +271,45 @@ defmodule AshEnterprise.Bpmn.RoleChangeReviewPackTest do
     assert reviews(ctx.tenant) == []
   end
 
+  for change <- [:assigned, :extended] do
+    test "the review of an assignment #{change} takes the people it concerns from the event" do
+      ctx = installed_tenant!()
+      # An administrator already: leaving them out is the exclusion's doing.
+      grantee = colleague!(ctx.admin, admin?: true)
+      assignment = changed!(unquote(change), ctx, grantee)
+
+      Ash.destroy!(assignment, actor: ctx.admin.actor, tenant: ctx.tenant)
+      sweep!(ctx.tenant)
+
+      assert [task] = reviews(ctx.tenant)
+
+      for person <- [ctx.admin, grantee] do
+        assert person.user.id in task.excluded_principal_ids
+        refute person.user.id in candidate_ids(task, ctx.tenant)
+
+        for decision <- [:approve, :reject] do
+          assert {:error, %Ash.Error.Forbidden{}} =
+                   decide(task, decision, now(person, ctx.tenant), ctx.tenant)
+        end
+      end
+
+      assert ctx.reviewer.user.id in candidate_ids(task, ctx.tenant)
+      assert {:ok, _} = decide(task, :approve, now(ctx.reviewer, ctx.tenant), ctx.tenant)
+    end
+  end
+
+  defp changed!(:assigned, ctx, grantee) do
+    publish!(ctx, ctx.admin)
+    assign!(ctx, grantee)
+  end
+
+  # The event of an extension holds the new end only, not who holds the assignment.
+  defp changed!(:extended, ctx, grantee) do
+    assignment = assign!(ctx, grantee, %{valid_until: days(10)})
+    publish!(ctx, ctx.admin)
+    set_valid_until!(ctx, assignment, days(90))
+  end
+
   test "shortening an assignment, or clearing an end it never had, opens no review" do
     ctx = installed_tenant!()
     ending = assign!(ctx, nil, %{valid_until: days(30)})

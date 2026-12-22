@@ -6,7 +6,8 @@ defmodule AshEnterprise.Mdm.Changes.AssertFromSource do
   The projector passes `statement_source` and `statement_observed_at`, the
   source object's own modified time and never the read time, so a replay is
   the same statement. A write without them states nothing; the refold's held
-  values cover it.
+  values cover it. `statement_source_object_id` and `statement_projector` name
+  what said it (`AshEnterprise.Mdm.Refold.assert_from_source!/6`).
   """
 
   use Ash.Resource.Change
@@ -28,7 +29,11 @@ defmodule AshEnterprise.Mdm.Changes.AssertFromSource do
           person.id,
           values,
           source,
-          observed_at
+          observed_at,
+          %{
+            source_object_id: Ash.Changeset.get_argument(changeset, :statement_source_object_id),
+            projector: Ash.Changeset.get_argument(changeset, :statement_projector)
+          }
         )
 
         {:ok, Ash.get!(person.__struct__, person.id, tenant: changeset.tenant, authorize?: false)}

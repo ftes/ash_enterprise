@@ -22,6 +22,17 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
   (`Correlation.with_trigger_depth/2`); and, for a governed invocation executed later by
   another worker, the instance its `bpmn:<instance>:<token>:<node>` key names.
 
+  It also stamps the execution context the write ran in (ADR 0080), as `execution_context`, in
+  this order: an explicit context the write supplies in its action context
+  (`context.execution_context`, which an agent run, an invocation or a suite run sets from its
+  own mode); the context the writing process step carries
+  (`context.ash_bpmn.execution_context`); and `"live"` for the platform's own actions, which
+  are live work. A process step whose context is missing or not one of the four stamps
+  nothing, and so does an explicit one that does not cast: a known non-live is never raised to
+  live by being unreadable. A process a subscription starts from this write reads the stamp
+  (`AshBpmn.ExecutionContext`), and the audit explainer reports it. A write that stamps a
+  context of its own (an applied plan's) keeps it, as every key of existing metadata does.
+
   It also stamps the write's tenant, which is what makes a per-tenant audit trail
   possible at all — `AshEnterprise.Audit.EventLog`'s chain trigger lifts it back
   out into a real, indexed `organization_id` column, and
@@ -49,6 +60,7 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
       |> put_tenant(changeset.tenant)
       |> put_invocation(changeset.context)
       |> put_trigger_depth(changeset.context, changeset.tenant)
+      |> stamp_execution_context(changeset.context)
       |> Map.merge(existing)
 
     changeset
@@ -108,6 +120,31 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
   end
 
   defp put_trigger_depth(metadata, _context, _tenant), do: metadata
+
+  # The context a write runs in, read through `AshBpmn.ExecutionContext.from_context/1`: an
+  # explicit one a bookkeeping write supplies from its row's own mode (an agent run, an
+  # invocation, a suite run) first, then the one a process step's instance runs in, and live for
+  # anything else, which is this application's own action. A value that is not one of the four
+  # stamps nothing, and so does a process step whose context is missing: a known non-live is
+  # never raised to live by being unreadable, and the audit explainer reads a missing stamp as
+  # "not recorded" (ADR 0080).
+  defp stamp_execution_context(metadata, context) do
+    case execution_context(context) do
+      {:ok, execution_context} ->
+        Map.put(metadata, "execution_context", Atom.to_string(execution_context))
+
+      {:error, _problem} ->
+        metadata
+    end
+  end
+
+  defp execution_context(context) do
+    case {AshBpmn.ExecutionContext.from_context(context), context} do
+      {{:error, :missing}, %{ash_bpmn: %{} = step}} -> AshBpmn.ExecutionContext.from_context(step)
+      {{:error, :missing}, _context} -> {:ok, :live}
+      {result, _context} -> result
+    end
+  end
 
   # Temporal safety (AST-149, the earlier audit's judgment carried to the
   # SystemOne facts host): pure changeset-context plumbing — the

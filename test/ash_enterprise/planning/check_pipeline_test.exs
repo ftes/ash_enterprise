@@ -8,6 +8,9 @@ defmodule AshEnterprise.Planning.CheckPipelineTest do
 
   import AshEnterprise.Planning.TestKit
 
+  import AshEnterprise.Test.LineageFixtures, only: [inline_store!: 0]
+
+  alias AshEnterprise.Lineage
   alias AshEnterprise.Planning
   alias AshEnterprise.Planning.CheckPipeline
 
@@ -67,5 +70,50 @@ defmodule AshEnterprise.Planning.CheckPipelineTest do
     assert [r] = Planning.list_planning_check_results!(w.aopts)
     assert {r.checker_status, r.validator_status} == {:correct, :incorrect}
     assert r.validator_reason == "negative_start"
+  end
+
+  test "a scenario run's check lineage is stored as scenario and never posted", %{w: w} do
+    inline_store!()
+    test_pid = self()
+    previous_url = Application.get_env(:ash_open_lineage, :http_base_url)
+    previous = Application.get_env(:ash_enterprise, AshEnterprise.Lineage.Transport)
+
+    Application.put_env(:ash_open_lineage, :http_base_url, "https://marquez.example.test")
+
+    Application.put_env(:ash_enterprise, AshEnterprise.Lineage.Transport,
+      poster: fn event ->
+        send(test_pid, {:posted, event})
+        :ok
+      end
+    )
+
+    on_exit(fn ->
+      if previous_url,
+        do: Application.put_env(:ash_open_lineage, :http_base_url, previous_url),
+        else: Application.delete_env(:ash_open_lineage, :http_base_url)
+
+      if previous,
+        do: Application.put_env(:ash_enterprise, AshEnterprise.Lineage.Transport, previous),
+        else: Application.delete_env(:ash_enterprise, AshEnterprise.Lineage.Transport)
+    end)
+
+    scenario =
+      Planning.request_planning_run!(
+        %{
+          binding_id: w.binding.id,
+          model_version_id: w.mv.id,
+          world: :scenario,
+          scenario_ref: "what-if-1"
+        },
+        w.aopts ++ [authorize?: true]
+      )
+
+    {solved, _payload} = solved!(%{w | run: scenario})
+    assert :ok = CheckPipeline.process(solved)
+
+    run = Ash.get!(Lineage.Run, scenario.id, authorize?: false, tenant: w.admin.tenant)
+    assert run.execution_context == :scenario
+
+    refute_received {:posted, %{"job" => %{"namespace" => "planning", "name" => "solve_check"}}}
   end
 end

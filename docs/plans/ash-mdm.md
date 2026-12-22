@@ -2,7 +2,7 @@
 
 ## Context
 
-Luke wants `ash_mdm`: per-enterprise-customer data ingress where each customer's schema is mapped onto our canonical model **without a deploy**, then matching/enrichment, human confirmation of low-confidence matches (System One machinery from the S1 Plane project), import/merge into golden records, egress back out, and data lineage throughout. Flagship UI flow: a CS person receives a list of new customer records → imports → system enriches and finds matches → human confirms low-confidence matches → import completes. Maximal reuse of the existing ash ecosystem; only glue code new.
+The `ash_mdm` package provides per-enterprise-customer data ingress where each customer's schema is mapped onto our canonical model **without a deploy**, then matching/enrichment, human confirmation of low-confidence matches (System One machinery), import/merge into golden records, egress back out, and data lineage throughout. Flagship UI flow: a CS person receives a list of new customer records → imports → system enriches and finds matches → human confirms low-confidence matches → import completes. Maximal reuse of the existing ash ecosystem; only glue code new.
 
 This plan amends ADR 0017 (which forecloses stewardship UIs) and upgrades roadmap item `mdm` (P4, planned) to an active build.
 

@@ -2,14 +2,14 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 188,
-    "global_tables": 45,
-    "egress_paths": 17,
-    "tenant_scoped": 109,
+    "resources": 246,
+    "global_tables": 46,
+    "egress_paths": 24,
+    "tenant_scoped": 146,
     "unclassified_personal_attributes": 0,
-    "with_sealed_attributes": 17,
+    "with_sealed_attributes": 24,
     "with_secured_attributes": 1,
-    "with_sensitive_attributes": 36
+    "with_sensitive_attributes": 46
   },
   "resources": [
     {
@@ -408,6 +408,25 @@
       "lifecycle": true,
       "cdm_entity": "Organization",
       "api_type": "organization",
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Accounts.PlacementUnit",
+      "domain": "AshEnterprise.Accounts",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
@@ -1108,6 +1127,44 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Attention.Item",
+      "domain": "AshEnterprise.Attention",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Attention.Proposal",
+      "domain": "AshEnterprise.Attention",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Audit.ArchiveRun",
       "domain": "AshEnterprise.Audit",
       "data_layer": "AshPostgres.DataLayer",
@@ -1426,6 +1483,25 @@
       "domain": "AshEnterprise.Bpmn",
       "data_layer": "AshPostgres.DataLayer",
       "table": "bpmn_task_candidates",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Bpmn.TimerJob",
+      "domain": "AshEnterprise.Bpmn",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "bpmn_timer_jobs",
       "platform_resource": true,
       "ownership": "organization_owned",
       "tenancy": "attribute",
@@ -1788,6 +1864,25 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Compliance.GithubApi",
+      "domain": "AshEnterprise.Compliance",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Compliance.Policy",
       "domain": "AshEnterprise.Compliance",
       "data_layer": "AshPostgres.DataLayer",
@@ -1797,6 +1892,63 @@
       "tenancy": "attribute",
       "tenant_option": true,
       "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Compliance.RuleTrial",
+      "domain": "AshEnterprise.Compliance",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "compliance_rule_trials",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Compliance.RuleTrialAcknowledgement",
+      "domain": "AshEnterprise.Compliance",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "compliance_rule_trial_acknowledgements",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Compliance.RuleTrialFlip",
+      "domain": "AshEnterprise.Compliance",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "compliance_rule_trial_flips",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
       "archival": false,
       "lifecycle": false,
       "cdm_entity": null,
@@ -1942,6 +2094,27 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Credentialing.VerifiableCredential",
+      "domain": "AshEnterprise.Credentialing",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "licence_number"
+      ],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Decisions.Definition",
       "domain": "AshEnterprise.Decisions",
       "data_layer": "AshPostgres.DataLayer",
@@ -1978,6 +2151,146 @@
       "api_type": null,
       "sensitive_attributes": [],
       "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Documents.PaperAnswer",
+      "domain": "AshEnterprise.Documents",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "paper_answers",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Documents.PaperBinding",
+      "domain": "AshEnterprise.Documents",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "paper_bindings",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Documents.PaperClause",
+      "domain": "AshEnterprise.Documents",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "paper_clauses",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "impact_report"
+      ],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Documents.PaperDraft",
+      "domain": "AshEnterprise.Documents",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "paper_drafts",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_assignments"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_assignments",
+          "sealing": "erasure_scope"
+        }
+      ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Documents.PaperQuestion",
+      "domain": "AshEnterprise.Documents",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Documents.PaperRun",
+      "domain": "AshEnterprise.Documents",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "paper_runs",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_facts",
+        "encrypted_payload",
+        "encrypted_payload_hash_key"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_facts",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_payload",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_payload_hash_key",
+          "sealing": "erasure_scope"
+        }
+      ],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },
@@ -2061,6 +2374,107 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Execution.Checkpoint",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_checkpoints",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_acceptance",
+        "encrypted_changes",
+        "encrypted_failed_hypotheses",
+        "encrypted_goal",
+        "encrypted_next_action",
+        "encrypted_open_uncertainties",
+        "encrypted_tests_run"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_acceptance",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_changes",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_failed_hypotheses",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_goal",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_next_action",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_open_uncertainties",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_tests_run",
+          "sealing": "erasure_scope"
+        }
+      ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.Comment",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_comments",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_body"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_body",
+          "sealing": "erasure_scope"
+        }
+      ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.CriterionReview",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_criterion_reviews",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Execution.Entry",
       "domain": "AshEnterprise.Execution",
       "data_layer": "Ash.DataLayer.Simple",
@@ -2076,6 +2490,32 @@
       "api_type": null,
       "sensitive_attributes": [],
       "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.FilePatch",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_file_patches",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_patch"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_patch",
+          "sealing": "erasure_scope"
+        }
+      ],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },
@@ -2151,6 +2591,101 @@
           "sealing": "erasure_scope"
         }
       ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.Mission",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_missions",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.MissionCriterion",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.MissionEvent",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.MissionReading",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.Objection",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_objections",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },
@@ -2270,6 +2805,116 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Execution.ToolCall",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_tool_calls",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_args",
+        "encrypted_result"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_args",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_result",
+          "sealing": "erasure_scope"
+        }
+      ],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.Workspace",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "exec_agent_workspaces",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Execution.WorkspaceTools",
+      "domain": "AshEnterprise.Execution",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Explore.SavedSet",
+      "domain": "AshEnterprise.Explore",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "explore_saved_sets",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "member_ids",
+        "question"
+      ],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Explore.Type",
+      "domain": "AshEnterprise.Explore",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Exports.Export",
       "domain": "AshEnterprise.Exports",
       "data_layer": "Ash.DataLayer.Simple",
@@ -2304,6 +2949,184 @@
       "api_type": null,
       "sensitive_attributes": [],
       "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Forecast.CaseForecast",
+      "domain": "AshEnterprise.Forecast",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Forecast.ForecastReview",
+      "domain": "AshEnterprise.Forecast",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "forecast_reviews",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Forecast.ForecastRun",
+      "domain": "AshEnterprise.Forecast",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "forecast_runs",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Forecast.ForecastSpec",
+      "domain": "AshEnterprise.Forecast",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "forecast_specs",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Forecast.TrackRecord",
+      "domain": "AshEnterprise.Forecast",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.CandidateOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.Rederivation",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "induction_rederivations",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.ReviewCase",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Induction.Verdict",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "induction_verdicts",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "encrypted_reason"
+      ],
+      "sealed_attributes": [
+        {
+          "attribute": "encrypted_reason",
+          "sealing": "erasure_scope"
+        }
+      ],
       "personal_looking_attributes": [],
       "secured_attributes": []
     },
@@ -2647,6 +3470,44 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Journeys.JourneyGuide",
+      "domain": "AshEnterprise.Assistant",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Journeys.OperatedRun",
+      "domain": "AshEnterprise.Compliance",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "journey_operated_runs",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": true,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Legacy.Twins.Companies",
       "domain": "AshEnterprise.Legacy.Twins",
       "data_layer": "AshPostgres.DataLayer",
@@ -2972,6 +3833,25 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Mdm.MatchRuleProposal",
+      "domain": "AshEnterprise.Mdm",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "mdm_match_rule_proposals",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Mdm.MatchRuleSet",
       "domain": "AshEnterprise.Mdm",
       "data_layer": "AshPostgres.DataLayer",
@@ -3188,6 +4068,44 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Process.TaskNotice",
+      "domain": "AshEnterprise.Process",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "process_task_notices",
+      "platform_resource": true,
+      "ownership": "user_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Provenance.Explanation",
+      "domain": "AshEnterprise.Provenance",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Quality.AgentReply",
       "domain": "AshEnterprise.Quality",
       "data_layer": "Ash.DataLayer.Simple",
@@ -3226,6 +4144,101 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.Quality.CertificationCandidate",
+      "domain": "AshEnterprise.Quality",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "quality_certification_candidates",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Quality.CertificationReviewItem",
+      "domain": "AshEnterprise.Quality",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "quality_certification_review_items",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Quality.CertificationSignature",
+      "domain": "AshEnterprise.Quality",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "quality_certification_signatures",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Quality.CertificationWaiver",
+      "domain": "AshEnterprise.Quality",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "quality_certification_waivers",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Quality.JourneyRun",
+      "domain": "AshEnterprise.Quality",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "quality_journey_runs",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.Quality.Suite",
       "domain": "AshEnterprise.Quality",
       "data_layer": "AshPostgres.DataLayer",
@@ -3254,6 +4267,25 @@
       "tenancy": "attribute",
       "tenant_option": true,
       "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Quality.ToolCall",
+      "domain": "AshEnterprise.Quality",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
       "archival": false,
       "lifecycle": false,
       "cdm_entity": null,
@@ -3638,12 +4670,19 @@
       "cdm_entity": null,
       "api_type": null,
       "sensitive_attributes": [
+        "encrypted_authority",
         "encrypted_ip_address",
         "encrypted_reason",
         "encrypted_salt",
+        "encrypted_signed_name",
+        "encrypted_signed_title",
         "encrypted_user_agent"
       ],
       "sealed_attributes": [
+        {
+          "attribute": "encrypted_authority",
+          "sealing": "erasure_scope"
+        },
         {
           "attribute": "encrypted_ip_address",
           "sealing": "erasure_scope"
@@ -3654,6 +4693,14 @@
         },
         {
           "attribute": "encrypted_salt",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_signed_name",
+          "sealing": "erasure_scope"
+        },
+        {
+          "attribute": "encrypted_signed_title",
           "sealing": "erasure_scope"
         },
         {
@@ -3747,6 +4794,25 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.SystemOne.DmnTableProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_dmn_table_proposals",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.SystemOne.EvidenceAssertion",
       "domain": "AshEnterprise.SystemOne",
       "data_layer": "AshPostgres.DataLayer",
@@ -3775,6 +4841,25 @@
       "tenancy": "global",
       "tenant_option": false,
       "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.FactLineage",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
       "archival": false,
       "lifecycle": false,
       "cdm_entity": null,
@@ -3823,10 +4908,86 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.SystemOne.GateCallOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_gate_call_outcomes",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.GateProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_gate_proposals",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.SystemOne.HumanVerdict",
       "domain": "AshEnterprise.SystemOne",
       "data_layer": "AshPostgres.DataLayer",
       "table": "system_one_human_verdicts",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.InductionCheckpoint",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_induction_checkpoints",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.InductionRefutation",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_induction_refutations",
       "platform_resource": true,
       "ownership": "none",
       "tenancy": "attribute",
@@ -3861,6 +5022,44 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.SystemOne.LawDetectorOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_law_detector_outcomes",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.LawProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_law_proposals",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.SystemOne.QuestionProposal",
       "domain": "AshEnterprise.SystemOne",
       "data_layer": "AshPostgres.DataLayer",
@@ -3870,6 +5069,25 @@
       "tenancy": "attribute",
       "tenant_option": true,
       "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.ShowcaseSubject",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
       "archival": false,
       "lifecycle": false,
       "cdm_entity": null,
@@ -3992,6 +5210,7 @@
     "AshEnterprise.Legacy.Twins.Companies",
     "AshEnterprise.Legacy.Twins.Users",
     "AshEnterprise.Mdm.SourceRecord",
+    "AshEnterprise.Quality.JourneyRun",
     "AshEnterprise.Reference.LanguageLocale",
     "AshEnterprise.Reference.TimeZoneDefinition",
     "AshEnterprise.Security.AuthenticationEvent",
@@ -4049,7 +5268,8 @@
       "recipient_class": "model_provider",
       "data_classes": [
         "model_prompts",
-        "tenant_business_content"
+        "tenant_business_content",
+        "personal_data"
       ],
       "gate": {
         "name": "Residency policy: a sub-processor instrument is refused unless the tenant recorded an opt-in, and refused for everyone under the flow guard",
@@ -4058,12 +5278,14 @@
       "known_gap": null,
       "modules": [
         "AshEnterprise.Licences.Rungs",
+        "AshEnterprise.Mdm.SecondOpinion",
         "AshEnterprise.Quality.Grader",
+        "AshEnterprise.Quality.ToolCalls",
         "AshEnterprise.Standards.Standing",
         "AshEnterprise.SystemOne",
         "AshEnterprise.SystemOne.DecisionWire"
       ],
-      "notes": "Unknown tenants and unknown residency classes are refused."
+      "notes": "Unknown tenants and unknown residency classes are refused. The match second opinion sends a staged and a golden record's names and emails, and runs on the in-zone profile."
     },
     {
       "id": "assistant_agent_runtime",
@@ -4122,18 +5344,19 @@
     },
     {
       "id": "outbound_mail",
-      "name": "Account mail (confirmation, password reset and signature reminders)",
+      "name": "Account mail (confirmation, password reset, signature reminders and process task notices)",
       "recipient_class": "mail_provider",
       "data_classes": [
         "account_identity",
         "credentials_reference"
       ],
       "gate": "none",
-      "known_gap": "No tenant-level gate. A message goes to the address of the user the action is for, and carries a single-use token link, or, for a signature reminder, a link to the page where the person acts, naming no document. Which mail provider receives it is a deployment choice (default: local mailbox).",
+      "known_gap": "No tenant-level gate. A message goes to the address of the user the action is for, and carries a single-use token link, or, for a signature reminder or a process task's notice, a link to the page where the person acts, naming no document or task. Which mail provider receives it is a deployment choice (default: local mailbox).",
       "modules": [
         "AshEnterprise.Accounts.User.Senders.SendNewUserConfirmationEmail",
         "AshEnterprise.Accounts.User.Senders.SendPasswordResetEmail",
         "AshEnterprise.Mailer",
+        "AshEnterprise.Process.Senders.SendTaskNotice",
         "AshEnterprise.Signatures.Senders.SendReminder"
       ],
       "notes": null
@@ -4160,20 +5383,20 @@
     },
     {
       "id": "standards_runtime_probe",
-      "name": "Standards check: model runtime version probe",
+      "name": "Judge instrument identity: model runtime version probe",
       "recipient_class": "in_zone_model_runtime",
       "data_classes": [
         "none"
       ],
       "gate": {
-        "name": "Off unless the standing job is enabled; the target is the configured in-zone profile's own host",
-        "enforced_by": "AshEnterprise.Standards.StandingWorker"
+        "name": "Asked only by the standards standing job when it is enabled and by the evaluation tenant's grading job; the target is the configured in-zone profile's own host",
+        "enforced_by": "AshEnterprise.SystemOne.Instrument"
       },
       "known_gap": null,
       "modules": [
-        "AshEnterprise.Standards.StandingWorker"
+        "AshEnterprise.SystemOne.Instrument"
       ],
-      "notes": "A GET of the runtime's version. No tenant data."
+      "notes": "A GET of the runtime's version, for the instrument identity a judgment records (AshEnterprise.Standards.StandingWorker, AshEnterprise.Quality.SuiteRun.GradeWorker). No tenant data."
     },
     {
       "id": "observability_exporter",
@@ -4250,6 +5473,42 @@
       "notes": "A directory of files written by a mix task; there is no export as the system and none across tenants."
     },
     {
+      "id": "certify_checks_gate",
+      "name": "The certify workflow asks the code host which checks passed on a commit",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "structural_names"
+      ],
+      "gate": {
+        "name": "Runs only in the dispatch-only certify workflow's gate job, with that job's read-only token; it reads, and sends only the repository name, the commit SHA and the branch name",
+        "enforced_by": "AshEnterprise.Acceptance.ChecksGate"
+      },
+      "known_gap": null,
+      "modules": [
+        "AshEnterprise.Acceptance.ChecksGate"
+      ],
+      "notes": "No tenant data exists on that runner: the job checks out the code and nothing else."
+    },
+    {
+      "id": "certify_compile_judge",
+      "name": "A certifying run sends recorded journey evidence to the judge and its embedder",
+      "recipient_class": "model_provider",
+      "data_classes": [
+        "tenant_business_content",
+        "personal_data",
+        "model_prompts"
+      ],
+      "gate": {
+        "name": "Runs only in the certify workflow's homelab-certify environment, on runs the CI browser tier recorded against synthetic people; the embedder is refused unless the deployment confirms zero-day retention",
+        "enforced_by": "AshEnterprise.Acceptance.Certify"
+      },
+      "known_gap": "The evidence is whatever the journey runs captured (accessibility text, figures, data models). It is synthetic because the runs come from CI's own database, not because the compile checks it.",
+      "modules": [
+        "AshEnterprise.Acceptance.Certify"
+      ],
+      "notes": "The adapters are ash_acceptance's (Voyage for recall and rerank, the homelab gateway for decisions and verdicts). Every model answer is written to a ledger beside the candidate before it is used."
+    },
+    {
       "id": "operation_credential_registry_activate",
       "name": "credential_registry: POST /v1/activations (activate)",
       "recipient_class": "third_party_api",
@@ -4320,6 +5579,121 @@
         "path": "/v1/activations",
         "provider": "credential_registry",
         "resource": "AshEnterprise.Credentialing.RegistryApi"
+      }
+    },
+    {
+      "id": "operation_github_get_branch_protection",
+      "name": "github: GET /repos/{owner}/{repo}/branches/{branch}/protection (get_branch_protection)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshOperationsGithub.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_branch_protection",
+        "path": "/repos/{owner}/{repo}/branches/{branch}/protection",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_get_organization_ruleset",
+      "name": "github: GET /orgs/{org}/rulesets/{ruleset_id} (get_organization_ruleset)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshOperationsGithub.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_organization_ruleset",
+        "path": "/orgs/{org}/rulesets/{ruleset_id}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_get_repository",
+      "name": "github: GET /repos/{owner}/{repo} (get_repository)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshOperationsGithub.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_repository",
+        "path": "/repos/{owner}/{repo}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_get_repository_ruleset",
+      "name": "github: GET /repos/{owner}/{repo}/rulesets/{ruleset_id} (get_repository_ruleset)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshOperationsGithub.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_repository_ruleset",
+        "path": "/repos/{owner}/{repo}/rulesets/{ruleset_id}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_list_branch_rules",
+      "name": "github: GET /repos/{owner}/{repo}/rules/branches/{branch} (list_branch_rules)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshOperationsGithub.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "list_branch_rules",
+        "path": "/repos/{owner}/{repo}/rules/branches/{branch}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
       }
     },
     {

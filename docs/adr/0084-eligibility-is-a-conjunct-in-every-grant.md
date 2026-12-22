@@ -101,7 +101,7 @@ labelled row or column is read only through a grant held by a reader whose clear
    `a`'s compartments are a subset of `b`'s. The bottom label is `public` with no compartments, and every reader is
    eligible for it.
 
-2. **The conjunct is installed by the platform base, inside every grant.** `AshEnterprise.Security.Policies` emits
+2. **The conjunct is installed by the platform base, inside every grant.** `AshPlatform.Security.Policies` emits
    each grant path in the union as `authorize_if {Security.Checks.Eligible, grant: Check}`. That covers `RoleGrant`,
    `SharedWithActor`, `HierarchyGrant`, `SelfService` and every `extra_grants:` path. `Eligible` is a filter check
    that ANDs the inner check's answer with the row's eligibility:

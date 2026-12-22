@@ -47,6 +47,21 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
   through governed invocations, with requests already waiting and decided, and whose
   licence documents an agent reads into findings
   (`AshEnterprise.Credentialing.DemoData`, toured at `/app/showcase/credentialing`).
+  `AshEnterprise.Execution.Missions.DemoData` adds missions for the licence reader, one for
+  each place a mission can stand (`/app/missions`, behind `ont_missions`).
+  `AshEnterprise.Forecast.DemoData` adds one forecast question, a synthetic history of
+  registration checks that answers it, and the weekly runs and reviews the forecast runner
+  makes of that history.
+  It also seeds the values the "where did this come from" demo asks about
+  (`AshEnterprise.Provenance.DemoData`): a task a person captured and planned, two
+  judged facts (one whose cited document has been erased) and a task a recipe's steps
+  wrote under a standing grant. `scripts/provenance-demo.sh` walks the demo steps over it.
+  `AshEnterprise.Mdm.WhyDemoData` adds golden people (a competing source, a merge) and a
+  match candidate waiting for a steward, which `scripts/mdm-why-demo.sh` asks about.
+  `AshEnterprise.Planning.DemoData` adds two people's solved and checked plans for their week,
+  when `PLANNING_MODEL_DIR` names a directory it may write the demo model's files to;
+  `scripts/planning-demo.sh` walks the planning demo steps over them.
+
   Everything is created through the application's own actions, and it is
   idempotent by name, so re-running it changes nothing.
   """
@@ -80,7 +95,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
     # honest boot (a standalone Repo would collide with app.start later).
     Mix.Task.run("app.start")
 
-    %{organization: organization, counts: counts, clinic: clinic, mdm: mdm} =
+    %{organization: organization, counts: counts, clinic: clinic, forecast: forecast, mdm: mdm} =
       DemoTenant.run!(password_opts)
 
     Mix.shell().info("""
@@ -102,6 +117,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
       workspace       /app/credentialing
       guided tour     /app/showcase/credentialing
       compared        /app/quality/compare  (the reader's two versions on one suite)
+      forecast        #{forecast.spec.key}, #{length(forecast.runs)} weekly runs
     """)
 
     if mdm do

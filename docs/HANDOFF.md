@@ -21,7 +21,7 @@ This file no longer records state. Look here instead:
 | Which controls the evidence satisfies | [`COMPLIANCE.md`](COMPLIANCE.md), generated from `controls.json` through the same gate |
 | What was decided, and which decisions are built | [`adr/README.md`](adr/README.md): the index and the status legend |
 | What is deliberately missing | [thesis 7](manifesto/07-what-we-do-not-have.md) |
-| Which agent lanes are working in this repo | `.agents/COORDINATION.md` |
+| How a change reaches `main`, and who is working on what | [`CONTRIBUTING.md`](../CONTRIBUTING.md); open pull requests (`gh pr list`) |
 | The capstone demo's storyline | [`capstone/storyline.md`](capstone/storyline.md) |
 | The System One work (model judgments) | [`plans/system-one.md`](plans/system-one.md) and [thesis 8](manifesto/08-models-observe-declarations-decide.md) |
 
@@ -32,7 +32,7 @@ true:
   `--warnings-as-errors`, `mix ash.codegen --check`, `mix credo --strict`,
   `mix ash_enterprise.roadmap --check`, the iron-laws judge
   (`docs/IRON-LAWS.md`) and the EXTRA_DOCS reference check. CI runs
-  the same gate, plus a `cold-clone` job that fetches every dependency with no
+  the same gate, plus a cold-clone check (in the `quick` job) that fetches every dependency with no
   credentials.
 - **48 ADRs**, 0001 to 0048. The status split is in
   [`adr/README.md`](adr/README.md) rather than here.
@@ -191,11 +191,14 @@ These are the ones that cost real time and are not written in any upstream doc.
   — architecture, class, ER, policy diagram, policy simulation — and
   `ash_state_machine` ships no `Clarity.Content` module at all. Lifecycle
   diagrams come from `ash_diagram` directly, not from Clarity.
-- **Chromium cannot rasterize in this sandbox.** `page.screenshot()` hangs
-  indefinitely under system Chrome and every `--disable-gpu` / `--single-process`
-  / `--headless=old` combination. Firefox and WebKit work. Every capture in
+- **Chromium could not rasterize in the 2026-08 sandbox; it can now.** Then,
+  `page.screenshot()` hung under system Chrome and every `--disable-gpu` /
+  `--single-process` / `--headless=old` combination, so every capture in
   `docs/screenshots/` from 2026-08-18 is Firefox at 1440×900,
-  `deviceScaleFactor: 2`.
+  `deviceScaleFactor: 2`, and they have not been recaptured. Since then the
+  browser tests (`ash_browser_tests`) run on Chromium and take screenshots, and the
+  journeys' approved figures in `priv/journeys/` are Chromium captures, the build
+  pinned in `journeys.lock.json`.
 
 ### The CDM corpus
 
@@ -277,7 +280,6 @@ A list in this file would be a fourth copy, and the first to go stale.
 
 Opening line for a new session:
 
-> Read `docs/HANDOFF.md` §2 and §3, then `docs/manifesto/00-index.md`. Check
-> `.agents/COORDINATION.md` for active lanes, and run `git fetch` and
-> `gh pr list` before assuming anything is unstarted: this repository runs
+> Read `docs/HANDOFF.md` §2 and §3, then `docs/manifesto/00-index.md` and
+> `CONTRIBUTING.md`. Run `git fetch` and `gh pr list` before assuming anything is unstarted: this repository runs
 > long-lived branches, and `main` is not the whole state of the project.

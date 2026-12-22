@@ -64,6 +64,15 @@ defmodule AshEnterprise.Execution.ReleaseManifest do
   alias AshEnterprise.Execution.{Actions, Changes, Release}
   alias AshEnterprise.Quality.Changes.NextVersion
 
+  calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+  end
+
   postgres do
     table "exec_release_manifests"
     repo AshEnterprise.Repo

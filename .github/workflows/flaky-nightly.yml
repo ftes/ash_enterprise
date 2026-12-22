@@ -1,0 +1,93 @@
+# Runs each quarantined flaky test (test/flaky_tests.tsv) inside its whole
+# test file under five seeds, every night, and comments on each test's issue.
+# Every other run excludes these tests (test/test_helper.exs); see
+# docs/FLAKY-TESTS.md.
+#
+# Red when a quarantined test fails under every seed (broken, not flaky),
+# did not run (renamed or deleted), shares its name with another file's test,
+# has a closed or missing issue, when the list is over 20, or when the tests
+# could not run. main-red then keeps one issue open until a green night
+# closes it, as supply-chain.yml and ci.yml do.
+name: Flaky tests nightly
+
+on:
+  schedule:
+    - cron: "47 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flaky-nightly
+  cancel-in-progress: false
+
+env:
+  MIX_ENV: test
+
+jobs:
+  quarantined:
+    name: Quarantined tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    # The suite shards' environment (ci.yml `test-shards`).
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        command: -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=400
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      - name: Restore dependency and build cache
+        id: build
+        uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      - name: Install xmllint
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
+
+      - run: mix deps.get
+      - if: steps.build.outputs.cache-hit != 'true'
+        run: mix deps.compile
+      # See the same step in ci.yml's test-shards.
+      - run: mix deps.compile ash_browser_tests --force
+
+      - name: Run the quarantined tests in their files under several seeds
+        uses: lukegalea/ci-kit/flaky-nightly@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          command: mix test
+
+  # A red run on main or a schedule says so where someone will see it: one
+  # open issue, opened or commented on by a red run and closed by the next
+  # green one (lukegalea/ci-kit main-red-issue). Not part of the result.
+  main-red:
+    name: Main red issue
+    needs: [quarantined]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - uses: lukegalea/ci-kit/main-red-issue@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

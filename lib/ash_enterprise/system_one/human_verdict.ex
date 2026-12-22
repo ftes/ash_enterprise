@@ -73,7 +73,7 @@ defmodule AshEnterprise.SystemOne.HumanVerdict do
     # evaluation corpus — reviewed data is biased (ADR 0047 point 8) — so
     # they are evidence, gated like the audit log's own reads.
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 end

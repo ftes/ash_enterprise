@@ -512,11 +512,23 @@ defmodule AshEnterprise.SystemOne.EvidenceTest do
         fixture_reply("evidence-supports.json", atom_id: Enum.at(ctx.atom_ids, 1))
       ])
 
-      assert {:ok, %{job: job}} = Evidence.open_adjudication(shape_a_opts(ctx))
+      # Opened by an agent run: its position rides the job to every observation.
+      lineage = [run_id: "run-7", step_id: "2", tool_call_id: "call-3", invocation_id: "inv-4"]
+
+      assert {:ok, %{job: job}} =
+               Evidence.open_adjudication(shape_a_opts(ctx) ++ [lineage: lineage])
 
       assert job.queue == "system_one"
       assert job.args["claim"] == "synthetic"
       assert job.args["tenant"] == ctx.org
+
+      assert job.args["lineage"] == %{
+               "run_id" => "run-7",
+               "step_id" => "2",
+               "tool_call_id" => "call-3",
+               "invocation_id" => "inv-4"
+             }
+
       # No evaluation row exists yet: the run creates it with the loop's
       # bookkeeping.
       assert evaluations() == []
@@ -536,6 +548,16 @@ defmodule AshEnterprise.SystemOne.EvidenceTest do
       assert evaluated.status == :ok
       assert [_packet] = packets()
       assert [_assertion] = assertion_rows()
+
+      assert [_ | _] = observations = ledger_rows()
+
+      assert Enum.all?(
+               observations,
+               &match?(
+                 %{run_id: "run-7", step_id: "2", tool_call_id: "call-3", invocation_id: "inv-4"},
+                 &1
+               )
+             )
     end
   end
 

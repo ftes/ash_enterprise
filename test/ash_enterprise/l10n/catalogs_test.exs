@@ -16,16 +16,11 @@ defmodule AshEnterprise.L10n.CatalogsTest do
 
   @root "priv/gettext"
 
-  # Catalogs a person translated in full. A message added to a template
-  # without a French translation fails here, not in front of a French reader.
-  @complete %{
-    "fr" => ~w(default auth errors showcase assistant artifacts quality recovery a2ui_metadata)
-  }
-
-  # Messages added in English that wait for one reviewed French pass, rather
-  # than each change guessing at French. Named here, by locale and domain, so a
-  # gap is a listed decision, never an accident; a message listed here that has
-  # since been translated fails too, so the list only shrinks.
+  # Messages knowingly left empty. A new message is filled by `mix l10n.generate`
+  # and queued for review (ADR 0060, amendment 2026-12-03), so this stays empty
+  # unless a gap is a listed decision, by locale and domain, never an accident.
+  # A message listed here that has since been translated fails too, so the list
+  # only shrinks.
   @awaiting %{}
 
   defp templates, do: @root |> Path.join("*.pot") |> Path.wildcard() |> Enum.sort()
@@ -89,9 +84,14 @@ defmodule AshEnterprise.L10n.CatalogsTest do
     end
   end
 
-  test "the fully translated catalogs have no empty message" do
-    for {locale, domains} <- @complete, domain <- domains do
-      po_path = Path.join([@root, locale, "LC_MESSAGES", domain <> ".po"])
+  # A machine translation is provisional but never empty: the generator task
+  # fills a new message (ADR 0060, amendment 2026-12-03), so an empty msgstr
+  # for a message in the template is a change that skipped it. English is the
+  # source language and has no translations to miss.
+  test "no non-English catalog has an empty message" do
+    for locale <- locales() -- ["en"],
+        po_path <- Path.wildcard(Path.join([@root, locale, "LC_MESSAGES", "*.po"])) do
+      domain = Path.basename(po_path, ".po")
 
       empty =
         for message <- parse!(po_path).messages, not message.obsolete, empty?(message) do
@@ -101,7 +101,8 @@ defmodule AshEnterprise.L10n.CatalogsTest do
       awaiting = Map.get(@awaiting, {locale, domain}, [])
 
       assert empty -- awaiting == [],
-             "#{po_path} has untranslated messages: #{inspect(empty -- awaiting)}"
+             "#{po_path} has untranslated messages: #{inspect(empty -- awaiting)}; " <>
+               "run mix l10n.generate --locale #{locale} --domain #{domain}"
 
       assert awaiting -- empty == [],
              "#{po_path} translates or no longer has #{inspect(awaiting -- empty)}; drop them from @awaiting"

@@ -9,11 +9,18 @@ defmodule AshEnterprise.Legacy.ViewShapeTest do
   type, so a database migrated before the typed form needs the view dropped and created
   again; these tests are what says the database is in the typed state, whichever route
   (a fresh replay or the upgrade) got it there.
+
+  It also holds the ledger's row image to what it must not keep: the
+  `restful_authentication` credential columns are named in `ledger_omit`, so
+  `old_row`/`new_row` have no key for them at all, while an ordinary column still
+  records.
   """
 
   use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Repo
+
+  @credential_columns ~w(crypted_password salt remember_token remember_token_expires_at activation_code)
 
   defp view_column_types do
     %{rows: rows} =
@@ -88,13 +95,32 @@ defmodule AshEnterprise.Legacy.ViewShapeTest do
       assert insert.operation == "insert"
       assert insert.primary_key == %{"id" => id}
       assert insert.old_row == nil
-      assert Map.keys(insert.new_row) |> Enum.sort() == legacy_user_columns()
+      assert Map.keys(insert.new_row) |> Enum.sort() == legacy_image_columns()
       assert insert.changed_columns == insert.new_row
 
       assert update.operation == "update"
       assert update.old_row["last_name"] == "Ledger"
       assert update.new_row["last_name"] == "Changed"
       assert update.changed_columns == %{"last_name" => "Changed"}
+    end
+
+    test "the image omits the restful_authentication credentials, key and all" do
+      id = insert_user!()
+
+      [insert, update] =
+        with_update(id, "UPDATE legacy.users SET last_name = 'Changed' WHERE id = $1")
+
+      # No key, not NULL: the trigger's `jsonb_build_object` never names them, so a drain
+      # cannot recover the value even by asking. `changed_columns` is built from `new_row`,
+      # so it cannot surface them either.
+      for image <- [insert.new_row, update.old_row, update.new_row, update.changed_columns] do
+        for column <- @credential_columns do
+          refute Map.has_key?(image, column), "#{column} must not be a key of #{inspect(image)}"
+        end
+      end
+
+      # And an ordinary column is still recorded, with its value.
+      assert String.starts_with?(insert.new_row["login"], "shape-")
     end
 
     test "with the attribution declared, an insert and an update record who and from where" do
@@ -183,6 +209,11 @@ defmodule AshEnterprise.Legacy.ViewShapeTest do
     |> List.flatten()
     |> Enum.sort()
   end
+
+  # The row image is every column of the relation except the ones `ledger_omit` names. Spelled
+  # here as "all of them minus the declared list", so a column added to the legacy table shows up
+  # in the image assertion above and has to be classified rather than silently missed.
+  defp legacy_image_columns, do: legacy_user_columns() -- @credential_columns
 
   defp events_for(id) do
     ("SELECT operation, primary_key, old_row, new_row, changed_columns, source_system, source_user, " <>

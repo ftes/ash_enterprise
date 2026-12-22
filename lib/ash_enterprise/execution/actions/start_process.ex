@@ -15,7 +15,6 @@ defmodule AshEnterprise.Execution.Actions.StartProcess do
   use Ash.Resource.Actions.Implementation
 
   alias AshEnterprise.Platform.AutomationPrincipal
-  alias AshEnterprise.Process.Resolver
 
   @impl true
   def run(_input, _opts, %{actor: %AutomationPrincipal{}}),
@@ -31,16 +30,16 @@ defmodule AshEnterprise.Execution.Actions.StartProcess do
     opts = Ash.Context.to_opts(context)
 
     with {:ok, subject} <- subject(type, id, opts),
-         {:ok, definition} <- Resolver.resolve(:process, key, context.tenant),
          {:ok, instance} <-
            AshBpmn.start_instance(AshEnterprise.Bpmn,
-             definition: definition,
+             process: key,
              subject: subject,
              actor: context.actor,
+             execution_context: :live,
              started_by_id: context.actor.id,
              tenant: context.tenant
            ) do
-      {:ok, %{"instance_id" => instance.id, "process" => key, "version" => definition.version}}
+      {:ok, %{"instance_id" => instance.id, "process" => key}}
     end
   end
 

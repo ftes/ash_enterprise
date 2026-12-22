@@ -6,8 +6,7 @@ defmodule AshEnterprise.Surfaces.DoorClosed do
   as a policy refusal would.
   """
 
-  use Splode.Error, fields: [:label, :door], class: :forbidden
+  use Splode.Error, fields: [:surface], class: :forbidden
 
-  def message(error),
-    do: "#{error.label} is for #{AshEnterprise.Surfaces.Doors.audience(error.door)}."
+  def message(error), do: AshEnterprise.Surfaces.Doors.refusal(error.surface)
 end

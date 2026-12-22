@@ -24,7 +24,7 @@ ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-$
 ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3"
 # The npm tree is installed by the Node release devenv and CI use, not by
 # Debian's packaged npm (9.2), which refuses this lockfile.
-ARG NODE_IMAGE="node:22.23.2-bookworm-slim@sha256:48e4b67d85f87bd551df43704e24d252f56cc5f8e9718841aace50f19948f0f9"
+ARG NODE_IMAGE="node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8"
 
 # --- assets (npm) ------------------------------------------------------------
 FROM ${NODE_IMAGE} AS npm
@@ -48,6 +48,10 @@ WORKDIR /app
 RUN mix local.hex --force && mix local.rebar --force
 
 ENV MIX_ENV="prod"
+
+# erlexec's exec-port is compiled here, from the source in mix.lock, and not downloaded
+# prebuilt. devenv.nix and .github/actions/setup-beam set it too.
+ENV REBUILD_ERLEXEC="1"
 
 # Dependencies are copied and fetched before the application source, so an
 # application-only change reuses the cached dependency layer.
@@ -78,8 +82,11 @@ RUN mix assets.deploy
 COPY config/runtime.exs config/
 COPY rel rel
 # The release copies the control file into its priv (`copy_control_file/1` in mix.exs):
-# the freshness sweep and the audit package read it at run time.
+# the freshness sweep and the audit package read it at run time. The ontology
+# overlay travels the same way (`copy_ontology_file/1`): it is generated, so
+# the committed file is what a release carries.
 COPY docs/controls.json docs/controls.json
+COPY docs/ontology.json docs/ontology.json
 RUN mix release
 
 # --- runtime -----------------------------------------------------------------
@@ -99,6 +106,19 @@ FROM ${RUNNER_IMAGE}
 RUN apt-get update -y \
   && apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates libxml2-utils \
   && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# MiniZinc 2.10.1, the planning backend's solver (ADR 0062, D10; MPL-2.0, see NOTICE.md), pinned by
+# version and sha256 like devenv.nix and ci.yml. Solverl shells out to `minizinc` at run time, so it
+# belongs in this stage. `prlimit`, which bounds every solve, ships in util-linux (already in the
+# Debian base image); the backend refuses to start without it.
+ARG MINIZINC_SHA256=ef7b97d7ce9bf848d2f7b5e412d4affb8f52167cb6fd0540c7c0a81a02940d1b
+ADD --checksum=sha256:${MINIZINC_SHA256} \
+  https://github.com/MiniZinc/libminizinc/releases/download/2.10.1/MiniZinc-2.10.1-x86_64-linux-gnu.tar.gz /tmp/minizinc.tar.gz
+RUN mkdir -p /opt/minizinc \
+  && tar -xzf /tmp/minizinc.tar.gz -C /opt/minizinc --strip-components=1 \
+  && rm /tmp/minizinc.tar.gz \
+  && command -v prlimit
+ENV PATH="/opt/minizinc/bin:${PATH}"
 
 # The BEAM wants a UTF-8 locale; without it, string handling misbehaves in ways
 # that are tedious to diagnose.

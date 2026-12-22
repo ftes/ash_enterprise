@@ -14,6 +14,12 @@ defmodule AshEnterprise.Quality.JudgedScores do
   | `"violating"` | it reads `out` |
   | `"unknown"` | it reads unknown, with its `"unknown_reason"` (never a pass, never a fail) |
 
+  When the grading ended in an error (`:incomplete` is `:grading_errored`, see
+  `AshEnterprise.Quality.Evaluation`), a score that reads unknown says
+  `"unknown_reason" => "grading_errored"`, and keeps what the facts table said in
+  `"fact_reason"`: the pair was asked and never answered, not merely not asked yet.
+  A pair a fact decided before the error keeps its reading.
+
   Each score carries `"judgment_ids"`, the judgment ledger rows that judged the reply's
   current text under that question. There is no second calibration store: how far a
   judge can be trusted is what ash_judgments certified, and the score says so
@@ -65,8 +71,10 @@ defmodule AshEnterprise.Quality.JudgedScores do
   for the summary.
 
   `report` is the family report for the same replies (`Gate.family_report/3`); the scores
-  are read the way it read them (`opts` takes its `:min_grade` and `:questions`). Options:
-  `:tenant` (required), `:actor` (default the `oban` system actor).
+  are read the way it read them (`opts` takes its `:min_grade`, `:questions` and
+  `:not_graded`, and `:incomplete`, as above). Options: `:tenant` (required), `:actor`
+  (default the `oban` system actor), `:grading` (whether and how the replies were graded,
+  put in the report as `"grading"`; see `AshEnterprise.Quality.Evaluation`).
 
   Returns `%{scores: %{case_id => [score]}, report: map}`; a reply whose id names no case
   has no scores.
@@ -76,16 +84,25 @@ defmodule AshEnterprise.Quality.JudgedScores do
     certification = certification(report)
     statuses = Gate.statuses(replies, @family, opts)
     ledger = ledger(replies, statuses, opts)
+    errored? = Keyword.get(opts, :incomplete) == :grading_errored
 
     scores =
       for reply <- replies, case_id = case_id(reply.id), case_id != nil, into: %{} do
         {case_id,
          for {name, state} <- Enum.sort(statuses[reply.id]) do
-           score(name, state, ledger[{reply.id, name}] || [], certification)
+           name
+           |> score(state, ledger[{reply.id, name}] || [], certification)
+           |> errored(errored?)
          end}
       end
 
-    %{scores: scores, report: summary(report, certification)}
+    report =
+      case Keyword.get(opts, :grading) do
+        nil -> summary(report, certification)
+        grading -> Map.put(summary(report, certification), "grading", grading)
+      end
+
+    %{scores: scores, report: report}
   end
 
   @doc "The certification of the family's band table, as the report read it."
@@ -141,6 +158,11 @@ defmodule AshEnterprise.Quality.JudgedScores do
         Map.put(base, "status", "compliant")
     end
   end
+
+  defp errored(%{"status" => "unknown", "unknown_reason" => reason} = score, true),
+    do: Map.merge(score, %{"unknown_reason" => "grading_errored", "fact_reason" => reason})
+
+  defp errored(score, _errored?), do: score
 
   defp summary(report, certification) do
     %{

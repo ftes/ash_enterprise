@@ -16,8 +16,9 @@ end
 
 That is the entire LiveView. `use` options:
 
-- `:ui` (required) — the resource or `AshA2ui.Standalone` UI module whose
-  `a2ui` section defines the surface.
+- `:ui` (required unless `:surface_fn` is given) — the resource or
+  `AshA2ui.Standalone` UI module whose `a2ui` section defines the surface.
+  See "A page with no DSL" below for the static alternative.
 - `:actor_fn` (optional) — 1-arity `socket -> actor`, evaluated on mount;
   the actor is passed to every surface, data-model, and action call.
   Without it every Ash call runs with a nil actor.
@@ -26,17 +27,95 @@ That is the entire LiveView. `use` options:
   answered and refreshed with the main one:
   `surfaces: [order_summary: [ui: MyApp.UI.OrderSummaryUI, context: &summary_context/2]]`
   (see "JS hook wiring" below for the containers).
+- `:read_errors` (optional, default `:raise`) — `:show` lets one table whose
+  read fails say so while the rest of the page stays. A refusal and an
+  invalid request still fail the page. A transport of your own passes it to
+  `build_surface/2`, `build_data_model/2` and `handle/3` alike, and must not
+  read `/records == []` as "there are none" without `/_read_failed`
+  (`AshA2ui.ReadErrors`).
 - `:pubsub` (optional) — enables live refresh:
   `pubsub: [module: MyApp.PubSub, topics: ["tickets:created", ...]]`.
   Topics are explicit configuration — list the topics your resource's
   `Ash.Notifier.PubSub` notifier publishes; the extension does not
-  introspect them.
+  introspect them. `cell_topics: [board: ["tasks", :status, :severity]]`
+  subscribes to one topic per cell of a board (each atom is the cell's value,
+  joined with `":"`) and re-reads only the cell a message names. Publish with
+  `previous_values?: true`, so the cell a record left hears of it too. Other
+  tables showing the same records need a topic in `topics`. The topic of a
+  `:log_tail` is its source's, and is subscribed to without an entry here.
+
+## A page with no DSL
+
+A text-and-image page (a guide, a help article) has no resource to bind.
+Give the LiveView a `:surface_fn` and no `:ui`; `:ui` may also be any value
+that is not a Spark module (it is passed to the callbacks as given):
+
+```elixir
+use AshA2ui.LiveRenderer,
+  surface_fn: fn _ui, opts -> MyApp.Guide.messages(opts[:locale]) end
+```
+
+`:surface_fn` is `(ui, opts -> [A2UI 1.0 message])` and `opts` carries the
+actor, tenant and locale as for any surface. Such a page has no document
+panes and answers no actions. Build its messages with the basic catalog's
+`Text` and `Image`, and assert on the rendered content in a browser test,
+never on the surface element being present: a message the browser cannot
+apply (a wrong `version`, say) shows a `role="alert"` element with
+`data-a2ui-error` in the hook container and is sent to the server, where
+`AshA2ui.ActionHandler` logs it as an `A2UI renderer error`.
+
+## Test seams in the page
+
+- `data-a2ui-pending="true"` is on the hook container while any `ashAction`
+  call is unanswered, and is removed when the last one is answered, failed or
+  timed out. Wait for `:not([data-a2ui-pending])` before a screenshot or an
+  assertion; do not read the surface's data model.
+- `data-a2ui-column="<field>"` is on each cell of the admin grid's table
+  rows and card fields: the field of `AshA2ui.Manifest`'s `columns` that the
+  cell shows.
+- A table in `AshA2ui.Manifest.for_surface/2` has a `row_frame`: the
+  `selector` of the element that frames a row and whether only the visible
+  one counts (`visible_only: true`: the admin grid draws a table row and a
+  narrow-layout card for each row, and one is hidden).
+- Find form inputs, wizard steps, a table's search box and primary action,
+  the page header and sections by the manifest's `selector`s, not by text:
+  `data-a2ui-field="<bound path>"` on inputs, `data-a2ui-step` on steps and
+  their `<step>.next` / `<step>.back` buttons, `data-a2ui-action` on the
+  create, Edit, View and submit controls, `data-a2ui-primary-action`,
+  `data-a2ui-page-header` and `data-a2ui-section`. `locators` lists the
+  attributes the catalog draws and whether they sit in a shadow root.
+- Typing in a table's search box applies nothing. Click its `search.apply_selector`
+  (the query's Apply button, `data-a2ui-apply="<query path>"`), or, when it is
+  `nil` (an `apply_on_change` query), wait for the search to apply itself, then
+  for the read it runs to answer.
+- A component you draw in place of the catalog's (your own grid, page or
+  input) carries the same attributes, or those selectors find nothing.
+
+### Reading manifest format 3 (from format 2)
+
+`AshA2ui.Manifest.version/0` is 3. Nothing format 2 had changed or went
+away, so a format 2 reader changes only this:
+
+- accept `version: 3` where it checked for 2;
+- ignore, or read, the new keys: `forms`, `page_header`, `sections` and
+  `locators` at the top, `search` and `primary_action` on each table, and
+  `selector` on each prompt field. `page_header` is `nil` and `sections`
+  `[]` on the basic catalog and on surfaces without them.
 
 All injected callbacks (`mount/3`, `render/1`, `handle_event/3`,
 `handle_info/2`) are `defoverridable`. If your LiveView receives unrelated
 messages while `:pubsub` is configured, override `handle_info/2` —
 otherwise any message is treated as a data-change signal and coalesced into
 a debounced (150 ms) `AshA2ui.Info.build_data_model/2` refresh.
+
+A refresh leaves alone what a person holds: an open form and what is typed in
+it, its errors and choices, the dialog of a row action, a search not yet
+applied (`AshA2ui.Refresh`, ADR 0053). It sends one `updateDataModel` per
+path, never one at `/`. The record that is open is read again: when it is
+gone the form closes and says why, and when it changed the fields the person
+did not touch take the new values. A host that pushes refreshes from a
+transport of its own does the same with `AshA2ui.Refresh.messages/4`; a
+whole data model pushed at `/` starts the surface again, every form closed.
 
 ## Wire events (contract with the JS hook)
 
@@ -81,10 +160,22 @@ Don't rename these events or bypass the handler in a custom
 - The connected mount reads `?ctx[<context>]=<id>` (validated through
   authorized reads, labels derived server-side) and `?q[...]` (the
   `/query` state, allowlist-validated) into the bootstrap.
+- `?report[<report>][<param>]=<value>` fills in a `:report` component's
+  declared params once the surface is built and runs the report, as a Run
+  click with those values: same allowlist, same cast, as the actor.
+  Unknown reports and params are dropped; a blank value is no value. Link
+  to a report's answer this way instead of reading the URL in a host
+  `handle_params/3`. A report's action is a read: it runs whenever the URL
+  names it.
 - `deep_link: true` injects `handle_params/3` (router-mounted LiveViews
   only): context changes `push_patch` the `ctx` params (other params
   kept) and back/forward re-applies them. Hosts that wrap
   `AshA2ui.LiveRenderer.mount/4` themselves must pass the real `params`.
+- `query_in_url: true` (router-mounted LiveViews only) keeps the `q`
+  params in step with the `/query` state: after a query changes the
+  preset, filters, ranges, search, sort or page, it `push_patch`es them,
+  replacing the history entry (other params kept, blanks and derived keys
+  left out). Going back to the page then mounts it as it was left.
 
 ## JS hook wiring (host bundle responsibilities)
 
@@ -214,7 +305,7 @@ containers. For each surface under `:surfaces`:
   query and context state are kept apart from the main surface's (and never
   written to the URL). Anything else goes to the main UI as before;
 - a PubSub refresh rebuilds every surface's data model, each with its own
-  state, in one push.
+  state and what a person holds on it, in one push.
 
 Don't write a `handle_event("a2ui:message", ...)` of your own to route a
 second surface: list it under `:surfaces`. A host that overrides
@@ -225,6 +316,30 @@ params, since the context functions read them.
 Two surfaces in two LiveViews also work: the hook pushes a container's
 `"a2ui:message"` events to the LiveView that owns that container, so each
 LiveRenderer answers its own.
+
+## Inputs the host supplies
+
+- `inputs_fn: &inputs/1` (`socket -> %{action => %{input => value}}`, atom
+  keys) hands a form's action (and an editable document's) inputs the
+  person cannot edit: `%{attach_copy: %{user_agent: socket.assigns.ua}}`.
+  Called on every action call, merged on the server over the client's
+  values (a client sending the same key never wins), never sent to the
+  browser (ADR 0021). Keep what it reads in assigns.
+- Never put such a value in a hidden form field: the client can change it.
+- Another transport passes `ActionHandler.handle/3` an `:inputs` map.
+## A form's submit result
+
+- `on_form_submit: &submitted/3` (`(record, action, socket) -> socket`) gets
+  the record a form's action returned, `__metadata__` included, after a
+  successful `submit_form` and after its outcome is pushed. Use it for the
+  host's own outcome or a navigation. It is never called for a refused
+  submit. The record never crosses the wire (ADR 0020).
+- When only the words change, declare them on the form instead:
+  `success_from :outcome` (a `__metadata__` key the action sets) and
+  `success_messages applied: "Done.", kept: "Kept."`, translated as
+  metadata. A value with no entry keeps the stock words.
+- Another transport passes `ActionHandler.handle/3` an `:on_form_submit`
+  function `(record, action) -> any`.
 
 ## Optional host-side pieces
 

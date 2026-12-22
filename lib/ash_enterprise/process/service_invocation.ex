@@ -48,19 +48,36 @@ defmodule AshEnterprise.Process.ServiceInvocation do
   | `succeeded` | `{:ok, outputs}`: a generic target's map, or the record it wrote (`resource`, `id`), for the diagram to promote from |
   | `failed`, `failure_class: :business` | `{:error, {:bpmn_error, code, %{"invocation_id" => id}}}`, which an error boundary with that `errorCode` catches |
   | any other final outcome | an error: the node is retried and its instance fails, each retry getting the same answer |
-  | not final yet (another worker holds it) | an error, so the node is retried until it is |
+  | still not final (a backoff, or another worker past the wait) | an error, so the node is retried until it is |
+
+  ## When another worker runs it
+
+  The request enqueues a job for the row in its own transaction, so that an invocation whose
+  requester dies still runs. That job can claim the row before the step that asked does, and
+  then the step waits for it here, as long as it would have spent running the target itself.
+  It claims nothing while the other worker's lease holds, so the target still runs once, and
+  answers with what the row recorded. A lease that runs out while it waits is a worker that
+  is gone: the step claims the row then, by the same rule as any other worker.
+
+  The wait ends a minute before the engine would take the step's own claim for abandoned
+  (`AshBpmn.Config.claim_timeout/0`). A row still held then is an error like the others, and
+  costs the node one of its attempts.
   """
 
   import Ash.Expr, only: [expr: 1]
 
   require Ash.Query
 
-  alias AshAgent.Invocation.{Failure, Target}
+  alias AshAgent.Invocation.{Changes.Claim, Failure, Target}
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.Identity
   alias AshEnterprise.Faults
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Process.EngineContext
+
+  # How often a step reads again a row another worker holds. Read, not waited for on the row's
+  # topic: the caller may be a process with a mailbox and subscriptions of its own.
+  @reread_ms 250
 
   @doc """
   Runs the target `{resource, action}` for the service task `ctx` describes, with the
@@ -84,7 +101,7 @@ defmodule AshEnterprise.Process.ServiceInvocation do
          {:ok, row} <- settle(row, tenant) do
       # The invocation is final and the engine has not yet recorded the advance: a worker
       # dying here leaves a redelivery to find the recorded answer.
-      Faults.point(:process_invocation_settled)
+      Faults.point(:process_invocation_settled, instance_id(ctx))
       answer(row)
     end
   end
@@ -186,6 +203,9 @@ defmodule AshEnterprise.Process.ServiceInvocation do
   defp tenant(_ctx, %{authority: :standing_grant, tenant: tenant}), do: tenant
   defp tenant(ctx, _authority), do: EngineContext.tenant(ctx)
 
+  defp instance_id(%{instance: %{id: id}}), do: id
+  defp instance_id(_ctx), do: nil
+
   defp requester(_instance, _tenant, %{authority: :standing_grant, requester: requester}),
     do: {:ok, requester}
 
@@ -210,18 +230,46 @@ defmodule AshEnterprise.Process.ServiceInvocation do
     end
   end
 
-  # A ready row runs here and now, in this job, as the job runner runs it; any other row
-  # is as far as it will get from here (final, or held by another worker).
+  # A ready row runs here and now, in this job, as the job runner runs it. One another worker
+  # holds is read again until that worker is done with it; any other row is as far as it will
+  # get from here.
   defp settle(row, tenant) do
-    opts = [actor: SystemActor.oban(), tenant: tenant]
+    wait_ms = :timer.seconds(max(AshBpmn.Config.claim_timeout() - 60, 0))
 
-    with {:ok, _outcome} <- execute(row, opts) do
-      Execution.get_invocation(row.id, Keyword.put(opts, :load, [:result]))
+    settle_by(
+      row,
+      [actor: SystemActor.oban(), tenant: tenant],
+      System.monotonic_time(:millisecond) + wait_ms
+    )
+  end
+
+  defp settle_by(row, opts, deadline) do
+    with {:ok, _outcome} <- execute(row, opts),
+         {:ok, row} <- Execution.get_invocation(row.id, Keyword.put(opts, :load, [:result])) do
+      if unsettled?(row) and System.monotonic_time(:millisecond) < deadline do
+        Process.sleep(@reread_ms)
+        settle_by(row, opts, deadline)
+      else
+        {:ok, row}
+      end
     end
   end
 
+  # Held by another worker, or made ready again because that worker was gone. A row ready
+  # after a backoff is not claimable until then, and is the engine's to retry.
+  defp unsettled?(%{status: :executing}), do: true
+  defp unsettled?(%{status: :ready} = row), do: Claim.claimable?(row, DateTime.utc_now())
+  defp unsettled?(_row), do: false
+
   defp execute(%{status: :ready, id: id}, opts),
     do: Execution.execute_invocation(%{"id" => id}, opts)
+
+  # Claimable only once the lease of the worker holding it has run out.
+  defp execute(%{status: :executing, id: id} = row, opts) do
+    if Claim.claimable?(row, DateTime.utc_now()),
+      do: Execution.execute_invocation(%{"id" => id}, opts),
+      else: {:ok, :executing}
+  end
 
   defp execute(row, _opts), do: {:ok, row.status}
 

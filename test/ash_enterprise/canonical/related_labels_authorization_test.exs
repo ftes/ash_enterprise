@@ -9,7 +9,7 @@ defmodule AshEnterprise.Canonical.RelatedLabelsAuthorizationTest do
   belongs to the tenant's admin; the reader holds a grant on the row only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3, scope!: 0]
 
@@ -111,9 +111,10 @@ defmodule AshEnterprise.Canonical.RelatedLabelsAuthorizationTest do
   end
 
   test "organizer_label names no organizer the reader may not read", %{admin: admin} do
-    reader = member!(admin, "Events only", [{CalendarEvent, :read, :global}])
+    reader = member!(admin, "Events only", [{CalendarEvent, :read, :basic}])
     organizer = person!(admin, "boss-#{System.unique_integer([:positive])}@example.test", "Boss")
-    event = event!(admin, "Planning", organizer.id)
+    # The reader's own event, organized by the admin's person.
+    event = event!(reader, "Planning", organizer.id)
 
     assert load!(event, :organizer_label, :unauthorized) == "Boss"
     assert load!(event, :organizer_label, reader) == nil

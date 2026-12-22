@@ -1,8 +1,7 @@
 defmodule AshEnterprise.Licences.Dependency do
   @moduledoc """
   A third-party package at the version a `mix.lock` resolves: the subject of
-  the licence policy (S1-63, `research/s1-63/licence-policy.md` in the
-  programme repo).
+  the licence policy (S1-63, an internal research note).
 
   The release is the subject, not the package name: a licence can change
   between versions, and the policy judges what we actually ship. The row

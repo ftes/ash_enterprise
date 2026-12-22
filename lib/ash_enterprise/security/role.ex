@@ -63,7 +63,7 @@ defmodule AshEnterprise.Security.Role do
       constraints max_length: 2000
     end
 
-    attribute :is_inherited, AshEnterprise.Security.Types.RoleInheritance do
+    attribute :is_inherited, AshPlatform.Security.Types.RoleInheritance do
       allow_nil? false
       default :direct_user_and_team
       public? true

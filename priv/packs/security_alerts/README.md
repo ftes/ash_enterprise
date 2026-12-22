@@ -71,6 +71,17 @@ Administrator gaining a new resource's privileges at deploy, a repeated grant) a
 and a role nobody holds raises the alarm when it is assigned or a person joins a team that
 holds it. Its review is offered to none of the role's holders (`role_holders`).
 
+## Who does not review it
+
+The review is offered to none of the people involved. The person whose change raised the
+alert does not review it, for every subject kind: `changed_by` reads them from the audit
+event that started the review (`AshEnterprise.Process.ChangedBy`), not from the subject, so a
+team, a team's role and a role's privilege are answered as a person's role is. The event
+names the person who acted, the operator acting as them and the person an automation
+principal acted for. A change the platform made names nobody. An event that records no actor
+at all leaves the review with nobody eligible, and a finding says so, rather than offering it
+to someone who may have made the change.
+
 ## What it does not do
 
 It does not alarm on revoking a role, narrowing a grant or changing an approval posture:

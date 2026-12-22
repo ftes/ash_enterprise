@@ -39,6 +39,13 @@ defmodule AshEnterprise.Mdm.Mapping do
   end
 
   calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+
     calculate :rule_summary, :string, AshEnterprise.Mdm.Calculations.RuleSummary do
       public? true
       description "The field rules as text, one per line: `Email → email (trim)`."
@@ -83,14 +90,14 @@ defmodule AshEnterprise.Mdm.Mapping do
       authorize_if always()
     end
 
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy always() do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
-      authorize_if AshEnterprise.Security.Checks.SharedWithActor
-      authorize_if AshEnterprise.Security.Checks.HierarchyGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.SharedWithActor
+      authorize_if AshPlatform.Security.Checks.HierarchyGrant
     end
   end
 end

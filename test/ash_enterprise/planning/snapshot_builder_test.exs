@@ -42,7 +42,7 @@ defmodule AshEnterprise.Planning.SnapshotBuilderTest do
     refute Map.has_key?(Lowering.solver_data(payload), "ids")
     refute Map.has_key?(Lowering.solver_data(payload), "snapshot")
 
-    assert {:ok, snapshot} = SnapshotBuilder.snapshot_from_payload(payload)
+    assert {:ok, snapshot} = AshPlanning.Snapshot.from_payload(payload)
     assert snapshot.digest == run.snapshot_digest
     assert snapshot.authority.completeness == :authorized_subset
 
@@ -92,7 +92,7 @@ defmodule AshEnterprise.Planning.SnapshotBuilderTest do
     assert {:ok, run} = SnapshotBuilder.prepare(w.run, completeness: :declared_complete)
     assert {:ok, payload} = SnapshotBuilder.problem_payload(run)
     assert payload["snapshot"]["authority"]["completeness"] == "declared_complete"
-    assert {:ok, snapshot} = SnapshotBuilder.snapshot_from_payload(payload)
+    assert {:ok, snapshot} = AshPlanning.Snapshot.from_payload(payload)
     assert snapshot.authority.completeness == :declared_complete
   end
 

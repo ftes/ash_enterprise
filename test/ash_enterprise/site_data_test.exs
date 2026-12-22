@@ -93,7 +93,9 @@ defmodule AshEnterprise.SiteDataTest do
             do: "#{name}: file #{ref}, mix.lock #{ctx.ours[name]}"
 
       assert wrong == [], """
-      Refs out of date. Re-read each row's version and stated_status at the new commit, then set ref:
+      Refs out of date. Run `mix ash_enterprise.package_refs`, which sets each ref from mix.lock,
+      re-read each moved row's version and stated_status at the new commit, and commit the file
+      with the pin bump:
       #{Enum.join(wrong, "\n")}
       """
     end
@@ -178,7 +180,10 @@ defmodule AshEnterprise.SiteDataTest do
             do:
               "#{fork["name"]}: file #{fork["ref"]}, mix.lock #{inspect(ctx.ours[fork["name"]])}"
 
-      assert wrong == [], Enum.join(wrong, "\n")
+      assert wrong == [], """
+      Fork refs out of date. Run `mix ash_enterprise.package_refs` and commit the file with the pin bump:
+      #{Enum.join(wrong, "\n")}
+      """
     end
 
     test "every override in mix.exs is a listed package, fork or override", ctx do

@@ -9,24 +9,15 @@ defmodule AshEnterprise.Artifacts.Differs.Mapping do
 
   The package owns the comparison, so it changes with the mapping format it reads. This
   module gives the aspects their labels in this application's catalogue and turns the
-  package's plain change maps into `AshEnterprise.Artifacts.Change`s.
+  package's plain change maps into `AshVersions.Change`s.
   """
-
-  @behaviour AshEnterprise.Artifacts.Differ
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  alias AshEnterprise.Artifacts.Change
-
-  @impl true
-  def aspects do
-    [
+  use AshVersions.Differ.Wrapper,
+    diff: AshMdm.Mapping.Diff,
+    aspects: [
       target: dgettext_noop("artifacts", "Target"),
       fields: dgettext_noop("artifacts", "Fields")
     ]
-  end
-
-  @impl true
-  def diff(old, new, _opts),
-    do: {:ok, Enum.map(AshMdm.Mapping.Diff.diff(old, new), &struct!(Change, &1))}
 end

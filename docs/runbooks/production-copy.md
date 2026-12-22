@@ -29,7 +29,7 @@ lists everything that passes through and why. In short:
 | Tables no resource declares (`schema_migrations`, Oban's jobs, a package's own tables) | as they are |
 | Process and decision definitions | as they are: a tenant's own design, not personal data |
 | MDM raw landings (`mdm_source_records.raw_payload`), staged rows (`mdm_staged_records.mapped` and `validation_findings`), a mapping's findings and its proposer's raw output | replaced with an empty JSON object: a landed row's keys are a spreadsheet's own headers, so no column transform can name the values inside. The rows, their identities, periods and links stay |
-| Other free-form JSON columns no resource positions (92 on 2026-11-18, listed in `greenmask_config_test.exs`) | as they are, until each gets a transform or a stated reason. The name heuristic below cannot see inside a JSON value, so a test lists them and fails on a new one that has neither |
+| Other free-form JSON columns no resource positions (92 on 2026-11-18, 9 document columns on 2026-11-21, and on 2026-11-26 the timer ledger's `data` and a match candidate's second opinion, which holds ids, a probability and a band, never a record's values; on 2026-12-03 an operated journey run's `personas`, `bindings` and `proof`, which hold account ids and correlation ids only; on 2026-12-04 a System One fact's `value` and a banding's `fact_value`, copied as they were when they were text and now jsonb (ash_judgments#42); listed in `greenmask_config_test.exs`) | as they are, until each gets a transform or a stated reason. The name heuristic below cannot see inside a JSON value, so a test lists them and fails on a new one that has neither |
 
 The tenant keys, ids and timestamps are copied unchanged. A copy is therefore linkable to production row for row by
 anyone who holds both.
@@ -88,9 +88,10 @@ you meant to make.
 | Date | Database | Mode | Result |
 | --- | --- | --- | --- |
 | — | the CI seed | sentinel | runs on every push; see the `backup-restore-drill` job |
+| 2026-12-04 | a deployment we operate, with its owner's agreement | known values | ok: values sampled from the 20 transformed columns that held any, none found in the copy; 11 excluded tables empty; validate, dump and restore clean; copy dropped |
 
-No copy of a deployment we operate has been made or drilled yet. Doing so reads that deployment's personal data,
-transformed in flight, into a scratch database, and waits for its owner's agreement. Record each run here.
+A known-value drill reads the deployment's personal data, transformed in flight, into a scratch database, so each
+run needs its owner's agreement. Record each run here.
 
 ## Not covered
 

@@ -208,8 +208,8 @@ defmodule AshEnterprise.Security.BreakGlassTest do
       session = open!(ctx)
       # The operator already holds a live session acting as the approver, so the actor is the
       # approver's struct with the operator in metadata.
-      as_approver = Impersonation.acting_as(ctx.approver.actor, ctx.operator.user)
-      assert Impersonation.impersonating?(as_approver)
+      as_approver = AshPlatform.Attribution.acting_as(ctx.approver.actor, ctx.operator.user)
+      assert AshPlatform.Attribution.on_behalf?(as_approver)
 
       assert {:error, _} = approve(session, as_approver)
 
@@ -222,7 +222,7 @@ defmodule AshEnterprise.Security.BreakGlassTest do
 
     test "an impersonating actor cannot open a session either", ctx do
       colleague = member!(ctx.admin, "Colleague #{System.unique_integer([:positive])}", @grants)
-      as_colleague = Impersonation.acting_as(colleague.actor, ctx.operator.user)
+      as_colleague = AshPlatform.Attribution.acting_as(colleague.actor, ctx.operator.user)
 
       assert {:error, _} =
                BreakGlassSession
@@ -278,7 +278,7 @@ defmodule AshEnterprise.Security.BreakGlassTest do
 
       assert {:ok, actor} = Impersonation.break_glass(ctx.subject.user, ctx.operator.user)
       assert actor.id == ctx.subject.user.id
-      assert Impersonation.impersonator_id(actor) == ctx.operator.user.id
+      assert AshPlatform.Attribution.operator_id(actor) == ctx.operator.user.id
       assert actor.__metadata__.break_glass_session_id == session.id
     end
 

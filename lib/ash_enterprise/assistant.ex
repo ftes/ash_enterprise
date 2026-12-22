@@ -26,8 +26,9 @@ defmodule AshEnterprise.Assistant do
   loop: eleven over the person's own records, `stalled_reviews`, and `trace` and
   `explain`, which answer "what happened" and "why" from the execution record
   (`AshEnterprise.Execution.Entry`) as the person may read it, citing only what it
-  returned. One composes (`AshEnterprise.Assistant.Compose`): it asks for a
-  table, calendar or board of the person's own records, which the server writes as
+  returned; `explain` also answers where one value came from
+  (`AshEnterprise.Provenance`, ADR 0078). One composes
+  (`AshEnterprise.Assistant.Compose`): it asks for a table, calendar or board of the person's own records, which the server writes as
   an `AshA2ui.Dynamic` spec from a curated catalogue, resolves against the host
   allowlist and renders in the chat as the person
   (`AshEnterprise.Assistant.Composer`).
@@ -49,6 +50,20 @@ defmodule AshEnterprise.Assistant do
   the canonical store's zone (`AshEnterprise.Assistant.ZoneGate`). Anything
   else that reaches these tools (an MCP client, a hosted agent) gets a
   refusal, not content.
+
+  ## The guides
+
+  Three more tools read no one's records: `list_journeys`, `journeys_for_surface`
+  and `get_journey` answer "how do I…" from the approved runs of the journeys
+  (`AshEnterprise.Journeys.JourneyGuide`). A guide is a seeded world walked in a
+  browser, not personal content, so they sit outside the zone gate and answer any
+  caller, `/mcp` included. Each answer cites the run that proves it (the commit and
+  run id its manifest recorded), or says why the guide is not proven and gives no
+  steps. A reader sees only the guides whose surfaces they can open
+  (`AshEnterprise.Journeys.Audience`). The agent takes them in its loop as the person
+  asking, under the same rule, so a run is never handed a guide its asker may not read.
+  A run's tools are those of its published version: a tenant offers them from the first
+  version published with them.
   """
 
   use Ash.Domain,
@@ -186,10 +201,10 @@ defmodule AshEnterprise.Assistant do
 
     tool :stalled_reviews, AshEnterprise.Assistant.Lookup.StalledReview, :stalled_reviews do
       description """
-      Reviews and other tasks that have waited on people for more than two days,
-      as the person may read them: how many, the oldest with a ref to cite, and
-      the same list put on their screen in your answer (it is also a page of its
-      own). Use it for "stalled", "overdue" or "waiting too long" reviews.
+      Reviews and other tasks waiting on people past their due date (or, with no
+      due date, for more than two days), as the person may read them: how many,
+      the oldest with a ref to cite, and the same list put on their screen in
+      your answer (it is also a page of its own). Use it for "stalled", "overdue" or "waiting too long" reviews.
       """
 
       action_parameters []
@@ -211,8 +226,42 @@ defmodule AshEnterprise.Assistant do
       description """
       Why one record stands as it does: the record (role subject), what its
       status means and waits on, and what was recorded under it. Pass a ref or
-      an entry's under. Answer only from these rows; rows with role missing
-      say what is not known, and you must say it too.
+      an entry's under. Or pass the address of one value to see where it came
+      from: who set it, when, in what context, and where the answer stops (rows
+      with role missing). The value itself is not in these rows. Answer only from
+      these rows; rows with role missing say what is not known, and you must say
+      it too.
+      """
+
+      action_parameters []
+    end
+
+    tool :list_journeys, AshEnterprise.Journeys.JourneyGuide, :read do
+      description """
+      How to do things in this application: every guide in a locale ("en",
+      "fr"). Each has its status. A proven guide has its title, goal, steps and
+      outcome, and the proof: the commit and run id of the passing browser run
+      it was approved from. Any other status has no steps and says why in
+      reasons: tell the person it is not proven and why, never the steps.
+      """
+
+      action_parameters []
+    end
+
+    tool :journeys_for_surface, AshEnterprise.Journeys.JourneyGuide, :for_surface do
+      description """
+      The guides that walk one surface (its id, such as "users"), in a locale:
+      "how do I ... here". The same answer as list_journeys, for one surface.
+      """
+
+      action_parameters []
+    end
+
+    tool :get_journey, AshEnterprise.Journeys.JourneyGuide, :get do
+      description """
+      One guide by its id, in a locale: its steps and the run that proves it, or
+      why it is not proven. Cite the proof's commit and run id when you answer
+      from it.
       """
 
       action_parameters []
@@ -246,5 +295,11 @@ defmodule AshEnterprise.Assistant do
     resource AshEnterprise.Assistant.Compose
     resource AshEnterprise.Assistant.PinnedApp
     resource AshEnterprise.Assistant.ReplyDraft
+
+    resource AshEnterprise.Journeys.JourneyGuide do
+      define :list_journeys, action: :read, args: [:locale]
+      define :journeys_for_surface, action: :for_surface, args: [:surface, :locale]
+      define :get_journey, action: :get, args: [:id, :locale]
+    end
   end
 end

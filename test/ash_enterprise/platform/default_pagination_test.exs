@@ -1,24 +1,27 @@
 defmodule AshEnterprise.Platform.DefaultPaginationTest do
   @moduledoc """
-  `AshEnterprise.Platform.Transformers.DefaultPagination`: every list read on a
+  `AshPlatform.Transformers.DefaultPagination`: every list read on a
   platform resource names a page size, gets and manual reads are left alone, and
   nothing that read without a page before gets a page now. SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 
   alias Ash.Resource.Actions.Read
   alias AshEnterprise.Accounts.{BusinessUnit, Team}
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Platform.Transformers.DefaultPagination
   alias AshEnterprise.Security.ActorContext
+  alias AshPlatform.Transformers.DefaultPagination
 
+  # An ontology facade's (ADR 0083) read is the facade extension's, paged by its source's read,
+  # not by this transformer.
   defp platform_reads do
     for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
         resource <- Ash.Domain.Info.resources(domain),
-        AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+        AshPlatform.SystemAttributes in Spark.extensions(resource),
+        not Spark.Dsl.Extension.get_opt(resource, [:platform], :facade?, false),
         %Read{} = action <- Ash.Resource.Info.actions(resource),
         uniq: true,
         do: {resource, action}
@@ -83,7 +86,7 @@ defmodule AshEnterprise.Platform.DefaultPaginationTest do
       reader = member!(admin, "Deep team reader", [{Team, :read, :deep}])
       context = ActorContext.build(reader.user)
 
-      assert %ActorContext.Grant{business_unit_ids: subtree} =
+      assert %AshPlatform.Security.ActorContext.Grant{business_unit_ids: subtree} =
                ActorContext.grant(context, Team, :read)
 
       assert MapSet.size(subtree) == 56

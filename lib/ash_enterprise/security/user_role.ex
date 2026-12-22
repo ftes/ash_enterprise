@@ -178,7 +178,8 @@ defmodule AshEnterprise.Security.UserRole do
       change AshEnterprise.Security.Changes.StampRoleName
     end
 
-    action :request_assignment, :map do
+    # Typed, so the `assign_role` tool publishes its MCP outputSchema.
+    action :request_assignment, AshEnterprise.Execution.InvocationRequest do
       description """
       Ask for a security role to be assigned to a user, scoped to a business unit (the
       user's own when none is given). Nothing changes until an administrator other than
@@ -216,6 +217,7 @@ defmodule AshEnterprise.Security.UserRole do
       destructive?: false,
       idempotent?: true,
       open_world?: false,
+      changes_access?: true,
       approval: :four_eyes,
       approver_role: :administrator,
       intent: :execute
@@ -225,6 +227,7 @@ defmodule AshEnterprise.Security.UserRole do
       destructive?: false,
       idempotent?: true,
       open_world?: false,
+      changes_access?: true,
       approval: :four_eyes,
       approver_role: :administrator,
       intent: :execute

@@ -1,6 +1,6 @@
 # ADR 0082 — An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted, partly built (2026-12-19, amended three times; the record-edit half of the review packet is built, the file half, the approval binding and the pure previews are not): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application pins it, declares `edits` and fails its suite on an undeclared write, and shows the record edits in the review packet. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation, the target digest),
@@ -204,10 +204,232 @@ record; it needs the separate record that decision 3 describes.
 
 ## Not decided here
 
-- Whether an approval binds a digest of the edit set the approver was shown, so that an apply that would write
-  something else is stale.
+- (Decided on 2026-12-18, see the second amendment: an approval binds a keyed digest of the edit set the approver
+  was shown.)
 - Footprints by action name rather than by action type.
 - A general preview by rollback (decision 3).
 - Revert and compensation; `compensate_with` stays reserved
   ([ADR 0057](0057-actions-declare-their-effects.md)).
 - Turning on AshCredo's `RepoCallInResource` check here.
+
+## Amendment 2026-12-18: what is settled, what is built, what is open
+
+Read against the code on 2026-12-18 (this repository at `630e677b`, `ash_agent` at `cde00b76`).
+
+**What the record had right, now shown by code.** Decisions 5 to 7 asked for `edits` on the effects declaration, a
+verifier, a test helper that reads Ash's write telemetry, and a telemetry event at run time that never refuses. Ash
+does emit `[:ash, domain, create | update | destroy | bulk_*]` events carrying the resource and action name
+(`Ash.Tracer.telemetry_span`), and Ash exposes how a `manage_relationship` change writes
+(`Ash.Changeset.ManagedRelationshipHelpers`). The library half is written in `ash_agent` pull request 90, with its
+tests. These parts of the record changed in the writing, and the record follows the code:
+
+- The helper is `AshAgent.Effects.Footprint.assert_within!/5` (with `observe/2`, `check/5`, `derive/2` and
+  `watch/4`), not a separate test module, and it raises `Footprint.Violation`.
+- What is derived without a declaration is the action's own resource and type and the destinations of its
+  `manage_relationship` changes, read through Ash's own helpers. **Inline signal listeners and foreign-key deletes or
+  nilifications are not derived yet**; decision 5's list is a target, and until they are derived they go in `edits`.
+- Observation sees the calling process only. Bulk update and destroy events carry no resource module, so it is
+  resolved from the domain and resource short names. A write that fails validation is still listed.
+- The run-time event is `[:ash_agent, :footprint, :undeclared]` (`count: 1`; `target`, `resource`, `action_type`; no
+  values). The platform's own machinery is the invocation section's `footprint_machinery`, a list of resources the
+  host sets once. This application sets none yet.
+- The domains observed are the target resource's domain and those of its OTP application. A host with domains in
+  another application does not see their writes.
+- `Effect.to_map/1` writes `"edits"` only when declared, so a target without it keeps its digest, as decision 5 wanted.
+  A target that gains `edits` goes stale once, as the Consequences already say.
+
+**What is not built here.** Nothing in this application declares `edits` yet, sets `footprint_machinery`, or runs its
+governed targets under `assert_within!` in CI (decision 6, third bullet). Previews (decisions 2 to 4) exist only as
+the planning and master-data computations the Context names; no target declares one. The review packet has no `edits`
+section (decision 8).
+
+**An edit set and a coder's changes are not the same thing.** Decision 1 defines an edit set as edits to Ash
+records. A coder child mission (ADR 0056) changes files in a workspace; its `ToolCall.paths` names the files and
+nothing holds a diff. Neither this record nor ADR 0056 says whether a mission's edit set is a list of file changes,
+a list of record edits, or both. Nothing was built for it, because a shape chosen here would be a guess. It is
+listed below.
+
+**Open, for the owner of this record.**
+
+1. The review packet gains an `edits` section (decision 8). That changes a documented contract: what an approver
+   is shown, and what the packet's readers can rely on.
+2. Whether an approval binds a digest of the edit set the approver saw (already under "Not decided here"). It would
+   change what an approval means.
+3. What a coder child mission carries: a file-level edit set (path, old and new content or a patch, a stated base),
+   record edits, or both, and whether it is stored on the mission or computed from the workspace when read.
+4. Whether a target's footprint, once declared, is shown to a reviewer in the packet's `target` section as it stands
+   (decision 8 says so; no packet reads it yet).
+5. Deriving signal listeners and foreign-key effects (decision 5), which needs a reader over the listener
+   declarations that does not exist in `ash_agent` yet.
+
+## Amendment 2026-12-18 (second): the edit set, its source and its digest
+
+The owner decided three things on 2026-12-18. This amendment records them and the reading of the code behind them.
+Nothing here is built.
+
+**Decided.**
+
+1. **An edit set has two parts, read from where each change is already recorded.** Record edits come from the audit
+   log. File edits come from the workspace. Neither is rebuilt from tool calls.
+2. **The review packet gains an `edits` section** (decision 8 is accepted for both parts). Target digests move once
+   when it lands, as the Consequences already say.
+3. **An approval binds a keyed digest of the edit set the approver was shown.** An apply that would write something
+   else is stale, and fails closed.
+
+Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed.
+
+**Record edits.** `AshEnterprise.Audit.EventLog` already holds every create, update and destroy on a platform
+resource, with the resource, the record, the action type, the actor, the changed attributes (sensitive values are
+`nil`) and `metadata["correlation_id"]`. The agent runtime runs a run's work under that run's correlation id
+(`AshEnterprise.Execution.AgentRuntime`), and `Run.start` records it. So a run's record edits are the audit events
+carrying its correlation id. `AshAgent.Effects.Footprint.undeclared/3` is public and takes a list of
+`%{resource:, action:, type:}`, so the host maps those events to writes and compares them with the declared
+footprint. The library needs no change, and `observe/2` stays what it is: an in-process capture for tests and CI.
+
+What this does not give, and the packet must say:
+
+- **Only what carries the correlation id.** A process the run starts does not inherit it
+  (`AshEnterprise.Platform.Correlation` does not propagate across processes). A write made there is missing, not
+  absent. The packet shows a gap in that case, never "no edits".
+- **Only audited resources.** A resource with `audit?: false` writes no event.
+- **The chain is per tenant.** Its head moves with every other write in the tenant, so the head is not what an
+  approval binds. The approval binds a digest over the run's own events (their ids and row hashes, in sequence order).
+  The chain, verified by `mix ash_enterprise.audit.verify`, is what proves those rows were not altered.
+- **Not checked against data.** The reading above is of the code. No run's events have been counted.
+
+**File edits.** A coder child mission works in a git workspace. Its edit set is the changed paths and a digest of the
+patch (the branch against its stated base), read when the run completes. The paths are compared with the mission's
+write scope, which the approver already granted. The patch text is stored as a sealed attribute under the run's
+erasure scope, as `ToolCall.args` and `result` are (AshCloak with `SealUnderScope`), on the run's `Checkpoint`. The
+per-call before and after digests of the harness move from process memory to the `ToolCall` journal.
+
+**The digest is keyed.** `ash_provenance` refuses a bare content digest: it must be keyed under the subject's erasure
+scope, because a bare digest of known content can be guessed. The approval's digest of an edit set, record and file
+parts together, uses the key of `AshEnterprise.Execution.DigestKey`. For the same reason, `ash_storage`'s blob
+checksum (a bare SHA-256 on the row, over unsealed bytes) is not what an approval binds, and `ash_storage` is not a
+dependency of this decision. It stays an option for large patches, if the sealing question for blob bytes is solved
+first.
+
+**What was considered and left out.**
+
+- `ash_open_lineage` emits one OpenLineage event per action with structural names only, and joins the audit trail by
+  the same correlation id. It is the cross-run view of footprints. It carries no ids or values, so it cannot be the
+  edit set.
+- `ash_events_projections` folds events into read models. The edit set needs the events, not a fold of them.
+- Temporal reads and `ash_versions` give a semantic before and after for a record whose resource is temporal. That
+  is a richer view for a reviewer where it exists. Most platform resources are not temporal, so it cannot be the
+  source.
+- `ash_evidence` and `ash_signatures` hold document versions and signatures over them. A patch is not a document a
+  person signs.
+
+**Still open.** Answered in the third amendment below.
+
+## Amendment 2026-12-19 (third): the three open items are decided
+
+1. **The packet also shows each record, read as the viewer can read it at review time.** The owner asked for the
+   record as it stood at the run's end. That is not possible here: no resource is temporal, so nothing can read a
+   record as of an earlier instant. The changed attributes in an event say what moved; the packet adds the record
+   as the reviewer's own actor reads it when the packet is read, so a secured column the reviewer may not see
+   stays hidden (ADR 0073). A record destroyed in the run shows as destroyed. The approval's keyed digest covers
+   the edit set as listed (event ids and row hashes, as decided above); the record read is shown and is not part
+   of the digest, because it can move after the run. A run-end read becomes possible only for a resource that is
+   made temporal.
+2. **A file edit is a patch set, not one patch.** A run's file edits are stored as several sealed patch files, one
+   per changed path (or per group of paths, when a rename pairs two). Each is sealed under the run's erasure scope
+   like the single patch before it, and the edit set's digest is taken over the ordered list of per-file digests.
+   A large change then costs the files it touches, and the packet can show or withhold one file at a time. A single
+   file larger than the limit is stored as its path, its before and after digests and a "too large to show" marker,
+   never silently truncated. The limit itself is a host setting, set when the sealing is built.
+3. **Signal listeners and foreign-key effects are derived** by `AshAgent.Effects.Footprint.derive/2`, so a
+   declaration does not have to name them. A write that is neither declared nor derived is reported as undeclared,
+   as before.
+
+What is built and what is not, at 2026-12-20:
+
+- **Built (#558, #559).** The host pins the write footprint and declares `edits` on the governed targets, lists the
+  audit log and the execution tables as `footprint_machinery`, and fails its suite on an undeclared write. The
+  packet has an `edits` section: record edits from the audit log, each record as the viewer reads it now, the
+  footprint, a coverage line, and a keyed digest of the run's events.
+- **Not built.** The patch set (the sealed per-file store), file edits in the packet, binding the keyed digest into
+  the approval, the pure previews, and the derivation of signal listeners and foreign-key effects (the package's
+  `derive/2` returns the action's own resource, `manage_relationship` destinations and declared edits only, so
+  those are still declared by hand).
+
+Point 3 above was decided as a direction; `derive/2` does not do it yet.
+
+## Amendment 2026-12-19: the host half, built in two steps
+
+**Step one (merged).** The application pins the package's write footprint, lists the audit log and the execution
+journal as `footprint_machinery`, declares `edits` on the governed targets the suite found writing past their own
+resource, and fails the suite on an undeclared write. Those targets' digests moved once.
+
+**Step two (merged, #559).** The review packet has an `edits` section (`AshEnterprise.Execution.EditSet`, shown as
+`review_edits` beside the task): the record edits read from the audit log by the run's correlation id, each record as
+the viewer reads it now, the footprint with undeclared writes flagged and never blocked, and a coverage line. A set
+that could not be read whole, or whose run has not run yet, says `Incomplete` and why; an empty read is a gap
+(`no_events`), never "no edits". The keyed digest (events' ids and row hashes in sequence order, under
+`AshEnterprise.Execution.DigestKey`) is shown only when the set is complete.
+
+Not built, and why:
+
+- **File edits.** Nothing stores a patch: the workspace row holds a path and a ref, and `Checkpoint` has no patch
+  attribute. A run that has a workspace says its file changes are not recorded. Sealing per-file patches under the
+  run's erasure scope needs a column, so a migration, which waits for the owner's deploy decision.
+- **The record at the run's end.** Records are read as the viewer reads them now. No resource here is temporal, so
+  a read at the run's end is not available.
+- **Binding the digest into the approval's decision.** The digest is shown with the set. The approval row binds the
+  request's digest before the run, and carries no place for a digest of what the run later wrote, so binding it is a
+  column on the approval, also waiting for the owner.
+- **A run that spawned processes.** A write from a process that did not inherit the correlation id is missing, not
+  absent, and cannot be detected from the log. The section says only what carries the id.
+
+## Amendment 2026-12-20: the patch set and the bound digest, written and waiting on the migration
+
+The patch set and the approval's bound digest are written in code and need one migration
+(`exec_agent_file_patches`, and `approved_edit_set_digest` on `exec_invocations`, both additive). Until the owner
+says yes to that migration and it is deployed, the status of decisions 1 and 8 is "written, not deployed".
+
+- **`AshEnterprise.Execution.FilePatch`** keeps one row per changed path of a run: the path, the kind of change, the
+  counts, a keyed digest, the unified diff sealed under the run's erasure scope, and a `too_large` marker with the
+  before and after blob digests for a file over `AshEnterprise.Execution.FilePatches.limit/0` (256 KiB by default,
+  `config :ash_enterprise, :file_patch_limit`). It is local, with a `# GAP:` and `ash_agent` issue 92; it moves to
+  the package at the second use.
+- **`EditSet`** lists the files with their digests and whether each path is inside the mission's write scope
+  (`yes`, `no`, or `unknown` when the run has no mission or the mission names no paths), reads one file's patch on
+  demand as the viewer, and takes the digest over events and ordered per-file digests with the engine's authority, so
+  it is the same for every reader. A viewer who may not read every edit is told so and is not offered the digest.
+- **The approval binds the digest** when the run's edits already exist to be read: `ReadApproval` records
+  `approved_edit_set_digest` when the decision is applied, and a later application finds the row `stale`
+  (`edit_set_changed`, or `edit_set_unreadable` when the set can no longer be established) if the digest read now
+  differs. A request approved before it ran has no edits to bind and binds nothing. The binding is made when the
+  decision is applied, not from the digest the approver was looking at: carrying the seen digest through the task's
+  approve door would need a field on the task and is not built.
+- **Still not built.** The writer of the patch set (the workspace layer that takes the diff when a run completes and
+  calls `FilePatches.record/4`), the per-file "show" control on the surface, and the pure previews.
+
+## Amendment 2026-12-20 (second): the workspace tool layer and the journal's digests
+
+A coder run now has a place to work and tools to work with, and each call is journaled.
+
+- **`AshEnterprise.Execution.Workspaces`** clones a local source repository into `<root>/<run id>` on the branch
+  `run/<run id>`, states the commit it was cut from as the workspace's `base`, and records the row `creating`, then
+  `ready` (`failed`, with the reason and no directory, when the clone fails). It tears the checkout down on request,
+  only inside its root.
+- **`AshEnterprise.Execution.WorkspaceTools`** is a resource with no table whose actions (`list_files`, `read_file`,
+  `edit_file`) are the targets an agent lists in its `tools`. Paths are relative to the checkout; an absolute path, `..`,
+  `.git` and a symbolic link are refused. `edit_file` replaces one occurrence of `old` with `new` (an empty `old`
+  creates a file) and refuses a `digest` that is no longer the file's. A refusal is an answer to the model, not a failed
+  invocation. The call is made for the run named by the invocation it runs as and in that run's ready workspace.
+- **The journal.** Each call writes one `AshEnterprise.Execution.ToolCall` row as it ends, as the machinery, under the
+  run's correlation id; `args` and `result` are sealed under the run's erasure scope. `digest_before` and
+  `digest_after` (new, `ash_agent#95`) hold the digests of the file an edit changed. They are keyed, as every digest an
+  approval may rely on is: an HMAC under the scope's digest key (`AshEnterprise.Execution.DigestKey`), so a shredded
+  scope cannot confirm a guess. They replace the per-call digests a harness keeps in process memory. `seq` is the
+  run's next number and a clash is retried.
+- **Footprint.** The only record a tool writes is the journal row, declared as `edits` on each action. The files are
+  outside every record: they are read when the run completes, as the patch set
+  (`AshEnterprise.Execution.RecordFilePatches`), which is where the edit set and its digest come from.
+- **Migration.** Two nullable columns on `exec_agent_tool_calls`. It waits for the owner's deploy decision, as the
+  patch set's migration does.
+- **Not built.** No agent lists these tools yet (the role agents hold none), and nothing provisions a workspace when a
+  coder child starts: a caller does, through `Workspaces.provision/2`.

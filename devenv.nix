@@ -1,6 +1,20 @@
 { pkgs, lib, config, ... }:
 
 let
+  # MiniZinc 2.10.1, the version the planning backend is tested against (ADR 0062, D10). nixpkgs
+  # carries 2.10.0, so the source is overridden; CI (`.github/workflows/ci.yml`, job `integration`)
+  # and the Dockerfile pin the same release. Realign by deleting this override the day nixpkgs
+  # reaches 2.10.1: `devenv shell -- minizinc --version` must print 2.10.1.
+  minizinc = pkgs.minizinc.overrideAttrs (old: rec {
+    version = "2.10.1";
+    src = pkgs.fetchFromGitHub {
+      owner = "MiniZinc";
+      repo = "libminizinc";
+      tag = version;
+      hash = "sha256-FYXofYaAGYMIlzwQV2rP+1Sv8OYbaqH4jHzB4J4c8G4=";
+    };
+  });
+
   # Pin the whole BEAM toolchain to one OTP release so Elixir, rebar3 and any
   # NIF-bearing dependency are all built against the same ERTS.
   #
@@ -41,7 +55,7 @@ in
 
   languages.javascript = {
     enable = true;
-    package = pkgs.nodejs_22;
+    package = pkgs.nodejs_24;
   };
 
   # Used only by the offline CDM resolver in priv/cdm/tools. Python never enters
@@ -64,6 +78,11 @@ in
     zlib
     graphviz # AshDiagram's Graphviz renderer (Mermaid renders client-side)
 
+    # Lean's toolchain manager, for the proofs under `test/laws/`. The toolchain
+    # itself is not pinned here: elan reads `lean-toolchain` from the repository, and
+    # `ELAN_HOME` below keeps the download beside this project's other state.
+    elan
+
     # `xmllint`, for DMN. `boxic_dmn` -- the engine under `ash_decisions` -- validates a DMN
     # document against the normative XSD by shelling out to it, so it is a *runtime*
     # dependency of the application and not a development convenience. Without it every model
@@ -74,7 +93,15 @@ in
     # The binary lives in libxml2's `.bin` output, hence `.bin` rather than the bare
     # attribute. Verify with `xmllint --version` in the shell rather than trusting this line.
     libxml2.bin
+
+    # The planning backend's solver (MPL-2.0; NOTICE.md). Solverl shells out to `minizinc`, so it is
+    # a runtime dependency like `xmllint`, and the Dockerfile ships it too.
+    minizinc
   ] ++ lib.optionals pkgs.stdenv.isLinux [
+    # `prlimit`, which bounds every solve (address space, CPU time) so a hostile or runaway model
+    # cannot take the host: the Solverl backend refuses to start without it
+    # (`:resource_governor_unavailable`, ADR 0062 section 6). Part of util-linux; Linux only.
+    util-linux
     # The browser for the ash_browser_tests suite (passed to Playwright as
     # `executable_path`), so nobody needs a Playwright browser download. Linux
     # only: nixpkgs does not build Chromium on macOS.
@@ -91,6 +118,12 @@ in
   env = {
     MIX_HOME = "${stateDir}/mix";
     HEX_HOME = "${stateDir}/hex";
+    ELAN_HOME = "${stateDir}/elan";
+
+    # erlexec, which runs the planning solver, downloads a prebuilt exec-port when it is
+    # compiled as a dependency. With this its Makefile compiles ours from the source in
+    # mix.lock. The Dockerfile and .github/actions/setup-beam set it too.
+    REBUILD_ERLEXEC = "1";
 
     # MIX_ENV is deliberately NOT set. Exporting it pins the environment for
     # every mix invocation, so `mix test` runs in :dev -- config/test.exs is
@@ -129,7 +162,7 @@ in
   };
 
   enterShell = ''
-    mkdir -p "$MIX_HOME" "$HEX_HOME" "${stateDir}/erlang-history"
+    mkdir -p "$MIX_HOME" "$HEX_HOME" "$ELAN_HOME" "${stateDir}/erlang-history"
     export PATH="$MIX_HOME/bin:$MIX_HOME/escripts:$HEX_HOME/bin:$PATH"
 
     # Cap open files at 65536, soft AND hard.
@@ -163,7 +196,18 @@ in
       unset _pgport
     fi
 
-    export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@$PGHOST:$PGPORT/$PGDATABASE"
+    # DB-per-worktree: checkouts that are not the canonical clone get a suffixed
+    # database, so parallel agent lanes never share a migrator. Pointing the app
+    # at the shared pg18 dev server is host-level: docke2's ~/.bashrc exports
+    # PGHOST_REMOTE/PGPORT_REMOTE and config/dev.exs reads them directly (the
+    # devenv postgres module re-exports PGHOST/PGPORT after enterShell, so
+    # overriding those here would lose). No PGHOST_REMOTE -> plain local cluster.
+    case "$(basename "$PWD")" in
+      ash_enterprise) : ;;
+      *) export PGDATABASE="''${PGDATABASE}__$(printf %s "$(basename "$PWD")" | tr -c 'A-Za-z0-9' '_')" ;;
+    esac
+
+    export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@''${PGHOST_REMOTE:-$PGHOST}:''${PGPORT_REMOTE:-$PGPORT}/$PGDATABASE"
 
     # An EMPTY provider key is worse than an absent one, so drop them.
     #
@@ -179,25 +223,11 @@ in
     done
     unset _key
 
-    # Point the shared pre-commit hook at the main checkout's config.
-    #
-    # devenv's git-hooks:install task runs before this block. It installs the
-    # hook into the git COMMON dir, which every worktree shares, with the
-    # absolute path of whichever checkout entered devenv last. Each new worktree
-    # rewrites it to its own path. Once that worktree is removed, every commit
-    # in every checkout fails with "config file not found" (seen 2026-11-04,
-    # pointing at a deleted .claude/worktrees/ checkout). The main checkout
-    # lives as long as the repository does, so pin the hook to its config.
-    if command -v git >/dev/null; then
-      _common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
-      _hook="$_common/hooks/pre-commit"
-      _cfg="$(dirname "$_common")/.pre-commit-config.yaml"
-      if [ -n "$_common" ] && [ -f "$_hook" ] && [ -e "$_cfg" ] \
-        && ! grep -qF -- "--config=\"$_cfg\"" "$_hook"; then
-        sed -i "s|--config=\"[^\"]*\"|--config=\"$_cfg\"|" "$_hook"
-      fi
-      unset _common _hook _cfg
-    fi
+    # The git hooks are committed in .githooks/ (bin/install-hooks, .githooks/README.md).
+    # They used to be generated into the git COMMON dir by devenv's git-hooks module,
+    # naming the config of whichever checkout entered devenv last, so a removed or stale
+    # checkout broke or silently dropped every other checkout's hooks.
+    if [ -x bin/install-hooks ]; then bin/install-hooks --quiet || true; fi
 
     # Name the interpreter model after whichever provider actually has a key, so
     # nobody has to pass AI_INTERPRETER_MODEL on the command line to use the
@@ -327,21 +357,10 @@ in
     description = "Run the full local quality gate (what CI runs)";
     exec = ''
       set -euo pipefail
-      mix format --check-formatted
-      mix compile --warnings-as-errors
-      mix credo --strict
-      mix sobelow --config --skip --exit
-      mix ash.codegen --check
-      mix ash_greenmask.gen.config --check
-      mix gettext.extract --check-up-to-date
-      mix ash_a2ui.gettext.extract_metadata --check-up-to-date
-      mix ash_enterprise.data_inventory --check
+      "$(git rev-parse --show-toplevel)"/scripts/pre-ci
       mix test
       mix test.durability
       mix test --only scale test/ash_enterprise/scale
-      "$DEVENV_ROOT"/scripts/iron-laws.sh
-      "$DEVENV_ROOT"/scripts/extra-docs.sh
-      "$DEVENV_ROOT"/scripts/usage-rules-check.sh
     '';
   };
 
@@ -353,31 +372,10 @@ in
   # ---------------------------------------------------------------------------
   # Git hooks
   # ---------------------------------------------------------------------------
-  # pre-commit runs hooks in a minimal environment that does NOT inherit the
-  # `env` block above. devenv's stock mix-format hook therefore cannot find the
-  # project-local HEX_HOME, and fails with a confusing
-  # "Could not find an SCM for dependency :ash_credo" -- mix is really telling
-  # you it has no Hex at all. So point the hook back at our state directory.
-  #
-  # MIX_BUILD_ROOT keeps the hook out of `_build/dev`. `mix format` evaluates
-  # mix.exs and loads the dependency load paths, which can (re)build into the
-  # project build tree. Left at the default `_build`, every hook run with the
-  # devenv-pinned Elixir invalidates the `_build/dev` tree built by the
-  # interactive toolchain -- and the next `mix compile` invalidates it right
-  # back: two compiler versions fighting over one build directory, so every
-  # commit and every compile pays a full rebuild. The hook gets its own tree
-  # (git-ignored via `/_build/`); it warms once and never touches `_build/dev`.
-  git-hooks.hooks.mix-format = {
-    enable = true;
-    files = "\\.(ex|exs|heex)$";
-    pass_filenames = true;
-    entry = toString (pkgs.writeShellScript "mix-format-hook" ''
-      export MIX_HOME="${stateDir}/mix"
-      export HEX_HOME="${stateDir}/hex"
-      export MIX_BUILD_ROOT="$PWD/_build/hook"
-      exec ${config.languages.elixir.package}/bin/mix format "$@"
-    '');
-  };
+  # None from devenv's git-hooks module: the hooks are committed in .githooks/ and
+  # installed by bin/install-hooks (enterShell above runs it). The pre-push hook is
+  # scripts/pre-push-gate.sh, which runs `scripts/pre-ci --only push`: the list CI runs
+  # before its suites. Every push passes it; never `git push --no-verify`.
 
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.
 }

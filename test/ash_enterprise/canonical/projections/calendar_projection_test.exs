@@ -190,6 +190,7 @@ defmodule AshEnterprise.Canonical.Projections.CalendarTest do
         |> Ash.create!(tenant: ctx.org.id, authorize?: false)
 
       source = %{
+        id: Ash.UUID.generate(),
         external_system: Projector.external_system(),
         external_id: Projector.external_id("cal-key-synthetic", "synthev0001"),
         raw_payload: Map.put(F.planning_event(), "updated", "2030-01-01T12:00:00.000Z")
@@ -209,6 +210,11 @@ defmodule AshEnterprise.Canonical.Projections.CalendarTest do
                )
 
       assert DateTime.compare(statement.observed_at, ~U[2030-01-01 12:00:00Z]) == :eq
+
+      # What said it, in the keys an explanation reads (`AshMdm.OriginRef`).
+      assert statement.origin_ref["source_object_id"] == source.id
+      assert statement.origin_ref["projector"] == inspect(Projector)
+      assert {:ok, _uuid} = Ecto.UUID.cast(statement.origin_ref["correlation_id"])
 
       # The same source object again is the same statement.
       assert {:ok, %{projected: 1}} = Projector.replay([source], ctx.context)

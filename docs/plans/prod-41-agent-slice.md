@@ -116,4 +116,5 @@ eval in CI and against the in-zone model with `mix ash_enterprise.assistant.eval
   `Security.Privilege`'s owner-only list, though `EventAttendee`, `Conversation`, `Message` and
   `Person` are. A tenant Administrator therefore reads another member's events and action items, and so
   does every tool run as them. Mail, Slack, contacts and attendee lists stay out of the answer.
-  Whether those two should be owner-only is an authorization decision, left open here.
+  Decided 2026-11-30: no. Both are owner-only now, with `Agents.MorningBrief`, which renders a person's
+  event titles on read.

@@ -1,0 +1,14 @@
+{
+ "required_status_checks": {
+  "contexts": [
+   "gate"
+  ],
+  "checks": []
+ },
+ "allow_force_pushes": {
+  "enabled": false
+ },
+ "allow_deletions": {
+  "enabled": false
+ }
+}

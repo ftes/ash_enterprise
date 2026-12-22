@@ -103,14 +103,31 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    never raw `Ash.create!`/`Ash.Query` pipelines.
 8. **No API layer.** The package ships resources, actions, the compiler, the
    projector and the editor. Do not add JSON:API/GraphQL surfaces here; the
-   host owns exposure and its policies (the package ships no policy blocks,
-   and `authorize?:`/`actor:` thread through every domain interface). Two
-   resources are the exception: `ApprovalAttempt` and `PolicyOverride` stand
-   as an approval on record, so they carry the policy authorizer, read open
-   and refuse every write from an actor. Write them through
+   host owns exposure, and `authorize?:`/`actor:` thread through every domain
+   interface. A host with tenants sets `config :ash_compliance, read_scope:
+   MyApp.ComplianceReadScope` (an `AshCompliance.ReadScope`): every authorized
+   read is then filtered to the actor's organization and the shared rows.
+   Without it the plain `:read` returns every organization's rows. It sets
+   `write_scope:` too (an `AshCompliance.WriteScope`; the same module will do):
+   every authorized write is then held to the actor's organization, and a write
+   with no actor is refused, so seeds and jobs pass `authorize?: false`. Without
+   it, check the organization before you call a write for an actor, and never
+   leave `organization_id` out of a tenant's row, which shares it with all.
+   `authorship:` (an `AshCompliance.Authorship`) has `activate` refused to
+   everybody who wrote the revision, `authorize?: false` or not: pass
+   `based_on_id` when you draft from another revision, give seeds and jobs an
+   actor the module answers `:system` for, and show
+   `AshCompliance.Authorship.refusal/2` before the button.
+   `ApprovalAttempt` and `PolicyOverride` stand as an approval on record, so
+   they refuse every write from an actor. Write them through
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action
    with `authorize?: false`. An attempt's `outcome` is never an input: the
    row asks the separation-of-duties decision itself.
+9. **Never emit from a projection op.** Projectors replay events on rebuild
+   and reset, so an emit would fire again for every replayed event. A
+   projector writes its own projection rows and nothing else. To react to a
+   finding, read it from the projection or listen on the action that produced
+   the event.
 
 ## Host wiring checklist
 
@@ -177,12 +194,36 @@ implements the behaviour); `:facts` passes triples directly. Options other
 than `:organization`, `:bundle`, `:facts` and `:fact_builder` reach the
 builder, so the guard's `transition_to` works the same way here.
 
+Fact names are strings. A builder emits `{"appointment", "has_notes", true}`;
+an atom predicate or `:atom` value is accepted and converted, but never write
+code that turns a string from outside into an atom to build a fact. Results
+spell names as strings: match `missing_facts` on `{subject, "has_notes",
+value}`, not `:has_notes`, and expect an `:atom` fact's value as a string.
+
+`:bundle` takes a stored `PolicyBundle` or an `AshRules.Ir.Bundle`. An IR
+bundle is normalised to the stored spelling before evaluation, so pass
+`MyRules.__bundle__()` as it is: do not round-trip it through
+`AshRules.Ir.encode!/1` and `decode!/1` first. The bundle hash and revision
+do not change.
+
+To drive an interview off an `:unknown` status, call
+`AshCompliance.status_questions(status, bundle)` (`AshCompliance.Status.questions/2`)
+with the same bundle. It returns `{:ok, entries}`, one string-keyed map per
+(rule, subject, predicate) for each absence declared `missing: :unknown` that
+an unknown rule probes: `"rule"`, `"message"`, `"evidence"`, `"subject"`,
+`"predicate"`, `"question"` (the fact's schema description). Do not filter
+`missing_facts` yourself. An empty list never means compliant: keep treating
+`:unknown` as blocking.
+
 ## RulesetEditorLive
 
 `use AshCompliance.Web.RulesetEditorLive, domain: ..., organization: ...,
 actor: ...` mounts the operator editor: `:domain` is required;
-`:organization` is an MFA or literal (a route `:organization_id`/`:org` param
-wins; neither raises at mount); `:actor` is an optional MFA threaded through
+`:organization` is an MFA or literal, and then the only source of the
+organization: no parameter overrides it. Without it, the editor takes the
+route's path parameter `:organization_id` (never the query string), and the
+host must check that the person belongs to it. Neither raises at mount. Only
+that organization's revisions open. `:actor` is an optional MFA threaded through
 with `authorize?: true`. The editor edits **structured facts and rules** —
 rows for {name, type, one_of, missing semantics} and {name, id, severity,
 when_requires/fails_when triples, outcome, gap}, `$name` for a variable —
@@ -204,6 +245,40 @@ over the bundles they pin (`rules_json`), never the JSON text. It returns
 bundle does not decode returns `{:error, :unreadable_bundle}`: show that as a
 failure, never as "no changes". An empty list is not identity either: compare
 `content_hash` for that.
+
+## Trying a draft against recorded evaluations
+
+`AshCompliance.RuleSet.Trial.run(candidate, evaluations, events:, bundles:)`
+answers recorded evaluations again under `candidate` and gives one case per
+control whose answer it compared, with a `kind`:
+
+- **Compile the candidate with `:candidate`.** `AshCompliance.Compiler.compile(
+  organization_id: org, candidate: draft)` is the bundle the organization would
+  have with the draft active. Never compare with the draft's own rules alone:
+  profile refinements and waivers decide too.
+- **Read the control, not `outcome`.** An evaluation's `outcome` is the whole
+  bundle's. A subject that fails one control hides a second failure there.
+- **Only `:unchanged` means unchanged.** `:unreproducible` and `:failed` are in
+  `flips/0` because nobody can say the answer stays. A `nil` `severity`
+  means that no rule is filed under the control: unknown, not low.
+- **Load everything it asks for.** An event or a bundle you do not pass makes
+  its evaluations `:unreproducible`. State a cap on what you read.
+- **Compare bundles with `rules_hash/1`.** `content_hash` covers the manifest
+  revision too, so the same rules compiled at two moments can differ in it.
+- **The order of a compile is stated, not the database's.** Rule sets go by layer,
+  then shared before own, then name; overrides by approval. Two sets of one layer that
+  declare the same rule are settled by name, so give the rule one home instead. A
+  `ContributionSource` of your own sorts what it reads.
+- **Nothing is left to the order.** Two active sets of one layer that declare one
+  rule differently, and two active revisions of one shared set, are refused by
+  `compile/1`, naming the rule and the sets, as two sets that disagree about a fact
+  are. `AshCompliance.Compiler.warnings/1` (the options of `compile/1`, so a trial
+  passes `candidate:`) lists them before that, and the `warnings` calculation of a
+  `PolicyBundle` (or `AshCompliance.Compiler.bundle_warnings/1`) names those of a
+  bundle compiled before the refusal (`AshCompliance.Compiler.Warnings`). Sets that
+  declare the rule alike, and a stricter layer replacing it, are not refused.
+  Activating the next revision of a shared set retires the one in force, as for an
+  organization's own.
 
 ## Agent integration
 
@@ -273,6 +348,20 @@ an extra's shape, not OSCAL's rules for its values (property names are tokens).
 `validate/1` needs the optional `{:jsv, "~> 0.26"}` dependency and raises
 without it.
 
+## OSCAL control mappings
+
+Read a mapping collection between two frameworks with
+`AshCompliance.Oscal.Mapping.parse/1`, and follow it with `targets/2` (from a
+source control) or `sources/2` (to a target control). Keep the document in your
+own repository and pin its `sha256`; the package stores nothing. A mapping
+relates requirements; it never makes one control's evidence count for another.
+That decision stays in your code, per relationship. Validate the document with
+`Mapping.validate/1` (needs `jsv`).
+When you re-import a revised mapping, compare it with the one you hold using
+`Mapping.diff/2` (two documents in, a sorted list of changes out) and revoke
+any approval made against a pair it reports as changed or removed. It refuses
+a collection that states one pair twice; do not pick one yourself.
+
 ## Evidence producers and the control-file check
 
 `mix ash_compliance.controls.check` passes a producer that merely exists.
@@ -281,5 +370,99 @@ Turn on the real test with `--require-producer-proof` (or
 `mix:` producer must export `evidence_controls/0` returning the criterion ids
 it records evidence for. Add the function in the same change that makes the
 producer call the evidence writer, then keep the flag on in CI. A `file:`
-producer is never proven. A freshness waiver silences only with a requester
+producer is never proven.
+
+Proof that lives where a module cannot declare it gets a scheme of its own,
+not a stand-in module: implement `AshCompliance.Ownership.ReferenceScheme`
+(`resolve/2` and `proves_producer/2`, answering from what is compiled or on
+disk, never a database) and configure it with
+`config :ash_compliance, reference_schemes: %{"name" => MyApp.Reference}`.
+Rows then name `name:value`, and the check and its task resolve it. The
+built-in `module:`, `mix:` and `file:` cannot be replaced. A freshness waiver silences only with a requester
 different from its approver and a window of at most 90 days.
+
+A producer that can run outside production passes `environment_class:` to
+`Evidence.record/4`, in the Boundary's terms (`:production` or
+`:non_production`). The sweep never counts a `:non_production` artifact, so
+never mark a test or staging run `:production` to make a control fresh.
+
+A producer that files a finding when its own run fails sets the finding's
+`producer` to the collector its artifacts carry, and resolves the finding when
+a later run passes. While the finding is open and `:noncompliant`, the sweep
+counts none of that producer's evidence for the control, so an earlier pass
+never outlives a newer failure. Do it with `AshCompliance.Evidence.Failure`
+(below), not with your own `upsert_finding_grain` calls.
+
+## Evidence producers and the runner
+
+A producer that reads a machine-readable source (a scanner report, an agent's
+results log, a forge's API) implements `AshCompliance.Evidence.Producer`:
+`producer/0` (the collector name, as the control file row spells it),
+`evidence_controls/0` (every criterion it may record for), `collect/1` (one
+result per scope: `%{scope:, checks: [%{id:, status: :pass | :fail, criteria:}],
+collected_at:}`; it never writes), and optionally `scope?/2` (whether a scope
+belongs to it). Call `AshCompliance.Evidence.Runner.run(producer, org,
+config: ..., production_scopes: [...])` from your own scheduled job; do not
+record a producer's results yourself.
+
+- **Declare production.** Only scopes you pass in `:production_scopes` (and,
+  when the producer implements `scope?/2`, that it owns) are `:production`.
+  Everything else is recorded `:non_production` and never counts. Never list a
+  sandbox or test scope to make a criterion fresh.
+- **Implement `scope?/2`** for any producer whose scopes you declare. The runner
+  then opens an `evidence_producer_scope_missing` finding for each owned
+  production scope that reported nothing, so one healthy scope cannot keep a
+  criterion evidenced alone, and it refuses to count a result for a scope the
+  producer disowns.
+- **Return only verdicts you observed.** A check with a status other than
+  `:pass` or `:fail` is dropped, and a criterion outside `evidence_controls/0`
+  is never recorded. Never map "skipped" or "not applicable" to `:pass`.
+- **Declare a compensation, do not assert one.** A failed check may carry
+  `compensation: %{checks: [ids], review_by: ~D[...], reason: "..."}`. The
+  runner evaluates it: the check is recorded `:compensated` only while every
+  named check is a `:pass` in the same result and the date has not passed.
+  Never return `:compensated` yourself; it is derived. A compensated criterion
+  reads `:compensated`, never `:evidenced`, and a lapse is a failure again.
+- **Errors are errors.** Return `{:error, reason}` when the source cannot be
+  read. The runner records nothing for an error, a raise, a throw, an exit, an
+  unexpected return or a malformed result (a scope returned twice included),
+  so the criterion goes stale and reads unknown.
+- **Writes fail closed.** The runner opens every finding, then records every
+  artifact, then resolves earlier findings, and stops at the first failed
+  write. Do not reorder this in a wrapper.
+- **Do not parse the gaps' prose.** Match findings on
+  `Runner.subject_type/0`, `Runner.check_failed_gap/0` and
+  `Runner.scope_missing_gap/0`.
+
+The GitHub branch-protection producer
+(`AshCompliance.Evidence.Producers.GithubBranchProtection`) is the forge-side
+instance of this contract. Its config keys:
+
+- `:operations` (required): the host module declaring the GitHub reads (an
+  `AshOperations` resource using `AshOperationsGithub.Api`). A collection
+  without it is refused `{:error, {:invalid_config, _}}` before anything is
+  read.
+- `:repositories` (required): `["owner/name", ...]`; each is the scope
+  `"github:owner/name"`, so `scope?/2` needs no declaration in the host.
+- `:min_approvals` (default 1) and `:compensating_control`: `min_approvals: 0`
+  is for a deployment whose forge cannot require an approving review (one
+  maintainer) and needs the written compensation — a `reason`, the
+  `controls` of this producer it rests on (each must be enforced on the same
+  branch), and a `review_by` date. The compensation is a declaration, not a
+  verdict: `review_required` still fails, and its detail says whether the
+  compensation holds.
+
+A scope the forge will not answer about (no access, not found, rate limited, a
+network error) is a provider error, never a failure of the sweep: that scope
+records one `:unknown` check the runner drops, so the criterion reads unknown
+and the usual finding opens, and every other repository still records. Anything
+the producer cannot *parse* (a bypass list that is missing or unshaped, a rule
+that names no ruleset) fails the whole collection: bypass unknown is never read
+as bypass absent. It needs a token that can read the repository's
+administration settings.
+
+A producer that does not fit the runner (a test run reported once, an
+integrity job) uses `AshCompliance.Evidence.Failure.open/2` when its check
+fails and `Failure.resolve/2` when a later one passes, at a grain of its own
+choosing. Both default to `authorize?: false` as trusted machinery; pass
+`:actor` and `authorize?: true` when acting for a person.

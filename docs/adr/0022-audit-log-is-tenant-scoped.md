@@ -68,7 +68,7 @@ and visible to global ones, and they form their own hash chain.
 
 ## Does it consume ActorContext?
 
-Yes, unchanged. `AshEnterprise.Security.Checks.RoleGrant` still decides *who* may read; the tenant
+Yes, unchanged. `AshPlatform.Security.Checks.RoleGrant` still decides *who* may read; the tenant
 comes from `ActorContext.organization_id` by way of the request's tenant. What this ADR removes is a
 second, audit-log-specific path — which is the outcome the bar is supposed to produce.
 

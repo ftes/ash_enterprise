@@ -296,7 +296,7 @@ defmodule AshEnterprise.Canonical.Projections.Gmail do
     messages = Enum.sort_by(messages, &{DateTime.to_unix(&1.sent_at, :microsecond), &1.id})
     scope_id = hd(messages).erasure_scope_id
 
-    LiveScope.run([scope_id], fn live ->
+    LiveScope.run([scope_id], context.tenant_id, fn live ->
       if MapSet.member?(live, scope_id),
         do: write_thread(thread_id, messages, scope_id, context),
         else: {:ok, :shredded}
@@ -305,7 +305,11 @@ defmodule AshEnterprise.Canonical.Projections.Gmail do
 
   defp write_thread(thread_id, messages, scope_id, context) do
     # The thread's first message: stable when the thread is replayed or grows.
-    context = Map.put(context, :statement_observed_at, hd(messages).sent_at)
+    context =
+      Map.merge(context, %{
+        statement_observed_at: hd(messages).sent_at,
+        statement_source_object_id: Map.get(hd(messages), :source_object_id)
+      })
 
     with {:ok, people} <- upsert_people(messages, context),
          {:ok, conversation} <- write_conversation(thread_id, messages, people, scope_id, context),
@@ -454,7 +458,9 @@ defmodule AshEnterprise.Canonical.Projections.Gmail do
         email: email,
         name: name,
         statement_source: "gmail",
-        statement_observed_at: context.statement_observed_at
+        statement_observed_at: context.statement_observed_at,
+        statement_source_object_id: Map.get(context, :statement_source_object_id),
+        statement_projector: inspect(__MODULE__)
       }),
       tenant: context.tenant_id,
       authorize?: false
@@ -500,6 +506,7 @@ defmodule AshEnterprise.Canonical.Projections.Gmail do
 
     %{
       id: Sync.external_id(account, gmail_id),
+      source_object_id: Map.get(source, :id),
       counted?: counted?,
       erasure_scope_id: source.erasure_scope_id,
       thread_id: Sync.external_id(account, present(payload["threadId"]) || gmail_id),

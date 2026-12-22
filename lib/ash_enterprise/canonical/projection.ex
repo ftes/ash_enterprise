@@ -220,6 +220,8 @@ defmodule AshEnterprise.Canonical.Projection do
         name: name,
         statement_source: context.statement.source,
         statement_observed_at: context.statement.observed_at,
+        statement_source_object_id: context.statement.source_object_id,
+        statement_projector: inspect(__MODULE__),
         owner_id: context.owner_id,
         owner_type: :user,
         owning_user_id: context.owner_id,
@@ -246,7 +248,11 @@ defmodule AshEnterprise.Canonical.Projection do
   # The event's own modified time, not when it was fetched: a replay of the
   # same source object must be the same statement.
   defp statement(source) do
-    %{source: source.external_system, observed_at: modified_at(source)}
+    %{
+      source: source.external_system,
+      observed_at: modified_at(source),
+      source_object_id: Map.get(source, :id)
+    }
   end
 
   defp modified_at(source) do

@@ -4,6 +4,8 @@
 - **Date:** 2026-09-09
 - **Note 2026-10-17:** the canonical and legacy contracting surfaces from the earlier base named below were removed
   from this repository; `/app/legacy-users` is the legacy surface that remains. The decision is unchanged.
+- **Amendment 2026-12-06 (ADR 0091 and ADR 0095):** a surface may declare a `layout` of columns, and tables follow
+  the catalog's interaction contract; the single task panel is unchanged.
 
 ## Context
 

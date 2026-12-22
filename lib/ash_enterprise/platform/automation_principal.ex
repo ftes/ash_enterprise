@@ -57,12 +57,12 @@ defmodule AshEnterprise.Platform.AutomationPrincipal do
           id: Ash.UUID.t() | nil,
           agent: String.t() | nil,
           recipe: map() | nil,
-          __ash_enterprise_context__: ActorContext.t() | nil
+          __ash_platform_context__: ActorContext.t() | nil
         }
 
-  # `__ash_enterprise_context__` is where `ActorContext.attach/2` puts the authority:
+  # `__ash_platform_context__` is where `ActorContext.attach/2` puts the authority:
   # declared so that a principal with none is a principal with none, not a missing key.
-  defstruct [:name, :description, :id, :agent, :recipe, :__ash_enterprise_context__]
+  defstruct [:name, :description, :id, :agent, :recipe, :__ash_platform_context__]
 
   @principals %{
     evaluator:

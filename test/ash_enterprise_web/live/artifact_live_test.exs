@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.ArtifactLiveTest do
   changes" or as valid.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterpriseWeb.RunCueAssertions

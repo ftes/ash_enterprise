@@ -56,7 +56,7 @@ defmodule AshEnterprise.Mdm.AttributeAssertion do
   end
 
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 

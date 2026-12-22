@@ -204,12 +204,46 @@ defmodule AshEnterprise.Ledger.UserDrainNotificationTest do
       # Sorts after the healthy event and cannot be ingested: an update with no row image.
       insert_ledger_event!("update", %{"id" => good_id + 1_000_000}, nil)
 
-      assert {:error, {:ingest_failed, _event_id, :no_row_image}} = UserDrainWorker.drain()
+      # Ash wraps a rollback reason in an error; the message still names the event and the cause.
+      assert {:error, error} = UserDrainWorker.drain()
+      assert Exception.message(error) =~ ~r/:ingest_failed, \d+, :no_row_image/
 
       refute_receive %Phoenix.Socket.Broadcast{}, 200
 
       # Every row stays unprocessed and is retried: the at-least-once contract is unchanged.
       assert [[2]] = rows("SELECT count(*) FROM legacy_change_events WHERE processed_at IS NULL")
+    end
+  end
+
+  describe "the compliance projectors" do
+    setup do
+      Phoenix.PubSub.subscribe(AshEnterprise.PubSub, AshEvents.Projections.Config.pubsub_topic())
+      flush_wakes()
+    end
+
+    test "are woken by the compliance events a drained batch recorded" do
+      insert_legacy_user!("Wake", "Up")
+
+      assert {:ok, 1} = UserDrainWorker.drain()
+
+      assert_receive {:event_committed, AshEnterprise.Compliance.EventLog}, 2_000
+    end
+
+    test "are not woken by a batch that rolled back" do
+      good_id = insert_legacy_user!("Never", "Woken")
+      insert_ledger_event!("update", %{"id" => good_id + 1_000_000}, nil)
+
+      assert {:error, _error} = UserDrainWorker.drain()
+
+      refute_receive {:event_committed, _log}, 200
+    end
+  end
+
+  defp flush_wakes do
+    receive do
+      {:event_committed, _log} -> flush_wakes()
+    after
+      0 -> :ok
     end
   end
 

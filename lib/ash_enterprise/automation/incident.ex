@@ -43,8 +43,8 @@ defmodule AshEnterprise.Automation.Incident do
   ## Written only by the platform
 
   `open`, `join` and `close` are machinery-only: no grant lets a tenant member write an
-  incident. Reading follows the grant union; the starter On-call role reads incidents
-  (`AshEnterprise.Platform.Seeder.ensure_on_call_role/2`). There is no destroy and no
+  incident. Reading follows the grant union; the starter On-call role
+  (`AshEnterprise.Platform.StarterRoles`) reads incidents. There is no destroy and no
   archival: an incident that happened stays in the record. Not exposed over any API.
   """
 

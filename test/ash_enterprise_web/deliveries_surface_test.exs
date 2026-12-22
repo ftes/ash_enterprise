@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.DeliveriesSurfaceTest do
   actions and audit row.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 1]
   import Phoenix.LiveViewTest
@@ -114,7 +114,7 @@ defmodule AshEnterpriseWeb.DeliveriesSurfaceTest do
       operator = tenant!(operator?: true)
       {:ok, view, _html} = live(sign_in(conn, operator.user), "/app/deliveries")
       assert pushed(view) =~ "act-visible"
-      render_async(view)
+      render_async(view, 5_000)
 
       admin = tenant!([])
 

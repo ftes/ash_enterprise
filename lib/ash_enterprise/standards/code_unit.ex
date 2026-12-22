@@ -17,7 +17,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
 
     ## The questions
 
-    The twenty-three questions below are Luke Galea's confirmations, each
+    The twenty-four questions below are Luke Galea's confirmations, each
     rendered by `AshEnterprise.SystemOne.QuestionProposal.to_dsl/2` and
     landed verbatim with the `:winnow_gpu` decision instrument:
 
@@ -33,6 +33,12 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
       * Six at version 1 (confirmed on 2026-10-29 in a deployment we operate, record
         `9f91e62a-ce8c-4729-8e4b-0342fde5f26d`): the ADR 0038 rows, one
         yes/no per component.
+      * One at version 1 (confirmed on 2026-11-29 in a deployment we
+        operate, record `f994b4a6-7979-4bfc-831a-6806348cb490`):
+        `association_queries_follow_law_06`, iron law 06 as a yes/no. It
+        sits beside the `association_query_strategy` choice in family
+        `query_strategy` and asks about the same units, so it can name the
+        per-row query loop no option of the choice names.
 
     The hashes are locked in `priv/judgments/lock.json`, so a wording or
     shape change is a compile error until it arrives with a version bump.
@@ -164,6 +170,28 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
         })
 
         version(2)
+        family(:query_strategy)
+        profile(:winnow_gpu)
+        state_projection(AshEnterprise.Standards.Projections.ModuleHeader)
+        state_shape(AshEnterprise.Standards.Projections.ModuleHeader.shape())
+      end
+
+      question :association_queries_follow_law_06 do
+        # judgment:v0:AshEnterprise.Standards.CodeUnit#judgments/association_queries_follow_law_06
+        type AshAi.Evaluate.Noul
+
+        instructions(
+          "This code unit loads associations. Does it avoid both a query per row (an N+1 loop) and a join of a has_many association? If it does, the answer is true. If any loop issues a query per row, or a has_many is joined so rows multiply, the answer is false."
+        )
+
+        criteria(%{
+          false:
+            "A loop issues one query per row, or a has_many association is joined in one query and multiplies rows.",
+          true:
+            "No per-row query and no has_many JOIN: has_many associations load by separate queries, belongs_to by JOIN or batched read."
+        })
+
+        version(1)
         family(:query_strategy)
         profile(:winnow_gpu)
         state_projection(AshEnterprise.Standards.Projections.ModuleHeader)

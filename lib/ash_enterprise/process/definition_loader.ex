@@ -11,13 +11,19 @@ defmodule AshEnterprise.Process.DefinitionLoader do
   claims, the loader finds nothing, and the process sits at its start node with no error
   anywhere — which is precisely how it presented before this module existed.
 
-  ## It is a lookup, never a resolution
+  ## `load/4` is a lookup, never a resolution
 
   The definition returned must be **the one the instance pinned**. Returning "the latest
   version of that key" instead would silently migrate a running instance onto a definition it
   was never verified against — the one failure the whole versioning design exists to prevent.
+
+  ## `resolve/3` is the resolution, once, at start
+
   Choosing *which* definition a new instance runs happens once, in
-  `AshEnterprise.Process.Resolver`, at start time.
+  `AshEnterprise.Process.Resolver`, and `resolve/3` hands the engine that answer. So a start is
+  `AshBpmn.start_instance(domain, process: key, ...)` with no `:definition`, and a call
+  activity's child reaches the same definition the tenant runs. A key with no binding and no
+  baseline is `:default`, so the engine runs what the tenant published itself.
   """
 
   @behaviour AshBpmn.DefinitionLoader
@@ -40,6 +46,18 @@ defmodule AshEnterprise.Process.DefinitionLoader do
         # cross-tenant read in the design, and it goes through the named function rather than
         # a `tenant:` of this module's choosing.
         platform_fallback(resource, definition_id, instance)
+    end
+  end
+
+  # The tenant's binding, else the platform's baseline. A key that has neither is not an error
+  # here: it is `:default`, the engine's own answer, which is the latest definition the tenant
+  # itself published. A start by key then names the key when nothing is published at all.
+  @impl true
+  def resolve(_resource, key, scope) do
+    case Resolver.resolve(:process, key, scope.tenant) do
+      {:error, {:no_published_baseline, :process, _key}} -> :default
+      {:error, {:no_platform_organization, _key}} -> :default
+      resolved -> resolved
     end
   end
 

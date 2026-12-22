@@ -1,7 +1,7 @@
 # Capstone 2 domain selection — decision record (S1-60)
 
 **Date:** 2026-10-02 · **Status:** recommendation recorded; awaits operator confirmation (AC-1)
-**Order (Luke, in the ticket):** code standards first, licence policy second. **Both verified GO; the licence domain's ground truth is re-pointed** (§2).
+**Order (per the ticket):** code standards first, licence policy second. **Both verified GO; the licence domain's ground truth is re-pointed** (§2).
 
 ## Criterion scores
 

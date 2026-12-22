@@ -281,3 +281,29 @@ option is unchanged on it. What the amendment adds to the localized surface:
 - The extracted source references in `priv/gettext/*/ash_a2ui.po` now point at `lib/ash_a2ui/encoder.ex`, not at the
   removed `encoder/v0_9_1.ex`; `mix ash_a2ui.gettext.extract_metadata --check-up-to-date` still gates them.
 - The `fr` strings still wait for the French reviewer named above.
+
+## Amendment 2026-12-03: provisional machine translation is the default
+
+Section 3 and the review rule in section 1 are changed as follows. Provisional machine translation is the default;
+merges never wait for review; a fluent reviewer works through one queue; fuzzy is reserved for a changed source.
+
+- **A machine translation ships and is served.** `mix l10n.generate` fills every empty message. It does not write
+  `#, fuzzy`, because Gettext ignores fuzzy messages at runtime and the reader would see English. The pull request that
+  commits its output is no longer the review.
+- **Each filled message carries a translator comment** `# review: machine <model-or-tool> <YYYY-MM-DD>`. Gettext keeps
+  translator comments through `mix gettext.extract --merge` (`test/ash_enterprise/l10n/review_queue_test.exs` shows it),
+  so the marker lasts as long as the message does.
+- **One queue.** `mix l10n.review_queue` lists every message carrying that comment, across every domain and every
+  non-English locale: grouped by locale and domain, with `msgctxt`, `msgid`, the provisional `msgstr` and the source
+  references. It takes `--locale`, `--format csv|json` and `--count`.
+- **Accepting a message** is removing its comment. A reviewer edits the PO file, or corrects a CSV exported with
+  `--format csv` and applies it with `mix l10n.review_queue --accept <file>`, which writes the corrected `msgstr` for
+  the matching `msgctxt` and `msgid`, removes the marker, and refuses the whole file for a malformed row, a changed
+  placeholder or a wrong plural count.
+- **`#, fuzzy` is reserved for a changed source**: the message Gettext marks when a `msgid` changes and it carries the
+  old translation over. A fuzzy message is not served, so one that has a usable translation gets it, loses `fuzzy` and
+  takes the review comment.
+- **CI** prints the queue's size in the job summary. It is information and never fails a run. A run fails when a
+  non-English catalog has an empty `msgstr` for a message in its template (`AshEnterprise.L10n.CatalogsTest`, which
+  already guarded the French catalogs, now covers every domain of every non-English locale).
+- **The French reviewer** (section 1) works through the queue rather than gating each change.

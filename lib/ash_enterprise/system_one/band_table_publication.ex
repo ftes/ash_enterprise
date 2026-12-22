@@ -59,6 +59,9 @@ defmodule AshEnterprise.SystemOne.BandTablePublication do
   end
 
   defp verified_definition(ref, certification, run) do
+    # The split discipline is the package's now (Calibration.verify/3 folds
+    # Calibration.Splits.findings/2 — manifest, column fallback and the
+    # optimise_split_hash collisions); the host interim module is gone.
     with :ok <- Calibration.verify(ref, certification, run),
          {:ok, draft} <- draft_definition(ref.definition_key) do
       {:ok, draft}

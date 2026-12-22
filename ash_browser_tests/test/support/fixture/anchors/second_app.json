@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "source": {"generator": "hand-written", "app": "the suite's second app (AshBrowserTests.Fixture.SecondApp)"},
+  "anchors": [],
+  "surfaces": {
+    "item": {
+      "anchors": [
+        {"id": "item.title", "testid": "item-title", "steps": ["fill", "text"]},
+        {"id": "item.status", "testid": "item-status", "steps": ["select", "text"]},
+        {"id": "item.save", "role": "button", "names": {"en": "Save", "fr": "Enregistrer"}, "steps": ["click"]},
+        {"id": "item.saved", "testid": "item-saved", "steps": ["text"]},
+        {"id": "item.archive", "testid": "item-archive", "steps": ["click"], "description": "Declared, never drawn: the anchor preflight's failure."},
+        {"id": "items.row", "testid": "item-row", "steps": ["row"], "key_attribute": "data-key"}
+      ]
+    }
+  }
+}

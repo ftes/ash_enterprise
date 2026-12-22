@@ -79,7 +79,7 @@ defmodule AshEnterprise.AI.Interpreter do
   @spec interpret(String.t(), term(), term(), String.t()) ::
           {:ok, plan()} | {:error, String.t()}
   def interpret(request, actor, tenant, locale \\ "en") do
-    with {:ok, intent} <- infer_intent(request, tenant) do
+    with {:ok, intent} <- infer_intent(request, actor, tenant) do
       to_plan(intent, request, actor, tenant, locale)
     end
   end
@@ -275,9 +275,9 @@ defmodule AshEnterprise.AI.Interpreter do
     end
   end
 
-  defp infer_intent(request, tenant) do
+  defp infer_intent(request, actor, tenant) do
     case key_status(tenant) do
-      :ok -> run_prompt(request, tenant)
+      :ok -> run_prompt(request, actor, tenant)
       {:error, message} -> {:error, message}
     end
   end
@@ -358,8 +358,15 @@ defmodule AshEnterprise.AI.Interpreter do
     """
   end
 
-  defp run_prompt(request, tenant) do
-    case RequestClassifier.interpret_request(request, tenant: tenant) do
+  # The model is offered only the surfaces whose door is open for the person
+  # asking (ADR 0046 item 4): narrowing shrinks what it may name, never what
+  # they may see, and `to_plan/5` still checks the door it names.
+  defp run_prompt(request, actor, tenant) do
+    case RequestClassifier.interpret_request(
+           request,
+           %{surfaces: Surfaces.helper_names(actor)},
+           tenant: tenant
+         ) do
       {:ok, intent} -> {:ok, intent}
       {:error, error} -> {:error, "Could not interpret that request: #{Exception.message(error)}"}
     end

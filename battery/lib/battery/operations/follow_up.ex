@@ -10,7 +10,7 @@ defmodule Battery.Operations.FollowUp do
 
   require Ash.Query
 
-  alias Battery.Operations.{ActivationSettled, Delivery, Registry}
+  alias Battery.Operations.{ActivationSettled, Delivery, Live, Registry}
 
   @doc "Follow up every received delivery. Returns the number followed up."
   @spec drain() :: non_neg_integer()
@@ -23,7 +23,7 @@ defmodule Battery.Operations.FollowUp do
   end
 
   defp follow_up(delivery) do
-    case Registry.get_activation(%{activation_id: delivery.activation_id}) do
+    case Registry.get_activation(%{activation_id: delivery.activation_id}, Live.opts([])) do
       {:ok, activation} ->
         ActivationSettled
         |> Ash.Changeset.for_create(:emit, ActivationSettled.envelope(delivery, activation))

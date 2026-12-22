@@ -41,6 +41,7 @@ defmodule AshBrowserTests.Tables do
   """
 
   alias AshBrowserTests.Browser
+  alias AshBrowserTests.Callbacks
   alias AshBrowserTests.Rows
 
   defmodule Host do
@@ -298,7 +299,7 @@ defmodule AshBrowserTests.Tables do
     # host; a table with an OPTIONAL context filter is compared in its
     # unfiltered view, exactly as the page renders it before a selection.
     contexts = contexts(host, surface, table, context)
-    if function_exported?(host, :seed_table, 3), do: host.seed_table(surface, table, context)
+    if Callbacks.defines?(host, :seed_table, 3), do: host.seed_table(surface, table, context)
 
     expected = fn -> Rows.expected(table, preset, opts ++ [contexts: contexts]) end
     assert_rows_to_compare!(host, plan, expected.())
@@ -383,9 +384,10 @@ defmodule AshBrowserTests.Tables do
   defp open(host, surface, context, contexts) do
     context.conn
     |> host.sign_in(surface.actor, context)
-    |> PhoenixTest.visit(path_with_contexts(surface.path, contexts))
-    |> Browser.assert_connected()
-    |> PhoenixTest.assert_has(surface.mounted || "[data-phx-main]", timeout: 15_000)
+    |> Fluffy.visit(path_with_contexts(surface.path, contexts))
+    |> Fluffy.Assert.assert_has(Fluffy.Locator.by_css(surface.mounted || "[data-phx-main]"),
+      timeout: 15_000
+    )
   end
 
   # A context the path already names is not repeated in the query: a record
@@ -406,8 +408,10 @@ defmodule AshBrowserTests.Tables do
   # --- Host helpers ----------------------------------------------------------------
 
   defp manifests(host) do
-    if function_exported?(host, :manifests, 0) do
-      host.manifests()
+    if Callbacks.defines?(host, :manifests, 0) do
+      Map.new(host.manifests(), fn {id, manifest} ->
+        {id, AshBrowserTests.A2uiManifest.check!(manifest)}
+      end)
     else
       raise ArgumentError,
             "the host must implement manifests/0 (surface id => AshA2ui.Manifest) for table tests"

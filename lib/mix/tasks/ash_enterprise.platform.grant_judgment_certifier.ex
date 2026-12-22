@@ -5,7 +5,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantJudgmentCertifier do
   Makes sure each tenant has the starter **Judgment certifier** role: the
   approver of band-table certification and revocation, holding read on calibration runs
   and certifications. Administrators do not hold it implicitly. See
-  `AshEnterprise.Platform.Seeder.ensure_judgment_certifier_role/2`.
+  `AshEnterprise.Platform.Seeder.ensure_role/3` (`AshEnterprise.Platform.StarterRoles`).
 
       mix ash_enterprise.platform.grant_judgment_certifier                  # every tenant, dry run
       mix ash_enterprise.platform.grant_judgment_certifier --tenant acme    # one tenant (unique_name or id)
@@ -37,7 +37,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantJudgmentCertifier do
 
     dry_run? = not Keyword.get(opts, :apply, false)
 
-    reports = Seeder.regrant_judgment_certifier(tenant: opts[:tenant], dry_run?: dry_run?)
+    reports = Seeder.regrant(:judgment_certifier, tenant: opts[:tenant], dry_run?: dry_run?)
 
     Enum.each(reports, &Mix.shell().info(describe(&1)))
 

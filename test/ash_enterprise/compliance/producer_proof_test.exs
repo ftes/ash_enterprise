@@ -16,7 +16,7 @@ defmodule AshEnterprise.Compliance.ProducerProofTest do
   @file_path "docs/controls.json"
 
   # Rows whose producer is a workflow file, which can never prove a criterion.
-  @file_producer_rows ["CC6.8", "CC7.1", "CC8.1"]
+  @file_producer_rows ["CC6.8", "CC7.1"]
 
   test "every module: and mix: producer declares the criteria that name it" do
     problems =

@@ -2,7 +2,7 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
   @moduledoc """
   Two facts that were both silently missing.
 
-  **Nothing filled the provenance columns.** `AshEnterprise.Platform.SystemAttributes`
+  **Nothing filled the provenance columns.** `AshPlatform.SystemAttributes`
   has always declared Dataverse's `created_by_id`, `modified_by_id`,
   `created_on_behalf_by_id` and `modified_on_behalf_by_id` on every platform
   resource, and no code anywhere wrote to any of them. A `grep` for
@@ -14,7 +14,7 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
   answers.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
@@ -22,7 +22,6 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Platform.Correlation
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Security.Impersonation
 
   setup do
     Correlation.start_new()
@@ -92,7 +91,7 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
 
   describe "acting on someone else's behalf" do
     test "the record names both the customer and the operator", ctx do
-      actor = Impersonation.acting_as(ctx.customer, ctx.operator)
+      actor = AshPlatform.Attribution.acting_as(ctx.customer, ctx.operator)
 
       bu = create_bu("Root", ctx.org, actor)
 
@@ -103,7 +102,7 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
     end
 
     test "every audit event during the session names the operator", ctx do
-      actor = Impersonation.acting_as(ctx.customer, ctx.operator)
+      actor = AshPlatform.Attribution.acting_as(ctx.customer, ctx.operator)
 
       bu = create_bu("Root", ctx.org, actor)
 
@@ -129,15 +128,15 @@ defmodule AshEnterprise.Audit.ImpersonationTest do
     end
 
     test "impersonation adds attribution, never reach", ctx do
-      actor = Impersonation.acting_as(ctx.customer, ctx.operator)
+      actor = AshPlatform.Attribution.acting_as(ctx.customer, ctx.operator)
 
       # The actor is still the customer as far as authorization is concerned.
       # If this ever stopped being true, impersonation would be a
       # privilege-escalation path rather than a support tool.
       assert actor.id == ctx.customer.id
-      assert Impersonation.impersonator_id(actor) == ctx.operator.id
-      assert Impersonation.impersonating?(actor)
-      refute Impersonation.impersonating?(ctx.customer)
+      assert AshPlatform.Attribution.operator_id(actor) == ctx.operator.id
+      assert AshPlatform.Attribution.on_behalf?(actor)
+      refute AshPlatform.Attribution.on_behalf?(ctx.customer)
     end
   end
 end

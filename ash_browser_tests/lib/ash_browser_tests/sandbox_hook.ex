@@ -21,6 +21,21 @@ defmodule AshBrowserTests.SandboxHook do
 
   The connect info of a LiveView is not available after `mount`, so the metadata
   decoded there is remembered in the process for later events.
+
+  ## Requests that carry no metadata
+
+  A test that treats the endpoint as a remote deployment (an operated run) drives a
+  browser, and makes HTTP calls of its own, that carry no sandbox metadata. Such a test
+  calls `adopt/1` with its own metadata: until `release/0`, a request with none is allowed
+  on that owner, exactly as if it had carried it, and so is a LiveView it mounts.
+
+  This replaces shared mode for such a test. Shared mode hands the owner's connection to
+  *every* process without an owner, including the stragglers of earlier tests (a LiveView
+  whose browser context is closing, the tasks it started); and when one of them is killed
+  while it holds that connection, the connection is disconnected and the test's owner and
+  its whole transaction go with it, the pool back in manual mode (issue #242). An adopted
+  owner is reached only by requests that carry no metadata, so a straggler, which carries
+  its own test's, is refused on its own and cannot take the owner down.
   """
 
   alias AshBrowserTests.TestKey
@@ -35,14 +50,33 @@ defmodule AshBrowserTests.SandboxHook do
   ]
 
   @metadata_key {__MODULE__, :metadata}
+  @adopted_key {__MODULE__, :adopted}
 
   @doc """
-  Attaches the handlers. Idempotent. Options: `:sandbox`, default
-  `Ecto.Adapters.SQL.Sandbox`.
+  Allows every request that carries no sandbox metadata, and every LiveView it mounts, on
+  the owner `metadata` names (`Phoenix.Ecto.SQL.Sandbox.metadata_for/2`), until `release/0`.
+  Global, so only for a test that is not async.
+  """
+  @spec adopt(map()) :: :ok
+  def adopt(%{repo: _repo, owner: owner} = metadata) when is_pid(owner) do
+    :persistent_term.put(@adopted_key, Map.put(metadata, :trap_exit, false))
+  end
+
+  @doc "Ends `adopt/1`: a request with no metadata is allowed nowhere again."
+  @spec release() :: :ok
+  def release do
+    _erased? = :persistent_term.erase(@adopted_key)
+    :ok
+  end
+
+  @doc """
+  Attaches the handlers. Idempotent. Options: `:sandbox`, default `Fluffy.Sandbox`, so a
+  test waits for its LiveViews to exit; a custom allowance goes in
+  `config :fluffy, Fluffy.Sandbox, sandbox: ...`.
   """
   @spec attach(keyword()) :: :ok
   def attach(opts \\ []) do
-    config = %{sandbox: Keyword.get(opts, :sandbox, Ecto.Adapters.SQL.Sandbox)}
+    config = %{sandbox: Keyword.get(opts, :sandbox, Fluffy.Sandbox)}
 
     case :telemetry.attach_many(@handler_id, @events, &__MODULE__.handle_event/4, config) do
       :ok -> :ok
@@ -67,16 +101,23 @@ defmodule AshBrowserTests.SandboxHook do
     _kind, _reason -> :ok
   end
 
-  defp handle([:phoenix, :endpoint, :start], %{conn: conn}, _config) do
-    conn
-    |> Plug.Conn.get_req_header("user-agent")
-    |> List.first()
-    |> TestKey.decode()
-    |> stamp()
+  # A request with metadata is allowed by `Phoenix.Ecto.SQL.Sandbox`, the plug; one with
+  # none is allowed here, on the adopted owner, if there is one.
+  defp handle([:phoenix, :endpoint, :start], %{conn: conn}, config) do
+    case conn |> Plug.Conn.get_req_header("user-agent") |> List.first() |> TestKey.decode() do
+      nil ->
+        with %{} = adopted <- adopted() do
+          Phoenix.Ecto.SQL.Sandbox.allow(adopted, config.sandbox)
+          stamp(adopted)
+        end
+
+      metadata ->
+        stamp(metadata)
+    end
   end
 
   defp handle(_live_event, %{socket: socket}, config) do
-    case metadata(socket) do
+    case metadata(socket) || adopted() do
       nil ->
         :ok
 
@@ -88,6 +129,8 @@ defmodule AshBrowserTests.SandboxHook do
   end
 
   defp handle(_event, _metadata, _config), do: :ok
+
+  defp adopted, do: :persistent_term.get(@adopted_key, nil)
 
   defp metadata(socket) do
     case TestKey.decode(user_agent(socket)) do
@@ -109,8 +152,6 @@ defmodule AshBrowserTests.SandboxHook do
   rescue
     _error -> false
   end
-
-  defp stamp(nil), do: :ok
 
   defp stamp(%{owner: owner}) do
     key = TestKey.from_owner(owner)

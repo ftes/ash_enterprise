@@ -56,8 +56,10 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     |> Enum.find(&(&1.credential_id == credential.id))
   end
 
+  # An action runs in a task (ADR 0058): what it wrote is there once the view has settled.
   defp ask!(view, credential, ctx) do
     view |> element("#raise-#{credential.id}") |> render_click()
+    render_async(view, 30_000)
     assert %{invocation: %{status: :awaiting_approval}} = request = request_for!(credential, ctx)
     request
   end
@@ -77,6 +79,8 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
         source: "data_grid"
       )
     )
+
+    render_async(view, 30_000)
   end
 
   # What the `:apply_decision` job and then the `:execute` job do.
@@ -108,9 +112,8 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
   test "the launcher offers the credentialing workspace and its tour", %{clinic: clinic} do
     {:ok, view, _html} = live(sign_in(clinic.coordinator), "/app")
 
-    assert has_element?(view, "#launch-group-credentialing")
-    assert has_element?(view, "#launch-credentials")
-    assert has_element?(view, "#launch-credentialing_tour")
+    assert has_element?(view, "#launch-group-knowledge #launch-credentials")
+    assert has_element?(view, "#launch-group-knowledge #launch-credentialing_tour")
   end
 
   test "the workspace's own button asks to activate, as the person clicking", ctx do
@@ -129,6 +132,8 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
         source: "data_grid"
       )
     )
+
+    render_async(view, 30_000)
 
     assert %{invocation: invocation} = request_for!(credential, ctx)
 
@@ -178,8 +183,9 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     asked = ask!(view, first, ctx)
     view = refreshed(view)
     assert has_element?(view, "#awaiting-#{asked.invocation.id} [data-bound=true]")
-    # The committee's approval is not the coordinator's to open, so it is not linked here.
-    refute has_element?(view, "#awaiting-approve-#{asked.invocation.id}")
+    # The coordinator who asked reaches the waiting approval, which says why it is the
+    # committee's to decide (issue #236); deciding it is still the committee's alone.
+    assert has_element?(view, "#awaiting-approve-#{asked.invocation.id}")
     assert Registry.activations(first.id) == 0
 
     # 2. A committee member approves it; it runs, once, as the coordinator.
@@ -199,6 +205,7 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     corrected = ask!(view, second, ctx)
     view = refreshed(view)
     view |> element("#fault-correct-#{corrected.invocation.id}") |> render_click()
+    render_async(view, 30_000)
     approve!(corrected, ctx)
 
     assert %{status: :stale, error_code: "subject_changed"} = apply_and_run!(corrected, ctx)
@@ -212,6 +219,7 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     # never asked.
     revoked = ask!(view, third, ctx)
     view |> element("#fault-revoke") |> render_click()
+    render_async(view, 30_000)
     approve!(revoked, ctx)
 
     assert %{status: :failed, failure_class: :denied} = apply_and_run!(revoked, ctx)

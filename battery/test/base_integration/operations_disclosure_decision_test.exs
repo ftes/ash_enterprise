@@ -80,7 +80,8 @@ defmodule Battery.Integration.OperationsDisclosureDecisionTest do
   defp create(submission, member, reference \\ "SYNTHETIC-ref") do
     Registry.create_activation(
       %{client_reference: reference, disclosure_ref: submission.id},
-      actor: member
+      actor: member,
+      context: %{execution_context: :live}
     )
   end
 

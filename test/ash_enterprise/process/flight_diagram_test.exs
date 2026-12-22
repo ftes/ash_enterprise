@@ -16,7 +16,10 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :platform_tenant
 
   import AshEnterprise.Mdm.TestSupport
 
@@ -27,7 +30,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
 
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Bpmn.{Definition, Instance, Token}
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Process.{FlightDiagram, Resolver}
   alias AshEnterprise.Security
 
@@ -158,6 +161,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
 
   defp start_review!(candidate, org) do
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       definition: steward_definition!(org),
       subject: candidate,
       actor: SystemActor.process(),
@@ -193,7 +197,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
       |> Ash.read_one!(actor: SystemActor.seed(), tenant: org)
 
     Security.UserRole

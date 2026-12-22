@@ -21,7 +21,8 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
      column that must be set and has no default gets a placeholder of its type; foreign keys
      are not checked while planting), so no transform goes unexercised because the seeded
      database had nothing there. Then every column `greenmask.yml` transforms gets a
-     sentinel value (one random token per run) in every row; a large object gets one; and a
+     sentinel value (one random token per run) in every row (an array column, one element
+     holding it); a large object gets one; and a
      control table that no position names gets one, because it must pass through and prove
      the scan sees what survives.
   3. **Validate.** `greenmask validate --warnings` against the scratch source: a config whose
@@ -70,6 +71,13 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
 
   @text_types ["text", "character varying", "citext", "character"]
   @json_types ~w(jsonb json)
+  # An array column is named by its element type, `_jsonb` for `jsonb[]`.
+  @array_types %{
+    "_jsonb" => "jsonb",
+    "_json" => "json",
+    "_text" => "text",
+    "_varchar" => "varchar"
+  }
   @sample 50
 
   @impl Mix.Task
@@ -384,7 +392,7 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
         conn,
         """
         SELECT table_schema || '.' || table_name, column_name,
-               CASE WHEN data_type = 'USER-DEFINED' THEN udt_name ELSE data_type END
+               CASE WHEN data_type IN ('USER-DEFINED', 'ARRAY') THEN udt_name ELSE data_type END
         FROM information_schema.columns
         WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
         """,
@@ -424,6 +432,7 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
         type in @text_types -> value
         type in @json_types -> "jsonb_build_object('sentinel', #{value})::#{type}"
         type == "bytea" -> "convert_to(#{value}, 'UTF8')"
+        Map.has_key?(@array_types, type) -> array_sentinel(@array_types[type], value)
         true -> nil
       end
 
@@ -440,6 +449,11 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
       0
     end
   end
+
+  defp array_sentinel(element, value) when element in @json_types,
+    do: "ARRAY[jsonb_build_object('sentinel', #{value})::#{element}]"
+
+  defp array_sentinel(element, value), do: "ARRAY[#{value}::#{element}]"
 
   defp sentinel_value(token, nil), do: "'#{token}-' || md5(random()::text) || '@sentinel.test'"
 
@@ -623,7 +637,8 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
   defp sentinel_hits(copy, token) do
     hits =
       for {{table, column}, type} <- column_types(copy),
-          type in @text_types or type in @json_types or type == "bytea",
+          type in @text_types or type in @json_types or type == "bytea" or
+            Map.has_key?(@array_types, type),
           count(copy, table, column, type, token) > 0,
           do: "#{table}.#{column}"
 

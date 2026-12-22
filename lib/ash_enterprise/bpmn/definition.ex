@@ -29,6 +29,15 @@ defmodule AshEnterprise.Bpmn.Definition do
     ]
 
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
+  calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+  end
+
   greenmask do
     keep(:xml,
       because:

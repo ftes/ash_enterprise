@@ -305,7 +305,11 @@ defmodule AshEnterprise.Bpmn.Packs do
   # ── installing ───────────────────────────────────────────────────────────
 
   defp install_process(process, opts) do
-    case install_as(versions(Definition, process.key, opts), &(&1.xml == process.xml)) do
+    # A definition stores its XML trimmed, as every string attribute is, so a version is the
+    # pack's when the two are equal once trimmed.
+    xml = String.trim(process.xml)
+
+    case install_as(versions(Definition, process.key, opts), &(String.trim(&1.xml) == xml)) do
       :existing ->
         {:ok, {process.key, :existing}}
 

@@ -11,6 +11,8 @@ defmodule AshEnterprise.Compliance.PolicyAcknowledgementTest do
   SYNTHETIC data only: every person is on `example.test` and every policy is a fixture.
   """
 
+  # Serial: a test subscribes to the global projections PubSub topic and asserts an
+  # `:event_committed` arrives, which any other test's write would also send.
   use AshEnterprise.DataCase, async: false
 
   require Ash.Query
@@ -39,6 +41,23 @@ defmodule AshEnterprise.Compliance.PolicyAcknowledgementTest do
       colleague: member!(admin, "Staff #{System.unique_integer([:positive])}", []),
       marker: marker()
     }
+  end
+
+  describe "recording a person into scope" do
+    test "wakes the projectors once the events are committed, called on its own", ctx do
+      publish!(ctx.admin, "acceptable-use", "SYNTHETIC acceptable use v1")
+
+      Phoenix.PubSub.subscribe(AshEnterprise.PubSub, AshEvents.Projections.Config.pubsub_topic())
+
+      assert :ok =
+               PolicyAcknowledgement.record_entered(
+                 ctx.admin.tenant,
+                 ctx.person.user.id,
+                 "joined"
+               )
+
+      assert_receive {:event_committed, EventLog}, 2_000
+    end
   end
 
   describe "what does not put a person in" do

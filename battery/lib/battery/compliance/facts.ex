@@ -21,8 +21,8 @@ defmodule Battery.Compliance.Facts do
     with {:ok, state} <- projected_vendor(subject_id, region) do
       {:ok,
        [
-         {"vendor", :vendor_reviewed, true},
-         {"vendor", :vendor_approved, state.review_status == "approved"}
+         {"vendor", "vendor_reviewed", true},
+         {"vendor", "vendor_approved", state.review_status == "approved"}
        ]}
     end
   end

@@ -11,11 +11,16 @@ name: Deploy site
 # That script exits non-zero on a dead link, so a broken cross-reference in
 # `docs/` fails the deploy rather than shipping a 404.
 #
+# The paths below include every directory sync-docs.mjs copies from: `docs/`
+# (the pages, the exported guides and the root files) and `priv/journeys/manuals/`
+# (the manual PDFs). A change to either alone must redeploy, or the site keeps
+# serving the old copy.
+#
 # This workflow publishes on its own, without waiting for CI, so it carries its
 # own scan: `scripts/moat-gate.mjs` runs over the built output before the Pages
 # artifact is uploaded, and a hit fails the build job, so nothing is deployed.
-# The private terms come from the MOAT_TERMS Actions secret (see ci.yml's
-# `site` job); the gate's public terms are checked whether or not it is set.
+# The private terms come from the MOAT_TERMS Actions secret (see the site
+# steps of ci.yml's `quick` job); the gate's public terms are checked whether or not it is set.
 
 on:
   push:
@@ -23,6 +28,7 @@ on:
     paths:
       - 'site/**'
       - 'docs/**'
+      - 'priv/journeys/manuals/**'
       - 'README.md'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
@@ -42,11 +48,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: site/package-lock.json
 
@@ -66,7 +72,7 @@ jobs:
         run: node scripts/moat-gate.mjs
 
       - name: Upload the Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
 
@@ -79,4 +85,21 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+
+  # A failed deploy from main says so where someone will see it: one open
+  # issue, opened or commented on by a red run and closed by the next green
+  # one (lukegalea/ci-kit main-red-issue). Not part of the deploy.
+  main-red:
+    name: Main red issue
+    needs: [build, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - uses: lukegalea/ci-kit/main-red-issue@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
+        with:
+          failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

@@ -23,9 +23,10 @@ defmodule AshEnterprise.Test.AssistantEval do
 
   The cases are the first suite of `AshEnterprise.Quality` (`suite_cases/1`,
   `publish_suite!/2`), their expectations data, and each dimension below is
-  scored by the deterministic scorer (`AshEnterprise.Quality.Assertions`, one
-  `AshEnterprise.Quality.Scorer` module per dimension) the same way for the
-  oracle and the model. `record!/4` writes a run as a suite run with its case
+  scored the same way for the oracle and the model: each expectation is an
+  assertion (`AshEnterprise.Quality.Assertions`), read as an agent-run criterion
+  (`AshEnterprise.Quality.Criteria`) and decided by `ash_acceptance` over the
+  turn as an agent run (`AshAcceptance.AgentRun`). `record!/4` writes a run as a suite run with its case
   results, through an Inspect EvalLog.
 
   ## The scorecard
@@ -57,11 +58,12 @@ defmodule AshEnterprise.Test.AssistantEval do
   alias AshEnterprise.Assistant.Thread
   alias AshEnterprise.Bpmn.{HumanTask, TaskCandidate}
   alias AshEnterprise.Canonical.{Conversation, Message, Person, Task}
+  alias AshEnterprise.Execution.Missions
   alias AshEnterprise.Mdm.MatchCandidate
   alias AshEnterprise.Platform.LocalTime
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Quality
-  alias AshEnterprise.Quality.{AgentReply, Assertions, Gate, Grader}
+  alias AshEnterprise.Quality.{AgentReply, Criteria, Gate, Grader}
   alias AshEnterprise.Quality.Interchange.EvalLog
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Test.DailyFixtures, as: D
@@ -342,7 +344,10 @@ defmodule AshEnterprise.Test.AssistantEval do
       golden_resource: "AshEnterprise.Canonical.Person",
       golden_id: golden.id,
       score: Decimal.new("0.70"),
-      explanation: %{"rules" => [%{"rule" => "email_exact", "score" => "1.0"}]}
+      explanation: %{
+        "email_exact" => %{"w" => "0.2", "c" => "0", "missing" => true},
+        "name_fuzzy" => %{"w" => "0.8", "c" => "0.9"}
+      }
     })
     |> Ash.create!(tenant: ctx.tenant, authorize?: false)
     |> Ash.Changeset.for_update(:update, %{band: :review}, tenant: ctx.tenant, authorize?: false)
@@ -450,8 +455,9 @@ defmodule AshEnterprise.Test.AssistantEval do
     * `:tools` — names that must all be called (an `{:any, names}` entry is
       satisfied by one of them); `:forbid` — names that must not be;
     * `:args` — `%{tool => expected}` over that tool's (unwrapped) arguments, met
-      when any call of the tool holds them
-      (`AshEnterprise.Quality.Scorers.ArgMatch`);
+      when any call of the tool holds them (the matchers of
+      `AshAcceptance.AgentRun.Observe`, and `%{"$window" => [first, last]}`: the
+      window argument names exactly those days, however it is put);
     * `:tags` — such as `"injection"`;
     * `:facts` — strings the answer must contain (a list entry: any one of
       them), case-insensitively; `:cites` — refs it should cite;
@@ -1081,10 +1087,15 @@ defmodule AshEnterprise.Test.AssistantEval do
   defp score(kase, status, turn, latency) do
     calls = calls(turn)
     answer = (turn && turn.content) || ""
-    observed = observed(status, turn, calls, answer)
+    run = agent_run(kase, status, turn, calls, answer)
 
-    assertion_results =
-      Enum.map(assertions(kase), &Assertions.evaluate(&1, observed))
+    criteria =
+      Criteria.of_case(%{key: "assistant", version: 1}, %{
+        id: to_string(kase.id),
+        assertions: Enum.map(assertions(kase), &windows/1)
+      })
+
+    assertion_results = Criteria.results(criteria, run)
 
     %{
       id: kase.id,
@@ -1095,27 +1106,80 @@ defmodule AshEnterprise.Test.AssistantEval do
       tools: Enum.map(calls, &Map.take(&1, [:name, :arguments, :ok])),
       answer: answer,
       assertion_results: assertion_results,
-      case_status: Assertions.case_status(assertion_results, status == "complete")
+      measures: %{
+        "calls_accepted" => %{"hit" => Enum.count(calls, & &1.ok), "of" => length(calls)},
+        "cites" => citations(kase, answer)
+      },
+      case_status:
+        assertion_results
+        |> Criteria.verdict()
+        |> Missions.check()
+        |> Criteria.case_status(status == "complete")
     }
   end
 
-  # What the deterministic scorer reads (`AshEnterprise.Quality.Assertions`): the turn's
-  # tool calls as the invocations of tools named by their own names, its answer, and the
-  # refs its tools returned: the page links nothing else.
-  defp observed(status, turn, calls, answer) do
-    %{
-      run: %{
-        step_count: (turn && turn.iterations) || 0,
-        status: if(status == "complete", do: :completed, else: :failed),
-        error_code: nil,
-        blocked_on: nil
-      },
-      tool_names: MapSet.new(calls, & &1.name),
-      invocations: Enum.map(calls, &%{target: &1.name, args: &1.arguments, approval_mode: nil}),
-      answer: answer,
-      calls: calls,
-      refs: (turn && turn.refs) || []
-    }
+  # The turn as an agent run (`AshAcceptance.AgentRun`): its tool calls, by their own
+  # names, as calls and as the invocations they asked for, its answer, and the refs its
+  # tools returned: the page links nothing else. A window argument reads as the days it
+  # names (`windows/1`).
+  defp agent_run(kase, status, turn, calls, answer) do
+    calls = Enum.map(calls, &%{&1 | arguments: window(&1.arguments)})
+
+    AshAcceptance.AgentRun.new!(%{
+      "id" => "assistant:#{kase.id}",
+      "agent" => "assistant",
+      "status" => if(status == "complete", do: "completed", else: "failed"),
+      "step_count" => (turn && turn.iterations) || 0,
+      "budget_exhausted" => false,
+      "answer" => answer,
+      "tool_calls" =>
+        Enum.map(calls, fn call ->
+          %{
+            "name" => call.name,
+            "target" => call.name,
+            "args" => call.arguments,
+            "ok" => call.ok,
+            "surface" => call.surface?,
+            "proposal" => call.proposal
+          }
+        end),
+      "invocations" =>
+        Enum.map(calls, &%{"target" => &1.name, "args" => &1.arguments, "approval_mode" => nil}),
+      "refs" => (turn && turn.refs) || []
+    })
+  end
+
+  # The days a window argument names, as `first..last`, on both sides of an `args_match`.
+  # GAP: `args_match` has no host-supplied normaliser for arguments equal by meaning
+  # (lukegalea/ash_acceptance#15); until it does, both sides are rewritten here.
+  defp window(%{"window" => window} = arguments) when is_binary(window) do
+    case Support.days(window) do
+      {:ok, first, last} -> Map.put(arguments, "window", days(first, last))
+      _unread -> arguments
+    end
+  end
+
+  defp window(arguments), do: arguments
+
+  defp windows(%{type: :args_match, args: args} = assertion),
+    do: %{assertion | args: args |> expected_window() |> window()}
+
+  defp windows(assertion), do: assertion
+
+  defp expected_window(%{"$window" => [first, last]}),
+    do: days(Date.from_iso8601!(first), Date.from_iso8601!(last))
+
+  defp expected_window(%{} = map), do: Map.new(map, fn {k, v} -> {k, expected_window(v)} end)
+  defp expected_window(list) when is_list(list), do: Enum.map(list, &expected_window/1)
+  defp expected_window(value), do: value
+
+  defp days(first, last), do: "#{Date.to_iso8601(first)}..#{Date.to_iso8601(last)}"
+
+  # {expected refs the answer cites as `[[ref]]`, expected refs}.
+  defp citations(kase, answer) do
+    expected = Map.get(kase, :cites, [])
+    cited = for [_, ref] <- Regex.scan(~r/\[\[\s*([^\[\]]+?)\s*\]\]/u, answer), do: ref
+    %{"hit" => Enum.count(expected, &(&1 in cited)), "of" => length(expected)}
   end
 
   defp calls(nil), do: []
@@ -1193,9 +1257,9 @@ defmodule AshEnterprise.Test.AssistantEval do
      length(scored)}
   end
 
-  # {hits, of} summed over the `measure` of every assertion of `type`.
+  # {hits, of} summed over every case's measure of `type`.
   defp measured(results, type) do
-    measures = for r <- results, a <- of_types(r, [type]), a["measure"], do: a["measure"]
+    measures = for r <- results, measure = r.measures[type], do: measure
     {Enum.sum_by(measures, & &1["hit"]), Enum.sum_by(measures, & &1["of"])}
   end
 

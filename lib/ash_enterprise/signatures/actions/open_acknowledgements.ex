@@ -59,6 +59,7 @@ defmodule AshEnterprise.Signatures.Actions.OpenAcknowledgements do
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Automation.{Occurrence, Occurrences}
   alias AshEnterprise.Compliance
+  alias AshEnterprise.Compliance.EventLog
   alias AshEnterprise.Compliance.PolicyAcknowledgement
   alias AshEnterprise.Erasure
   alias AshEnterprise.Execution.Changes.SealingScope
@@ -220,7 +221,7 @@ defmodule AshEnterprise.Signatures.Actions.OpenAcknowledgements do
   end
 
   defp transaction(fun) do
-    AshEnterprise.Repo.transaction(fn ->
+    Ash.transact(EventLog, fn ->
       try do
         fun.()
       rescue

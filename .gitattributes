@@ -1,0 +1,4 @@
+# PDFs are bytes, never text: the manual PDFs under priv/journeys/manuals/ are
+# compared by SHA-256 (mix ash_journeys.manual --check), so no diff, merge or
+# line-ending conversion may touch them.
+*.pdf binary

@@ -13,6 +13,11 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Enable do
   what remains. Run again, it asks nothing new: a request already waiting is reported
   with its link, and a published copy as already published.
 
+  When the code has changed since the tenant last published (new tools, say), the
+  tenant's copy is a new version waiting for approval: it says so, and names the
+  version every run keeps starting on until then. A run offers the tools of the version
+  it started on, never the code's.
+
   It never approves the request and never gives start grants. An administrator other
   than the requester approves at the link. Each member who should use the assistant is
   then given its start grant (`AshEnterprise.Security.AgentStartGrant`).
@@ -130,16 +135,34 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Enable do
 
     Mix.shell().info("""
     #{asked} in #{organization.unique_name}.
+    #{in_use(result)}\
     Approval: #{result["approval_url"]}
     #{approver(result)}
     #{start_grants()}\
     """)
   end
 
+  defp in_use(%{"in_use" => number, "version" => waiting}) when is_integer(number),
+    do:
+      "A new version is waiting: runs start on version #{number}, the published one, " <>
+        "until version #{waiting} is approved.\n"
+
+  defp in_use(_result), do: ""
+
   defp approver(%{"self_approval" => true}),
     do:
       "Under this posture you may approve it yourself at the link. " <>
         "The approval is recorded as such."
+
+  # Nobody may decide it as it stands: no other holder of the role, and a posture
+  # that keeps the requester out. Said now, not only as a finding.
+  defp approver(%{"no_approver" => true} = result),
+    do:
+      "Nobody can approve it: under this posture the requester may not, and nobody else " <>
+        "holds the #{result["approver_role"] || "approver"} role. Give that role to another " <>
+        "person, or set the small_team posture (--posture small_team, as the organization's " <>
+        "only administrator), then cancel this request and run this again: a request keeps " <>
+        "the approvers it was opened with."
 
   defp approver(_result),
     do: "An administrator of the organization other than the requester approves it at the link."

@@ -33,11 +33,11 @@ import topbar from "../vendor/topbar"
 // components that exist. See docs/manifesto/05-agents-are-users.md.
 //
 // Version note: ash_a2ui speaks A2UI 1.0 only, and no published @a2ui release
-// renders the 1.0 spec text yet (0.15.0 drops a surface that carries an
-// `@checks`, `@accessibility` or `@catalogId` key). @a2ui/lit and
-// @a2ui/web_core are therefore vendored tarballs built from upstream commit
-// 8bf644a (assets/vendor/a2ui/, docs/BLEEDING-EDGE.md). The root entry points
-// carry the 1.0 runtime; the hook feeds them 1.0 messages directly.
+// runs on zod 4 (zod before 4.6.6 carries GHSA-mrhx-c7xc-m3w5). @a2ui/lit,
+// @a2ui/web_core and @a2ui/markdown-it are therefore vendored tarballs built
+// from the zod 4 fork of upstream main (assets/vendor/a2ui/,
+// docs/BLEEDING-EDGE.md). The root entry points carry the 1.0 runtime; the
+// hook feeds them 1.0 messages directly.
 import "@a2ui/lit"
 
 // The BPMN designer and instance viewer. Imported from the package's own `priv/js` -- the same
@@ -57,6 +57,7 @@ import {A2uiLitElement, A2uiController} from "@a2ui/lit"
 import {Catalog, MessageProcessor} from "@a2ui/web_core"
 import {basicCatalog, ChoicePickerApi, ColumnApi, Context} from "@a2ui/web_core/catalogs/basic/v1"
 import {html, css, nothing} from "lit"
+import {repeat} from "lit/directives/repeat.js"
 import {ContextProvider} from "@lit/context"
 import {renderMarkdown} from "@a2ui/markdown-it"
 import {AshA2ui, configureAshA2ui} from "../../deps/ash_a2ui/priv/js/ash_a2ui_hook.js"
@@ -66,6 +67,9 @@ import {createAshAdminCatalog} from "../../deps/ash_a2ui/priv/js/ash_admin_catal
 // The command palette (ctrl+p) and surface launcher (ctrl+k) the app layout
 // mounts on every signed-in page (AshEnterpriseWeb.Shell).
 import {AshA2uiShell} from "../../deps/ash_a2ui/priv/js/ash_a2ui_shell_hook.js"
+// "Show me": plays a guide's tour of the page with Driver.js (AshEnterpriseWeb.Tour);
+// the layout mounts the hook once, beside the shell.
+import {AshA2uiTour} from "../../deps/ash_a2ui/priv/js/ash_a2ui_tour.js"
 
 // The /canvas dev surface: the AshCanvas hook hydrates the
 // <ash-canvas-graph> element with the server's structural graph payload
@@ -90,7 +94,7 @@ const ashCatalog = createAshA2uiCatalog({
   ColumnApi,
   A2uiLitElement,
   A2uiController,
-  lit: {html, css, nothing}
+  lit: {html, css, nothing, repeat}
 })
 
 // The experience layer's semantic admin catalog (entityPage, dataGrid,
@@ -115,12 +119,15 @@ const ashCatalog = createAshA2uiCatalog({
 // appears and never on a page without one. app.js is an IIFE bundle, so the
 // mermaid bundle has no exports and publishes itself on window.AshA2uiMermaid.
 // Without it, a diagram renders as its list of nodes and markers.
+// `loadChart` draws `:chart` components the same way (Observable Plot,
+// window.AshA2uiChart).
 const ashAdminCatalog = createAshAdminCatalog({
   basicCatalog: ashCatalog,
   A2uiLitElement,
   A2uiController,
-  lit: {html, css, nothing},
-  loadMermaid: () => import("/assets/js/ash_a2ui_mermaid.js").then(() => window.AshA2uiMermaid)
+  lit: {html, css, nothing, repeat},
+  loadMermaid: () => import("/assets/js/ash_a2ui_mermaid.js").then(() => window.AshA2uiMermaid),
+  loadChart: () => import("/assets/js/ash_a2ui_chart.js").then(() => window.AshA2uiChart)
 })
 
 configureAshA2ui({
@@ -150,7 +157,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, AshA2ui, AshA2uiShell, InlineA2ui, AshBpmnDesigner, AshBpmnViewer, AshDecisionsEditor, AshCanvas},
+  hooks: {...colocatedHooks, AshA2ui, AshA2uiShell, AshA2uiTour, InlineA2ui, AshBpmnDesigner, AshBpmnViewer, AshDecisionsEditor, AshCanvas},
 })
 
 // Show progress bar on live navigation and form submits

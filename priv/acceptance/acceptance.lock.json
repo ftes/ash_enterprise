@@ -1,0 +1,45 @@
+{
+  "criteria": {
+    "MDM-1/AC-1": {
+      "hash": "a06f544f14c899758da4b625a23255c6623fbb10180b03e9a215d1b11e5e618c",
+      "status": "active",
+      "version": 1
+    },
+    "MDM-1/AC-2": {
+      "hash": "019dd6605b83660ee9e6c76f854c891746edf152f782e30d59a374267fcb1c82",
+      "status": "active",
+      "version": 1
+    },
+    "MDM-1/AC-3": {
+      "hash": "af35b5cf9f53c1f597be818b0ea71bd750e5334bde3b213234c2126d19933527",
+      "status": "active",
+      "version": 1
+    },
+    "MDM-1/AC-4": {
+      "hash": "bd2f906089dc924e48f2cf4d24c0d38a609db30d3dd74a12aec13423e75c59d6",
+      "status": "active",
+      "version": 1
+    },
+    "MDM-1/AC-5": {
+      "hash": "ff19c24a75d18d6bf42040974b9968680387cdcf35665e92ea1996285749b730",
+      "status": "active",
+      "version": 1
+    },
+    "OFF-1/AC-1": {
+      "hash": "777c92a6fd072a508616a27888783664958923edd8ef726afb1530f835787189",
+      "status": "active",
+      "version": 1
+    },
+    "OFF-1/AC-2": {
+      "hash": "1623d2788f6d9f36d1938e3b947aad80425c08529017c646eed0ea3b52b7c714",
+      "status": "active",
+      "version": 1
+    },
+    "OFF-1/AC-3": {
+      "hash": "f1e5ff9191de21c8c0a2fa19568237eb8278db6fb0de6eac02357c79b9af618c",
+      "status": "active",
+      "version": 1
+    }
+  },
+  "format": 1
+}

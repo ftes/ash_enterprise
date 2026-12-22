@@ -10,12 +10,13 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3]
 
   alias AshA2ui.AsOf
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Mdm.SourceIdentity
+  alias AshEnterprise.Platform.LocalTime
 
   setup %{conn: conn} do
     ctx = tenant!()
@@ -95,8 +96,12 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
     assert has_element?(view, "#time-travel-resolved h3", "2 people")
     assert has_element?(view, "#time-travel-resolved", "Sam Home")
     assert has_element?(view, "#person-timeline-status", "As of")
+    assert has_element?(view, "#context-as-of", LocalTime.dated(before_merge))
+    # When the page was loaded would contradict it.
+    refute has_element?(view, "#page-header-as-of")
 
     {:ok, view, _html} = live(conn, person_path(survivor, nil))
+    refute has_element?(view, "#context-as-of")
     assert has_element?(view, "#time-travel-resolved h3", "1 person")
     assert has_element?(view, "#person-timeline-marks", "Merged")
   end
@@ -111,11 +116,13 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
     path = assert_patch(view)
     assert path =~ "as_of="
     assert has_element?(view, "#time-travel-resolved h3", "2 people")
+    assert has_element?(view, "#context-as-of")
 
     # Back to now through the scrubber's own link.
     view |> element("#person-timeline-now") |> render_click()
     assert_patch(view, "/app/time-travel/people/#{survivor.id}")
     assert has_element?(view, "#time-travel-resolved h3", "1 person")
+    refute has_element?(view, "#context-as-of")
   end
 
   # The surface may split its payload across pushes; join them all.
@@ -142,12 +149,14 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
 
     {:ok, view, _html} = live(conn, AsOf.put_param(golden, before_merge))
     assert has_element?(view, "#golden-as-of", "Nothing here can be changed")
+    assert has_element?(view, "#context-as-of", LocalTime.dated(before_merge))
     then = pushed_json(view)
     assert then =~ "slack:U-sam"
     refute then =~ "gmail:sam.home"
 
     {:ok, view, _html} = live(conn, golden)
     refute has_element?(view, "#golden-as-of")
+    refute has_element?(view, "#context-as-of")
     now = pushed_json(view)
     assert now =~ "slack:U-sam"
     assert now =~ "gmail:sam.home"
@@ -166,6 +175,7 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
           value: value,
           holds: value == "yes",
           grade: :grant,
+          scope: %{"organization" => ctx.tenant},
           admission_id: Ash.UUID.generate(),
           effective_at: at
         })
@@ -177,6 +187,7 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
 
     {:ok, view, _html} = live(conn, AsOf.put_param(path, DateTime.add(t0, 1, :day)))
     assert has_element?(view, "#time-travel-facts-table", "yes (holds)")
+    assert has_element?(view, "#context-as-of")
     assert has_element?(view, "#facts-timeline-marks", "Revised")
 
     {:ok, view, _html} = live(conn, path)
@@ -191,9 +202,12 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
   } do
     reader = member!(ctx, "Steward", [{Person, :read, :basic}, {SourceIdentity, :read, :global}])
 
-    assert {:error, {:live_redirect, %{to: "/app/time-travel", flash: flash}}} =
-             live(sign_in(conn, reader.user), person_path(survivor, before_merge))
+    # The page reads the person in a task and sends the reader back from its result: the raw
+    # mount, then the redirect it ends in.
+    {:ok, view, _html} =
+      Phoenix.LiveViewTest.live(sign_in(conn, reader.user), person_path(survivor, before_merge))
 
+    flash = assert_redirect(view, "/app/time-travel", 5_000)
     assert flash["error"] =~ "isn't one you can open"
   end
 end

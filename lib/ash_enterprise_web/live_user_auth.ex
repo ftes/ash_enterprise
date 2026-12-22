@@ -35,13 +35,28 @@ defmodule AshEnterpriseWeb.LiveUserAuth do
   database, as the context's rebuild does; a page with no event or navigation in flight is
   not interrupted until its next one or its token's expiry. Messages the page receives
   (`handle_info`) are not checked.
+
+  ## When it cannot be read
+
+  A check that fails says nothing about the person, so it neither ends their session nor
+  leaves them with less (`AshEnterpriseWeb.SessionToken`,
+  `AshPlatform.Security.ActorContext.Unavailable`):
+
+    * an event is not handled. The page stays as it is, with what the person typed, and
+      says that the trouble is on our side and to try again. The next event checks again;
+    * a mount and a navigation within the page raise. The browser connects again, and loads
+      the page when that keeps failing, which answers 503 until the trouble is over.
   """
 
   import Phoenix.Component
   use AshEnterpriseWeb, :verified_routes
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
+  require Logger
+
   alias AshEnterprise.Security.ActorContext
+  alias AshEnterpriseWeb.SessionToken
+  alias AshPlatform.Security.ActorContext.Unavailable
 
   # This is used for nested liveviews to fetch the current user.
   # To use, place the following at the top of that liveview:
@@ -58,6 +73,7 @@ defmodule AshEnterpriseWeb.LiveUserAuth do
        |> with_actor_context()
        |> refresh_before_events(session["user_token"])}
     else
+      nobody_signed_in!(session)
       {:cont, assign(socket, :current_user, nil)}
     end
   end
@@ -70,17 +86,25 @@ defmodule AshEnterpriseWeb.LiveUserAuth do
        |> with_actor_context()
        |> refresh_before_events(session["user_token"])}
     else
+      nobody_signed_in!(session)
       {:halt, Phoenix.LiveView.redirect(socket, to: ~p"/sign-in")}
     end
   end
 
-  def on_mount(:live_no_user, _params, _session, socket) do
+  def on_mount(:live_no_user, _params, session, socket) do
     if socket.assigns[:current_user] do
       {:halt, Phoenix.LiveView.redirect(socket, to: ~p"/")}
     else
+      nobody_signed_in!(session)
       {:cont, assign(socket, :current_user, nil)}
     end
   end
+
+  # AshAuthentication's own on_mount leaves no user when it could not load them, too.
+  defp nobody_signed_in!(%{"user_token" => token}) when is_binary(token),
+    do: SessionToken.ended!(token)
+
+  defp nobody_signed_in!(_session), do: :ok
 
   @doc """
   `socket` with its `:current_user` carrying an `ActorContext`: the one it
@@ -109,29 +133,13 @@ defmodule AshEnterpriseWeb.LiveUserAuth do
   def session_expiry(_session), do: nil
 
   @doc """
-  Whether the session `token` still signs its user in, as a new request would check it:
-  it verifies, it is still stored for sign-in (not revoked, as deactivation and a password
-  change revoke it), and its subject is still a user who may sign in. True for a session
-  with no token, which has no stored session to end.
+  Whether the session `token` still signs its user in (`AshEnterpriseWeb.SessionToken.live?/1`,
+  which raises when that could not be read). True for a session with no token, which has no
+  stored session to end.
   """
   @spec session_live?(String.t() | nil) :: boolean()
   def session_live?(nil), do: true
-
-  def session_live?(token) when is_binary(token) do
-    with {:ok, %{"sub" => subject, "jti" => jti}, resource} <-
-           AshAuthentication.Jwt.verify(token, :ash_enterprise),
-         token_resource = AshAuthentication.Info.authentication_tokens_token_resource!(resource),
-         {:ok, [_stored]} <-
-           AshAuthentication.TokenResource.Actions.get_token(token_resource, %{
-             "jti" => jti,
-             "purpose" => "user"
-           }),
-         {:ok, _user} <- AshAuthentication.subject_to_user(subject, resource) do
-      true
-    else
-      _ended -> false
-    end
-  end
+  def session_live?(token), do: SessionToken.live?(token)
 
   @doc "Whether a session that expires at `exp` (Unix seconds) has expired at `now`."
   @spec expired?(integer() | nil, integer()) :: boolean()
@@ -192,13 +200,25 @@ defmodule AshEnterpriseWeb.LiveUserAuth do
     socket
     |> Phoenix.LiveView.detach_hook(:actor_context, :handle_event)
     |> Phoenix.LiveView.attach_hook(:actor_context, :handle_event, fn _event, _params, socket ->
-      if session_live?(token) do
-        {:cont, refresh_actor_context(socket)}
-      else
-        {:halt, session_ended(socket)}
-      end
+      before_event(socket, token)
     end)
     |> check_before_navigation(token)
+  end
+
+  defp before_event(socket, token) do
+    if session_live?(token) do
+      {:cont, refresh_actor_context(socket)}
+    else
+      {:halt, session_ended(socket)}
+    end
+  rescue
+    error in Unavailable ->
+      Logger.error("A page's event was not handled: " <> Exception.message(error))
+      {:halt, Phoenix.LiveView.put_flash(socket, :error, not_handled())}
+  end
+
+  defp not_handled do
+    gettext("This is a problem on our side, so nothing was done. Wait a moment, then try again.")
   end
 
   # Only a view mounted at the router navigates; a nested or isolated one cannot take a

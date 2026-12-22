@@ -12,6 +12,7 @@ defmodule AshEnterprise.Credentialing do
   | `LicenceDocument` | invented | A document a credential rests on, its text in the evidence store |
   | `DocumentEvent` | invented | A request for a document, or its arrival: a CloudEvents envelope |
   | `RegistryApi` | `AshOperations` | The registry's declared operations: generic actions, no rows |
+  | `VerifiableCredential` | W3C VC Data Model 2.0 names | A facade over `Credential` in that vocabulary (ADR 0083): no table |
 
   The committee's review of an activation is a `AshEnterprise.Bpmn.HumanTask`, which
   already adopts the CDM `Task`; this domain adds no task resource of its own.
@@ -55,6 +56,16 @@ defmodule AshEnterprise.Credentialing do
       define :request_activation, action: :request_activation, args: [:record_id]
       define :lookup_activation, action: :lookup_activation, args: [:id]
       define :open_case, action: :open_case, args: [:record_id]
+    end
+
+    resource AshEnterprise.Credentialing.VerifiableCredential do
+      define :list_verifiable_credentials, action: :read
+      define :get_verifiable_credential, action: :read, get_by: [:id]
+      define :correct_verifiable_credential, action: :correct, args: [:id]
+
+      define :set_verifiable_credential_status,
+        action: :set_credential_status,
+        args: [:id, :credential_status]
     end
 
     resource AshEnterprise.Credentialing.DocumentEvent do

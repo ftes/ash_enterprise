@@ -18,6 +18,12 @@
 
     One review by an administrator who is none of the people involved. The exclusions are
     subtracted from the candidates before the task is written:
+      changed_by              the people who made the change that raised the alert, as the
+                              event that started the review records its actor: the person,
+                              the operator acting as them, the person an automation acted
+                              for. Whatever the subject, a team or a role's privilege too.
+                              When the event records nobody, everyone is excluded and the
+                              review has nobody, which a finding reports
       instance.started_by_id  the person whose write caused the event (who assigned the role)
       subject.created_by_id   the subject row's creator
       subject.user_id         the person a role was assigned to, or who joined the team
@@ -44,6 +50,7 @@
             <ash:candidate kind="role" of="Administrator"/>
           </ash:candidates>
           <ash:exclusions>
+            <ash:exclusion who="changed_by"/>
             <ash:exclusion who="instance.started_by_id"/>
             <ash:exclusion who="subject.created_by_id"/>
             <ash:exclusion who="subject.user_id"/>

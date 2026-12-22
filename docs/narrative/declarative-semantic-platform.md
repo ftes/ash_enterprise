@@ -186,8 +186,7 @@ the system is fed by the same artifact the language server uses to complete it.
 
 Each turn of that loop makes the next turn cheaper, and — this is the part that is hard to
 replicate — each turn produces *evidence*. The spike that checked whether Spark's ElixirSense
-plugin fires under Expert produced a results directory, not an opinion. The corpus is the moat, not
-the code.
+plugin fires under Expert produced a results directory, not an opinion.
 
 ## 6. What this is worth to someone deciding
 

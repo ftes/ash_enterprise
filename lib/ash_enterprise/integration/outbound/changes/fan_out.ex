@@ -20,6 +20,15 @@ defmodule AshEnterprise.Integration.Outbound.Changes.FanOut do
   archived event after the cursor, the endpoint lagged past the hot window and would miss
   events silently, so it is set `failing` with `status_reason` `"cursor_behind_retention"`
   instead, and nothing is created.
+
+  ## Only live work reaches outside
+
+  An event's audit metadata names the execution context its write ran in (ADR 0080). Only
+  `"live"` may become a delivery: a `scenario`, `eval` or `shadow` event is another
+  operation's trace, never something to send outside the application, and an unlabelled
+  event (written before the stamp, or by a path that has not adopted it) is not proof of
+  live work. Filtered events still move the cursor, exactly like events the endpoint does
+  not subscribe to, so the next minute does not read them again.
   """
 
   use Ash.Resource.Change
@@ -86,14 +95,18 @@ defmodule AshEnterprise.Integration.Outbound.Changes.FanOut do
     |> Ash.read!(actor: SystemActor.oban(), tenant: tenant)
   end
 
-  # The event with its catalogue type, when the endpoint subscribes to that type.
+  # The event with its catalogue type, when the endpoint subscribes to that type and the
+  # event is live work. Anything else is a no-op: an unknown context is never a pass.
   defp subscribed(event, event_types) do
     type = Catalogue.type_of(event.resource, event.action_type)
 
-    if is_binary(type) and type in event_types,
+    if is_binary(type) and type in event_types and live?(event),
       do: [Map.put(event, :__type__, type)],
       else: []
   end
+
+  defp live?(%{metadata: %{"execution_context" => "live"}}), do: true
+  defp live?(_event), do: false
 
   defp enqueue!(_endpoint, _tenant, []), do: :ok
 

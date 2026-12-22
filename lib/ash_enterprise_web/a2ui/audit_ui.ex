@@ -36,6 +36,9 @@ defmodule AshEnterpriseWeb.A2ui.AuditUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:occurred_at, :resource, :action, :action_type, :record_id, :run]
       read_action :read
       query :trail
@@ -53,6 +56,7 @@ defmodule AshEnterpriseWeb.A2ui.AuditUI do
 
     component :detail, :entry_detail do
       context :entry
+      no_record_text "Choose an entry to see it here."
 
       fields [
         :occurred_at,
@@ -64,6 +68,21 @@ defmodule AshEnterpriseWeb.A2ui.AuditUI do
         :correlation_id,
         :run
       ]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:entry]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:entry_detail],
+        label: "Record"
     end
 
     field :occurred_at do

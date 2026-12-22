@@ -26,6 +26,20 @@
       "verb": "GET"
     },
     {
+      "action": "create",
+      "kind": "controller",
+      "module": "AshEnterpriseWeb.OperatedRunController",
+      "path": "/api/journeys/operated/runs",
+      "verb": "POST"
+    },
+    {
+      "action": "finish",
+      "kind": "controller",
+      "module": "AshEnterpriseWeb.OperatedRunController",
+      "path": "/api/journeys/operated/runs/:id/finish",
+      "verb": "POST"
+    },
+    {
       "action": null,
       "kind": "forward",
       "module": "AshEnterpriseWeb.AshJsonApiRouter",
@@ -105,6 +119,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Attention",
+      "path": "/app/attention",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.AuditLive",
       "path": "/app/audit",
       "verb": "GET"
@@ -121,6 +142,20 @@
       "kind": "live",
       "module": "AshEnterpriseWeb.DailyLive.Calendar",
       "path": "/app/calendar",
+      "verb": "GET"
+    },
+    {
+      "action": "show",
+      "kind": "controller",
+      "module": "AshEnterpriseWeb.CertificationFigureController",
+      "path": "/app/certification/figures/:item_id/:sha256",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.CertificationReview",
+      "path": "/app/certification/review",
       "verb": "GET"
     },
     {
@@ -217,8 +252,36 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.PaperTableReview",
+      "path": "/app/documents/clause-tables",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.PaperClauseReview",
+      "path": "/app/documents/document-wording",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.PaperQuestions",
+      "path": "/app/documents/paper-questions",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.DailyLive.Erasure",
       "path": "/app/erasure",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.ExploreLive",
+      "path": "/app/explore",
       "verb": "GET"
     },
     {
@@ -247,6 +310,34 @@
       "kind": "live",
       "module": "AshEnterpriseWeb.FlightLive.Stewardship",
       "path": "/app/flights/stewardship",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.CreateAndRenameATeam",
+      "path": "/app/guide/create_and_rename_a_team",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.DecideAMatchCandidate",
+      "path": "/app/guide/decide_a_match_candidate",
+      "verb": "GET"
+    },
+    {
+      "action": "show",
+      "kind": "controller",
+      "module": "AshEnterpriseWeb.GuideFigureController",
+      "path": "/app/guide/figures/:file",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.RevokeALeaversAccess",
+      "path": "/app/guide/revoke_a_leavers_access",
       "verb": "GET"
     },
     {
@@ -336,6 +427,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.MdmActiveRules",
+      "path": "/app/mdm/active-match-rules",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.SurfaceLive.MdmBatches",
       "path": "/app/mdm/batches",
       "verb": "GET"
@@ -364,8 +462,29 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.MdmMatchRules",
+      "path": "/app/mdm/match-rules",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.PinnedAppLive",
       "path": "/app/mine/:id",
+      "verb": "GET"
+    },
+    {
+      "action": "index",
+      "kind": "live",
+      "module": "AshEnterpriseWeb.MissionsLive",
+      "path": "/app/missions",
+      "verb": "GET"
+    },
+    {
+      "action": "show",
+      "kind": "live",
+      "module": "AshEnterpriseWeb.MissionsLive",
+      "path": "/app/missions/:id",
       "verb": "GET"
     },
     {
@@ -378,8 +497,29 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Ontology",
+      "path": "/app/ontology",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.DailyLive.People",
       "path": "/app/people",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Placement",
+      "path": "/app/placement",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Planning",
+      "path": "/app/planning",
       "verb": "GET"
     },
     {
@@ -404,9 +544,9 @@
       "verb": "GET"
     },
     {
-      "action": "show",
-      "kind": "controller",
-      "module": "AshEnterpriseWeb.RecordController",
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.RecordLive",
       "path": "/app/r/:surface/:id",
       "verb": "GET"
     },
@@ -450,6 +590,13 @@
       "kind": "live",
       "module": "AshEnterpriseWeb.ShowcaseLive.Credentialing",
       "path": "/app/showcase/credentialing",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.ShowcaseLive.Search",
+      "path": "/app/showcase/search",
       "verb": "GET"
     },
     {
@@ -527,6 +674,13 @@
       "kind": "live",
       "module": "AshEnterpriseWeb.SurfaceLive.WebhookEndpoints",
       "path": "/app/webhook-endpoints",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Why",
+      "path": "/app/why",
       "verb": "GET"
     },
     {

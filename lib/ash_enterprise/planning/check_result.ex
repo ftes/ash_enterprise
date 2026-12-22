@@ -52,6 +52,10 @@ defmodule AshEnterprise.Planning.CheckResult do
   changes do
     change {Changes.ScopeAndOwner, from: :candidate}, on: [:create]
 
+    # The check belongs to the candidate's run: its event carries that run's world
+    # (ADR 0080), which the candidate copied from the run at propose.
+    change {Changes.StampExecutionContext, from: :candidate}
+
     change {AshEnterprise.Erasure.Changes.SealUnderScope, fields: [:violation_details]},
       on: [:create]
   end

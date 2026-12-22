@@ -145,6 +145,47 @@ hands the target its invocation under `context.ash_agent`; `AshEnterprise.Execut
 it. When the requester and the approver are the same person, which is the click, nothing changes. When there is no
 invocation context or no approver on record, the executing person's email is used, as before.
 
+### Follow-up, 2026-12-04 — the requests are `/mcp` tools, named by family and version (S1-112)
+
+`AshEnterprise.SystemOne` exposes the two request actions as ash_ai tools, and `/mcp` serves them:
+`request_band_table_certification` (`CalibrationRun.request_certification`) and `request_band_table_revocation`
+(`BandTableCertification.request_revocation`). A tool is the request action and nothing else: it records the
+invocation as the calling person, under the action's policies, and certifies or revokes nothing.
+
+- **Named by what an agent knows.** `request_certification` takes `family` and, optionally, `record_id`, the run.
+  Without the run it asks for the family's newest run awaiting certification. `request_revocation` takes `family` and
+  `definition_version`, and asks for the certification in force at that version. `AshEnterprise.SystemOne.BandTableRequest`
+  finds the record as the caller and passes only its id on, so the keys (`certify:<run id>`, `revoke:<certification
+  id>`) and the target's arguments are the same as before. A family no question declares, a run that does not exist
+  or calibrated another family, a family with nothing awaiting certification, and a version with no certification in
+  force are each an `InvalidArgument` on that input, and record nothing.
+- **Asking needs the read grant.** Each request action now also requires the read grant on its resource (the grant
+  the Judgment certifier role carries), in a second policy beside the person-only one. The target reads the record as
+  the requester once it is approved, so a request from someone who cannot read it could only fail after a certifier
+  had approved it. A person without the grant is now refused when they ask.
+- **No free-text reason.** An invocation records no reason, and an argument passed to the target would change its
+  contract and the request's digest. A reason waits on the invocation recording one.
+
+### Follow-up, 2026-12-07 — a request says why (S1-115)
+
+The invocation now records one (`reason`, from `ash_agent`), so both request actions take an optional `reason`: free
+text, in the agent's or person's own words, for the Judgment certifier who decides. `BandTableRequest` passes it to
+the invocation through `RequestInvocation`'s `reason_argument`, never to the target, so the target's arguments, the
+keys and every digest are unchanged, and an approval does not bind it.
+
+- **Bounded and optional.** At most `AshAgent.Invocation.reason_max_length/0` (1,000) characters, which the tools'
+  schemas publish; longer is an `InvalidArgument` on `reason` and records nothing. Empty or whitespace-only is no
+  reason.
+- **The first reason stays.** Asking again for the same record returns the same request, and its reason is the one it
+  was first made with. The result carries `reason`, so an agent that asked again in other words sees which words its
+  approver reads.
+- **Read as text, never as a decision.** The approvals surface shows it in the task's detail ("Why it was asked",
+  the review packet's `reason` section) as a plain field, which the A2UI renderer escapes. It confers nothing: the
+  `ai` label still can neither ask nor approve, a requester's reason does not make them a candidate, and an automation
+  principal's request is still refused as it is asked. A copy of production nulls it (greenmask).
+- **Where it is shown.** The calibration and certifications surfaces list runs and certifications, not requests, so
+  the approvals surface, where the `approval_url` lands, is where the certifier reads it.
+
 ## Does it consume ActorContext?
 
 Yes, through the actions, and only that way. A surface reads through the host resource's read action and acts through

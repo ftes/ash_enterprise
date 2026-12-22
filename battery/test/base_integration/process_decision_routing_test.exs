@@ -74,7 +74,11 @@ defmodule Battery.Integration.ProcessDecisionRoutingTest do
     subject = Ash.create!(Subject, %{name: "battery_risk_high", amount: 5000})
 
     {:ok, instance} =
-      AshBpmn.start_instance(Battery.Domain, process: "battery_risk", subject: subject)
+      AshBpmn.start_instance(Battery.Domain,
+        process: "battery_risk",
+        subject: subject,
+        execution_context: :live
+      )
 
     assert instance.status == :completed
     assert instance.outcome == "escalated"
@@ -111,7 +115,11 @@ defmodule Battery.Integration.ProcessDecisionRoutingTest do
     low_subject = Ash.create!(Subject, %{name: "battery_risk_low", amount: 250})
 
     {:ok, low_instance} =
-      AshBpmn.start_instance(Battery.Domain, process: "battery_risk", subject: low_subject)
+      AshBpmn.start_instance(Battery.Domain,
+        process: "battery_risk",
+        subject: low_subject,
+        execution_context: :live
+      )
 
     assert low_instance.status == :completed
     assert low_instance.outcome == "approved"

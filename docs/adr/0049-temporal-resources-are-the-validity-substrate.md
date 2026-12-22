@@ -1,9 +1,9 @@
 # ADR 0049 — Temporal resources are the platform's validity substrate
 
-- **Status:** accepted (2026-10-06, Luke: "GO ALL IN"); in progress
+- **Status:** accepted (2026-10-06, a maintainer decision); in progress
 - **Date:** 2026-10-06
-- **Supersedes:** the pilot-gated posture drafted in `system-one-program/research/temporal-resources-strategy.md` (see its 2026-10-06 addendum)
-- Context: [Introducing Temporal Resources](https://ash-hq.org/blog/introducing-temporal-resources); [temporal resources guide](https://hexdocs.pm/ash/temporal-resources.html); deep dive + inventory in the programme repo.
+- **Supersedes:** the pilot-gated posture drafted in an internal research note
+- Context: [Introducing Temporal Resources](https://ash-hq.org/blog/introducing-temporal-resources); [temporal resources guide](https://hexdocs.pm/ash/temporal-resources.html); deep dive + inventory in an internal research note.
 
 ## Decision
 

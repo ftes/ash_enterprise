@@ -50,6 +50,7 @@ defmodule AshEnterprise.Integration.Operations.Delivery do
   end
 
   oban do
+    # `lock_for_update? false`: see `AshEnterprise.Audit.EventLog`, "Lock order".
     triggers do
       # A delivery nobody has followed up. The ingress enqueues nothing itself, so the
       # scheduler is the path; it runs every minute.
@@ -60,6 +61,7 @@ defmodule AshEnterprise.Integration.Operations.Delivery do
         queue :ingestion
         scheduler_cron "* * * * *"
         max_attempts 3
+        lock_for_update? false
         actor_persister :none
         default_actor SystemActor.oban()
         worker_module_name AshEnterprise.Integration.Operations.Delivery.FollowUpWorker

@@ -12,6 +12,11 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
   `MatchCandidate` under their own policies. Read-only; goldens change
   through imports and the steward's verdicts.
 
+  Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
+  name, the email and a candidate's score each have a button that opens where
+  the value came from (ADR 0078), read as the steward
+  (`AshEnterprise.Provenance.ReceiptSource`). With a flag off there is no button.
+
   Served at `/app/mdm/golden`; `/app/r/mdm_golden/:id` deep-links one record.
   """
 
@@ -25,6 +30,11 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
 
     context :person do
       resource(AshEnterprise.Canonical.Person)
+      picker(false)
+    end
+
+    context :receipt do
+      resource(AshA2ui.Receipt.Address)
       picker(false)
     end
 
@@ -58,6 +68,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
 
     component :detail, :person_detail do
       context(:person)
+      no_record_text("Choose a person to see them here.")
       fields([:name, :email, :absorbed_by])
     end
 
@@ -76,9 +87,27 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
       require_context([:person])
     end
 
+    component :receipt, :provenance do
+      label("Where this came from")
+      context(:receipt)
+      source(AshEnterprise.Provenance.ReceiptSource)
+    end
+
     field :absorbed_by do
       label("Merged into")
       link({:mdm_golden, [:master, :id]})
+    end
+
+    field :name do
+      receipt(true)
+    end
+
+    field :email do
+      receipt(true)
+    end
+
+    field :score do
+      receipt(true)
     end
 
     field :source do

@@ -40,7 +40,7 @@ defmodule AshEnterprise.Governance.DataInventory do
   the exceptions list noise. It starts narrow and is read as a floor.
   """
 
-  alias AshEnterprise.Governance.DataFlows
+  alias AshEnterprise.Governance.{DataFlows, GeneratedJSON}
 
   @personal ~r/(^|_)(email|phone|first_name|last_name|full_name|login|birth\w*|address|national_id)($|_)|^uid$/
 
@@ -113,7 +113,7 @@ defmodule AshEnterprise.Governance.DataInventory do
   @spec entry(module(), map()) :: map()
   def entry(resource, exceptions) do
     attributes = Ash.Resource.Info.attributes(resource)
-    platform? = AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource)
+    platform? = AshPlatform.SystemAttributes in Spark.extensions(resource)
     extensions = Spark.extensions(resource)
 
     sensitive = for a <- attributes, a.sensitive?, do: to_string(a.name)
@@ -236,29 +236,17 @@ defmodule AshEnterprise.Governance.DataInventory do
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
-  @doc """
-  Encodes a document as pretty JSON with keys in a fixed order, so the file is
-  byte-stable. Top-level and entry keys keep the order they are written in
-  `build/3`; everything else is sorted.
-  """
-  @spec encode(map()) :: String.t()
-  def encode(document), do: Jason.encode!(ordered(document), pretty: true) <> "\n"
-
   @key_order ~w(format note summary resources global_tables egress_register
                 resource domain data_layer table platform_resource ownership tenancy tenant_option
                 audit archival lifecycle cdm_entity api_type sensitive_attributes sealed_attributes
                 personal_looking_attributes
                 id name recipient_class data_classes gate known_gap modules notes operation)
 
-  defp ordered(%{} = map) do
-    pairs =
-      map
-      |> Enum.sort_by(fn {k, _} -> {Enum.find_index(@key_order, &(&1 == k)) || 999, k} end)
-      |> Enum.map(fn {k, v} -> {k, ordered(v)} end)
-
-    Jason.OrderedObject.new(pairs)
-  end
-
-  defp ordered(list) when is_list(list), do: Enum.map(list, &ordered/1)
-  defp ordered(other), do: other
+  @doc """
+  Encodes a document as pretty JSON with keys in a fixed order, so the file is
+  byte-stable. Top-level and entry keys keep the order they are written in
+  `build/3`; everything else is sorted.
+  """
+  @spec encode(map()) :: String.t()
+  def encode(document), do: GeneratedJSON.encode(document, @key_order)
 end

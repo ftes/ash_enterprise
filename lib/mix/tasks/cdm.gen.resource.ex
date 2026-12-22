@@ -17,7 +17,7 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
 
     * Strips every attribute the platform base resource already supplies --
       ownership, provenance, lifecycle, tenancy, version. See
-      `AshEnterprise.Platform.SystemAttributes`.
+      `AshPlatform.SystemAttributes`.
     * Maps the remaining attributes to Ash types, carrying required-ness,
       max length, and the source description across as documentation.
     * Writes `lib/ash_enterprise/<domain>/<entity>.ex` using
@@ -44,7 +44,7 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
       guessed otherwise.
     * `--tenant` / `--no-tenant` -- defaults to `true`. Override to `false` for
       genuinely global reference data (time zones, locales); see
-      `AshEnterprise.Platform.SystemAttributes`.
+      `AshPlatform.SystemAttributes`.
     * `--api-type` -- expose over JSON:API/GraphQL under this type. Omitted by
       default, matching the platform default of no public surface.
     * `--table` -- override the derived (pluralized) table name.
@@ -70,7 +70,7 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
   @config_file "config/config.exs"
 
   # The CDM/Dataverse system columns the platform base resource already
-  # supplies -- see AshEnterprise.Platform.SystemAttributes. Matched against
+  # supplies -- see AshPlatform.SystemAttributes. Matched against
   # `source_name`, the raw lowercase Dataverse logical name, which is stable
   # across both corpora (unlike `field`, which formatting could in principle
   # diverge on).
@@ -223,7 +223,7 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
         all.
 
         Pass --ownership explicitly. Do not guess: see
-        AshEnterprise.Platform.SystemAttributes for what each value means and
+        AshPlatform.SystemAttributes for what each value means and
         docs/manifesto/02-schema-commons.md for why this is not inferred.
         """)
 

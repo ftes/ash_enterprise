@@ -227,7 +227,7 @@ ash:v0:AshEnterprise.Security.AccessRequest#policies/2:filtered
 ```
 
 Ordinals are legitimate here for the reason the RFC gives (§4.3): policy order is semantically
-significant in Ash, and this repository's grant union in `AshEnterprise.Security.Policies`
+significant in Ash, and this repository's grant union in `AshPlatform.Security.Policies`
 depends on it, so an ordinal is a fact about the policy rather than an accident of listing.
 
 Two honest caveats:
@@ -239,7 +239,7 @@ Two honest caveats:
   to infer "no policies were consulted" from an empty list. An `:unavailable` sentinel entry
   (`["policy:v0:unavailable"]`) distinguishes *not captured* from *none applied*, following
   rule 4 above.
-- **Filter checks do not have a single outcome.** `AshEnterprise.Security.Policies`' grant
+- **Filter checks do not have a single outcome.** `AshPlatform.Security.Policies`' grant
   union is filter-shaped: the answer is a query predicate, not a yes. For those the id carries
   `:filtered` and the applied filter's digest goes in `detail`, not the filter itself — a
   filter over a business-unit subtree is a list of tenant ids.
@@ -305,7 +305,7 @@ Three seams, chosen because each is already the single place its subsystem passe
 `AshEnterprise.Platform.Resource` is where audit, telemetry, ownership, tenancy, soft delete
 and policies are inherited — "a resource is audited and instrumented by virtue of being a
 platform resource". The envelope joins that list: a new global change,
-`AshEnterprise.Platform.Changes.StampProvenance`, builds the envelope and puts it in changeset
+`AshPlatform.Changes.StampProvenance`, builds the envelope and puts it in changeset
 context, and `AshEnterprise.Platform.Correlation.audit_metadata/1` is extended to serialize it
 into `EventLog.metadata`.
 

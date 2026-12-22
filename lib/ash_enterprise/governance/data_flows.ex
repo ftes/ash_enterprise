@@ -128,13 +128,15 @@ defmodule AshEnterprise.Governance.DataFlows do
       id: :model_calls_judgment,
       name: "Judgment evaluations through the judgment model wire",
       recipient_class: :model_provider,
-      data_classes: [:model_prompts, :tenant_business_content],
+      data_classes: [:model_prompts, :tenant_business_content, :personal_data],
       modules: [
         AshEnterprise.SystemOne,
         AshEnterprise.SystemOne.DecisionWire,
+        AshEnterprise.Mdm.SecondOpinion,
         AshEnterprise.Licences.Rungs,
         AshEnterprise.Standards.Standing,
-        AshEnterprise.Quality.Grader
+        AshEnterprise.Quality.Grader,
+        AshEnterprise.Quality.ToolCalls
       ],
       gate: %{
         name:
@@ -142,7 +144,9 @@ defmodule AshEnterprise.Governance.DataFlows do
         enforced_by: AshEnterprise.Zones.ResidencyPolicy
       },
       known_gap: nil,
-      notes: "Unknown tenants and unknown residency classes are refused."
+      notes:
+        "Unknown tenants and unknown residency classes are refused. The match second opinion sends a " <>
+          "staged and a golden record's names and emails, and runs on the in-zone profile."
     },
     %{
       id: :assistant_agent_runtime,
@@ -198,20 +202,22 @@ defmodule AshEnterprise.Governance.DataFlows do
     },
     %{
       id: :outbound_mail,
-      name: "Account mail (confirmation, password reset and signature reminders)",
+      name:
+        "Account mail (confirmation, password reset, signature reminders and process task notices)",
       recipient_class: :mail_provider,
       data_classes: [:account_identity, :credentials_reference],
       modules: [
         AshEnterprise.Mailer,
         AshEnterprise.Accounts.User.Senders.SendNewUserConfirmationEmail,
         AshEnterprise.Accounts.User.Senders.SendPasswordResetEmail,
-        AshEnterprise.Signatures.Senders.SendReminder
+        AshEnterprise.Signatures.Senders.SendReminder,
+        AshEnterprise.Process.Senders.SendTaskNotice
       ],
       gate: :none,
       known_gap:
         "No tenant-level gate. A message goes to the address of the user the action is for, and carries a " <>
-          "single-use token link, or, for a signature reminder, a link to the page where the person acts, " <>
-          "naming no document. Which mail provider receives it is a deployment choice (default: local mailbox).",
+          "single-use token link, or, for a signature reminder or a process task's notice, a link to the page " <>
+          "where the person acts, naming no document or task. Which mail provider receives it is a deployment choice (default: local mailbox).",
       notes: nil
     },
     %{
@@ -239,17 +245,20 @@ defmodule AshEnterprise.Governance.DataFlows do
     },
     %{
       id: :standards_runtime_probe,
-      name: "Standards check: model runtime version probe",
+      name: "Judge instrument identity: model runtime version probe",
       recipient_class: :in_zone_model_runtime,
       data_classes: [:none],
-      modules: [AshEnterprise.Standards.StandingWorker],
+      modules: [AshEnterprise.SystemOne.Instrument],
       gate: %{
         name:
-          "Off unless the standing job is enabled; the target is the configured in-zone profile's own host",
-        enforced_by: AshEnterprise.Standards.StandingWorker
+          "Asked only by the standards standing job when it is enabled and by the evaluation tenant's " <>
+            "grading job; the target is the configured in-zone profile's own host",
+        enforced_by: AshEnterprise.SystemOne.Instrument
       },
       known_gap: nil,
-      notes: "A GET of the runtime's version. No tenant data."
+      notes:
+        "A GET of the runtime's version, for the instrument identity a judgment records " <>
+          "(AshEnterprise.Standards.StandingWorker, AshEnterprise.Quality.SuiteRun.GradeWorker). No tenant data."
     },
     %{
       id: :observability_exporter,
@@ -313,6 +322,38 @@ defmodule AshEnterprise.Governance.DataFlows do
       known_gap: nil,
       notes:
         "A directory of files written by a mix task; there is no export as the system and none across tenants."
+    },
+    %{
+      id: :certify_checks_gate,
+      name: "The certify workflow asks the code host which checks passed on a commit",
+      recipient_class: :third_party_api,
+      data_classes: [:structural_names],
+      modules: [AshEnterprise.Acceptance.ChecksGate],
+      gate: %{
+        name:
+          "Runs only in the dispatch-only certify workflow's gate job, with that job's read-only token; it reads, and sends only the repository name, the commit SHA and the branch name",
+        enforced_by: AshEnterprise.Acceptance.ChecksGate
+      },
+      known_gap: nil,
+      notes: "No tenant data exists on that runner: the job checks out the code and nothing else."
+    },
+    %{
+      id: :certify_compile_judge,
+      name: "A certifying run sends recorded journey evidence to the judge and its embedder",
+      recipient_class: :model_provider,
+      data_classes: [:tenant_business_content, :personal_data, :model_prompts],
+      modules: [AshEnterprise.Acceptance.Certify],
+      gate: %{
+        name:
+          "Runs only in the certify workflow's homelab-certify environment, on runs the CI browser tier recorded against synthetic people; the embedder is refused unless the deployment confirms zero-day retention",
+        enforced_by: AshEnterprise.Acceptance.Certify
+      },
+      known_gap:
+        "The evidence is whatever the journey runs captured (accessibility text, figures, data models). " <>
+          "It is synthetic because the runs come from CI's own database, not because the compile checks it.",
+      notes:
+        "The adapters are ash_acceptance's (Voyage for recall and rerank, the homelab gateway for decisions and verdicts). " <>
+          "Every model answer is written to a ledger beside the candidate before it is used."
     }
   ]
 

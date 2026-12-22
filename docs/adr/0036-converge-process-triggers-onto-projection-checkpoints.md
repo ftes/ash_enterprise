@@ -81,3 +81,13 @@ drop the projector registrations. The adapter and the cursor→checkpoint
 migration are the only files involved. Once `Trigger*` tables are dropped,
 reversal becomes a rewrite — which is the point of keeping them one release
 longer than comfortable.
+
+## Amendment, 2026-12-10 — one wake path, and the transaction it needs
+
+The recovery net named above is the engine's own checkpoint drain. The Oban worker that
+`ash_compliance` once ran to nudge a drain, and the `:projectors` list it read under
+`config :ash_compliance`, are gone; the list under `config :ash_events_projections` is the only
+one. The wake-up is sent after the outermost transaction commits, including for an event created
+inside a larger transaction. It is held only inside a transaction Ash opened, so a write that
+creates events goes through `Ash.transaction/3`, not `Repo.transaction/1`, and a bulk write to an
+event-tracked resource passes `notify?: true`.

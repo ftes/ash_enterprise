@@ -11,6 +11,18 @@ defmodule Battery.Domain do
     # The AshEvents audit log the judgment-side writes land in.
     resource Battery.Events.EventLog
 
+    # The platform base (ash_platform): the grant sources its actor context reads, and
+    # a record on the base.
+    resource Battery.Platform.BusinessUnit
+    resource Battery.Platform.TeamMembership
+    resource Battery.Platform.Privilege
+    resource Battery.Platform.RolePrivilege
+    resource Battery.Platform.Role
+    resource Battery.Platform.UserRole
+    resource Battery.Platform.TeamRole
+    resource Battery.Platform.AccessGrant
+    resource Battery.Platform.WorkOrder
+
     # The compliance plane's own event log.
     resource Battery.Compliance.EventLog
 
@@ -46,6 +58,7 @@ defmodule Battery.Domain do
     resource Battery.BusinessEvents.Ledger.SimulationEvent
     resource Battery.BusinessEvents.MappingVersion
     resource Battery.BusinessEvents.VendorState
+    resource Battery.BusinessEvents.SimulatedVendorState
 
     # Scheduled activation (ash_bpmn timer → ash_compliance dated revision →
     # ash_decisions re-evaluation): the applicants a rule set answers for,

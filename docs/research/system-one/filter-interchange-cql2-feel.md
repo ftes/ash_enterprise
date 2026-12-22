@@ -21,7 +21,7 @@ The IR is deliberately small. What follows is the complete inventory of expressi
 | 10 | **Cardinality `:one` only** | One value per subject–predicate pair; **no arrays/collections** in 0.1. | `fact.ex` (moduledoc line 13–15; `@cardinalities [:one]`) |
 | 11 | **Scope/tenancy** | Fact entries carry `tenant_scoped?`; facts are admitted, stored and filtered **per scope**, and "a filter always runs in the actor's context" — scope is ambient evaluation context, not a predicate clause. | `fact.ex` (`tenant_scoped?`); ADR 0048 "A fact is about a subject's state, at a time, in a scope"; RFC S1-24 §7.4 `scope` field |
 | 12 | **Canonical, hashed serialization** | Bundles are plain data (never quoted AST), canonically JSON-encoded, SHA-256 content-hashed, versioned, activated — the "no `Code.eval` on this path" wire contract. | `ir.ex` moduledoc; `ir/bundle.ex` (moduledoc, `content_hash/1`) |
-| 13 | **Four-outcome rule lattice** | Per-rule outcomes are `compliant | noncompliant | not_applicable | unknown` (+ `error`), richer than the three-valued membership partition. | `rule.ex` moduledoc; SYNTHESIS §2.3 layers of outcome |
+| 13 | **Four-outcome rule lattice** | Per-rule outcomes are `compliant | noncompliant | not_applicable | unknown` (+ `error`), richer than the three-valued membership partition. | `rule.ex` moduledoc; an internal research note |
 
 What the IR 0.1 deliberately does **not** have: comparison/range operators, string pattern matching, array predicates, function invocation, predicate-level disjunction. Thresholds like "limit of at least X" live in *judged facts* (the judgment decides), and ADR 0048 keeps it that way — filters compose predicates; they do not re-derive them.
 

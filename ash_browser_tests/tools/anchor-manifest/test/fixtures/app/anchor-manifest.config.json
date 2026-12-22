@@ -1,0 +1,13 @@
+{
+  "include": ["src/**/*.tsx"],
+  "testIdProps": ["data-testid", "testId"],
+  "translationFunctions": ["t"],
+  "translationProps": ["i18nKey", "labelKey"],
+  "componentRoles": {"Button": "button"},
+  "defaultLocale": "en",
+  "surfaces": {
+    "items": ["src/routes/items/**"],
+    "widgets": ["src/routes/widgets/**"]
+  },
+  "source": {"app": "fixture"}
+}

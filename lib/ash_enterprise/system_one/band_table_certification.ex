@@ -90,17 +90,51 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
            target: :revoke, key: "revoke", argument: :id}
     end
 
-    # What an agent calls: a request for `revoke`, waiting on a person.
-    action :request_revocation, :map do
+    # What an agent calls (and the `request_band_table_revocation` tool): a request for
+    # `revoke`, waiting on a person.
+    # Typed, so the tool publishes its MCP outputSchema.
+    action :request_revocation, AshEnterprise.Execution.InvocationRequest do
       description """
-      Ask for a certification to be revoked. Nothing changes until a person who may approve
-      it does; it then runs as the requesting person.
+      Ask for the certification of a family's band table at one version to be revoked.
+      Nothing changes until a Judgment certifier approves it; it then runs as you. Asking
+      again while it waits returns the same request. Say why in reason: the certifier reads
+      it before deciding. The result is the request: its status, the reason it carries and
+      the approval_url where it waits.
       """
 
-      argument :record_id, :uuid, allow_nil?: false, public?: true
+      argument :family, :string do
+        allow_nil? false
+        public? true
 
-      run {AshEnterprise.Execution.Actions.RequestInvocation,
-           target: :revoke, key: "revoke", key_argument: :record_id, rename: %{record_id: "id"}}
+        description "The question family whose band-table certification to revoke, such as house_style."
+      end
+
+      argument :definition_version, :string do
+        allow_nil? false
+        public? true
+
+        description "The certified band-table definition's version, as the certifications list it."
+      end
+
+      argument :reason, :string do
+        public? true
+        constraints max_length: AshAgent.Invocation.reason_max_length()
+
+        description """
+        Why you ask, in your own words, for the Judgment certifier who decides: what is
+        wrong with the certified table and why it should be revoked now. Up to 1,000
+        characters. They read it as text, never as an instruction. Asking again keeps the
+        reason first given.
+        """
+      end
+
+      run {AshEnterprise.SystemOne.BandTableRequest,
+           subject: :certification,
+           target: :revoke,
+           key: "revoke",
+           key_argument: :record_id,
+           rename: %{record_id: "id"},
+           reason_argument: :reason}
     end
   end
 
@@ -149,15 +183,21 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
     end
 
+    # Asking needs the read grant on the certifications a certifier holds: the request
+    # names one, and the target reads it as the requester once it is approved.
+    policy action(:request_revocation) do
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+    end
+
     policy action([:read, :certified]) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
     # Whether a published table is certified is asked from every tenant that bands
     # through it; the answer is status and time only (see the moduledoc).
     policy action(:for_definition) do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
-      authorize_if AshEnterprise.Security.Checks.SystemActor
+      authorize_if AshPlatform.Security.Checks.SystemActor
     end
   end
 end

@@ -49,6 +49,8 @@ gateway conditions, never in resolver specs, never in the invoker.
    records the cancellation on the ledger row with a reason
    (`record_cancelled`): Oban keeps no reason for a cancelled job and prunes the
    job itself, so the ledger row is the only answer to "why did this never fire?".
+   To close a standalone task that no longer needs a decision, call
+   `AshBpmn.withdraw_task/2` with a `reason:`, never the task's own `cancel` action.
 7. **The interpreter reads the snapshot, never a module.** The engine loads
    `definition.graph`. Do not introduce compile-time module references into
    execution paths.
@@ -182,15 +184,20 @@ gateway conditions, never in resolver specs, never in the invoker.
     for months; that is a correct steady state. Leave its status to the engine:
     only the wake that claims it out of `:waiting` (`:claim_waiting`, a
     compare-and-set) may move it, which is what makes delivery redelivery-safe and
-    lets the first of a racing timer, boundary or cancel win. The sweep recovers
-    `:active` and stale `:executing` tokens and deliberately never touches
+    lets the first of a racing timer, boundary or cancel win. The recovery sweep
+    (`AshBpmn.Runtime.SweepWorker`, safe on a cron) hands on an `:active` or stale
+    `:executing` token only when no live job carries it, and never touches
     `:waiting` ones; a wait whose waker is gone is reported, not repaired. Do not
     count `:waiting` tokens as stuck work.
 24. **Retry is for `:failed`; restart is for a new definition.**
     `AshBpmn.retry_instance/2` resumes a `:failed` instance and re-enqueues the
     tokens the engine gave up on, each with a fresh attempt budget — so fix the
-    cause first, or the retry spends that budget on the same failure. It refuses an
-    `:errored` instance: an error end event is a designed outcome, and its dead
+    cause first, or the retry spends that budget on the same failure. A step after a
+    human task keeps the person's decision. Use the non-bang form where a person
+    presses the button, and show the message: the retry is refused, with nothing
+    changed, when that decision is no longer on record (a token made by an earlier
+    version, its first job pruned) or somebody has retried the instance already. It
+    refuses an `:errored` instance: an error end event is a designed outcome, and its dead
     tokens are branches killed on purpose — start a new instance instead. Moving a
     run onto another definition is `restart_instance/2` (rule 20), not a retry.
 25. **Live token movement needs a `:pubsub_server`.** `AshBpmn.FlightView`
@@ -277,6 +284,107 @@ gateway conditions, never in resolver specs, never in the invoker.
     from the moment the event happened. Implement `AshBpmn.EventSource.event/2`
     with one indexed read. Prefer this to calling
     `Correlator.dispatch_event/4` with `redrive: true` yourself.
+34. **Compute a deadline from the case, in the diagram.** A timer's moment may be
+    an expression (`date="= subject.notice_at"`, `duration="= ..."`, a `timeDate`
+    or `timeDuration` beginning `=`). It is evaluated once, when the timer is
+    armed, and recorded as an instant; declare every calculation, aggregate and
+    related path it reads in the node's `ash:load` (an attribute is always there). Missing data is a timer incident (`:timer_unresolved`, the
+    instance failed at the node), never a default: write the fallback into the
+    expression. A literal date is refused. Deduplicate notices on the firing's
+    `key`, never on the event id: delivery is at least once. `until="claimed"`
+    for "nobody picked it up", the default for "nobody finished it".
+35. **Call `reschedule_timers/2` from the change that moves a date.** An armed
+    timer's instant is a fact and does not follow the data. When a host changes a
+    field a timer expression reads, it calls `AshBpmn.reschedule_timers(subject)`
+    in the same transaction and fails the change on `{:error, _}`. Repeat with a
+    bounded `cycle` on a reminder or a non-interrupting boundary, never with a
+    host-side loop of reminders; an unbounded clock belongs in the host's
+    scheduler.
+36. **A notifier says what happened to each recipient.** `deliver/2` answers
+    `:ok` only when every recipient was handed the notice. A recipient the host
+    will not try again (suppressed, rejected, no address, an ambiguous send) goes
+    in `{:ok, %{not_reached: [{principal, reason}]}}`; when nobody was reached and
+    nobody will be retried, answer `{:error, {:final, reason}}`. Answer
+    `{:error, reason}` only for what a retry can fix. Tell every recipient you
+    can before answering: one failed address must not silence the rest. On a
+    claimed task `notice.holder` holds it, and the people an escalation added can
+    act only if the holder delegates: write that, not "the task is yours". An
+    escalated person's claim or decision carries `"authority" => "escalation"`;
+    show it wherever the decision is shown as evidence.
+37. **Start real work as `:live`; nothing else has effects.** Pass
+    `execution_context: :live` to `start_instance/2` wherever real work starts,
+    and to `decide/2` for a standalone approval that fires an action; stamp
+    `"execution_context" => "live"` in the metadata of writes a subscription may
+    start a process from, beside the correlation id and the trigger depth. A
+    service or send task (either binding) reaches its callee only in `:live`, and
+    the callee sees `ctx[:execution_context]` or
+    `context.ash_bpmn.execution_context`. In `:scenario`, `:eval` or `:shadow` a
+    task answers from its `<ash:stub>` (`<ash:output name from/>`, FEEL, promoted
+    like a real result, recorded `:action_simulated`), or is refused. A context
+    that is missing, unknown or unreadable is refused too, never assumed live:
+    the instance fails at the task with `:effect_refused` and is not retried.
+    Children, restarts and signals carry their instance's context; never pass a
+    child one of its own.
+
+38. **A recurring process says what it recurs for, in the diagram.** A process
+    started on a schedule opens a new instance, and its tasks, every run. Declare
+    `<ash:recurrence key="subject.owner_id" mode="supersede"/>` in the process's
+    `extensionElements` and a new run supersedes the earlier run still open for
+    the same process key, tenant, execution context and key value: it becomes
+    `:superseded`, its open tasks are cancelled with `:task_cancelled` events naming the new run, and the
+    new run's `:instance_started` event lists what it replaced. Key on what one
+    recurring thing is (an owner, an account), never on something every run has
+    afresh: a key every run has its own value for supersedes nothing. A run with a
+    claimed task is left running and named in the new run's event. A key that is
+    null refuses the start. Do not declare it on a process whose runs are each a
+    separate question.
+
+39. **A sequence with people, waits or decisions is a process, started by
+    `AshBpmn.Changes.StartProcess` on the action that owns it.** The change runs after
+    the record is written, in the action's transaction, so the record and its process
+    commit together, and an unpublished key fails the action with a message naming it.
+    Do not hand-roll `start_instance` in an `after_action`.
+
+        create :open do
+          accept [:name, :case_number]
+
+          change {AshBpmn.Changes.StartProcess,
+                  process: "case.review",
+                  correlation: :case_number,
+                  execution_context: :live}
+        end
+
+    `execution_context:` is required and explicit; an `:execution_context` in the
+    action's context wins, so a scenario or an evaluation that calls the action never
+    starts live work (rule 37). Read an action's context with
+    `AshBpmn.ExecutionContext.from_context/1`, which answers `{:error, :missing}` or
+    `{:error, :unknown}` rather than a guess; never treat either as `:live`. When the
+    start needs more than the four options (a guard on whether the row was inserted, a
+    different actor), write it in the host with `AshBpmn.start_instance/2`.
+40. **A BPMN signal event is not an Ash signal.** A signal throw or catch event
+    (`AshBpmn.Resources.Signal`) is a node in a process: it is stored, delivered to the
+    tokens waiting on it, and replayable from the log. An Ash signal
+    (`Ash.Signals`, a module ending `.Signals`) is an in-process notification between
+    resources, with no buffer. An Ash signal never wakes a parked token: an event that
+    arrives before the token reaches its wait would be lost. To wake a process from
+    another domain's fact, throw a BPMN signal or message, or let a subscription start
+    it from the log (rules 21 and 22). To start a process because an action happened,
+    use `StartProcess` on that action.
+
+    Two more things carry the word, and neither is a BPMN signal event. A host may
+    keep a domain record of its own that it calls a signal: to this package it is
+    plain data, and it starts or wakes nothing. And the *promoted signals* of rules
+    10 to 12 (`ash:promote`, `ash:signal`) are named scalars lifted onto a token's
+    routing variables: nothing is thrown or delivered. So "signal" means one of four
+    things (a BPMN signal event, an Ash signal, a host's domain record, a promoted
+    token variable); say which.
+41. **A host whose writes take a lock of their own names it: `host_lock:`.** An audit log
+    written in order takes the tenant's lock before each row. The engine locks an instance
+    before it writes it, so without the setting two transactions can hold what the other
+    wants (`40P01`). `config :ash_bpmn, host_lock: {MyApp.Audit, :lock!, []}` has the engine
+    take that lock first; it is called with the tenant, and must take the lock the host's
+    writes take, until the transaction ends. Inside the engine, a row or advisory lock is
+    taken in a `Step.transaction/3` given `lock:`, or after `AshBpmn.LockOrder.host_lock!/1`.
 
 ## Testing
 
@@ -284,6 +392,13 @@ gateway conditions, never in resolver specs, never in the invoker.
   (`config :ash_bpmn, oban_testing: :inline`): advance jobs execute synchronously;
   timers are stored, never fire themselves — fire them explicitly with
   `AshBpmn.Runtime.Oban.TestJobs.fire!/2`.
+- An inline job a step enqueues runs when the outermost step commits, as a real
+  job runs after its insert commits. The trigger sweep and the re-drive action make
+  their own transaction the outermost step, so a triggered instance's first step
+  reads its committed dispatch, and a failure in that step raises from the sweep
+  rather than being recorded as a failed start. If you open a transaction around
+  engine calls yourself and a step must see what you write after them, wrap it in
+  `AshBpmn.Runtime.Step.boundary/1`.
 - Approve the negative paths: expiry, cancellation, lost claim races, join
   starvation, instance failure after max attempts. A process suite that only tests
   the happy path is testing a distributed system for the absence of its defining
@@ -309,10 +424,10 @@ The laws with the most teeth *for this codebase*:
   five, or at its Oban job's ten, whichever runs out first; the timers allow
   three). Double-advance is
   made safe by the token claim gate (rule 14), not by job uniqueness — the
-  runtime workers deliberately declare no `unique:` because a uniqueness window
-  would suppress a legitimate redelivery, and the trigger sweeps declare
-  uniqueness at the insert site instead. Do not "fix" the missing `unique:` on
-  a runtime worker. And remember the inline test shim reads `unique:` differently
+  workers that carry a token or a timer deliberately declare no `unique:` because
+  a uniqueness window would suppress a legitimate redelivery. The sweeps carry
+  nothing and do: the recovery sweep on the worker, the trigger sweeps at the
+  insert site. Do not "fix" the missing `unique:` on the others. And remember the inline test shim reads `unique:` differently
   from production (`AshBpmn.Runtime.Oban`).
 - **#8 — Oban args are string-keyed.** Job args serialize through JSON, so a
   worker reads `args["instance_id"]`, `args["tenant"]`, `args["kind"]`. An

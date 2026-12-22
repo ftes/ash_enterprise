@@ -21,7 +21,7 @@ What existed, verified 2026-10-12:
   before insert (so `sequence` is commit order within a region), a per-region SHA-256 chain written by a trigger, an
   immutability trigger, delivery idempotency, region-scoped reads, a commit-order `feed`, and a simulation twin. The
   mapping engine (BIZEV-5) is on an unmerged branch; adapters (BIZEV-7) and corrections (BIZEV-9) are not started.
-- **The BIZEV design** (`system-one-program/research/bizev-design.md`, §8) names ash_enterprise the integrator, with the
+- **The BIZEV design** (an internal research note, §8) names ash_enterprise the integrator, with the
   existing `SourceObject` and projectors left in place and migrated one vertical at a time, later.
 - **`AshEnterprise.Ledger`** already exists and is something else: the strangler's change-data ledger over the legacy
   schema (`UserIngestion`, `UserDrainWorker`). Rows changed in a database, not facts about a business.

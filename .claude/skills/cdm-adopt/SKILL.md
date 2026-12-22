@@ -81,7 +81,7 @@ others, recover the shape from the `many_to_many` metadata on the parent entity.
 
 **Lifecycle comes from the Dataverse half only.** State and status option sets
 carry their correlation inline (`default_status` on a state, `state` on a
-status), and that is what `AshEnterprise.Platform.Lifecycle` is built from.
+status), and that is what `AshPlatform.Lifecycle` is built from.
 
 ## Do not
 

@@ -135,9 +135,10 @@ defmodule Battery.Integration.AgentStartProcessTest do
        %{nurse: nurse, referral: referral} do
     {_run, row} = asked!(nurse, referral, "battery_billing_run", ~s({"started": false}))
 
-    assert {row.status, row.error_code} ==
-             {:rejected,
-              "invalid_arguments: process is not a valid Battery.Execution.StartableKey"}
+    assert {row.status, row.error_code} == {:rejected, "invalid_arguments"}
+
+    assert [%{"message" => "process is not a valid Battery.Execution.StartableKey"}] =
+             row.rejection_details["errors"]
 
     assert approval_task(row) == nil
     assert instances() == []

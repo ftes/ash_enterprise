@@ -63,7 +63,9 @@ defmodule AshEnterprise.SystemOne.JudgedFields.Transformer do
       question: question,
       projection: projection(question.state_shape),
       tri_state: question.name,
+      # law-10: compile-time — transformer over DSL-declared question names
       status: :"#{question.name}_status",
+      # law-10: compile-time — transformer over DSL-declared question names
       reason: :"#{question.name}_reason"
     }
   end

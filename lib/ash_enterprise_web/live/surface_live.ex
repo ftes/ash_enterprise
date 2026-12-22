@@ -44,6 +44,8 @@ defmodule AshEnterpriseWeb.SurfaceLive do
           gettext_backend: {AshEnterpriseWeb.Gettext, "ash_a2ui"},
           ui: unquote(surface.ui),
           deep_link: true,
+          query_in_url: unquote(surface.query_in_url),
+          worlds: unquote(surface.worlds),
           actor_fn: &AshEnterpriseWeb.SurfaceLive.actor/1,
           tenant_fn: &AshEnterpriseWeb.SurfaceLive.tenant/1
 

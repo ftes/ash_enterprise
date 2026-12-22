@@ -83,7 +83,11 @@ defmodule AshEnterprise.Execution.Authority do
   defp active?(actor), do: Map.get(actor, :lifecycle_status) == :active
 
   defp global_write?(context, resource),
-    do: match?(%ActorContext.Grant{global?: true}, ActorContext.grant(context, resource, :write))
+    do:
+      match?(
+        %AshPlatform.Security.ActorContext.Grant{global?: true},
+        ActorContext.grant(context, resource, :write)
+      )
 
   defp ids(resource, filter, field, opts) do
     resource

@@ -41,7 +41,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
 
   The clinic's records are created as the coordinator, through the same actions the
   application exposes, so the coordinator owns them. Everything here is illustrative:
-  the names, numbers and dates are made up.
+  the names, numbers, issuing bodies and dates are made up.
 
   The licence documents, the clinic's directors and the published licence reader are
   `AshEnterprise.Credentialing.LicenceDemoData`'s.
@@ -64,7 +64,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
   }
 
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{Approval, Invocation}
+  alias AshEnterprise.Execution.{Approval, Decision, Invocation}
   alias AshEnterprise.Platform.DemoData
   alias AshEnterprise.Platform.Seeder
   alias AshEnterprise.Platform.SystemActor
@@ -81,18 +81,24 @@ defmodule AshEnterprise.Credentialing.DemoData do
 
   # {first name, last name, job title, credential kind, credential number}
   @clinicians [
-    {"Imogen", "Hale", "Physiotherapist", :licence, "DEMO-PT-0001"},
-    {"Tariq", "Osei", "Practice nurse", :licence, "DEMO-RN-0002"},
-    {"Wen", "Larsson", "Occupational therapist", :certification, "DEMO-OT-0003"},
-    {"Noor", "Haddad", "Speech and language therapist", :licence, "DEMO-SLT-0004"},
-    {"Mateo", "Ruiz", "Dietitian", :certification, "DEMO-DT-0005"}
+    {"Imogen", "Hale", "Physiotherapist", :licence, "DEMO-PT-0001",
+     "Example Physiotherapy Licensing Board"},
+    {"Tariq", "Osei", "Practice nurse", :licence, "DEMO-RN-0002",
+     "Example Nursing and Midwifery Board"},
+    {"Wen", "Larsson", "Occupational therapist", :certification, "DEMO-OT-0003",
+     "Example Occupational Therapy Certification Council"},
+    {"Noor", "Haddad", "Speech and language therapist", :licence, "DEMO-SLT-0004",
+     "Example Speech and Language Therapy Board"},
+    {"Mateo", "Ruiz", "Dietitian", :certification, "DEMO-DT-0005",
+     "Example Dietetics Certification Council"}
   ]
 
   # The seeded requests: {credential number, the committee's decision or nil}.
   @requests [{"DEMO-SLT-0004", nil}, {"DEMO-DT-0005", :reject}]
 
   # The case's own: no licence document is ever filed for it by the seed.
-  @case_clinician {"Lindiwe", "Okafor", "Pharmacy technician", :licence, "DEMO-PH-0006"}
+  @case_clinician {"Lindiwe", "Okafor", "Pharmacy technician", :licence, "DEMO-PH-0006",
+                   "Example Pharmacy Licensing Board"}
 
   @activate "AshEnterprise.Credentialing.Credential.activate_credential"
 
@@ -247,7 +253,8 @@ defmodule AshEnterprise.Credentialing.DemoData do
       |> Ash.run_action!()
     end
 
-    Execution.apply_invocation_decision!(row, actor: SystemActor.oban(), tenant: tenant)
+    {:ok, applied} = Decision.apply_now(row, actor: SystemActor.oban(), tenant: tenant)
+    applied
   end
 
   defp person!(email, role, root, tenant, actor, password) do
@@ -279,7 +286,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
   defp column_privileges(columns) do
     wanted =
       MapSet.new(columns, fn {resource, field} ->
-        {Security.Checks.RoleGrant.field_key(resource, field), :read}
+        {AshPlatform.Security.Checks.RoleGrant.field_key(resource, field), :read}
       end)
 
     Security.Privilege
@@ -294,7 +301,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
     end
   end
 
-  defp clinician_with_credential!({first, last, title, kind, number}, clinic, opts) do
+  defp clinician_with_credential!({first, last, title, kind, number, issuer}, clinic, opts) do
     credential =
       Credentialing.list_credentials!(Keyword.put(opts, :query, filter: [number: number]))
       |> List.first()
@@ -313,6 +320,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
           %{
             kind: kind,
             number: number,
+            issuer: issuer,
             expires_on: Date.add(Date.utc_today(), 730),
             clinician_id: clinician.id
           },

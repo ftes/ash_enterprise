@@ -367,6 +367,7 @@ defmodule AshEnterprise.Reference.ClinicianCredentialingTest do
     {:ok, definition} = Resolver.resolve(:process, @routing_process, tenant)
 
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       definition: definition,
       subject: credential,
       actor: SystemActor.process(),

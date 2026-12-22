@@ -55,6 +55,10 @@ defmodule AshEnterprise.Security.Privilege do
     changes_authority: [:create],
     extra_extensions: [AshAgent.Effects]
 
+  @behaviour AshPlatform.Security.PrivilegeCatalogue
+
+  alias AshPlatform.Security.PrivilegeCatalogue
+
   postgres do
     table "privileges"
     repo AshEnterprise.Repo
@@ -69,7 +73,7 @@ defmodule AshEnterprise.Security.Privilege do
       description ~S(The resource module this applies to, e.g. "AshEnterprise.Accounts.Team".)
     end
 
-    attribute :access_right, AshEnterprise.Security.Types.AccessRightType do
+    attribute :access_right, AshPlatform.Security.Types.AccessRightType do
       allow_nil? false
       public? true
     end
@@ -109,6 +113,15 @@ defmodule AshEnterprise.Security.Privilege do
       upsert_identity :unique_privilege
       description "Idempotent, because the seeder re-runs on every deploy."
     end
+
+    # The seeder's path: a whole catalogue in bulk, outside the event log
+    # (the section registers :seed in ignore_actions). The catalogue is derived
+    # from code and diffed at every boot; :create stays the audited,
+    # human-facing write.
+    seeder do
+      upsert_identity :unique_privilege
+      upsert_fields [:name, :can_be_basic, :can_be_local, :can_be_deep, :can_be_global]
+    end
   end
 
   # Exposed as an ash_ai tool (`list_privileges`); ADR 0057.
@@ -127,18 +140,6 @@ defmodule AshEnterprise.Security.Privilege do
     define :read
   end
 
-  @doc """
-  Which depths are legal for a resource with the given ownership model.
-
-  Kept as a function rather than data so it stays in one place and the seeder,
-  the validations and the tests cannot disagree about it.
-  """
-  def legal_depths(:user_owned), do: [:basic, :local, :deep, :global]
-  def legal_depths(:owner_only), do: [:basic]
-  def legal_depths(:business_owned), do: [:local, :deep, :global]
-  def legal_depths(:organization_owned), do: [:global]
-  def legal_depths(:none), do: [:global]
-
   # Resources whose rows belong to no tenant yet carry tenants' content, or
   # whose writes reach across tenants: raw provider landings (every tenant's
   # users' mailboxes, calendars and Slack, sealed but decrypted on read) and
@@ -147,7 +148,7 @@ defmodule AshEnterprise.Security.Privilege do
   # `true`, so a tenant's role holding one reaches every tenant's rows. These are therefore the platform operator's,
   # never a tenant role's: the Administrator auto-grant skips them, and a
   # grant of one can only be made by a system actor
-  # (`AshEnterprise.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
+  # (`AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
   # `AshEnterprise.Platform.Seeder.grant_platform_operator/1`).
   #
   # The credential registry's declared operations (ADR 0063) are here for the same reason
@@ -155,12 +156,16 @@ defmodule AshEnterprise.Security.Privilege do
   # tenant role's `:global` read would let it call `activate` directly, past the governed
   # act's four-eyes approval. The governed act reaches it through
   # `AshEnterprise.Security.Checks.GovernedCall`, which needs no role.
+  #
+  # A provider's webhook deliveries (ADR 0063) name no tenant, only the provider's id for
+  # what changed, and that can be any tenant's.
   @operator_only [
     "AshEnterprise.Credentialing.RegistryApi",
     "AshEnterprise.Erasure.Key",
     "AshEnterprise.Erasure.PersonErasure",
     "AshEnterprise.Erasure.Scope",
-    "AshEnterprise.Ingestion.SourceObject"
+    "AshEnterprise.Ingestion.SourceObject",
+    "AshEnterprise.Integration.Operations.Delivery"
   ]
 
   @doc """
@@ -168,23 +173,60 @@ defmodule AshEnterprise.Security.Privilege do
   for the platform operator: never auto-granted to a tenant's Administrator,
   and grantable only by a system actor.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec operator_only?(String.t()) :: boolean()
   def operator_only?(resource_name) when is_binary(resource_name),
-    do: base_resource_name(resource_name) in @operator_only
+    do: PrivilegeCatalogue.base_resource_name(resource_name) in @operator_only
 
   @doc "The resource names `operator_only?/1` is true for."
   @spec operator_only_resources() :: [String.t()]
   def operator_only_resources, do: @operator_only
 
-  # User-owned rows holding one person's own mail and Slack, projected from
-  # the linked accounts they own (ADR 0042, ADR 0024), the business events
-  # derived from them (ADR 0051), and the joins derived from them (who takes
-  # part in a conversation, who attends an event — who-talks-to-whom, as
-  # plainly as the rows they join): readable by that person
+  # The builder capability: one privilege that names no resource and grants no
+  # rows. It exists so "may build" is a grant like any other — held by the
+  # seeded Builder role, checked as a conjunct (`ActorContext.builder?/1`) by the
+  # pages and registry doors Builders open. A role called "Builder" that holds
+  # no grant is therefore not a builder, and removing the grant removes the
+  # capability without a code change.
+  #
+  # The Administrator auto-grant skips it for the same reason it skips the
+  # operator-only resources: "everything a tenant role can be given" must not
+  # answer "may build", or the capability would be indistinguishable from
+  # being an administrator. Unlike an operator-only privilege, a tenant role may
+  # grant it (`RolePrivilege` has no validation refusing it): an administrator
+  # assigns the Builder role in the role admin.
+  @builder_only ["AshEnterprise.Security.Builder"]
+
+  @doc """
+  The privilege name that carries the builder capability. It is a grant key, not
+  a resource: the check reads it from the actor's precomputed `ActorContext`.
+  """
+  @spec builder_capability() :: String.t()
+  def builder_capability, do: hd(@builder_only)
+
+  @doc """
+  Whether privileges on `resource_name` are the builder capability's: never
+  auto-granted to a tenant's Administrator. The grant may be made by any actor
+  with write on the role, unlike an `operator_only?/1` privilege.
+  """
+  @spec builder_only?(String.t()) :: boolean()
+  def builder_only?(resource_name) when is_binary(resource_name),
+    do: PrivilegeCatalogue.base_resource_name(resource_name) in @builder_only
+
+  @doc "The privilege names `builder_only?/1` is true for."
+  @spec builder_only_resources() :: [String.t()]
+  def builder_only_resources, do: @builder_only
+
+  # User-owned rows holding one person's own mail, Slack and calendar,
+  # projected from the linked accounts they own (ADR 0042, ADR 0024), the
+  # business events derived from them (ADR 0051), the joins derived from them
+  # (who takes part in a conversation, who attends an event — who-talks-to-whom,
+  # as plainly as the rows they join), and their action items, whose
+  # commitments are proposed from that mail: readable by that person
   # and nobody else in the tenant. Every privilege on them is grantable at
   # `:basic` only — "I own it" — so no role, an Administrator's included,
   # reaches another user's rows, and hierarchy security does not widen them
-  # (`AshEnterprise.Security.Checks.HierarchyGrant`). Sharing a row stays the
+  # (`AshPlatform.Security.Checks.HierarchyGrant`). Sharing a row stays the
   # owner's own act (`SharedWithActor`).
   @owner_only [
     # A person's assistant history, which quotes their mail and Slack.
@@ -193,13 +235,24 @@ defmodule AshEnterprise.Security.Privilege do
     # What the person made in it: their pinned apps and their reply drafts.
     "AshEnterprise.Assistant.PinnedApp",
     "AshEnterprise.Assistant.ReplyDraft",
+    # The morning brief renders its owner's event titles on read, past the events' own
+    # policies, so it is as private as the calendar it summarises.
+    "AshEnterprise.Agents.MorningBrief",
     "AshEnterprise.BusinessEvents.Ledger",
     "AshEnterprise.BusinessEvents.Ledger.SimulationEvent",
+    # A person's calendar and their action items: a tenant Administrator does not read
+    # another member's day.
+    "AshEnterprise.Canonical.CalendarEvent",
     "AshEnterprise.Canonical.Conversation",
     "AshEnterprise.Canonical.ConversationParticipant",
     "AshEnterprise.Canonical.EventAttendee",
     "AshEnterprise.Canonical.Message",
-    "AshEnterprise.Canonical.Person"
+    "AshEnterprise.Canonical.Person",
+    "AshEnterprise.Canonical.Task",
+    # What a person kept of an exploration: a search holds what they typed.
+    "AshEnterprise.Explore.SavedSet",
+    # Who was nudged about which process task.
+    "AshEnterprise.Process.TaskNotice"
   ]
 
   @doc """
@@ -207,19 +260,10 @@ defmodule AshEnterprise.Security.Privilege do
   owner-only: grantable at `:basic` depth and no wider, whatever the
   resource's ownership model would otherwise allow.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec owner_only?(String.t()) :: boolean()
   def owner_only?(resource_name) when is_binary(resource_name),
-    do: base_resource_name(resource_name) in @owner_only
-
-  @doc """
-  The resource a privilege's `resource_name` belongs to: the name itself, or, for a
-  secured column's privilege (`"AshEnterprise.Credentialing.Credential#number"`), the
-  part before `#`. A column's privilege is reserved or owner-only exactly when its
-  resource's are.
-  """
-  @spec base_resource_name(String.t()) :: String.t()
-  def base_resource_name(resource_name) when is_binary(resource_name),
-    do: resource_name |> String.split("#", parts: 2) |> hd()
+    do: PrivilegeCatalogue.base_resource_name(resource_name) in @owner_only
 
   @doc "The resource names `owner_only?/1` is true for."
   @spec owner_only_resources() :: [String.t()]
@@ -229,7 +273,6 @@ defmodule AshEnterprise.Security.Privilege do
   # (Accounts), roles, grants and sessions (Security). A verb that writes one of
   # them is privileged; reading one is not.
   @authority_domains [AshEnterprise.Accounts, AshEnterprise.Security]
-  @writing_verbs [:create, :write, :delete, :assign, :share]
 
   @doc """
   Whether a privilege makes the role that holds it privileged: what the `security_alerts`
@@ -240,7 +283,7 @@ defmodule AshEnterprise.Security.Privilege do
     * its resource is operator-only (`operator_only?/1`), at any verb: reading another
       tenant's landings is the platform operator's alone;
     * its verb reaches an action the resource declares `changes_authority`
-      (`AshEnterprise.Security.ActionReach`), through `AccessRight.for_action_type/1`:
+      (`AshPlatform.Security.ActionReach`), through `AccessRight.for_action_type/1`:
       write on `UserRole` reaches `set_valid_until`, read on a resource reaches a generic
       action declared there;
     * its verb writes (`create`, `write`, `delete`, `assign` or `share`) a resource of the
@@ -252,6 +295,7 @@ defmodule AshEnterprise.Security.Privilege do
   Derived from the resource declarations, never from a role's name. `pairs` is
   `privileged_pairs/0`, passed when many privileges are asked about at once.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec privileged?(String.t(), atom(), MapSet.t()) :: boolean()
   def privileged?(resource_name, access_right, pairs \\ privileged_pairs())
       when is_binary(resource_name) and is_atom(access_right) do
@@ -267,6 +311,7 @@ defmodule AshEnterprise.Security.Privilege do
   The declarations are compile-time DSL, so the set is computed once per node and kept in
   `:persistent_term`: a tenant's seeding grants every privilege, and each grant asks.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec privileged_pairs() :: MapSet.t({String.t(), atom()})
   def privileged_pairs do
     case :persistent_term.get({__MODULE__, :privileged_pairs}, nil) do
@@ -281,55 +326,9 @@ defmodule AshEnterprise.Security.Privilege do
   end
 
   defp compute_privileged_pairs do
-    for resource <- AshEnterprise.Platform.Seeder.platform_resources(),
-        verb <- privileged_verbs(resource),
-        into: MapSet.new(),
-        do: {inspect(resource), verb}
-  end
-
-  defp privileged_verbs(resource) do
-    reaching =
-      for name <- AshEnterprise.Security.ActionReach.changes_authority(resource),
-          action = Ash.Resource.Info.action(resource, name),
-          not is_nil(action),
-          do: AshEnterprise.Security.AccessRight.for_action_type(action.type)
-
-    writing =
-      if Ash.Resource.Info.domain(resource) in @authority_domains, do: @writing_verbs, else: []
-
-    Enum.uniq(reaching ++ writing)
-  end
-
-  @doc """
-  The legal depths for privileges on `resource` (a module) with the given
-  ownership model: `legal_depths/1`, narrowed to `:basic` for an owner-only
-  resource.
-  """
-  @spec legal_depths_for(module(), atom()) :: [atom()]
-  def legal_depths_for(resource, ownership) do
-    if owner_only?(inspect(resource)),
-      do: legal_depths(:owner_only),
-      else: legal_depths(ownership)
-  end
-
-  @doc """
-  The widest depth a privilege can be granted at (`:global` down to
-  `:basic`), or nil if none. What an Administrator is auto-granted.
-  """
-  @spec widest_depth(%{
-          required(:can_be_global) => boolean(),
-          required(:can_be_deep) => boolean(),
-          required(:can_be_local) => boolean(),
-          required(:can_be_basic) => boolean(),
-          optional(atom()) => term()
-        }) :: atom() | nil
-  def widest_depth(privilege) do
-    cond do
-      privilege.can_be_global -> :global
-      privilege.can_be_deep -> :deep
-      privilege.can_be_local -> :local
-      privilege.can_be_basic -> :basic
-      true -> nil
-    end
+    PrivilegeCatalogue.authority_pairs(
+      AshEnterprise.Platform.Seeder.platform_resources(),
+      @authority_domains
+    )
   end
 end

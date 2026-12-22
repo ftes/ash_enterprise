@@ -63,6 +63,12 @@ binding falls through to the latest published definition for the key in the plat
 Two indexed reads worst case, called **once per instance start** — never per advance, because the
 instance has already pinned.
 
+*Amendment, 2026-12-10.* A start no longer calls `Resolver.resolve/3` itself. `DefinitionLoader`
+implements `ash_bpmn`'s optional `resolve/3` callback by wrapping it, and a start is
+`AshBpmn.start_instance(domain, process: key, ...)` with no `:definition`. A call activity's child
+reaches the same definition. A key with neither a binding nor a baseline is left to the engine's
+default, the latest definition the tenant published itself.
+
 **3. Forking copies, and drift is reported rather than merged.** `Resolver.fork/4` creates a
 tenant-scoped **draft** seeded with the XML of whatever that tenant runs today; publishing the draft
 is what writes the binding, so an abandoned fork changes nothing. `AssignVersion` counts within the

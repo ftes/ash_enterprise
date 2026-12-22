@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "source": {"generator": "hand-written", "app": "the suite's single-page app (AshBrowserTests.Fixture.SpaApp)"},
+  "anchors": [],
+  "surfaces": {
+    "item": {
+      "anchors": [
+        {"id": "spa.title", "testid": "spa-title", "steps": ["text"]},
+        {"id": "spa.debug", "testid": "spa-debug", "steps": ["text"]}
+      ]
+    },
+    "details": {
+      "anchors": [
+        {"id": "spa.details", "testid": "spa-details", "steps": ["text"]}
+      ]
+    }
+  }
+}

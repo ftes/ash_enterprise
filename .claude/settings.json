@@ -1,5 +1,17 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "omp-elixir-workbench": {
+      "source": {
+        "source": "github",
+        "repo": "lukegalea/omp-elixir-workbench",
+        "ref": "v0.2.0"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "elixir-workbench@omp-elixir-workbench": true
+  },
   "hooks": {
     "PostToolUse": [
       {

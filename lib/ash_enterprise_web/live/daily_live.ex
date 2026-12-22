@@ -36,8 +36,12 @@ defmodule AshEnterpriseWeb.DailyLive do
     defmacro __using__(opts) do
       ui = Keyword.fetch!(opts, :ui)
       reports = Keyword.get(opts, :reports, [])
+      charts = Keyword.get(opts, :charts, [])
       inbox = Keyword.get(opts, :inbox)
       compose_brief? = Keyword.get(opts, :compose_brief?, false)
+      # A second surface above the first, for whoever its flag is on for.
+      {extra_flag, extra_ui} = Keyword.get(opts, :extra, {nil, nil})
+      surfaces = if extra_ui, do: [extra: [ui: extra_ui]], else: []
 
       quote do
         use AshA2ui.LiveRenderer,
@@ -45,28 +49,30 @@ defmodule AshEnterpriseWeb.DailyLive do
           locale_fn: &AshEnterpriseWeb.Locale.live_locale/1,
           gettext_backend: {AshEnterpriseWeb.Gettext, "ash_a2ui"},
           ui: unquote(ui),
+          surfaces: unquote(surfaces),
           deep_link: true,
           actor_fn: &__MODULE__.actor/1,
           tenant_fn: &__MODULE__.tenant/1,
-          pubsub: [
-            module: AshEnterprise.PubSub,
-            topics: AshEnterprise.Surfaces.topics(unquote(ui))
-          ]
+          pubsub: [module: AshEnterprise.PubSub]
 
         alias AshEnterprise.Security.ActorContext
         alias AshEnterpriseWeb.DailyLive
 
         @daily_reports unquote(reports)
+        @daily_charts unquote(charts)
         @daily_inbox unquote(inbox)
         @daily_compose_brief unquote(compose_brief?)
+        @daily_extra unquote(extra_flag)
 
         def actor(socket), do: socket.assigns[:current_user]
         def tenant(socket), do: ActorContext.tenant(socket.assigns[:current_user])
 
         @impl true
         def mount(params, session, socket) do
-          {:ok, socket} =
-            AshA2ui.LiveRenderer.mount(__ash_a2ui_config__(), params, session, socket)
+          socket = DailyLive.mount_extra(socket, @daily_extra)
+
+          config = AshEnterprise.Surfaces.listen(config(socket), tenant(socket))
+          {:ok, socket} = AshA2ui.LiveRenderer.mount(config, params, session, socket)
 
           {:ok,
            socket
@@ -78,14 +84,17 @@ defmodule AshEnterpriseWeb.DailyLive do
         def handle_async(:ash_a2ui_surface, result, socket) do
           {:noreply, socket} =
             AshA2ui.LiveRenderer.handle_async(
-              __ash_a2ui_config__(),
+              config(socket),
               :ash_a2ui_surface,
               result,
               socket
             )
 
-          {:noreply, DailyLive.run_reports(socket, unquote(ui), @daily_reports)}
+          {:noreply, DailyLive.run_actions(socket, unquote(ui), @daily_reports, @daily_charts)}
         end
+
+        def handle_async({:ash_a2ui_surface, _name} = key, result, socket),
+          do: AshA2ui.LiveRenderer.handle_async(config(socket), key, result, socket)
 
         def handle_async(:daily_reports, result, socket),
           do: {:noreply, DailyLive.push_reports(socket, result)}
@@ -100,21 +109,21 @@ defmodule AshEnterpriseWeb.DailyLive do
           {:noreply,
            socket
            |> DailyLive.composed_brief(result)
-           |> DailyLive.run_reports(unquote(ui), @daily_reports)}
+           |> DailyLive.run_actions(unquote(ui), @daily_reports, @daily_charts)}
         end
 
         @impl true
         def handle_event("a2ui:message", message, socket) do
           {:noreply, socket} =
-            AshA2ui.LiveRenderer.handle_message(__ash_a2ui_config__(), message, socket)
+            AshA2ui.LiveRenderer.handle_message(config(socket), message, socket)
 
-          {:noreply, DailyLive.run_reports(socket, unquote(ui), @daily_reports)}
+          {:noreply, DailyLive.run_actions(socket, unquote(ui), @daily_reports, @daily_charts)}
         end
 
         # A reference link: the renderer navigates to the deep link, which
         # re-authorizes the record (`AshEnterpriseWeb.RecordController`).
         def handle_event("a2ui:open_surface", args, socket),
-          do: AshA2ui.LiveRenderer.handle_open_surface(__ash_a2ui_config__(), args, socket)
+          do: AshA2ui.LiveRenderer.handle_open_surface(config(socket), args, socket)
 
         # Only Today offers it; the action itself is authorized as the actor. Chosen when
         # the module compiles, so each surface's clause has one body.
@@ -126,7 +135,20 @@ defmodule AshEnterpriseWeb.DailyLive do
         end
 
         @impl true
+        def handle_params(params, uri, socket),
+          do: AshA2ui.LiveRenderer.handle_params(config(socket), params, uri, socket)
+
+        @impl true
+        def handle_info(message, socket),
+          do: AshA2ui.LiveRenderer.handle_notification(config(socket), message, socket)
+
+        @impl true
         def render(assigns), do: DailyLive.page(assigns)
+
+        defp config(%{assigns: %{daily_extra: nil}}),
+          do: %{__ash_a2ui_config__() | surfaces: []}
+
+        defp config(_socket), do: __ash_a2ui_config__()
       end
     end
   end
@@ -144,6 +166,7 @@ defmodule AshEnterpriseWeb.DailyLive do
   alias AshEnterprise.Agents.Actions.ComposeToday
   alias AshEnterprise.Agents.MorningBrief
   alias AshEnterprise.Canonical.{Admission, Conversation}
+  alias AshEnterprise.Flags
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Platform.LocalTime
   alias AshEnterprise.Security.ActorContext
@@ -170,23 +193,43 @@ defmodule AshEnterpriseWeb.DailyLive do
           </.button>
         </div>
       </.status_message>
+      <%!-- Before the main surface, which ends in a detail panel that is empty until a
+            row is chosen. --%>
+      <div :if={@daily_extra} class="mb-8">
+        <AshA2ui.LiveRenderer.surface_container id="daily-extra" surface={@daily_extra} />
+      </div>
       {AshA2ui.LiveRenderer.surface_container(assigns)}
     </Layouts.app>
     """
   end
 
   @doc false
+  # The id of the page's second surface when its flag is on for the person, else nil. Asked
+  # once: what the flag hides is a place on the page, and its rows are read as the person.
+  def mount_extra(socket, nil), do: assign(socket, :daily_extra, nil)
+
+  def mount_extra(socket, flag) do
+    on? = Flags.enabled?(ActorContext.for_actor(socket.assigns[:current_user]), flag)
+    [%{surface_id: id}] = socket.view.__ash_a2ui_config__().surfaces
+    assign(socket, :daily_extra, if(on?, do: id))
+  end
+
+  @doc false
   # Dispatches every report through the handler, off the LiveView process
   # (zero jank: the LiveView coordinates, it does not read).
-  def run_reports(socket, _ui, []), do: socket
+  # The reports and charts that run on arrival, over one async: the same
+  # action-handler path a Run click takes, as the actor, with no renderer
+  # waiting on the response.
+  def run_actions(socket, _ui, [], []), do: socket
 
-  def run_reports(socket, ui, reports) do
+  def run_actions(socket, ui, reports, charts) do
     opts =
       [actor: socket.assigns.ash_a2ui_actor, tenant: socket.assigns.ash_a2ui_tenant] ++
         AshEnterpriseWeb.Locale.a2ui_opts(socket.assigns[:locale])
 
     start_async(socket, :daily_reports, fn ->
-      Enum.flat_map(reports, &report_messages(ui, &1, opts))
+      Enum.flat_map(reports, &report_messages(ui, &1, opts)) ++
+        Enum.flat_map(charts, &chart_messages(ui, &1, opts))
     end)
   end
 
@@ -196,6 +239,19 @@ defmodule AshEnterpriseWeb.DailyLive do
   defp report_messages(ui, name, opts) do
     message =
       AshEnterprise.A2uiMessage.ash_action(ui, "report", %{
+        "component" => to_string(name),
+        "params" => %{}
+      })
+
+    {_ok_or_error, messages} = AshA2ui.ActionHandler.handle(ui, message, opts)
+    Enum.reject(messages, &Map.has_key?(&1, "agentFunctionResponse"))
+  end
+
+  # The "chart" call a chart's Run button sends; the chart element binds its
+  # points to the reserved path the response writes.
+  defp chart_messages(ui, name, opts) do
+    message =
+      AshEnterprise.A2uiMessage.ash_action(ui, "chart", %{
         "component" => to_string(name),
         "params" => %{}
       })
@@ -337,6 +393,7 @@ defmodule AshEnterpriseWeb.DailyLive do
     use AshEnterpriseWeb.DailyLive.Surface,
       ui: AshEnterpriseWeb.A2ui.TodayUI,
       reports: [:agenda, :pulse],
+      charts: [:pulse_chart],
       compose_brief?: true
   end
 
@@ -364,8 +421,13 @@ defmodule AshEnterpriseWeb.DailyLive do
   end
 
   defmodule Approvals do
-    @moduledoc "`/app/approvals` — the human tasks waiting on the signed-in person."
-    use AshEnterpriseWeb.DailyLive.Surface, ui: AshEnterpriseWeb.A2ui.ApprovalsUI
+    @moduledoc """
+    `/app/approvals` — the human tasks waiting on the signed-in person and, behind the
+    `ont_proposals` flag, the proposals that wait for a decision wherever they are kept.
+    """
+    use AshEnterpriseWeb.DailyLive.Surface,
+      ui: AshEnterpriseWeb.A2ui.ApprovalsUI,
+      extra: {"ont_proposals", AshEnterpriseWeb.A2ui.ProposalsUI}
   end
 
   defmodule Accounts do

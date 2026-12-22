@@ -42,10 +42,10 @@ bypass or a plug, not in the per-record union.
 ```elixir
 # Correct: each clause is one grant path; any one succeeding is sufficient.
 policy always() do
-  authorize_if AshEnterprise.Security.Checks.RoleGrant
-  authorize_if AshEnterprise.Security.Checks.SharedWithActor
-  authorize_if AshEnterprise.Security.Checks.HierarchyGrant
-  authorize_if AshEnterprise.Security.Checks.SelfService
+  authorize_if AshPlatform.Security.Checks.RoleGrant
+  authorize_if AshPlatform.Security.Checks.SharedWithActor
+  authorize_if AshPlatform.Security.Checks.HierarchyGrant
+  authorize_if AshPlatform.Security.Checks.SelfService
 end
 ```
 
@@ -60,6 +60,22 @@ is a bug, not a slow path** — policy checks run on every read of every resourc
 so a query there multiplies with rows returned.
 
 If a check needs something the context does not have, add it to the context.
+
+## What a grant does not check: the ids written into a row
+
+A grant says who may write a row, and the tenant boundary whose row it is. Neither looks at the ids the write
+puts in it. `AshPlatform.Changes.OwnTenantReferences` does, on every create and update of every
+platform resource: a person may refer only to rows of their own tenant, and another tenant's id is refused in the
+same words as an id that is nobody's ("does not exist"). It is a change, so it may query.
+
+- A `belongs_to`, an owning column, an owner or a principal is checked with nothing to declare. An id kept any
+  other way is added to `AshEnterprise.Platform.TenantReferences`, or given a reason in
+  `test/ash_enterprise/security/tenant_references_test.exs`, which fails until one is done.
+- A validation that looks at the row a caller named asks `OwnTenantReferences.refers_within_tenant?/3` first.
+  Otherwise its own message says something about another tenant's row.
+- Never read a row by a caller's id with `authorize?: false` and no tenant.
+- A person in no business unit is in no tenant. Only the platform operator finds, changes or places them
+  (`AshEnterprise.Security.Checks.UnplacedPeople`).
 
 ## Bypasses that stop short: `human_only` and `machinery_only`
 

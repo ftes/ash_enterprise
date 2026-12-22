@@ -104,6 +104,7 @@ defmodule Battery.Integration.OperationsWebhookProcessTest do
 
     {:ok, instance} =
       AshBpmn.start_instance(Battery.Domain,
+        execution_context: :live,
         process: "battery_activation_wait",
         subject: submission
       )

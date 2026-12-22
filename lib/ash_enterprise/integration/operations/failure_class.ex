@@ -9,6 +9,9 @@ defimpl AshAgent.FailureClass, for: AshOperations.Error do
     * `:rate_limited`, `:timeout`, `:server_error` and `:transport` are `:transient`: on an
       idempotent read, or before anything was sent, so trying again later is safe.
     * `:disclosure_refused` is `:denied`, with the gate's code: nothing was sent.
+    * `:effect_refused` is `:denied`, with its code (`not_live` or the execution context's
+      problem): the call was not live work, or its context could not be read, and nothing was
+      sent.
     * `:unauthorized`, `:forbidden` and `:not_configured` are `:permanent`: the credential or
       the configuration is wrong, which is operations' to fix.
     * Everything else is `:permanent` under its own reason.
@@ -22,6 +25,9 @@ defimpl AshAgent.FailureClass, for: AshOperations.Error do
 
   def classify(%{reason: :disclosure_refused, provider_code: code}),
     do: {:denied, code || "disclosure_refused"}
+
+  def classify(%{reason: :effect_refused, provider_code: code}),
+    do: {:denied, code || "effect_refused"}
 
   def classify(%{reason: reason}) when reason in [:unauthorized, :forbidden, :not_configured],
     do: {:permanent, Atom.to_string(reason)}

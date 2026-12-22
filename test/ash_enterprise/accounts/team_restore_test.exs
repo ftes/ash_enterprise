@@ -17,7 +17,7 @@ defmodule AshEnterprise.Accounts.TeamRestoreTest do
   require Ash.Query
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Repo
-  alias AshEnterprise.Security.ActionReach
+  alias AshPlatform.Security.ActionReach
 
   setup do
     admin = tenant!()

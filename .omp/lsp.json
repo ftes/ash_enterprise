@@ -1,0 +1,6 @@
+{
+  "expert": {
+    "command": "sh",
+    "args": ["-c", "exec \"$HOME/omp-elixir-workbench/plugins/elixir-workbench/bin/ex-exec\" --expert --stdio"]
+  }
+}

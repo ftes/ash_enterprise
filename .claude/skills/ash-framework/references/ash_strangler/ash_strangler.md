@@ -452,7 +452,7 @@ incomplete backfill produces missing rows, not an error.
 
 34. **A tenant is derived from the legacy row, never accepted from the host.** Declare `tenant :organization_id, derive: expr(client_party.organization_id)` on the source. The structural lens is read-only and joins are discovered from the expression. It configures no Ash multitenancy; the host declares its own. A cross-tenant relationship whose destination tenant is not proven must be named in `allow_unproven: [...]`, and `mix ash_strangler.check` prints every exemption.
 
-35. **Every collapse state declares the answer for its legacy encoding.** Ordinary states have `when:` + `set:`. Unrepresentable states choose `{:extension, column}`, `{:refuse, reason: ...}`, `{:lossy, to: ..., loss: ...}`, or `derived: true`; the verifier rejects mixed shapes. Loss text is printed under "Declared losses". Omitted legacy columns in a partial `set:` are held -- preserved on update, fallback on insert -- never silently set to NULL.
+35. **Every collapse state declares the answer for its legacy encoding.** Ordinary states have `when:` + `set:`. Unrepresentable states choose `{:extension, column}`, `{:refuse, reason: ...}`, `{:lossy, to: ..., loss: ...}`, or `derived: true`; the verifier rejects mixed shapes. Loss text is printed under "Declared losses". Omitted legacy columns in a partial `set:` are held -- preserved on update, fallback on insert -- never silently set to NULL. Declare the `{:extension, column}` states before every `when:` guard, and each value once, or as an extension state followed by its legacy-encoded clause: the read tries the clauses in declared order and a write takes the first clause of a value, so the verifier refuses anything else.
 
 36. **Observers are outbox consumers, not action replay.** `observers: [Mod]` implements `AshStrangler.Observer`; effects in the same database go through `ctx.repo` and commit with the receipt. Delivery is at-least-once, never exactly-once, and ledger id order is not commit order. Idempotence is by `source_event_id`. `:error` retries to the configured max; `:quarantine` stops immediately; only replaying receipts re-opens delivery.
 
@@ -461,6 +461,10 @@ incomplete backfill produces missing rows, not an error.
 38. **Account for the whole legacy schema in one estate.** `use AshStrangler.Estate` with `estate do snapshot "…/catalog.json"; resources [...] end`, and enable the `:ash_strangler_estate` compiler (`compilers: Mix.compilers() ++ [:ash_strangler_estate]`, `config :my_app, ash_strangler_estates: [MyApp.Legacy.Estate]`). Every catalog column then has exactly one disposition: `mapped` and `secret` are computed from the resources' mappings and their twins, plug-in kinds come from a plug-in's `claims/2`, and everything else is declared `carried`, `deferred` (`wave:`, `target:`), `legacy_only` or `dead`, each with `because:`. Never declare a column a mapping reads; never declare a whole relation that anything reads. A mapped foreign key must be validated and reference mapped or claimed columns, or be an `open_reference`. Relations a live database has and the catalog does not are `residue`; `AshStrangler.Estate.drift_allow/1` feeds them to drift. Host rules (vocabulary, hazard columns, surface reach) belong in a plug-in's `check/1`, which must not touch a database. Export the manifest with `mix ash_strangler.estate Estate --manifest FILE`. See the "Estates" guide.
 
 39. **An optimistic lock needs a stored version.** Ash's `optimistic_lock/1` on an attribute the mapping answers with a `constant` is refused (`VerifyOptimisticLock`) on updates and soft destroys before `:read_from_new`: the view returns the same value for every row, so the lock refuses nothing and its increment has nowhere to go. If a host base resource locks every update, give the strangled resource the base's opt-out; do not map a fake version.
+
+40. **Ask whether a change is visible; never sleep for it.** `use AshStrangler.Visibility, repo: Repo, kinds: [contract: [resource: MyApp.Contract], account: [resource: MyApp.Account, observer: MyApp.AccountObserver]]` defines `visible(app, kind, record, context)`, `kinds/0` and `explain/4`, in the shape of `AshJourneys.Probe`. A kind with no `observer:` in `:read_from_legacy`, `:dual_write` or `:read_from_new` reads shared rows and is `:visible` at once. A kind with an `observer:` waits for that observer's `ok` receipt for one change (the newest ledger event for the record, or the event a `change:` function names); until then it is `{:pending, :no_change | :projecting | :awaiting_receipt}`. An unknown kind or phase, no record, no ledger, a quarantined receipt or a failed query is `{:error, _}`. Missing or failed data is never `:visible`; do not wrap the probe to turn an error into a pass, and give `change:` when the exact event is known.
+
+41. **Trace context rides the ledger only when it is well formed.** Pass `traceparent:` to `AshStrangler.Context.set/3` and the trigger stores it on the event when it is a W3C `00-` traceparent with a non-zero trace id and parent id, and NULL otherwise. It is not attribution and does not make `actor_confidence` `asserted`. The column comes from the `strangler_ledger_events_traceparent` statement: regenerate the strangler migration (`mix ash.codegen <name>` with `AshStrangler.Codegen` attached, or `mix ash_strangler.gen.migration`) after upgrading. Read it as `to_jsonb(e) ->> 'traceparent'` where a ledger may predate it; observations carry it in `source.traceparent`.
 
 ---
 
@@ -504,6 +508,14 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
   pg_catalog` (twins need a schema). `AshStrangler.Migration.render_move/2` moves an installed union
   (extension tables, replaced view and functions, no owned table, no trigger) and refuses a changed
   view column list.
+- A column read from legacy flags that a host's state machine moves is a `collapse :col do state ...
+  end` on the branch, the same decision table as a `strangler.source`, never a `map` expression
+  that cannot be written. `{:extension, column}` states (beside the branch's `extension` block) hold
+  what the legacy table cannot encode, come before every `when:` guard (the compiler refuses one
+  below) and so are read first; at `:dual_write` a write of the column stores an extension state
+  there, holding the legacy columns, and a legacy-encoded state writes its `set:` (over any
+  `insert_through` constant) and clears it. Refused, derived and unanswered values, and an update
+  to NULL, raise `BranchWriteRefused`.
 - A branch shows every row of its twin unless it has a `filter expr(...)` over the twin's columns;
   rows the filter excludes belong to no branch.
 - Host checks read `AshStrangler.Union.Info` (`lens_kinds/2`, `phase/2`), not the
@@ -511,7 +523,8 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
 - Put a union in an estate's `resources` and check E8 holds its phases to the
   carry rule: nothing at `:read_from_new` with a `deferred` or `legacy_only`
   column, or a column only another module maps. Two union columns never map from
-  one legacy column on a `:dual_write` branch. See `documentation/topics/unions.md`.
+  one legacy column on a `:dual_write` branch; a legacy column a `collapse` writes has no other
+  writer. See `documentation/topics/unions.md`.
 
 ## Derived rows, tenants and obligations
 
@@ -553,12 +566,23 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
   declares no rule about who may see or change anything: adding a `policy`, a
   `field_policy`, `secured_fields`, `extra_grants` or a create/update/destroy
   action does not compile, because the source's own are the only ones there
-  are. See the "Facades" guide.
+  are. The one rule it states is a floor: the facade's domain may not
+  authorize less strictly than the source's domain, because the authorization
+  the facade's domain resolves is what reaches the source. See the "Facades"
+  guide.
 - `sensitive?` is inherited on a facade, never set: a facade attribute is
   sensitive exactly when something its lens reads is sensitive on the source,
   and a difference in either direction fails the compile. Declaring
   sensitivity the source does not claim hides data the caller may filter on;
   missing it publishes a secret the source had decided to protect.
+- A facade attribute is no more public than what its lens reads: a
+  `public? true` attribute over a private source field fails the compile. Make
+  the facade attribute private (`public? false`, Ash's default) instead.
+- To let a caller write a value rather than name an action (a status, say),
+  declare a `write` per value and a `route` over them with `because:`. A value
+  no write sets is then refused with that reason, naming the attribute and
+  value, before any source action runs. Do not add a write for a value the
+  source should not take through the vocabulary just to avoid the refusal.
 - A facade's estate check is the same rule as rule 9, one level up: every
   attribute of the source is exposed, `hide ... because:`d, or `defer`red —
   one the facade does not name goes silently unanswered, which is the failure
@@ -566,14 +590,35 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
 - On a facade, offset pagination only and no count (Ash reports none for a
   manual read), `as_of` is read-only and refused on every write, and one
   write is one source action — `sets:` is checked at compile time against
-  what the source action actually sets, so the source's guards see the row
-  as it is. `query.filter` travels whole to the source, policy filter
-  included: a filter the caller cannot read matches nothing, and a sort by
-  one is refused.
+  what the source action actually sets (a change with a `where:` does not
+  count), so the source's guards see the row as it is. A write runs in one
+  transaction over the source's data layer: an error after the source update
+  rolls it back. `query.filter` travels whole to the source, policy filter
+  included. A filter or a sort on an attribute the caller cannot read is
+  refused as forbidden (`Ash.Error.Forbidden.ForbiddenField`, naming the
+  facade attribute), never answered empty, and so are `Ash.read_one/2` and
+  `Ash.first/3` over such a filter; a calculation loaded over one is refused
+  too.
 - A hop chain over a facade source is read hop by hop
   (`AshStrangler.Facade.Info.hops/1`): one `%Facade.Hop{}` per hop, with the
-  hop's own mapping version, dataset and edges. No hop trusts the description
-  of the one above it.
+  hop's own mapping version, dataset, relation and edges. No hop trusts the
+  description of the one above it.
+- `AshStrangler.Facade.Hop.chain/1` also starts at a strangled or an owned
+  (Postgres-backed) resource, and returns `{:error, reason}` for anything it
+  cannot describe (`:not_a_resource`, `:no_hop_source`, `:incomplete_relation`)
+  rather than a guessed hop. A hop's `relation`
+  (`%{repo, schema, table}`) is read from declarations only, with no host, port
+  or database, so it can be written to a generated file and compared across
+  machines; `dataset` reads the repo's configuration and cannot.
+- `AshStrangler.Facade.Explain.value/3` (with the optional `:ash_provenance`
+  dependency) says where a facade value came from: one `:was_derived_from`
+  step for each source attribute its lens reads, with the facade's mapping
+  version as the plan; a `:was_generated_by` step for a constant, a key or an
+  unmapped attribute; an `:unreadable` gap, and no step, for a value the
+  caller was refused. It reads nothing: pass it a record the caller read, and
+  walk its `antecedents` with the source's own explainer. A read-only lens is
+  not a gap: its `because:` is in the summary. The address type tokens are the
+  host's (`source_type:`).
 
 ## `mix ash.codegen` coverage
 

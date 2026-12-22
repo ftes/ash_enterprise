@@ -1,6 +1,6 @@
 # Runbook: sensitive values in audit rows written before 2026-10-14
 
-Since 2026-10-14, every audit event passes through `AshEnterprise.Audit.Changes.RedactSensitive`, so a
+Since 2026-10-14, every audit event passes through `AshPlatform.Audit.Changes.RedactSensitive`, so a
 `sensitive?` attribute or argument is written as `null` in `data`, `changed_attributes` and `metadata`. The key
 stays, so the row still shows that the value changed. The exception is `ash_cloak`'s `encrypted_*` ciphertext, which
 ADR 0024 keeps on purpose.
@@ -27,7 +27,7 @@ The same leak applied to any other `sensitive?` attribute that an action set thr
 input. To check a resource and action, list the names that are now redacted, then query each one the same way:
 
 ```elixir
-AshEnterprise.Audit.Changes.RedactSensitive.redacted_names(AshEnterprise.Accounts.User, :register_with_password)
+AshPlatform.Audit.Changes.RedactSensitive.redacted_names(AshEnterprise.Accounts.User, :register_with_password)
 ```
 
 ## What to do about them

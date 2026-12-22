@@ -38,7 +38,7 @@ defmodule AshEnterprise.Audit.EventLog do
 
   ## Sensitive values are never recorded
 
-  Every event passes through `AshEnterprise.Audit.Changes.RedactSensitive`
+  Every event passes through `AshPlatform.Audit.Changes.RedactSensitive`
   before it is inserted: a `sensitive?` attribute or argument of the source
   resource is written as `nil` in `data`, `changed_attributes` and `metadata`,
   keeping its key. ash_events does this for `data` itself but not for
@@ -135,6 +135,35 @@ defmodule AshEnterprise.Audit.EventLog do
 
   `docs/plans/event-triggered-processes.md` §2 has the measurements and the design
   that rests on them.
+
+  ## Lock order
+
+  An audited update takes the tenant's advisory lock and then writes its row. A
+  transaction that locks a row first and writes an audited event after it takes the same
+  two in the other order, and Postgres ends one of the two with `40P01` when they meet on
+  one row. So the tenant's lock comes first, always:
+
+    * An AshOban trigger whose action writes an audited row in a transaction sets
+      `lock_for_update? false` (`AshEnterprise.Platform.TriggerLocksTest` checks every one).
+      The lock AshOban would take adds nothing here: the platform's `optimistic_lock` on
+      `version_number` already refuses the write when the row changed after the job read it,
+      the job ends as `:trigger_no_longer_applies`, and the next sweep finds the row again
+      if it still qualifies.
+    * A transaction that needs a row lock of its own, `FOR SHARE` included, takes it with
+      `AshEnterprise.Audit.LockOrder.lock_rows/3`, and an action whose package code locks
+      rows takes `AshEnterprise.Audit.Changes.AuditLockFirst` before that code
+      (`AshEnterprise.Audit.LockOrderTest` checks both).
+    * A package that opens a transaction of its own and locks a row in it is given
+      `AshEnterprise.Audit.LockOrder.audit_lock!/1` to call first (`host_lock` in `ash_bpmn`'s
+      and `ash_decisions`' configuration).
+    * An audited create takes the lock before its row is written
+      (`AshEnterprise.Audit.Changes.AuditLockBeforeCreate`, on every audited resource).
+      AshEvents writes the row first and takes the lock with the event, and by then an upsert
+      holds the row it updates, and an insert the key another transaction is inserting.
+    * A transaction that needs another advisory lock takes
+      `AshEnterprise.Audit.LockOrder.audit_lock!/1` before it.
+    * A transaction that writes in no tenant and in a tenant's chain (a shred that releases
+      documents, a person write that opens an erasure scope) takes the tenant's lock first.
 
   ## Retention
 
@@ -307,14 +336,6 @@ defmodule AshEnterprise.Audit.EventLog do
     public_fields [:id, :occurred_at, :resource, :action, :action_type, :record_id, :user_id]
   end
 
-  @doc """
-  The SOC 2 criteria this module records evidence for (the audit event log).
-
-  Read by `AshCompliance.Ownership.Resolver.proves_producer/2`; `docs/controls.json`
-  rows that name this module as their evidence producer must appear here.
-  """
-  def evidence_controls, do: ["CC6.3"]
-
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
   greenmask do
     exclude_data(
@@ -361,10 +382,34 @@ defmodule AshEnterprise.Audit.EventLog do
 
       filter expr(organization_id == ^arg(:organization_id))
     end
+
+    read :for_record do
+      description """
+      The newest event that changed one attribute of one record: what an
+      explanation (ADR 0078) reads, as its reader. An attribute an action
+      took as input is keyed in `data`; the rest is in `changed_attributes`,
+      so both are asked. One event, chain order's last.
+      """
+
+      get? true
+
+      argument :resource, :string, allow_nil?: false
+      argument :record_id, :uuid, allow_nil?: false
+      argument :attribute, :string, allow_nil?: false
+
+      prepare build(sort: [sequence: :desc], limit: 1)
+
+      filter expr(
+               resource == ^arg(:resource) and
+                 record_id == ^arg(:record_id) and
+                 (fragment("jsonb_exists(?, ?)", changed_attributes, ^arg(:attribute)) or
+                    fragment("jsonb_exists(?, ?)", data, ^arg(:attribute)))
+             )
+    end
   end
 
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
@@ -380,14 +425,14 @@ defmodule AshEnterprise.Audit.EventLog do
     # layer does the rest. Two different questions, two different mechanisms --
     # which is why there is no bespoke check here.
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 
   # Runs on the create action ash_events adds, so it covers every event,
   # before the chain trigger hashes the row.
   changes do
-    change AshEnterprise.Audit.Changes.RedactSensitive, on: [:create]
+    change AshPlatform.Audit.Changes.RedactSensitive, on: [:create]
   end
 
   # The log is tenant-scoped by the *same* mechanism as everything else, rather
@@ -487,6 +532,31 @@ defmodule AshEnterprise.Audit.EventLog do
       define_attribute? false
       public? true
       domain AshEnterprise.Lineage
+    end
+  end
+
+  # What an entry says to the person reading it, as far as they may read the record it is
+  # about: never `data` or `changed_attributes` themselves. A record's page lists them.
+  calculations do
+    calculate :told, :map, AshEnterprise.RecordPage.Told do
+      public? false
+      description "The three below, worked out once."
+    end
+
+    calculate :act, :string, {AshEnterprise.RecordPage.Told, part: :act} do
+      public? true
+      description "Created, Changed, Removed or Recorded again."
+    end
+
+    calculate :by, :string, {AshEnterprise.RecordPage.Told, part: :by} do
+      public? true
+      description "Who did it, named only to a reader who may read that person."
+    end
+
+    calculate :change, :string, {AshEnterprise.RecordPage.Told, part: :change} do
+      public? true
+
+      description "What it changed, from what to what, as far as the reader may see the record."
     end
   end
 end

@@ -117,11 +117,20 @@ defmodule AshEnterpriseWeb.CoreComponents do
   attr :class, :any, default: nil, doc: "extra classes, appended to the variant's"
   attr :variant, :string, values: ~w(primary accent neutral ghost), default: "neutral"
   attr :size, :string, values: ~w(xs sm md), default: "md"
+
+  attr :wrap, :boolean,
+    default: false,
+    doc: "for a label that is a sentence: it goes on in another line where it does not fit"
+
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
     assigns =
-      assign(assigns, :class, [button_class(assigns.variant, assigns.size), assigns.class])
+      assign(assigns, :class, [
+        button_class(assigns.variant, assigns.size),
+        assigns.wrap && "h-auto! min-h-8 py-1 text-start whitespace-normal!",
+        assigns.class
+      ])
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
       ~H"""
@@ -168,6 +177,20 @@ defmodule AshEnterpriseWeb.CoreComponents do
   end
 
   @doc """
+  A dotted or underscored name, such as a module's or an action's. Where it does not fit on
+  a line it breaks after a dot or an underscore, not inside a word.
+  """
+  attr :name, :string, required: true
+
+  def code_name(assigns) do
+    assigns = assign(assigns, :parts, String.split(assigns.name, ~r/(?<=[._])/))
+
+    ~H"""
+    <%= for part <- @parts do %>{part}<wbr /><% end %>
+    """noformat
+  end
+
+  @doc """
   Renders a sticker-style badge: a small tag with the system border.
 
   A `tone` fills it with a palette colour, always with black ink. Without a
@@ -199,6 +222,12 @@ defmodule AshEnterpriseWeb.CoreComponents do
       "a record status (atom or string); picks the tone via `status_tone/1` unless `tone` is given"
 
   attr :sticker, :boolean, default: false
+
+  attr :wrap, :boolean,
+    default: false,
+    doc:
+      "for a long text, such as a module's name: it goes on in another line where it does not fit"
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -209,14 +238,18 @@ defmodule AshEnterpriseWeb.CoreComponents do
     ~H"""
     <span
       class={[
-        "inline-flex w-fit items-center gap-1.5 rounded-base border-2 border-border px-2 py-0.5 text-xs font-base whitespace-nowrap",
+        "inline-flex w-fit items-center gap-1.5 rounded-base border-2 border-border px-2 py-0.5 text-xs font-base",
+        if(@wrap, do: "max-w-full", else: "whitespace-nowrap"),
         badge_fill(@tone),
         @sticker && "shadow-shadow ring-4 ring-secondary-background",
         @class
       ]}
       {@rest}
     >
-      {render_slot(@inner_block)}
+      <span :if={@wrap} class="min-w-0">{render_slot(@inner_block)}</span>
+      <%= if !@wrap do %>
+        {render_slot(@inner_block)}
+      <% end %>
     </span>
     """
   end
@@ -278,6 +311,11 @@ defmodule AshEnterpriseWeb.CoreComponents do
 
   `AshEnterpriseWeb.Layouts.app/1` draws it for every registry surface, so a
   page only supplies the toolbar.
+
+  The icon tile's corner and shadow and the title's face and weight are the tokens
+  `--page-icon-radius`, `--page-icon-shadow`, `--page-title-font` and
+  `--page-title-weight` (`assets/css/neobrutalism.css`), so a skin can change the header
+  without changing anything else that is rounded, shadowed or set in the display face.
   """
   attr :id, :string, default: nil
   attr :title, :string, required: true
@@ -293,13 +331,15 @@ defmodule AshEnterpriseWeb.CoreComponents do
       <div class="flex items-start gap-3">
         <span
           :if={@icon}
-          class="mt-1 grid size-10 shrink-0 place-items-center rounded-base border-2 border-border bg-yellow text-on-vivid shadow-press"
+          class="mt-1 grid size-10 shrink-0 place-items-center rounded-(--page-icon-radius) border-2 border-border bg-yellow text-on-vivid shadow-(--page-icon-shadow)"
           aria-hidden="true"
         >
           <.icon name={@icon} class="size-5" />
         </span>
         <div class="space-y-1">
-          <h1 class="font-display text-3xl leading-tight tracking-tight">{@title}</h1>
+          <h1 class="font-(family-name:--page-title-font) font-(--page-title-weight) text-3xl leading-tight tracking-tight">
+            {@title}
+          </h1>
           <p :if={@blurb} class="max-w-3xl text-sm text-foreground/70">{@blurb}</p>
         </div>
       </div>
@@ -309,20 +349,20 @@ defmodule AshEnterpriseWeb.CoreComponents do
           :if={@live}
           id={@id && "#{@id}-live"}
           class="inline-flex items-center gap-1.5 text-xs text-foreground/70"
-          title="Refreshes itself when the rows change"
+          title={gettext("Refreshes itself when the rows change")}
         >
           <span class="relative flex size-2">
             <span class="absolute inline-flex size-2 motion-safe:animate-ping rounded-full bg-green opacity-70" />
             <span class="relative inline-flex size-2 rounded-full bg-green" />
           </span>
-          Live
+          {gettext("Live")}
         </span>
         <span
           :if={!@live && @as_of}
           id={@id && "#{@id}-as-of"}
           class="text-xs text-foreground/70"
         >
-          As of {AshEnterprise.Platform.LocalTime.time(@as_of)}
+          {gettext("As of %{time}", time: AshEnterprise.Platform.LocalTime.time(@as_of))}
         </span>
       </div>
     </header>
@@ -759,6 +799,23 @@ defmodule AshEnterpriseWeb.CoreComponents do
           </tr>
         </tbody>
       </table>
+    </div>
+    """
+  end
+
+  @doc """
+  A frame for a table with more columns than a narrow screen holds: the table scrolls sideways
+  in it, and the page stays as wide as the screen. Name it with `aria-label` or
+  `aria-labelledby`: it takes the focus, so that the arrow keys scroll it. Text in a
+  caption that is `sticky left-0` and no wider than the screen stays in view while the rows scroll.
+  """
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def scroll_x(assigns) do
+    ~H"""
+    <div role="group" tabindex="0" class="overflow-x-auto" {@rest}>
+      {render_slot(@inner_block)}
     </div>
     """
   end

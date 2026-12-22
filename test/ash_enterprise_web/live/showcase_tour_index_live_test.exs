@@ -19,8 +19,8 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true
 
-  import Phoenix.LiveViewTest
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  use AshEnterpriseWeb.LiveSettled
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, make_builder!: 2]
 
   require Ash.Query
 
@@ -110,6 +110,11 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   describe "with the history seeded" do
     setup do
       %{organization: demo, clinic: clinic} = DemoTenant.run!()
+      # The explorer (the builder capability's page) is where the tour's deep
+      # links land: the coordinator, the director and the committee open them.
+      for user <- [clinic.coordinator, clinic.director | clinic.committee],
+          do: make_builder!(user, demo.id)
+
       report = History.run!(demo)
       assert History.complete?(report)
       %{demo: demo, clinic: clinic, report: Map.new(report, &{&1.beat, &1.ref})}
@@ -206,10 +211,21 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
       [member | _] = clinic.committee
       admin = AshEnterprise.Credentialing.LicenceDemoData.user!(DemoTenant.admin_email(), demo.id)
 
-      # The coordinator who asked cannot open a committee's approval, so is shown no link to it.
+      # The coordinator who asked reaches their waiting request's approval, where it says
+      # why it is the committee's to decide (issue #236), and no committee review packet.
       {:ok, coordinator, _html} = live(sign_in(clinic.coordinator), @tour)
-      refute has_element?(coordinator, "a[id^=awaiting-approve-]")
-      refute has_element?(coordinator, "a[id^=stale-waiting-packet-]")
+
+      [asked | _] =
+        Regex.run(~r/id="awaiting-approve-([0-9a-f-]{36})"/, render(coordinator),
+          capture: :all_but_first
+        )
+
+      assert_lands!(
+        sign_in(clinic.coordinator),
+        href(coordinator, "#awaiting-approve-#{asked}"),
+        "/app/approvals"
+      )
+
       refute has_element?(coordinator, "a[id^=reviews-packet-]")
 
       # 2: the seeded request that waits for the committee, as a member of it sees it.
@@ -314,7 +330,11 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   describe "without the history" do
     setup do
       admin = tenant!()
-      %{clinic: DemoData.populate(admin.tenant)}
+      clinic = DemoData.populate(admin.tenant)
+      # The explorer is behind the builder capability now, and this describe's
+      # deep links open it as the clinic coordinator.
+      make_builder!(clinic.coordinator, admin.tenant)
+      %{clinic: clinic}
     end
 
     test "a failure with no record says so, and its beat keeps the demo-build note", %{

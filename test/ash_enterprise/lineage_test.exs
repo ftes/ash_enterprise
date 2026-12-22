@@ -11,7 +11,18 @@ defmodule AshEnterprise.LineageTest do
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3]
   import AshEnterprise.Test.LineageFixtures
 
-  alias AshEnterprise.Lineage.{Diagram, Graph, Job, JobRun, Recorder, Retention, Run, Store}
+  alias AshEnterprise.Lineage.{
+    Diagram,
+    Graph,
+    Job,
+    JobRun,
+    Recorder,
+    Retention,
+    Run,
+    Store,
+    Transport
+  }
+
   alias AshEnterprise.Platform.Seeder
   alias AshEnterprise.Surfaces
 
@@ -430,6 +441,134 @@ defmodule AshEnterprise.LineageTest do
                  actor: nobody.actor,
                  tenant: nobody.tenant
                )
+    end
+  end
+
+  defp with_backend!(poster) do
+    previous_url = Application.get_env(:ash_open_lineage, :http_base_url)
+    previous_transport = Application.get_env(:ash_enterprise, Transport)
+
+    Application.put_env(:ash_open_lineage, :http_base_url, "https://marquez.example.test")
+    Application.put_env(:ash_enterprise, Transport, poster: poster)
+
+    on_exit(fn ->
+      restore_env(:ash_open_lineage, :http_base_url, previous_url)
+      restore_env(:ash_enterprise, Transport, previous_transport)
+    end)
+  end
+
+  defp restore_env(app, key, nil), do: Application.delete_env(app, key)
+  defp restore_env(app, key, value), do: Application.put_env(app, key, value)
+
+  defp counted_poster! do
+    test_pid = self()
+
+    with_backend!(fn event ->
+      send(test_pid, {:posted, event})
+      :ok
+    end)
+  end
+
+  describe "the transport and the execution context" do
+    test "a scenario event is stored labelled and never posted", %{admin: admin} do
+      counted_poster!()
+      correlation = Ash.UUID.generate()
+
+      event =
+        event(:complete, "planning", "solve_check",
+          run_id: AshOpenLineage.run_id(correlation, "planning", "solve_check"),
+          correlation_id: correlation
+        )
+
+      assert :ok =
+               Transport.send(event, %{tenant: admin.tenant, execution_context: :scenario})
+
+      refute_received {:posted, _}
+
+      run = Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant)
+      assert run.execution_context == :scenario
+    end
+
+    for context <- [:eval, :shadow] do
+      test "a #{context} event is stored labelled and never posted", %{admin: admin} do
+        counted_poster!()
+        correlation = Ash.UUID.generate()
+
+        event =
+          event(:complete, "quality", "case", run_id: correlation, correlation_id: correlation)
+
+        assert :ok =
+                 Transport.send(event, %{
+                   tenant: admin.tenant,
+                   execution_context: unquote(context)
+                 })
+
+        refute_received {:posted, _}
+        run = Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant)
+        assert run.execution_context == unquote(context)
+      end
+    end
+
+    test "a live event is posted once, carrying its context, and stored labelled", %{admin: admin} do
+      counted_poster!()
+      correlation = Ash.UUID.generate()
+
+      event =
+        event(:complete, "planning", "solve_check",
+          run_id: correlation,
+          correlation_id: correlation
+        )
+
+      assert :ok = Transport.send(event, %{tenant: admin.tenant, execution_context: :live})
+
+      assert_receive {:posted,
+                      %{
+                        "run" => %{
+                          "facets" => %{
+                            "ashEnterpriseExecutionContext" => %{"context" => "live"}
+                          }
+                        }
+                      }},
+                     1_000
+
+      run = Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant)
+      assert run.execution_context == :live
+    end
+
+    test "a supplied context that is not one of the four is never assumed live", %{admin: admin} do
+      counted_poster!()
+      correlation = Ash.UUID.generate()
+
+      event =
+        event(:complete, "planning", "solve_check",
+          run_id: correlation,
+          correlation_id: correlation
+        )
+
+      assert :ok = Transport.send(event, %{tenant: admin.tenant, execution_context: :sandbox})
+
+      refute_received {:posted, _}
+      run = Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant)
+      assert run.execution_context == nil
+    end
+
+    test "an unlabelled event keeps the pre-stamp behaviour and is stored unlabelled", %{
+      admin: admin
+    } do
+      counted_poster!()
+      correlation = Ash.UUID.generate()
+
+      event =
+        event(:complete, "ingestion", "gmail.sync",
+          run_id: correlation,
+          correlation_id: correlation
+        )
+
+      assert :ok = Transport.send(event, %{tenant: admin.tenant})
+
+      assert_receive {:posted, _event}, 1_000
+      run = Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant)
+      assert run.execution_context == nil
     end
   end
 

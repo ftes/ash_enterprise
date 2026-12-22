@@ -16,7 +16,9 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
     * **The clinic's directors**, `ines@example.com` and `omar@example.com`, holding the
       tenant's Administrator role: an agent is published under four eyes, so it takes
       two. Ines asks for the licence reader (`AshEnterprise.Credentialing.LicenceReader`)
-      to be published, Omar approves it, and Ines gives the coordinator its start grant.
+      to be published, Omar approves it, and Ines gives the coordinator its start grant. The
+      file reviewer (`AshEnterprise.Credentialing.FileReviewer`), which gives the reading to
+      the licence reader, is published the same way; nothing else publishes it.
     * **The Credentialing reader role**, held by the coordinator and the committee: read
       the documents (their tools are generic actions, so the grant reaches every row,
       `:global`) and the findings.
@@ -32,9 +34,16 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
   alias AshAgent.Invocation.Executor
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Credentialing
-  alias AshEnterprise.Credentialing.{LicenceDocument, LicenceReader, ReleaseDemoData}
+
+  alias AshEnterprise.Credentialing.{
+    FileReviewer,
+    LicenceDocument,
+    LicenceReader,
+    ReleaseDemoData
+  }
+
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.Invocation
+  alias AshEnterprise.Execution.{Decision, Invocation}
   alias AshEnterprise.Platform.DemoData
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
@@ -116,9 +125,12 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
               as_coordinator
             )
 
-    published!(director, deputy, tenant)
-    start_grant!(director, clinic.coordinator, tenant)
-    start_grant!(director, director, tenant)
+    for agent <- [LicenceReader, FileReviewer] do
+      published!(agent, director, deputy, tenant)
+
+      for person <- [clinic.coordinator, director],
+          do: start_grant!(agent, director, person, tenant)
+    end
 
     release = ReleaseDemoData.populate(tenant, director, deputy)
 
@@ -211,36 +223,23 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
   defp title(:certificate), do: "certificate"
   defp title(:register_extract), do: "register extract"
 
-  # The evidence store keys a document by its content's hash across every tenant, so the
-  # tenant is part of the content.
+  # The evidence store keys a document by its content's hash; keep_atoms/6 owns the
+  # version lookup, the run lifecycle and the cut of an already-stored version.
   defp evidence!(lines, tenant) do
     bytes = Enum.join(["SYNTHETIC clinic #{tenant}" | lines], "\n")
     sha256 = "sha256:" <> Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
 
-    case existing_version(sha256) do
-      %{id: id} ->
-        id
+    {:ok, result} =
+      AshEvidence.Domain.keep_atoms(
+        "text",
+        bytes,
+        sha256,
+        "clinic-demo",
+        AshEvidence.Atomize.lines(Enum.join(lines, "\n")),
+        tenant: tenant
+      )
 
-      nil ->
-        version = AshEvidence.Domain.ingest_document!("text", bytes, sha256)
-        run = AshEvidence.Domain.start_parse_run!(version.id, "clinic-demo")
-
-        lines
-        |> Enum.with_index(1)
-        |> Enum.each(fn {text, seq} ->
-          AshEvidence.Domain.ingest_atom!(version.id, run.id, seq, text, :line)
-        end)
-
-        AshEvidence.Domain.mark_parse_run_ok!(run)
-        version.id
-    end
-  end
-
-  # The evidence store has no tenancy and no policies.
-  defp existing_version(sha256) do
-    AshEvidence.DocumentVersion
-    |> Ash.Query.filter(sha256 == ^sha256)
-    |> Ash.read_one!()
+    result.version.id
   end
 
   # --- directors, publishing, the start grant -------------------------------------
@@ -259,13 +258,13 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
 
   # The director asks, the deputy approves, and the publish runs as the job runner runs
   # it: the same path an administrator's request takes in the application.
-  defp published!(director, deputy, tenant) do
-    case Execution.latest_published_agent_version(LicenceReader.key(),
+  defp published!(agent, director, deputy, tenant) do
+    case Execution.latest_published_agent_version(agent.key(),
            authorize?: false,
            tenant: tenant
          ) do
       {:ok, %{} = version} -> version
-      _none -> publish!(LicenceReader, director, deputy, tenant)
+      _none -> publish!(agent, director, deputy, tenant)
     end
   end
 
@@ -299,7 +298,7 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
     )
     |> Ash.run_action!()
 
-    Execution.apply_invocation_decision!(row, oban)
+    {:ok, _applied} = Decision.apply_now(row, oban)
     :succeeded = run!(row.id, tenant, oban)
     :ok
   end
@@ -342,8 +341,8 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
     |> Ash.read_one!(tenant: tenant, authorize?: false)
   end
 
-  defp start_grant!(director, person, tenant) do
-    key = LicenceReader.key()
+  defp start_grant!(agent, director, person, tenant) do
+    key = agent.key()
     id = person.id
 
     existing =

@@ -68,6 +68,7 @@ defmodule AshEnterprise.Legacy.ReconcileWorker do
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
   alias AshEnterprise.Accounts.ProjectedUser
+  alias AshEnterprise.Compliance.EventLog
   alias AshEnterprise.Compliance.Kyc
   alias AshEnterprise.Legacy.Estate
   alias AshEnterprise.Legacy.User, as: LegacyUser
@@ -253,7 +254,7 @@ defmodule AshEnterprise.Legacy.ReconcileWorker do
   # What the drain's ingestion does with a row, in one transaction: the projection, then the
   # compliance events the projected row supports, attributed to the same system actor.
   defp repair_row(row, correlation_id) do
-    Repo.transaction(fn ->
+    Ash.transact(EventLog, fn ->
       with {:ok, projected} <- UserBackfill.project(row, "reconcile"),
            :ok <-
              Kyc.record_from_projection(projected,

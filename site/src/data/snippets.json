@@ -24,16 +24,6 @@
       "mustContain": ["use AshEnterprise.Platform.Resource", "ownership: :user_owned"]
     },
     {
-      "name": "grant-union",
-      "title": "The grant union every platform resource inherits",
-      "caption": "Each authorize_if is one grant path. None subtracts: there is no forbid_if for row access.",
-      "file": "lib/ash_enterprise/security/policies.ex",
-      "start": "        # The union. Each clause is one grant path;",
-      "end": "          authorize_if AshEnterprise.Security.Checks.SelfService",
-      "mustContain": ["authorize_if AshEnterprise.Security.Checks.RoleGrant", "authorize_if AshEnterprise.Security.Checks.SharedWithActor"],
-      "mustNotContain": ["forbid_if"]
-    },
-    {
       "name": "governed-effect",
       "title": "An action that needs a second person's approval",
       "caption": "The effects declaration ash_agent reads: an edit that reaches outside the application, approved, under the default (:standard) approval posture, by a committee member other than the requester, settled by asking when its answer is lost.",
@@ -70,19 +60,12 @@
     },
     {
       "name": "platform-extensions",
-      "title": "What the use line adds",
-      "caption": "The extensions every platform resource gets from AshEnterprise.Platform.Resource. Audit, soft delete and the API surfaces each have an option to turn them off or on in the resource's own file.",
+      "title": "The platform base this application declares",
+      "caption": "Every platform resource gets its base from ash_platform (ADR 0087): ownership, provenance, lifecycle, tenancy, the tenant boundary and the grant union. The application names its audit log, what is stamped on every audit event, the extensions every resource carries, its lineage transport and the engines whose own calls skip the grant union. Audit, soft delete and the API surfaces each have an option in the resource's own file.",
       "file": "lib/ash_enterprise/platform/resource.ex",
-      "start": "    extensions =",
-      "end": "|> Enum.uniq()",
-      "mustContain": [
-        "AshEnterprise.Platform.SystemAttributes",
-        "AshOpenLineage.Extension",
-        "maybe_add(audit?, AshEvents.Events)",
-        "maybe_add(archival?, AshArchival.Resource)",
-        "AshJsonApi.Resource",
-        "AshGraphql.Resource"
-      ]
+      "start": "  use AshPlatform.Resource,",
+      "end": "    engines: [",
+      "mustContain": ["use AshPlatform.Resource", "event_log: AshEnterprise.Audit.EventLog", "AshOpenLineage.Extension", "engines:"]
     },
     {
       "name": "provider-operation",

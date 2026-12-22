@@ -28,8 +28,8 @@ defmodule AshEnterprise.Integration.CalendarSyncTest do
   alias AshEnterprise.Integration.{GoogleCalendar, Landing, LinkedAccount, ProxyError}
   alias AshEnterprise.Integration.Nango.Proxy
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.ActorContext.Grant
   alias AshEnterprise.Test.CalendarFixtures, as: F
+  alias AshPlatform.Security.ActorContext.Grant
 
   require Ash.Query
 

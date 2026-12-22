@@ -5,6 +5,8 @@
     # `fields [:a, :b]` to `fields([:a, :b])`.
     :ash_a2ui,
     :ash_operations,
+    # The journey and manual DSLs (lib/ash_enterprise/journeys/).
+    :ash_journeys,
     :ash_strangler,
     :clarity,
     :cinder,
@@ -37,7 +39,10 @@
     param: 2,
     param: 3
   ],
-  subdirectories: ["priv/*/migrations"],
+  # ash_browser_tests is a package with a formatter configuration of its own, which its CI
+  # job checks. Named here, a file of it is formatted by that one from the root as well (the
+  # pre-commit hook does), and not by this project's.
+  subdirectories: ["priv/*/migrations", "ash_browser_tests"],
   plugins: [Absinthe.Formatter, Spark.Formatter, Phoenix.LiveView.HTMLFormatter],
   inputs: ["*.{heex,ex,exs}", "{config,lib,test}/**/*.{heex,ex,exs}", "priv/*/seeds.exs"]
 ]

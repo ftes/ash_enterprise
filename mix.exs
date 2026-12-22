@@ -7,10 +7,13 @@ defmodule AshEnterprise.MixProject do
       version: "0.1.0",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
+      test_paths: test_paths(Mix.env()),
+      test_load_filters: test_load_filters(Mix.env()),
+      test_ignore_filters: [&playwright_file?/1],
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      compilers: [:ash_signals, :phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader, Clarity.CodeReloader],
       consolidate_protocols: Mix.env() != :dev,
       usage_rules: usage_rules(),
@@ -72,7 +75,7 @@ defmodule AshEnterprise.MixProject do
         # Bakes the ERTS into the release, so the runtime image needs no Erlang
         # installed and cannot drift from what the release was built against.
         include_erts: true,
-        steps: [:assemble, &copy_control_file/1, :tar]
+        steps: [:assemble, &copy_control_file/1, &copy_ontology_file/1, :tar]
       ]
     ]
   end
@@ -98,6 +101,29 @@ defmodule AshEnterprise.MixProject do
 
     File.mkdir_p!(Path.dirname(target))
     File.cp!("docs/controls.json", target)
+    release
+  end
+
+  # The ontology overlay is generated from the semantic manifest by
+  # `mix ash_ontology.overlay` (a dev/test dependency, so the file is
+  # the carrier). A release has no docs directory, so it travels the same way
+  # the control file does: into the release's priv.
+  @doc false
+  def copy_ontology_file(%Mix.Release{} = release) do
+    vsn = release.applications |> Map.fetch!(:ash_enterprise) |> Keyword.fetch!(:vsn)
+
+    target =
+      Path.join([
+        release.path,
+        "lib",
+        "ash_enterprise-#{vsn}",
+        "priv",
+        "ontology",
+        "ontology.json"
+      ])
+
+    File.mkdir_p!(Path.dirname(target))
+    File.cp!("docs/ontology.json", target)
     release
   end
 
@@ -178,7 +204,21 @@ defmodule AshEnterprise.MixProject do
         {:ash_evidence, link: :markdown},
         {:ash_judgments, link: :markdown},
         {:ash_mdm, link: :markdown},
+        {:ash_platform, link: :markdown},
+        {:ash_provenance, link: :markdown},
         {:ash_rules, link: :markdown},
+        {:ash_journeys, link: :markdown},
+        {:ash_acceptance, link: :markdown},
+        {:ash_ontology, link: :markdown},
+        {:ash_versions, link: :markdown},
+        # The DSL framework under ash, pinned to the fork carrying the
+        # compile-time race fix (BLEEDING-EDGE section 1). Linked: its rules
+        # matter when writing a Spark extension or debugging DSL state — as
+        # the 3.40.0 adaptation showed — not day to day.
+        {:spark, link: :markdown},
+        # Specialised: matters only when proposing candidate declarations from
+        # recorded evidence (ADR 0096) — a pure kernel, no Ash surface.
+        {:ash_induction, link: :markdown},
         :phoenix,
         {:igniter, link: :markdown},
         {:reactor, link: :markdown},
@@ -198,7 +238,7 @@ defmodule AshEnterprise.MixProject do
           "ash-framework": [
             description:
               "Use when writing or modifying Ash resources, domains, actions, policies, or extensions.",
-            usage_rules: [:ash, ~r/^ash_/]
+            usage_rules: [:ash, :spark, ~r/^ash_/]
           ],
           "phoenix-web": [
             description: "Use when working on LiveViews, controllers, components, or the router.",
@@ -215,10 +255,9 @@ defmodule AshEnterprise.MixProject do
   # for running Dialyzer against it, so the ignore file is seeded empirically.
   defp dialyzer do
     [
-      # `ash_agent_tools` is `only: [:dev, :test], runtime: false`, so it never appears in
-      # the application tree dialyxir's default `:app_tree` mode walks: runtime
-      # deps only make it into ash_enterprise.app's :applications. Without it in
-      # the PLT, every call into the dep reports unknown_function. Listing it
+      # `ash_agent_tools` is now a runtime dependency, but its modules still
+      # reach the PLT only by listing it: without it, every call into the dep
+      # reports unknown_function. Listing it
       # here both adds it to the PLT and changes the PLT hash (which covers
       # mix.lock plus this app list -- never dep beam contents, so dep-side code
       # changes still need `mix dialyzer.clean` to be picked up).
@@ -243,9 +282,13 @@ defmodule AshEnterprise.MixProject do
     [
       preferred_envs: [
         precommit: :test,
+        "precommit.full": :test,
+        "test.changed": :test,
         "test.durability": :test,
         "test.browser": :test,
-        # The report reads the `:phoenix_test` configuration for the screenshot
+        # The Playwright tier tests the dev server, so it runs in dev.
+        "test.playwright": :dev,
+        # The report reads the `:playwright` configuration for the screenshot
         # and trace directories, and only config/test.exs sets it.
         "ash_browser_tests.report": :test,
         "ash_enterprise.assistant.eval": :test,
@@ -275,14 +318,25 @@ defmodule AshEnterprise.MixProject do
       # {:salad_ui, "~> 1.0"},
 
       {:ash_credo, "~> 0.17", only: [:dev, :test], runtime: false},
+
+      # The ontology overlay and the model map (ADR 0081): the generator and the
+      # runtime reader are package code; this application declares the source.
+      # First-party, public on GitHub, not yet on Hex; pinned by ref until a
+      # release exists (BLEEDING-EDGE section 2).
+      {:ash_ontology,
+       github: "lukegalea/ash_ontology",
+       ref: "4691ce2b3d833bfa6486501a6a229d3402d77ce5",
+       override: true},
       {:ash_cloak, "~> 0.3"},
 
       # Read-only Ash introspection for coding agents, and the code subjects
       # the engineering standards are judged over (`AshEnterprise.Standards`,
       # compiled only when this dependency is loaded, so in dev and test).
       # First-party, public on GitHub and not yet on hex; mix.lock pins the SHA.
-      {:ash_agent_tools,
-       github: "lukegalea/ash_agent_tools", only: [:dev, :test], runtime: false},
+      # Tracks master since PR #34 (the domain map generator) merged.
+      # Runtime, not dev/test: the sleep pass mines the laws corpus through
+      # AshAgentTools.Laws.Induction inside the Oban cron.
+      {:ash_agent_tools, github: "lukegalea/ash_agent_tools"},
 
       # Docs as a validator, not a publication: see the EXTRA_DOCS note above
       # `docs/0`.
@@ -309,9 +363,9 @@ defmodule AshEnterprise.MixProject do
       # `bleeding_edge_doc_test.exs` fails if one is added without a row there.
       #
       # Not on hex yet, so these are git dependencies on public GitHub repos: a
-      # fresh clone fetches them with no credentials, and CI's `cold-clone` job
-      # fails if that stops being true. They track their own `main` with no
-      # `ref:`. `mix.lock` holds the exact SHA, so it is the lock that makes a
+      # fresh clone fetches them with no credentials, and CI's cold-clone check
+      # (the `quick` job) fails if that stops being true. They track their own
+      # `main` with no `ref:`. `mix.lock` holds the exact SHA, so it is the lock that makes a
       # build reproducible and the lock that has to be committed with any
       # change; a `ref:` would only pin what a branch name resolves to, which is
       # the part that goes stale. Bump them together with
@@ -324,6 +378,17 @@ defmodule AshEnterprise.MixProject do
       # lib/ash_enterprise_web/a2ui/ so removing it is a deletion, not a
       # refactor. ADR 0033 records the experience layer's adoption.
       {:ash_a2ui, github: "lukegalea/ash_a2ui"},
+      # Journeys (lib/ash_enterprise/journeys/): how a persona reaches a goal,
+      # declared once, walked by the browser tier and published from approved
+      # runs. Not test-only: the declarations compile with the app.
+      # `override: true`: ash_acceptance declares it pinned by ref; this app's
+      # mix.lock pins it.
+      # GAP: a library pin by ref forces hosts to override (lukegalea/ash_acceptance#12)
+      {:ash_journeys, github: "lukegalea/ash_journeys", override: true},
+      # Acceptance criteria, evidence compilation and the certification rules (JRN-91).
+      # No `ref:` and no override: ash_judgments declares it the same way (optional, for
+      # its acceptance judge), so this app's mix.lock pins the commit.
+      {:ash_acceptance, github: "lukegalea/ash_acceptance"},
       # IANA zone data for the daily-loop surfaces' wall clock
       # (`AshEnterprise.Platform.LocalTime`). Already in the lock through
       # boxic_feel; declared because this app calls it directly.
@@ -335,8 +400,26 @@ defmodule AshEnterprise.MixProject do
       # visible to LiveView. See docs/plans/ash-strangler-in-reference-app.md.
       {:ash_strangler, github: "lukegalea/ash_strangler"},
       # Declared provider operations over Req (ADR 0063): the credential registry's
-      # connector and the provider webhook ingress. mix.lock pins the SHA.
-      {:ash_operations, github: "lukegalea/ash_operations"},
+      # connector and the provider webhook ingress. Pinned by ref — publish to Hex, then
+      # bump.
+      {:ash_operations,
+       github: "lukegalea/ash_operations",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
+       override: true},
+      # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
+      # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`
+      # macro (`AshEnterprise.Compliance.GithubApi` uses it). Pinned by ref — publish to
+      # Hex, then bump.
+      {:ash_operations_github,
+       github: "lukegalea/ash_operations_github",
+       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       override: true},
+      # The version pages' framework (`AshEnterprise.Artifacts` is the host's registry over
+      # `AshVersions.Registry`) and temporal history through as-of reads. mix.lock pins the SHA.
+      {:ash_versions,
+       github: "lukegalea/ash_versions",
+       ref: "1534277676619c684de31675c28afbf4e7d5fa6f",
+       override: true},
       # ADR 0032: the greenmask config is generated from the `greenmask` blocks
       # the platform base enables on every resource. Metadata only, no runtime;
       # `mix ash_greenmask.gen.config --check` gates drift.
@@ -352,11 +435,15 @@ defmodule AshEnterprise.MixProject do
       # the #147 extraction vocabulary as 205d072f; floating on main ends here.
       # 0.2.2 (c35de0bc): snapshot purposes read :extra_snapshot_purposes app
       # env at call time — hosts extend without patching the library.
+      # 911f0951: adds Snapshot.recheck/2 (the planning fence's comparison) and
+      # the :mapping definition kind; additive.
+      # d96ea73e: settings are read through ScopedEnv.get_env/3, so a test can
+      # override them for its own process tree; additive.
       # BIZEV declares the same dep unpinned; the first-party pin wins tree-wide
       # (additive releases only — BIZEV's run_id/3 API is unchanged).
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "c35de0bccf39cc2c64db89729736344f1d51462b",
+       ref: "d96ea73e7114d330a0744bde2c6b01c657c123e0",
        override: true},
       # ADR 0051: the business-event ledger (BIZEV). Its `:ledger` resource
       # macro is instantiated on the platform base as
@@ -377,7 +464,19 @@ defmodule AshEnterprise.MixProject do
       # projector engine) arrives transitively through `ash_compliance` and is
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
-      {:ash_compliance, github: "lukegalea/ash_compliance"},
+      # Pinned by ref — publish to Hex, then bump. The ref is the merge of
+      # lukegalea/ash_compliance#76: configuration is read through ScopedEnv.get_env/3,
+      # so a test can override it for its own process tree. Since #72 a compile that would leave a rule to the order of
+      # the rule sets is refused, and a shared set's next revision retires the one in
+      # force. Since #71 the bundle page shows those cases and
+      # `AshEnterprise.Compliance.RuleTrial` stores them. Since #69 the same rules always get the same hash, which a trial compares. `AshCompliance.Authorship` asks
+      # `AshEnterprise.Compliance.Authorship` who wrote a rule set and who puts it into
+      # force, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
+      # whose rows a read gets.
+      {:ash_compliance,
+       github: "lukegalea/ash_compliance",
+       ref: "b8a19e9fe1bdbfab3681551e740ae4663165333a",
+       override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
       # Questions declared and answered by in-zone instruments: the registry,
@@ -398,12 +497,28 @@ defmodule AshEnterprise.MixProject do
       # --- The evidence pipeline substrate (System One adjudication) -----------
       # Document versions, addressed atoms, candidate sets, packets and the
       # assertion fragment the adjudication orchestrator composes (AST-51a;
-      # pinned to main at fe056c7). Same 0.x first-party declaration as
-      # ash_judgments: package-owned records, host-owned orchestration — the
-      # orchestrator (AST-152) is this application's code, the records are
-      # the package's. The package never calls an instrument; this host
-      # supplies the judge actions and the embeddings.
-      {:ash_evidence, github: "lukegalea/ash_evidence", branch: "main"},
+      # pinned by ref, docs/BLEEDING-EDGE.md section 2). Same 0.x first-party
+      # declaration as ash_judgments: package-owned records, host-owned
+      # orchestration — the orchestrator (AST-152) is this application's code,
+      # the records are the package's. The package never calls an instrument;
+      # this host supplies the judge actions and the embeddings.
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
+      # The value-explanation contract (ADR 0078): addresses, PROV-DM steps, typed gaps.
+      # ash_judgments and ash_evidence depend on it; declared here so the host pins one source.
+      {:ash_provenance, github: "lukegalea/ash_provenance"},
+
+      # --- The paper kernel ----------------------------------------------------
+      # Deterministic PDF documents from Ash data: schemas naming read paths,
+      # host-owned Typst layouts, typed themes, a run fragment with the two
+      # status axes (render / read-back), and `mix paper.lock` for the host's
+      # declared schemas and layouts. Pinned by ref while the API settles
+      # (docs/BLEEDING-EDGE.md has the row). The wiring lives in
+      # AshEnterprise.Documents.
+      {:ash_paper,
+       github: "lukegalea/ash_paper", ref: "aceece6fbad97ef1e24593efd763b8696e71ee59"},
 
       # --- Business processes and the decisions they route on ------------------
       # The other half of ADR 0009. `ash_bpmn` compiles a BPMN document into an
@@ -425,6 +540,12 @@ defmodule AshEnterprise.MixProject do
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
 
+      # --- The platform base (ADR 0096) ------------------------------------------
+      # The base resource builder, the grant union's checks and policy set and the
+      # actor context machinery. This application declares its base, system actors
+      # and actor context through it, and keeps every concrete resource.
+      {:ash_platform, github: "lukegalea/ash_platform"},
+
       # --- Master data management (ADR 0054; roadmap mdm) ----------------------
       # `ash_mdm` builds on `ash_discrete_business_events` (declared above for
       # the ledger; MDM uses its temporal SourceRecord landing too): versioned
@@ -440,8 +561,21 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # mix.lock pins the SHA.
-      {:ash_agent, github: "lukegalea/ash_agent"},
+      # `ref:` pins the merge of lukegalea/ash_agent#102 (the run-readings gatherer, `AshAgent.Run.Readings`, an evidence fragment and a span store fragment), after #100 (the pure rules of a review packet, `AshAgent.ReviewPacket`, and the four roles as agents, `AshAgent.Roles.Agent`), after #99 (configuration read through
+      # `ScopedEnv.get_env/3`, so a test can override it for its own process tree), after #97 (`changes_access?` and `migration?` on an effect), after #96 (the code revision, policy version and evaluator suite a mission records at approval), after #91 (the write footprint of #90, a bulk-run destroy listed as a destroy), after #87 (`AshAgent.Install`), after #86's
+      # workspace, tool call, checkpoint and objection fragments, #89 and #88's checks of a
+      # tool's result before the model reads it (`AshAgent.ResultCheck`), #82's
+      # person's review of one mission criterion (`AshAgent.Mission.Review`),
+      # #81's optional agent `label`, #74's mission account, #69's bounded delegation
+      # (`AshAgent.Delegation`) and #67's `pause` and `resume`. It also has the host run facets
+      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
+      # `override: true` because `ash_ontology` also requires `ash_agent`
+      # unpinned, and a full re-resolve (a new dependency, say) refuses the
+      # ref/no-ref disagreement; the pin itself is deliberate (#349).
+      {:ash_agent,
+       github: "lukegalea/ash_agent",
+       ref: "4c079592c38c2f1d775424b4c457888f5e7e538c",
+       override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
       # Fragments for a signing request over hashed document versions, its
@@ -461,12 +595,25 @@ defmodule AshEnterprise.MixProject do
       {:opentelemetry_ecto, "~> 1.2"},
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
+      # The symbolic-induction kernel, its own repository now (lukegalea/ash_induction):
+      # zero-dependency, pure search over closed IRs. Override: ash_agent_tools
+      # scopes the same kernel dev/test; the host runs the sleep pass in prod,
+      # so this declaration wins.
+      {:ash_induction, github: "lukegalea/ash_induction", override: true},
+      # Configuration reads a test can override for its own process tree, so a
+      # test that switches a setting can run async (`ScopedEnv.get_env/3` in lib,
+      # `ScopedEnv.Test.put_env/3` in the test). Pinned by tag until a Hex release.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0"},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is
       # its home, and a path dependency is the one arrangement where the
       # package and its first host cannot drift apart.
       {:ash_browser_tests, path: "ash_browser_tests", only: :test},
+      # The Playwright tier (`mix test.playwright`, test/playwright): the specs
+      # ported from Playwright Test, on the client Fluffy drives the browser tier
+      # with. In dev too, because that tier runs against the dev server.
+      {:playwright, "~> 1.65.1", hex: :playwright_ex, only: [:dev, :test]},
 
       # --- Static analysis -----------------------------------------------------
       # Dialyzer runs NON-BLOCKING in CI: there is no official guidance for
@@ -487,7 +634,7 @@ defmodule AshEnterprise.MixProject do
       # so the application owns the declaration now -- and an undeclared
       # transitive dependency would sit outside our own lock discipline, which
       # is how an advisory goes unnoticed.
-      {:ash_ai, "~> 1.0"},
+      {:ash_ai, "~> 1.5"},
       {:req_llm, "~> 1.7"},
       {:oban, "~> 2.0"},
       # ImportLive's CSV parsing: RFC4180-correct, zero transitive deps.
@@ -507,12 +654,20 @@ defmodule AshEnterprise.MixProject do
       # the archive (`AshEnterprise.Audit.EventLog`, `ArchivedEvent`, `ArchiveRun`).
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
       {:ash_archival, "~> 2.0"},
-      {:ash_oban, "~> 0.8"},
+      # FORK -- see docs/BLEEDING-EDGE.md for its path back to Hex.
+      # AshOban.Signals delivery gains `default_actor:` (ash-project/ash_oban#232).
+      # `override: true` because ash_agent declares it from Hex too.
+      {:ash_oban,
+       github: "lukegalea/ash_oban",
+       ref: "1cadb5f17d5e0ba0c0389355737f474783eb6803",
+       override: true},
       {:ash_graphql, "~> 1.0"},
       {:ash_json_api, "~> 1.0"},
       {:bcrypt_elixir, "~> 3.0"},
       {:picosat_elixir, "~> 0.2"},
-      {:sourceror, "~> 1.8", only: [:dev, :test]},
+      # Runtime: ash_agent_tools (a runtime dep since the sleep pass) uses it in
+      # prod for the semantic-edit splices.
+      {:sourceror, "~> 1.8"},
       {:ash_admin, "~> 1.0"},
       {:ash_authentication_phoenix, "~> 2.0"},
       {:ash_authentication, "~> 4.0"},
@@ -522,6 +677,10 @@ defmodule AshEnterprise.MixProject do
       {:assent, "~> 0.3.2", override: true},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
+      # Declared directly for the usage-rules link (mix.exs's usage_rules/0
+      # needs a direct dependency); resolved transitively before. 2.7.12
+      # carries the compile-time DSL-state race fix (spark#311).
+      {:spark, "~> 2.7"},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:phoenix, "~> 1.8.9"},
@@ -532,7 +691,7 @@ defmodule AshEnterprise.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},
       {:lazy_html, ">= 0.1.0", only: :test},
-      {:phoenix_live_dashboard, "~> 0.8.3"},
+      {:phoenix_live_dashboard, "~> 0.9.1"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
@@ -550,7 +709,7 @@ defmodule AshEnterprise.MixProject do
       {:jason, "~> 1.2"},
       {:jsv, "~> 0.26"},
       {:yaml_elixir, "~> 2.11"},
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3.1"},
       {:bandit, "~> 1.5"}
     ]
   end
@@ -568,6 +727,32 @@ defmodule AshEnterprise.MixProject do
     Mix.Task.rerun("loadconfig")
   end
 
+  # `mix test.playwright [paths] [mix test options]`: the specs ported from Playwright Test
+  # (test/playwright), against the dev server in this node, which Playwright Test's webServer
+  # started with `mix phx.server`. So it does what that task does, on E2E_PORT (4100 by
+  # default, so it never tests a server already on 4000), and runs `mix test` in dev, where
+  # `test_paths` is test/playwright. Prepare the database with `bash scripts/setup-playwright.sh`.
+  # MIX_ENV is set so `mix test` does not warn about the environment.
+  defp test_playwright(args) do
+    System.put_env("E2E_PLAYWRIGHT", "1")
+    System.put_env("PORT", System.get_env("E2E_PORT", "4100"))
+    System.put_env("MIX_ENV", to_string(Mix.env()))
+    Application.put_env(:phoenix, :serve_endpoints, true, persistent: true)
+    Mix.Tasks.Test.run(args)
+  end
+
+  # test/playwright is the Playwright tier's, which runs only in dev (`mix test.playwright`):
+  # the test environment neither loads it nor warns about it.
+  defp test_paths(:dev), do: ["test/playwright"]
+  defp test_paths(_env), do: ["test"]
+
+  defp test_load_filters(:dev), do: [&String.ends_with?(&1, "_test.exs")]
+
+  defp test_load_filters(_env),
+    do: [&(String.ends_with?(&1, "_test.exs") and not playwright_file?(&1))]
+
+  defp playwright_file?(file), do: String.starts_with?(file, "test/playwright/")
+
   # `mix test.browser [paths] [mix test options]`: the package's runner, which
   # allocates a free port and sets E2E, E2E_PORT and PORT for a child `mix test`.
   # The paths go first — the runner reads its own switches up to the first
@@ -584,6 +769,27 @@ defmodule AshEnterprise.MixProject do
 
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
+    # What `test` does before it runs anything: the database exists, the legacy
+    # schema is there, Ash has migrated it. `test.changed` does the same so
+    # `ast.check` finds the database it boots the app against even when no test
+    # file is selected.
+    #
+    # `--no-ledger`: the legacy seed commits outside the sandbox on every run, and
+    # nothing would ever drain the change events it leaves.
+    prepare_test_db = [
+      "ecto.create --quiet",
+      "ash_enterprise.legacy.setup --no-ledger",
+      "ash.setup --quiet"
+    ]
+
+    # Everything `precommit` runs except the tests and the check after them.
+    precommit_static = [
+      "compile --warnings-as-errors",
+      "deps.unlock --unused",
+      "format",
+      "cmd scripts/iron-laws.sh"
+    ]
+
     [
       # `ash_enterprise.legacy.setup` before every migrate, and after the database
       # exists. The strangler migration declares a VIEW over `legacy.users`, so
@@ -594,6 +800,9 @@ defmodule AshEnterprise.MixProject do
       # a migration that created `legacy.*` would make Ash the owner of a schema
       # the whole exercise depends on Ash NOT owning. See priv/legacy/README.md.
       setup: [
+        # First and instant: even a setup that fails later leaves the commit hook and the
+        # pre-push gate installed (.githooks/README.md).
+        "cmd bin/install-hooks",
         "deps.get",
         "ecto.create --quiet",
         "ash_enterprise.legacy.setup",
@@ -609,7 +818,11 @@ defmodule AshEnterprise.MixProject do
         "run priv/repo/seeds.exs"
       ],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      test: ["ecto.create --quiet", "ash_enterprise.legacy.setup", "ash.setup --quiet", "test"],
+      test: prepare_test_db ++ ["test"],
+      # The test files this change affects (scripts/changed-tests.exs), not the
+      # suite. The suite is CI's job: sharded over 26 runners it takes about 25
+      # minutes, and on one machine it takes hours (ship-a-change skill).
+      "test.changed": prepare_test_db ++ [&test_changed/1],
       # The durability tier (docs/DURABILITY-TESTS.md): switch the run off the SQL sandbox onto
       # a database of its own, drop whatever a killed earlier run left of it, then run `test`,
       # which creates and migrates it. The suite drops it again when it ends.
@@ -620,6 +833,8 @@ defmodule AshEnterprise.MixProject do
       # compiles one environment rather than two — without the compiled CSS,
       # elements the page hides are visible and locators become ambiguous.
       "test.browser": &test_browser/1,
+      # The Playwright tier: the dev server in this node, and `mix test` on test/playwright.
+      "test.playwright": &test_playwright/1,
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind ash_enterprise", "esbuild ash_enterprise"],
       "assets.deploy": [
@@ -629,20 +844,34 @@ defmodule AshEnterprise.MixProject do
       ],
       # ast.check gates the agent-facing surface: the usage-rules links in
       # AGENTS.md and the action contracts agents call.
-      # Last in the list so the suite has already prepared the database that
-      # booting the app for it needs. See docs/AST-CHECK.md.
+      # The local gate: the static checks, the tests this change affects, then
+      # ast.check. Not the suite, which is CI's (`mix precommit.full` runs it).
+      # ast.check is last so `test.changed` has already prepared the database
+      # that booting the app for it needs. See docs/AST-CHECK.md.
       #
       # scripts/iron-laws.sh runs the laws judge over what this change adds and
       # over the tree against its reviewed baseline. It sets MIX_ENV=dev for
       # the judge itself. See docs/IRON-LAWS.md.
-      precommit: [
-        "compile --warnings-as-errors",
-        "deps.unlock --unused",
-        "format",
-        "cmd scripts/iron-laws.sh",
-        "test",
-        "ast.check"
-      ]
+      precommit: precommit_static ++ ["test.changed", "ast.check"],
+      "precommit.full": precommit_static ++ ["test", "ast.check"]
     ]
+  end
+
+  # `mix test` on the files scripts/changed-tests.exs selects. Nothing selected is
+  # not a failure: the change touches nothing a test can be mapped to, and CI runs
+  # the suite.
+  defp test_changed(args) do
+    {files, 0} = System.cmd("elixir", ["scripts/changed-tests.exs"])
+
+    case String.split(files, "\n", trim: true) do
+      [] ->
+        Mix.shell().info(
+          "test.changed: no test file is affected by this change; CI runs the suite"
+        )
+
+      selected ->
+        Mix.shell().info("test.changed: #{length(selected)} test file(s)")
+        Mix.Task.run("test", selected ++ args)
+    end
   end
 end

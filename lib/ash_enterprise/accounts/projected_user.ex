@@ -83,9 +83,9 @@ defmodule AshEnterprise.Accounts.ProjectedUser do
     module AshEnterpriseWeb.Endpoint
     prefix "projected_users"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
-    publish_all :destroy, ["destroyed"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
+    publish_all :destroy, [[nil, :organization_id], "destroyed"]
   end
 
   attributes do

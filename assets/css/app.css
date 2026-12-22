@@ -68,6 +68,8 @@
  */
 @import "../../deps/ash_a2ui/priv/js/ash_a2ui_theme.css";
 @import "./neobrutalism.css";
+/* The popover and overlay of a guide's tour ("Show me", AshEnterpriseWeb.Tour). */
+@import "../node_modules/driver.js/dist/driver.css";
 
 /* Add variants based on LiveView classes */
 @custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
@@ -383,4 +385,19 @@
 :root .ash-dmn-tab-name {
   opacity: 1;
   color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+}
+
+/* A Markdown list in an A2UI Text keeps its numbers (a guide's steps are one).
+ * The merged catalog's Text draws in the light DOM, so the preflight's
+ * `ol, ul { list-style: none; padding: 0 }` reaches it. GAP: until the
+ * ash_a2ui pin includes lukegalea/ash_a2ui#151, which moves these rules into
+ * the Text skin (docs/BLEEDING-EDGE.md, section 3). */
+.a2ui-text ol {
+  list-style: decimal;
+  padding-inline-start: 1.5em;
+}
+
+.a2ui-text ul {
+  list-style: disc;
+  padding-inline-start: 1.5em;
 }

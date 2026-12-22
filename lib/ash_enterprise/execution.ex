@@ -25,6 +25,10 @@ defmodule AshEnterprise.Execution do
   (`AshEnterprise.Execution.Run`): one model call per job, every tool call that is not an
   in-loop read an invocation, the journal its `AshEnterprise.Execution.Step` rows.
 
+  A person holds a run with `pause_agent_run/2` and lets it go on with
+  `resume_agent_run/2`, and says something about a step or a declaration with
+  `record_comment/2` (`AshEnterprise.Execution.Comment`), which nothing that runs reads.
+
   A release (`AshEnterprise.Execution.ReleaseManifest`) is an immutable set of agents,
   tools, decisions and the rest that were tested together: resolved from what is published,
   gated on suite runs of exactly that set, approved under four eyes and promoted, with
@@ -34,6 +38,12 @@ defmodule AshEnterprise.Execution do
   cancel it, settle an unknown outcome) is an `AshEnterprise.Execution.Intervention`,
   recorded with who did it and why; `simulate_rerun/2` says what a rerun would run
   without running it.
+
+  A mission (`AshEnterprise.Execution.Mission`, ADR 0089) binds a goal held as acceptance
+  criteria to an agent version under an envelope; a person approves it, and a run started
+  under it is done when its criteria are met (`AshEnterprise.Execution.Missions`). A person
+  who did not approve it may accept a criterion or waive one that is not known, with a
+  reason (`AshEnterprise.Execution.CriterionReview`, ADR 0099).
 
   `trace/2` follows one piece of work through every record it left, in order and as the
   caller may read them (`AshEnterprise.Execution.Entry`, over the sources registered in
@@ -99,12 +109,35 @@ defmodule AshEnterprise.Execution do
       define :list_release_manifests, action: :read
     end
 
+    resource AshEnterprise.Execution.Mission do
+      define :define_mission, action: :define
+      define :approve_mission, action: :approve, args: [:digest]
+      define :revise_mission, action: :revise
+      define :retire_mission, action: :retire
+      define :get_mission, action: :read, get_by: [:id]
+      define :list_missions, action: :read
+    end
+
+    resource AshEnterprise.Execution.CriterionReview do
+      define :review_criterion, action: :review
+      define :list_criterion_reviews, action: :read
+    end
+
+    # What the mission pages read: computed for the reader, never stored.
+    resource AshEnterprise.Execution.MissionReading
+    resource AshEnterprise.Execution.MissionCriterion
+    resource AshEnterprise.Execution.MissionEvent
+
     resource AshEnterprise.Execution.Run do
       define :start_agent_run, action: :start, args: [:agent, :input]
+      define :decide_agent_run, action: :decide, args: [:decision]
       define :get_agent_run, action: :read, get_by: [:id]
       define :get_agent_run_by_key, action: :read, get_by: [:run_key]
       define :list_agent_runs, action: :read
       define :request_agent_run_cancel, action: :request_cancel
+      # By id: the run is read as it is now, so the write meets fewer stale versions of it.
+      define :pause_agent_run, action: :pause, get_by: [:id]
+      define :resume_agent_run, action: :resume, get_by: [:id]
       define :step_agent_run, action: :step, args: [:primary_key]
       define :recover_agent_run, action: :recover
       define :reserve_agent_run_budget, action: :reserve
@@ -114,6 +147,43 @@ defmodule AshEnterprise.Execution do
 
     resource AshEnterprise.Execution.Step do
       define :list_agent_steps, action: :read
+    end
+
+    resource AshEnterprise.Execution.Workspace do
+      define :provision_workspace, action: :provision
+      define :mark_workspace_ready, action: :mark_ready
+      define :mark_workspace_failed, action: :mark_failed
+      define :tear_down_workspace, action: :tear_down
+      define :list_workspaces, action: :read
+    end
+
+    resource AshEnterprise.Execution.ToolCall do
+      define :record_tool_call, action: :record
+      define :list_tool_calls, action: :read
+    end
+
+    resource AshEnterprise.Execution.WorkspaceTools
+
+    resource AshEnterprise.Execution.FilePatch do
+      define :record_file_patch, action: :record
+      define :list_file_patches, action: :read
+    end
+
+    resource AshEnterprise.Execution.Checkpoint do
+      define :record_checkpoint, action: :record
+      define :list_checkpoints, action: :read
+    end
+
+    resource AshEnterprise.Execution.Objection do
+      define :raise_objection, action: :raise_objection
+      define :heed_objection, action: :heed
+      define :override_objection, action: :override
+      define :list_objections, action: :read
+    end
+
+    resource AshEnterprise.Execution.Comment do
+      define :record_comment, action: :record
+      define :list_comments, action: :read
     end
 
     resource AshEnterprise.Execution.RunFinished do

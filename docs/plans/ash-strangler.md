@@ -683,7 +683,7 @@ Every `Remove` runs first, every `Add` runs last, both are `no_phase: true` so t
 | Module | What it does | Ordering |
 |---|---|---|
 | `AddLegacyKey` | Adds the `legacy_id` attribute (typed from `key … from:`) and the derived-id `default`, unless declared | before AshPostgres |
-| `DeriveStatements` | Builds view + trigger SQL from the mapping and the phase; injects `AshPostgres.Statement` entities | after everything that can add attributes; **must** run after `AshEnterprise.Platform.Transformers.AddSystemAttributes`-style extensions or it will not see their columns |
+| `DeriveStatements` | Builds view + trigger SQL from the mapping and the phase; injects `AshPostgres.Statement` entities | after everything that can add attributes; **must** run after `AshPlatform.Transformers.AddSystemAttributes`-style extensions or it will not see their columns |
 | `SetOrigin` | Wraps write actions in a change that issues `SET LOCAL ash_strangler.origin = 'ash'` | any |
 
 `DeriveStatements`' ordering constraint is subtle and worth calling out: the view's `SELECT` list must cover **every**

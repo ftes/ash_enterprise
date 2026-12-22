@@ -2,11 +2,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
   @moduledoc """
   The steward queue (`MdmStewardUI`) driven through ash_a2ui's own handler,
   as the people who click it: the queue and its staged-vs-golden diff read
-  under the reader's policies, the three verdicts, bulk reject (and only
-  reject), and the refusals — a person without the update grant cannot
-  confirm or bulk-reject, a person without a read grant sees nothing, and a
-  candidate whose golden the reader may not read is neither listed nor
-  confirmable.
+  under the reader's policies, the three verdicts and the refusals — a
+  person without the update grant cannot confirm, a person without a read
+  grant sees nothing, and a candidate whose golden the reader may not read
+  is neither listed, opened nor confirmable. The queue is a core table (the
+  table contract's dataGrid), so it declares no bulk action: a bulk table
+  renders the basic composition, and a merge is decided one pair at a time.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -52,7 +53,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
       golden_resource: "AshEnterprise.Canonical.Person",
       golden_id: golden.id,
       score: Decimal.new("0.72"),
-      explanation: %{"rules" => [%{"rule" => "email_exact", "score" => "1.0"}]}
+      explanation: %{
+        "email_exact" => %{"w" => "0.2", "c" => "0", "missing" => true},
+        "name_fuzzy" => %{"w" => "0.8", "c" => "0.9"}
+      }
     })
     |> Ash.create!(tenant: tenant, authorize?: false)
     |> Ash.Changeset.for_update(:update, %{band: :review}, tenant: tenant, authorize?: false)
@@ -99,19 +103,6 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
     )
   end
 
-  defp bulk(person, action, candidates) do
-    AshA2ui.ActionHandler.handle(
-      MdmStewardUI,
-      AshEnterprise.A2uiMessage.ash_action(MdmStewardUI, "bulk_invoke", %{
-        "action" => action,
-        "component" => "table",
-        "records" => Enum.map(candidates, &%{"id" => &1.id, "_selected" => true})
-      }),
-      actor: person.actor,
-      tenant: person.tenant
-    )
-  end
-
   # A steward who may read the queue, the staged rows and the goldens they
   # own (Person is owner-only), but holds no update grant on the candidates.
   defp reader!(admin) do
@@ -140,7 +131,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
       assert detail["name_survivor"] == "golden"
       assert detail["staged_email"] == "ann.dup@example.test"
       assert detail["email_survivor"] == "staged"
-      assert detail["explanation_text"] == "email_exact: 1.0"
+      # Why, in sentences: what agreed, and what there was nothing to compare.
+      assert [_agreed, _nothing_to_compare] = String.split(detail["explanation_text"], "\n")
     end
 
     test "explains the matcher's own per-rule shape", %{admin: admin} do
@@ -168,7 +160,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
                |> Ash.Query.load(:explanation_text)
                |> Ash.read!(tenant: admin.tenant, authorize?: false)
 
-      assert text == "email_exact: 1 (weight 1.0)\nname_fuzzy: 0.67 (weight 0.5)"
+      # Sentences, with the rules' own names only where no rule set says more.
+      assert text =~ "email_exact"
+      assert text =~ "name_fuzzy"
+      refute text =~ "weight 1.0"
     end
 
     test "a decided candidate leaves the queue", %{admin: admin} do
@@ -193,19 +188,17 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
       assert length(rows(admin)) == 2
     end
 
-    test "the diff shows what the reader may read, nothing more", %{admin: admin} do
+    test "opened by id, a candidate whose golden the reader may not read shows nothing", %{
+      admin: admin
+    } do
       candidate = candidate!(admin, "Ann Dup")
       reader = reader!(admin)
 
-      # Opened by id, the golden's side of the diff stays empty.
-      detail = detail(reader, candidate)
-      assert detail["staged_name"] == "Ann Dup"
-      assert detail["golden_name"] in [nil, ""]
-      assert detail["golden_email"] in [nil, ""]
-      # An unreadable golden is not a golden with no values: no survivorship
-      # claim is made about it.
-      assert detail["name_survivor"] in [nil, ""]
-      assert detail["email_survivor"] in [nil, ""]
+      # Not a candidate with an empty golden side: no candidate at all, as for
+      # an id that names none.
+      assert detail(reader, candidate) in [nil, %{}]
+      assert detail(reader, %{candidate | id: Ash.UUID.generate()}) in [nil, %{}]
+      assert detail(admin, candidate)["staged_name"] == "Ann Dup"
     end
 
     test "a person without a read grant sees no candidate", %{admin: admin} do
@@ -297,46 +290,9 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
     end
   end
 
-  describe "bulk" do
-    test "Reject match runs over a selection", %{admin: admin} do
-      candidates = [candidate!(admin, "Ann Dup"), candidate!(admin, "Bob Dup")]
-
-      assert {:ok, _messages} = bulk(admin, "reject", candidates)
-
-      assert Enum.map(candidates, &reload(&1, admin.tenant).status) == [:rejected, :rejected]
-    end
-
-    test "is offered for reject only: no bulk confirm, no bulk unsure", %{admin: admin} do
-      candidates = [candidate!(admin, "Ann Dup"), candidate!(admin, "Bob Dup")]
-
-      for action <- ["confirm", "escalate"] do
-        assert {:error, _messages} = bulk(admin, action, candidates)
-      end
-
-      assert Enum.map(candidates, &reload(&1, admin.tenant).status) == [:pending, :pending]
-      assert Enum.all?(candidates, &(reload(&1, admin.tenant).human_verdict_ref == nil))
-    end
-
-    test "a person without the update grant cannot bulk-reject", %{admin: admin} do
-      candidates = [candidate!(admin, "Ann Dup"), candidate!(admin, "Bob Dup")]
-      reader = reader!(admin)
-
-      assert {:error, _messages} = bulk(reader, "reject", candidates)
-      assert Enum.map(candidates, &reload(&1, admin.tenant).status) == [:pending, :pending]
-    end
-
-    test "ids the reader cannot read are refused, never acted on", %{admin: admin} do
-      candidate = candidate!(admin, "Ann Dup")
-      stranger = member!(admin, "No grants", [])
-
-      assert {:error, _messages} = bulk(stranger, "reject", [candidate])
-      assert reload(candidate, admin.tenant).status == :pending
-    end
-  end
-
   test "the buttons are the verdicts themselves, labelled; nothing is self-service" do
     # No wrapper actions: ash_a2ui labels the real updates.
-    assert AshEnterprise.Security.Checks.SelfService.actions(MatchCandidate) == []
+    assert AshPlatform.Security.Checks.SelfService.actions(MatchCandidate) == []
 
     labels = Map.new(AshA2ui.Info.action_settings(MdmStewardUI), &{&1.name, &1.label})
 

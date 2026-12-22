@@ -11,10 +11,12 @@ defmodule AshEnterprise.Security.AuthenticationEvent do
   | `:password_reset` | every reset that signs the user in (`:reset_password_with_token`) | none |
   | `:confirmation` | every confirmation that signs the user in (`:confirm`) | none |
   | `:api_key` | none: a request it admits is not an event, or the chain would hold one row per API call | every key it refuses (unknown, expired, revoked, malformed, or a deactivated owner's): `:api_key_rejected` |
+  | `:session` | none | every browser request whose session no longer signs its user in, once per session (`AshEnterpriseWeb.Plugs.RecordEndedSession`): `:inactive` for a deactivated user, `:session_ended` for a token that expired or was revoked |
   | `:oidc` | every sign-in through the deployment's identity provider (`User :sign_in_with_oidc`, ADR 0071) | every one. Refused by the sign-in action: `:unknown_identity`, `:inactive`, `:unconfirmed`, `:unverified_email`, `:identity_mismatch`. Refused before it, in the protocol (recorded by the auth controller's failure callback): `:invalid_state`, `:invalid_nonce`, `:invalid_id_token`, `:code_rejected`, `:provider_error`, `:provider_unreachable`, `:not_configured`, `:protocol_error`, none with a user |
 
-  A reset or confirmation link that does not verify, and a session bearer token that does
-  not, identify nobody and reach the log only. Registration is refused in a deployment
+  A reset or confirmation link that does not verify, a session bearer token that does
+  not, and a browser session whose token names no user identify nobody and reach the log
+  only. Registration is refused in a deployment
   (`AshEnterprise.Accounts.Changes.RefuseSelfRegistration`) and is not a door here.
 
   ## What it carries
@@ -46,7 +48,7 @@ defmodule AshEnterprise.Security.AuthenticationEvent do
     # create grant here write a sign-in that never happened.
     policies?: false
 
-  @doors [:password, :password_reset, :confirmation, :api_key, :oidc]
+  @doors [:password, :password_reset, :confirmation, :api_key, :oidc, :session]
 
   @reasons [
     :wrong_password,
@@ -57,6 +59,8 @@ defmodule AshEnterprise.Security.AuthenticationEvent do
     :unconfirmed,
     :unverified_email,
     :identity_mismatch,
+    # The session door's: a session whose token expired or was revoked.
+    :session_ended,
     # The OIDC protocol's own refusals, before the sign-in action runs
     # (`AuthenticationAudit.oidc_protocol_reason/1`).
     :invalid_state,
@@ -137,7 +141,7 @@ defmodule AshEnterprise.Security.AuthenticationEvent do
   end
 
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 

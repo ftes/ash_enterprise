@@ -2,7 +2,9 @@ defmodule AshEnterpriseWeb.LiveLocale do
   @moduledoc """
   The `on_mount` that carries the request's locale into a LiveView: assigns
   `:locale` (a Gettext locale with a catalog) and sets Gettext's locale on the
-  LiveView process, which renders every event's reply.
+  LiveView process, which renders every event's reply. The signed-in person
+  carries it too (`AshEnterprise.Explore.Labels.put_locale/2`): a surface is read in a
+  task, which has no locale of its own, and some of its values are words.
 
   It runs after `AshEnterpriseWeb.LiveUserAuth` in every live session (the
   router lists it there, and `AshEnterpriseWeb.LiveLocaleTest` fails on a
@@ -28,15 +30,21 @@ defmodule AshEnterpriseWeb.LiveLocale do
   navigation keeps the root layout, and the language with it.
   """
 
-  import Phoenix.Component, only: [assign: 3]
+  import Phoenix.Component, only: [assign: 2]
 
+  alias AshEnterprise.Explore.Labels
   alias AshEnterpriseWeb.Locale
   alias AshEnterpriseWeb.Plugs.PutLocale
 
   def on_mount(:default, _params, session, socket) do
     locale = Locale.known(session[PutLocale.session_key()]) || resolve(socket)
     Gettext.put_locale(Locale.backend(), locale)
-    {:cont, assign(socket, :locale, locale)}
+
+    {:cont,
+     assign(socket,
+       locale: locale,
+       current_user: Labels.put_locale(socket.assigns[:current_user], locale)
+     )}
   end
 
   defp resolve(socket) do

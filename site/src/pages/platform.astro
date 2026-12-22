@@ -134,7 +134,7 @@ const operate = chips([
   { q: 'q11', label: 'Replay from the log' },
 ]);
 
-const delegation = capability('multi-agent-delegation');
+const delegation = capability('bounded-delegation');
 
 /**
  * The surfaces mounted beside the LiveView screens, from the router. The
@@ -236,7 +236,6 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           </a>
         </p>
       </div>
-      <SnippetExhibit name="grant-union" label="Exhibit 1" />
     </div>
 
     <div class="mt-14">
@@ -353,7 +352,7 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           }
         </p>
       </div>
-      <SnippetExhibit name="process-start" label="Exhibit 2" />
+      <SnippetExhibit name="process-start" label="Exhibit 1" />
     </div>
   </Section>
 
@@ -406,9 +405,9 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
         }
       </div>
       <div class="grid min-w-0 gap-8">
-        <SnippetExhibit name="recipe-pack" label="Exhibit 3" />
-        <SnippetExhibit name="compliance-rule" label="Exhibit 4" />
-        <SnippetExhibit name="control-evidence" label="Exhibit 5" />
+        <SnippetExhibit name="recipe-pack" label="Exhibit 2" />
+        <SnippetExhibit name="compliance-rule" label="Exhibit 3" />
+        <SnippetExhibit name="control-evidence" label="Exhibit 4" />
       </div>
     </div>
 
@@ -477,7 +476,7 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           leaves a run that is resumed and answered once.
         </p>
         <p>
-          Refused on purpose: an agent starting another agent. {delegation.gap}
+          {delegation.summary}
         </p>
         {
           hasRoute('/app/models') && (
@@ -497,8 +496,8 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
         </p>
       </div>
       <div class="grid min-w-0 gap-8">
-        <SnippetExhibit name="governed-effect" label="Exhibit 6" />
-        <SnippetExhibit name="agent-tools" label="Exhibit 7" />
+        <SnippetExhibit name="governed-effect" label="Exhibit 5" />
+        <SnippetExhibit name="agent-tools" label="Exhibit 6" />
       </div>
     </div>
   </Section>
@@ -606,7 +605,7 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           }
         </p>
       </div>
-      <SnippetExhibit name="provider-operation" label="Exhibit 8" />
+      <SnippetExhibit name="provider-operation" label="Exhibit 7" />
     </div>
   </Section>
 

@@ -123,7 +123,7 @@ defmodule AshEnterprise.Legacy.User do
   #                    AshStrangler.Listener.notify/2 per drained event: re-read through
   #                    Ash, synthesize an Ash.Notifier.Notification
   #                 -> here
-  #                 -> "legacy_users:created" on AshEnterprise.PubSub
+  #                 -> "legacy_users:<organization>:created" on AshEnterprise.PubSub
   #                 -> AshEnterpriseWeb.A2uiLive.LegacyUsers refreshes
   #
   # The listener never builds that notification for a ledger source, which is why
@@ -143,8 +143,10 @@ defmodule AshEnterprise.Legacy.User do
     module AshEnterpriseWeb.Endpoint
     prefix "legacy_users"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
+    # The shared topic only: a row deleted in the legacy database is gone, so the record
+    # announced carries its id and no organization.
     publish_all :destroy, ["destroyed"]
   end
 
@@ -194,6 +196,22 @@ defmodule AshEnterprise.Legacy.User do
       # notifier above fires. One ledger table per relation, shared by every
       # resource mapping this twin.
       ledger?(true)
+
+      # The five restful_authentication credentials stay out of the ledger's row
+      # image entirely -- no key, not NULL -- on insert, update and delete. The
+      # greenmask block on the twin already masks the same columns in a copy of
+      # the database; this is the same columns in `legacy_change_events`, where
+      # every legacy write would otherwise keep a recoverable copy for as long as
+      # the ledger holds the event. `salt`/`crypted_password` are the password
+      # digest pair, the `remember_token` pair is a bearer credential for the old
+      # application's session, and `activation_code` is an account-takeover token.
+      ledger_omit([
+        :crypted_password,
+        :salt,
+        :remember_token,
+        :remember_token_expires_at,
+        :activation_code
+      ])
 
       key(:id, from: :id, strategy: {:uuid_v5, namespace: "ce41843a-c056-4c3e-9c79-50e7e5f4887c"})
 

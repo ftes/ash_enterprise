@@ -4,7 +4,7 @@
   [Built](#built-2026-11-01-suites-and-effect-free-runs); release manifests built (2026-11-05), see
   [Built](#built-2026-11-05-release-manifests)
 - **Date:** 2026-10-23
-- **Decided:** by Luke, 2026-10-23 (host domain, no separate package; deterministic-only gating in the first version); amended 2026-10-31 (a certified judgment family may gate)
+- **Decided:** by Luke, 2026-10-23 (host domain, no separate package; deterministic-only gating in the first version); amended 2026-10-31 (a certified judgment family may gate); amended 2026-12-04 (suite cases become missions run in `:eval` mode, [ADR 0089](0089-missions-goal-bound-agent-work.md); see [Amendment](#amendment-2026-12-04--one-evaluation-rig-adr-0089))
 - **Related:** [ADR 0041](0041-thresholds-are-dmn-earned-by-calibration.md) (calibration earns thresholds),
   [ADR 0047](0047-learning-produces-proposals.md) (learning produces proposals),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md),
@@ -253,6 +253,8 @@ still cannot satisfy the gate. The amendment adds one more thing that can block 
 ## Built, 2026-11-21: judged scores read their certification, cover `start` runs and ride on the manifest
 
 D9 still holds: judged scores report and never gate (S1-97).
+Landed on `main` as `b4933019` (the certification read, suite-run coverage and the manifest) and `65d48f9c`
+(grading of `start` runs, #128). The certification is read across tenants by the named read `:for_definition`.
 
 - **The certification read.** A band table is a platform baseline, and its certification is recorded in the
   certifying person's own tenant, so a report read from the evaluation tenant always said `not_certified`.
@@ -276,8 +278,43 @@ D9 still holds: judged scores report and never gate (S1-97).
   tenant, revoked, another version or content, none, too old, unreadable, what the read shows and who may run it.
   `test/ash_enterprise/releases/judged_report_test.exs` covers a `start` run whose certified family fails on hs5:
   its report is on the manifest, and the gate passes as it does without it.
-- **Not built.** Grading a `start` run's answers. `finish` reads facts and never asks a judge, so until something
-  grades those subjects, their scores read `unknown`.
+- **Not built then.** Grading a `start` run's answers: built the same day, below.
+
+## Built, 2026-11-21: `start` runs are graded in the evaluation tenant only
+
+D9 still holds: grading changes what a judged report says, never the deterministic gate or `request_release`.
+Only a synthetic tenant's answers go to the judge (S1-79, decision 6).
+
+- **The designation.** `config :ash_enterprise, AshEnterprise.Quality.Evaluation, tenant:` names one
+  organization by `unique_name` (`QUALITY_EVALUATION_TENANT` in `config/runtime.exs`), as the standards standing
+  worker names its tenant. One name is at most one tenant. Unset, or naming no organization, nothing is graded
+  anywhere.
+- **In the evaluation tenant.** When a suite naming the `agent_reply_style` scorer finishes, `finish` records the
+  scores the facts give now with `"grading": {"status": "pending"}`, and enqueues
+  `Quality.SuiteRun.GradeWorker` (queue `system_one`, args `suite_run_id` and `tenant`, one per suite run at a
+  time) in its transaction. The worker reads the instrument identity of the profile the questions declare
+  (`SystemOne.Instrument`), grades each text answer through `Quality.Grader` (judge, band, admit), and runs
+  `record_judged`, which recomputes `summary["judged"]` and each case result's `scores` from the admitted facts
+  (`"grading": {"status": "graded", "judged", "judge_errors"}`). A model error admits nothing, so that pair stays
+  `unknown`, and the job fails so a retry asks only those pairs; a pair already admitted, or already judged and
+  banded on unchanged text, is never judged again. An instrument that cannot be identified judges nothing.
+- **A grading that does not finish (S1-107).** Every attempt records what it did. `"graded"` means the judge
+  answered every pending pair. A failed attempt records `"retrying"` while Oban will try again and `"errored"` on
+  its last attempt, with the `reason` (`judge_errors`, `instrument_unavailable`, `exception`), `attempt` and
+  `max_attempts`; an attempt that raises records its exception's module, then raises again. Only `"graded"` can read
+  as a pass: under `"pending"`, `"retrying"` or `"errored"` a decided violation still fails the report, and
+  anything else is `unmeasured` with `grading_pending`, `grading_retrying` or `grading_errored`. Under `"errored"`
+  each score that reads unknown says `grading_errored` and keeps the facts table's reason in `fact_reason`; a pair a
+  fact decided keeps its reading. A job that never gets to record (its node died on the last attempt, or it was
+  cancelled before it ran) leaves `"pending"` or `"retrying"`, which is never a pass either.
+- **Anywhere else.** Nothing is enqueued, no fact is read and no model is called: every score is `unknown` with
+  `not_evaluation_tenant` (or `no_evaluation_tenant`), and the report is `unmeasured` for that reason, with
+  `"grading": {"status": "not_graded", "reason": ...}`. A job whose tenant stopped being the evaluation tenant
+  records the same and is cancelled.
+- **Tests.** `test/ash_enterprise/quality/evaluation_grading_test.exs`: graded in the evaluation tenant; not
+  graded in another tenant, nor with none designated; a model error leaves the scores unknown; a second run of the
+  job records no second judgment; the release gate and `SuiteGate` read the same before and after grading; a job
+  out of attempts, a raise, a partly graded run and a retry that succeeds each read as above.
 
 ## Built, 2026-11-05: release manifests
 
@@ -421,3 +458,30 @@ Before any manifest is promoted: delete the Quality domain and the manifest reso
 harness in `test/support` still works. After promotion: stop gating (drop the validation on `request_release`) and
 keep the manifests as a record; `Process.Binding` rows written by promotion remain valid pins on their own. Moving the
 resources into `ash_agent` as fragments, if a second host appears, is a module move with no table change.
+
+## Amendment, 2026-12-04 — one evaluation rig (ADR 0089)
+
+Decided by Luke on 2026-12-04, in [ADR 0089](0089-missions-goal-bound-agent-work.md). This record's suites become
+missions run in `:eval` mode, so this application has one evaluation rig.
+
+- A suite is a set of missions, and a case is a mission whose criteria are its assertions. The assertion vocabulary
+  (`AshEnterprise.Quality.Assertions`) moves into `ash_acceptance` as observation kinds over an agent run, and a case's
+  result is an `ash_acceptance` verdict.
+- `SuiteGate` reads those verdicts. A hard assertion is a deterministic criterion, and its `not_met` blocks a release
+  as before. A judged criterion is `review` until a certified band admits it, which is the rule of the amendment of
+  2026-10-31.
+- Certification (`Quality.Certification`) already reads `ash_acceptance` candidates over journey runs; suites now read
+  the same candidate and gate over agent runs.
+- The release manifest, its gate and its attestation are unchanged.
+
+Built 2026-12-04, except the certification over agent runs. A suite run defines and approves one mission per case
+with assertions (`Quality.Changes.StartCases`), its run works under it, and `finish` decides each assertion as an
+agent-run criterion (`Quality.Criteria`) with `AshAcceptance.AgentRun.Criterion.verdict/2` over the run's own rows
+(`Execution.Missions.AgentRuns`). A case result records the folded `verdict` and ADR 0079's `check`; its `status` reads
+the check (`incomplete` is `unmeasured` when the run answered, `errored` when it did not), so `SuiteGate` is unchanged
+and an unknown never passes. `Quality.Assertions` keeps only the vocabulary and its problems; the scorers of
+2026-11-04 above are gone, their measuring now `AshAcceptance.AgentRun.Observe`. `args_match`'s `$window` has no
+counterpart there: the assistant eval rewrites a window into its days on both sides
+([ash_acceptance#15](https://github.com/lukegalea/ash_acceptance/issues/15)). Because a case is a mission, a run that
+does not meet its criteria is given the repair turns its version allows, and one with a criterion no observation
+decides waits on `:review`; the suite run scores it as it stands.

@@ -3,10 +3,11 @@ defmodule AshEnterprise.Platform.DemoTenant do
   The one tenant `mix ash_enterprise.demo` is allowed to write to.
 
   The demo fills a tenant with a business-unit tree, people, a synthetic clinic, the licence
-  reader's versions compared on the same cases (`AshEnterprise.Credentialing.ComparisonDemoData`)
-  and an MDM walk-through. Run against a database that already holds real tenants, that must change
-  nothing of theirs. So the demo never picks a tenant: it owns a dedicated one, named by
-  a fixed slug (`slug/0`, the organization's `unique_name`).
+  reader's versions compared on the same cases (`AshEnterprise.Credentialing.ComparisonDemoData`),
+  missions it worked under (`AshEnterprise.Execution.Missions.DemoData`), a forecast question
+  with its weekly runs and an MDM walk-through. Run against a database that already
+  holds real tenants, that must change nothing of theirs. So the demo never picks a tenant:
+  it owns a dedicated one, named by a fixed slug (`slug/0`, the organization's `unique_name`).
 
     * `provision!/0` finds that organization or creates it (with an administrator,
       `admin_email/0`), and returns it. It never looks at another organization.
@@ -16,7 +17,9 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
   Running it twice is a no-op the second time: every step it calls finds its own rows
   first (`AshEnterprise.Platform.DemoData`, `AshEnterprise.Credentialing.DemoData`,
-  `AshEnterprise.Credentialing.ComparisonDemoData`, `AshEnterprise.Mdm.DemoData`).
+  `AshEnterprise.Credentialing.ComparisonDemoData`, `AshEnterprise.Execution.Missions.DemoData`,
+  `AshEnterprise.Mdm.DemoData`). The one thing time adds is this week's forecast
+  and the reviews that have fallen due (`AshEnterprise.Forecast.DemoData`).
 
   Two things are shared with the rest of the database and are handled so they stay safe:
 
@@ -34,8 +37,15 @@ defmodule AshEnterprise.Platform.DemoTenant do
   alias AshEnterprise.Accounts.{BusinessUnit, Organization, User}
   alias AshEnterprise.Credentialing.ComparisonDemoData
   alias AshEnterprise.Credentialing.DemoData, as: ClinicData
+  alias AshEnterprise.Execution.Missions.DemoData, as: MissionData
+  alias AshEnterprise.Forecast.DemoData, as: ForecastData
   alias AshEnterprise.Mdm.DemoData, as: MdmData
-  alias AshEnterprise.Platform.{DemoData, Seeder}
+  alias AshEnterprise.Mdm.WhyDemoData, as: MdmWhyData
+  alias AshEnterprise.Planning.DemoData, as: PlanningData
+  alias AshEnterprise.Platform.{DemoData, Seeder, StarterRoles, SystemActor}
+  alias AshEnterprise.Provenance.DemoData, as: ProvenanceData
+  alias AshEnterprise.Security
+  alias AshEnterprise.Showcase.Search
 
   # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
   # `--warnings-as-errors` from calling it unused (see Zones).
@@ -102,8 +112,8 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
   @doc """
   Fills the demo tenant `organization`; raises `ArgumentError` for any other. `opts` as for `run!/1`.
-  Returns `%{counts:, clinic:, mdm:}`, `mdm` being `nil` when the demo administrator is
-  missing.
+  Returns `%{counts:, clinic:, comparison:, missions:, forecast:, search:, mdm:, provenance:, mdm_why:, planning:}`, `mdm`, `provenance`, `mdm_why` and `planning` being `nil`
+  when the demo administrator is missing (`planning` also when no `planning_model_dir` is configured).
   """
   @spec populate!(Organization.t(), keyword()) :: map()
   def populate!(organization, opts \\ []) do
@@ -122,7 +132,13 @@ defmodule AshEnterprise.Platform.DemoTenant do
       counts: counts,
       clinic: clinic,
       comparison: ComparisonDemoData.populate(tenant, clinic.director),
-      mdm: admin && MdmData.populate(tenant, admin)
+      missions: MissionData.populate(tenant, clinic.director),
+      forecast: ForecastData.populate(tenant),
+      search: Search.seed!(organization, clinic.coordinator),
+      mdm: admin && MdmData.populate(tenant, admin),
+      provenance: admin && ProvenanceData.populate(tenant, admin, opts),
+      mdm_why: admin && MdmWhyData.populate(tenant, admin, opts),
+      planning: admin && PlanningData.populate(tenant, admin, opts)
     }
   end
 
@@ -146,7 +162,10 @@ defmodule AshEnterprise.Platform.DemoTenant do
   # finds by email into the tenant it is filling. Someone who lives in another tenant would be
   # taken out of it.
   defp refuse_foreign_people!(tenant) do
-    emails = DemoData.emails() ++ ClinicData.emails()
+    emails =
+      DemoData.emails() ++
+        ClinicData.emails() ++
+        ProvenanceData.emails() ++ MdmWhyData.emails() ++ PlanningData.emails()
 
     for user <- User |> Ash.Query.filter(email in ^emails) |> Ash.read!(authorize?: false),
         not lives_in?(user, tenant) do
@@ -179,11 +198,62 @@ defmodule AshEnterprise.Platform.DemoTenant do
           counts: map(),
           clinic: map(),
           comparison: map(),
-          mdm: map() | nil
+          missions: [struct()],
+          forecast: map(),
+          search: map(),
+          mdm: map() | nil,
+          provenance: map() | nil,
+          mdm_why: map() | nil,
+          planning: map() | nil
         }
   def run!(opts \\ []) do
     opts = Keyword.put_new_lazy(opts, :password, &Seeder.default_password!/0)
     organization = provision!(opts)
-    Map.put(populate!(organization, opts), :organization, organization)
+    demo = populate!(organization, opts)
+    make_admin_builder!(organization.id)
+
+    Map.put(demo, :organization, organization)
+  end
+
+  # The demo administrator walks the execution explorer (its door is the builder
+  # capability, AEG-126), so the demo tenant's admin holds the seeded Builder
+  # role beside the Administrator one. Idempotent: a second `run!` finds the
+  # assignment and skips it.
+  defp make_admin_builder!(tenant) do
+    actor = SystemActor.seed()
+
+    role =
+      Security.Role
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:builder).name)
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    user =
+      User
+      |> Ash.Query.filter(email == ^@admin_email)
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    already? =
+      role && user &&
+        Security.UserRole
+        |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
+        |> Ash.exists?(actor: actor, tenant: tenant)
+
+    unit =
+      BusinessUnit
+      |> Ash.Query.filter(is_nil(parent_business_unit_id))
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    if role && user && unit && not already? do
+      Security.UserRole
+      |> Ash.Changeset.for_create(
+        :assign,
+        %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit.id},
+        actor: actor,
+        tenant: tenant
+      )
+      |> Ash.create!()
+    end
+
+    :ok
   end
 end

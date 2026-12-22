@@ -15,10 +15,10 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Credentialing
-  alias AshEnterprise.Credentialing.Credential
+  alias AshEnterprise.Credentialing.{Credential, VerifiableCredential}
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Test.DailyFixtures
-  alias AshEnterprise.Test.Facades.{Licence, WorkItem}
+  alias AshEnterprise.Test.Facades.{Pace, WorkItem}
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
   @provenance ~w(created_on modified_on created_by_id modified_by_id created_on_behalf_by_id
@@ -80,7 +80,8 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
       assert row.state == :new
 
       assert read!(WorkItem, nothing) == []
-      assert length(read!(WorkItem, ctx.admin)) == 2
+      # Action items are owner-only: an Administrator reads no member's.
+      assert read!(WorkItem, ctx.admin) == []
     end
 
     test "a filter in the façade's words reaches the source", ctx do
@@ -139,26 +140,26 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
          ctx do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
-      assert [row] = read!(Licence, reader)
+      assert [row] = read!(VerifiableCredential, reader)
       assert row.id == ctx.credential.id
       assert %Ash.ForbiddenField{field: :licence_number} = row.licence_number
-      assert row.expires_on == ctx.credential.expires_on
+      assert row.valid_until == ctx.credential.expires_on
     end
 
-    test "a filter on the hidden value matches nothing", ctx do
+    test "a filter on the hidden value is refused, not answered empty", ctx do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
-      assert [] =
-               Licence
+      assert {:error, %Ash.Error.Forbidden{}} =
+               VerifiableCredential
                |> Ash.Query.filter(licence_number == ^ctx.number)
-               |> Ash.read!(as(reader))
+               |> Ash.read(as(reader))
     end
 
     test "a sort by the hidden value is refused", ctx do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
       assert {:error, _} =
-               Licence
+               VerifiableCredential
                |> Ash.Query.sort(:licence_number)
                |> Ash.read(as(reader))
     end
@@ -170,14 +171,14 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
           {@number_key, :read, :global}
         ])
 
-      assert [%{licence_number: number}] = read!(Licence, holder)
+      assert [%{licence_number: number}] = read!(VerifiableCredential, holder)
       assert number == ctx.number
     end
 
     test "a reader with no grant on the source's rows gets no row", ctx do
       nobody = DailyFixtures.member!(ctx.admin, "Nobody", [])
 
-      assert read!(Licence, nobody) == []
+      assert read!(VerifiableCredential, nobody) == []
     end
   end
 
@@ -212,6 +213,34 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
 
       assert {:error, error} = write(WorkItem, :finish, ctx.admin, %{id: task.id})
       assert Exception.message(error) =~ "only an open task can be marked done"
+    end
+
+    test "an error raised after the source update leaves the source unchanged and writes no audit row",
+         ctx do
+      task = task!(ctx.admin, "Thirty minutes")
+      before = events_for(task, ctx.admin)
+
+      # `:set_estimate` stores 30, then the updated row raises in `per_hour`'s lens.
+      result =
+        try do
+          write(Pace, :set_effort, ctx.admin, %{id: task.id, effort_minutes: 30})
+        rescue
+          error -> {:raised, error}
+        end
+
+      refute match?({:ok, _}, result)
+      assert inspect(result) =~ "ArithmeticError"
+
+      assert %{estimated_minutes: nil} = Ash.get!(Task, task.id, as(ctx.admin))
+      assert events_for(task, ctx.admin) == before
+
+      # The same write without the failure commits, with its one audit row.
+      assert %{effort_minutes: 45, per_hour: 4} =
+               write!(Pace, :set_effort, ctx.admin, %{id: task.id, effort_minutes: 45})
+
+      assert %{estimated_minutes: 45} = Ash.get!(Task, task.id, as(ctx.admin))
+      assert [%{action: action}] = events_for(task, ctx.admin) -- before
+      assert to_string(action) == "set_estimate"
     end
 
     test "a viewer who cannot read the row writes nothing", ctx do
@@ -251,7 +280,7 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
 
   describe "the profile" do
     test "sets every opt-out and installs no rule of its own" do
-      for facade <- [WorkItem, Licence] do
+      for facade <- [WorkItem, VerifiableCredential] do
         assert Ash.DataLayer.data_layer(facade) == Ash.DataLayer.Simple
         assert AshStrangler.Facade in Spark.extensions(facade)
 

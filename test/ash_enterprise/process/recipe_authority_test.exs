@@ -459,6 +459,7 @@ defmodule AshEnterprise.Process.RecipeAuthorityTest do
 
       instance =
         AshBpmn.start_instance!(AshEnterprise.Bpmn,
+          execution_context: :live,
           definition: definition,
           subject: %{__struct__: AccessRequest, id: Ash.UUID.generate()},
           actor: SystemActor.process(),

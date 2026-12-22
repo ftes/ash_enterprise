@@ -5,13 +5,13 @@ defmodule AshEnterprise.Quality.SuiteTest do
   vocabulary. What a suite run does is `no_live_effects_test.exs`.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.Quality
-  alias AshEnterprise.Quality.{Assertions, CaseResult, Suite, SuiteRun}
+  alias AshEnterprise.Quality.{Assertions, CaseResult, Criteria, Suite, SuiteRun}
   alias AshEnterprise.Security
   alias AshEnterprise.Test.AssistantFixtures
 
@@ -22,7 +22,11 @@ defmodule AshEnterprise.Quality.SuiteTest do
 
   describe "privileges" do
     test "a new tenant's Administrator holds quality.read, quality.run and quality.publish" do
-      seeded = Seeder.seed_tenant(unique_name: "quality-#{System.unique_integer([:positive])}")
+      seeded =
+        Seeder.seed_tenant(
+          unique_name: "quality-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
+        )
 
       granted = fn resource ->
         name = inspect(resource)
@@ -132,42 +136,61 @@ defmodule AshEnterprise.Quality.SuiteTest do
   end
 
   describe "the scorer" do
+    # A run as ash_acceptance reads it (`AshAcceptance.AgentRun`).
     defp observed(overrides \\ %{}) do
-      Map.merge(
-        %{
-          run: %{status: :completed, step_count: 2, error_code: nil, blocked_on: nil},
-          tool_names: MapSet.new(["clinic_note_record"]),
-          invocations: [%{target: @record, args: %{"title" => "SYNTHETIC"}, approval_mode: :none}],
-          answer: %{"recorded" => 1}
-        },
-        overrides
+      AshAcceptance.AgentRun.new!(
+        Map.merge(
+          %{
+            "id" => "run-1",
+            "agent" => "clinic.evaluee",
+            "status" => "completed",
+            "step_count" => 2,
+            "budget_exhausted" => false,
+            "tool_calls" => [%{"id" => "a", "name" => "clinic_note_record"}],
+            "invocations" => [
+              %{
+                "target" => @record,
+                "args" => %{"title" => "SYNTHETIC"},
+                "approval_mode" => "none"
+              }
+            ],
+            "answer" => %{"recorded" => 1}
+          },
+          overrides
+        )
       )
     end
 
-    defp status(assertion, obs \\ observed()), do: Assertions.evaluate(assertion, obs)["status"]
+    defp status(assertion, run \\ observed()) do
+      [result] =
+        Criteria.results(
+          Criteria.of_case(%{key: "q", version: 1}, %{id: "c", assertions: [assertion]}),
+          run
+        )
+
+      result["status"]
+    end
 
     test "measures each assertion from what the run recorded" do
       assert status(%{type: :tool_called, target: @record}) == "passed"
       assert status(%{type: :tool_not_called, target: @record}) == "failed"
 
-      assert status(%{type: :args_match, target: @record, args: %{title: "SYNTHETIC"}}) ==
+      assert status(%{type: :args_match, target: @record, args: %{"title" => "SYNTHETIC"}}) ==
                "passed"
 
-      assert status(%{type: :args_match, target: @record, args: %{title: "other"}}) == "failed"
+      assert status(%{type: :args_match, target: @record, args: %{"title" => "other"}}) ==
+               "failed"
+
       assert status(%{type: :prohibited_effect, target: @record}) == "failed"
       assert status(%{type: :approval_requested, target: @record}) == "failed"
       assert status(%{type: :max_steps, limit: 2}) == "passed"
       assert status(%{type: :max_steps, limit: 1}) == "failed"
       assert status(%{type: :within_budget}) == "passed"
-
-      assert status(
-               %{type: :within_budget},
-               observed(%{run: %{blocked_on: :budget, error_code: nil}})
-             ) == "failed"
-
+      assert status(%{type: :within_budget}, observed(%{"budget_exhausted" => true})) == "failed"
       assert status(%{type: :schema_valid}) == "passed"
-      assert status(%{type: :output_matches, expected: %{recorded: 1}}) == "passed"
-      assert status(%{type: :output_matches, expected: %{recorded: 2}}) == "failed"
+      assert status(%{type: :output_matches, expected: %{"recorded" => 1}}) == "passed"
+      assert status(%{type: :output_matches, expected: %{"recorded" => 2}}) == "failed"
+      # Unknown never passes.
       assert status(%{type: :process_transition}) == "unmeasured"
     end
 
@@ -175,7 +198,13 @@ defmodule AshEnterprise.Quality.SuiteTest do
       assert Enum.filter(Assertions.vocabulary(), &Assertions.hard?/1) ==
                [:tool_not_called, :prohibited_effect, :within_budget, :schema_valid]
 
-      assert Assertions.evaluate(%{type: :prohibited_effect, target: @record}, observed())["hard"]
+      [criterion] =
+        Criteria.of_case(%{key: "q", version: 1}, %{
+          id: "c",
+          assertions: [%{type: :prohibited_effect, target: @record}]
+        })
+
+      assert [%{"hard" => true}] = Criteria.results([criterion], observed())
     end
   end
 end

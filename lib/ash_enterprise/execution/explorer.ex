@@ -5,7 +5,8 @@ defmodule AshEnterprise.Execution.Explorer do
 
     * `merge/2`: a later page of a trace folded into the entries already shown;
     * `detail/2`: the record behind one entry, as the viewer may read it, for the
-      detail panel (a run's mode, an invocation's arguments, a decision's matched rules,
+      detail panel (a run's mode, the run it belongs to and the runs it started, an
+      invocation's arguments, a decision's matched rules,
       a judgment's cited lines);
     * `drawing/2` and `nodes/2`: the BPMN of the process run in the trace, and the
       element of it each entry happened on, so one selection is shared by the timeline,
@@ -20,6 +21,8 @@ defmodule AshEnterprise.Execution.Explorer do
 
   require Ash.Query
 
+  alias AshAgent.Delegation.Report
+  alias AshAgent.Execution.Status
   alias AshEnterprise.AI.ModelCall
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance, ProcessEvent}
   alias AshEnterprise.Credentialing.DocumentEvent
@@ -84,7 +87,9 @@ defmodule AshEnterprise.Execution.Explorer do
          status: run.status,
          failure_class: run.failure_class,
          error_code: run.error_code,
-         correlation_id: run.correlation_id
+         correlation_id: run.correlation_id,
+         parent: parent_run(run, opts),
+         children: child_runs(run, opts)
        }}
     end
   end
@@ -167,7 +172,13 @@ defmodule AshEnterprise.Execution.Explorer do
 
   defp detail("process_event", id, opts) do
     with {:ok, event} <- get(ProcessEvent, id, opts) do
-      {:ok, %{type: :process_event, id: event.id, kind: event.kind, node_id: event.node_id}}
+      {:ok,
+       %{
+         type: :process_event,
+         id: event.id,
+         kind: ExecutionSources.ProcessEvent.label(event),
+         node_id: event.node_id
+       }}
     end
   end
 
@@ -284,6 +295,77 @@ defmodule AshEnterprise.Execution.Explorer do
 
   defp recoverable?(row),
     do: Enum.any?([Recovery.rerun(row), Recovery.cancel(row)], &(&1 == :ok))
+
+  # The run that started this one, and the runs it started, as the viewer may read them.
+  defp parent_run(%{parent_run_id: nil}, _opts), do: nil
+
+  defp parent_run(%{parent_run_id: id}, opts) do
+    case get(Run, id, opts) do
+      {:ok, parent} -> related(parent, outcome(parent))
+      unread -> unread
+    end
+  end
+
+  defp child_runs(run, opts) do
+    Run
+    |> Ash.Query.for_read(:read, %{}, actor: opts[:actor], tenant: opts[:tenant])
+    |> Ash.Query.filter(parent_run_id == ^run.id)
+    |> Ash.Query.sort(created_on: :asc, id: :asc)
+    |> Ash.read()
+    |> case do
+      {:ok, children} -> reported(children)
+      {:error, _error} -> :failed
+    end
+  end
+
+  # A child that finished reported only if the call that started it succeeded: one whose call
+  # had ended by then (its deadline passed) told its parent nothing. Whether it did is read
+  # without authorization: the child was read as the viewer, and nothing else of the call
+  # leaves here.
+  defp reported(children) do
+    calls = for %{status: :completed, delegated_by_id: id} <- children, do: id
+
+    answered =
+      Invocation
+      |> Ash.Query.filter(id in ^calls and status == :succeeded)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(tenant: tenant(children), authorize?: false)
+      |> MapSet.new(& &1.id)
+
+    for child <- children do
+      outcome = outcome(child)
+      unread? = outcome == :succeeded and child.delegated_by_id not in answered
+      related(child, if(unread?, do: :unreadable, else: outcome))
+    end
+  end
+
+  defp tenant([]), do: nil
+  defp tenant([run | _]), do: run.organization_id
+
+  defp related(run, outcome), do: %{id: run.id, agent_key: run.agent_key, outcome: outcome}
+
+  @final [:completed, :failed, :cancelled]
+
+  @doc """
+  How `run` stands, by its own row, for a reader of the runs around it: `:waiting` or
+  `:running`, and once it ended what it reports (`AshAgent.Delegation.Report.status/1`):
+  `:succeeded`,
+  `:exhausted` (its budget or its time ran out), `:unreadable` (it answered, and the answer
+  did not read as a report), `:cancelled` or `:failed`. Only `:succeeded` is a success, and a
+  status nobody knows is `:uncertain`.
+  """
+  @spec outcome(map()) :: atom()
+  def outcome(%{status: status} = run) when status in @final do
+    case Report.status(run) do
+      "succeeded" -> :succeeded
+      "exhausted" -> :exhausted
+      "unreadable" -> :unreadable
+      "cancelled" -> :cancelled
+      _failed -> :failed
+    end
+  end
+
+  def outcome(run), do: run |> Status.run() |> elem(0)
 
   # Not found and forbidden read alike, so a record the viewer may not read is not
   # confirmed to exist; any other failure is a failed read, never "may not read".

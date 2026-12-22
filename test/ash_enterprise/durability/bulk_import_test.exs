@@ -20,7 +20,9 @@ defmodule AshEnterprise.Durability.BulkImportTest do
   slice. The job's time
   covers landing, staging and matching. Both are printed for
   docs/runbooks/bulk-import.md and the q42 answer. The numbers are this fixture
-  on CI hardware, not a claim about any deployment. SYNTHETIC data only.
+  on CI hardware, not a claim about any deployment. SYNTHETIC data only. CI runs
+  it with 20,000 rows on a pull request (`BULK_IMPORT_ROWS`) and the full
+  50,000 on main.
   """
 
   use AshEnterprise.DurabilityCase, async: false
@@ -55,7 +57,7 @@ defmodule AshEnterprise.Durability.BulkImportTest do
   end
 
   @tag timeout: :infinity
-  test "lands 50_000 rows and the batch reaches staged", %{
+  test "lands #{@rows} rows and the batch reaches staged", %{
     org: org,
     admin: admin,
     mapping: mapping

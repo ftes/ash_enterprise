@@ -80,14 +80,21 @@ root="${file%%/lib/*}"
 # there at ~2 GB each.
 grep -qE 'app:[[:space:]]*:ash_enterprise\b' "$root/mix.exs" || exit 0
 
-# Sub-agent worktrees are mid-build by definition: drift there is the agent's
-# own unfinished codegen, which its gate (`mix ash.codegen --check`) closes
-# before it commits. Checking them here only wakes the parent session about
-# work it does not own, and starts a second devenv shell racing the agent's own
-# for the GC root and the `_build` lock.
+# Check only the checkout this session was started in. Sub-agents work in their
+# own worktrees and clones of this repository, mid-build by definition: drift
+# there is the agent's own unfinished codegen, which its gate (`mix ash.codegen
+# --check`) closes before it commits. Checking them here only wakes the parent
+# session about work it does not own, and starts a second compile racing the
+# agent's own. A clone outside `.claude/worktrees/` is no different: on
+# 2026-12-04 six agents in their own clones turned every edit into a "could not
+# run" report from a compile that race had crashed.
 case "$root" in
   */.claude/worktrees/*) exit 0 ;;
 esac
+if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
+  project_root="$(cd "$CLAUDE_PROJECT_DIR" 2>/dev/null && pwd -P)"
+  [ "$(cd "$root" && pwd -P)" = "$project_root" ] || exit 0
+fi
 
 cd "$root" || exit 0
 
@@ -146,13 +153,17 @@ fi
 # Edits arrive in bursts, and a sub-agent's worktree also has the agent's own
 # devenv shells in flight, so this race is the common case, not a corner one.
 #
-# Two defences. A per-checkout flock serialises this hook's own runs (a burst of
-# edits checks once at a time rather than racing itself). And because the agent
-# working in the checkout does not take that lock, a run that still loses the
-# race is retried after a short backoff — the GC root is rebuilt by whichever
-# shell won, so the retry starts cleanly.
+# Two defences. A per-checkout lock lets only one of this hook's checks run at a
+# time, and an edit that finds one already running leaves it to that check
+# instead of queueing behind it: a burst of edits is one check, not a queue of
+# compiles that each time out. And because the agent working in the checkout
+# does not take that lock, a run that still loses the race is retried after a
+# short backoff — the GC root is rebuilt by whichever shell won, so the retry
+# starts cleanly.
 lock_file="$root/.devenv/.codegen-hook.lock"
 mkdir -p "$root/.devenv"
+exec 9>"$lock_file"
+flock -n 9 || exit 0
 
 stdout=""
 stderr=""
@@ -160,7 +171,7 @@ status=1
 for attempt in 1 2 3; do
   stderr_file="$(mktemp)"
   # shellcheck disable=SC2086
-  stdout="$(flock -w 240 "$lock_file" $timeout_cmd devenv shell -- mix ash.codegen --check 2>"$stderr_file")"
+  stdout="$($timeout_cmd devenv shell -- mix ash.codegen --check 2>"$stderr_file" 9>&-)"
   status=$?
   stderr="$(cat "$stderr_file")"
   rm -f "$stderr_file"

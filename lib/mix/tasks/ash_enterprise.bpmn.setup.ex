@@ -135,22 +135,23 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Setup do
     end
   end
 
+  # The role the seeded access requests request: found or created through the
+  # seeder like the starter roles (`AshEnterprise.Platform.Seeder.ensure_role/3`),
+  # carrying no grants of its own — the process grants the role to the person
+  # the request reads for.
+  @report_reader_recipe %{
+    key: :report_reader,
+    name: "Report Reader",
+    description: "Granted by the access-request process to the person the request reads for.",
+    grants: []
+  }
+
   defp ensure_role(tenant) do
-    opts = [actor: SystemActor.seed(), tenant: tenant]
+    Seeder.ensure_role(tenant, @report_reader_recipe, dry_run?: false)
 
     Role
-    |> Ash.Query.for_read(:read)
     |> Ash.Query.filter(name == "Report Reader")
-    |> Ash.read_one!(opts)
-    |> case do
-      nil ->
-        Role
-        |> Ash.Changeset.for_create(:create, %{name: "Report Reader"}, opts)
-        |> Ash.create!()
-
-      role ->
-        role
-    end
+    |> Ash.read_one!(actor: SystemActor.seed(), tenant: tenant)
   end
 
   defp first_user(tenant) do

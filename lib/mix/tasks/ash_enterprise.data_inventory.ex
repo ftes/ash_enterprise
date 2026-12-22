@@ -17,7 +17,7 @@ defmodule Mix.Tasks.AshEnterprise.DataInventory do
 
   use Mix.Task
 
-  alias AshEnterprise.Governance.DataInventory
+  alias AshEnterprise.Governance.{DataInventory, GeneratedJSON}
 
   @requirements ["app.config"]
 
@@ -38,7 +38,7 @@ defmodule Mix.Tasks.AshEnterprise.DataInventory do
 
     cond do
       opts[:check] ->
-        check(content)
+        GeneratedJSON.check!(@target, content, "mix ash_enterprise.data_inventory")
 
       File.exists?(@target) and File.read!(@target) == content ->
         Mix.shell().info("#{@target} is current.")
@@ -56,21 +56,6 @@ defmodule Mix.Tasks.AshEnterprise.DataInventory do
   @doc "The committed file's path, relative to the project root."
   @spec path() :: String.t()
   def path, do: @target
-
-  defp check(content) do
-    if File.exists?(@target) and File.read!(@target) == content do
-      Mix.shell().info("#{@target} is current.")
-    else
-      Mix.shell().error("""
-
-      #{@target} is out of date with the resource declarations.
-
-      Run `mix ash_enterprise.data_inventory` and commit the result.
-      """)
-
-      exit({:shutdown, 1})
-    end
-  end
 
   defp fail_unclassified(unclassified) do
     lines = Enum.map_join(unclassified, "\n", &"  * #{&1["resource"]}.#{&1["attribute"]}")

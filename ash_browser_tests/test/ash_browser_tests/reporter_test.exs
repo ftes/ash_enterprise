@@ -42,9 +42,6 @@ defmodule AshBrowserTests.ReporterTest do
 
   describe "key/2" do
     test "is the module and test name, with the punctuation the driver replaces" do
-      # This is the contract with PhoenixTest.Playwright.Case's private
-      # `file_name/2`. If it drifts, the report shows tests with no media rather
-      # than crashing — which is exactly why it needs pinning here.
       assert Reporter.key(My.AppTest, :"test signs in") == "My.AppTest.test_signs_in"
     end
 
@@ -69,6 +66,13 @@ defmodule AshBrowserTests.ReporterTest do
   end
 
   describe "the recorded run" do
+    test "a real ExUnit context joins the test's Playwright output directory", context do
+      test = test_struct(module: context.module, name: context.test, tags: context)
+      %{"tests" => [recorded]} = run([test], tmp("media"))
+      info = Playwright.Test.TestInfo.new(context, "test-results")
+      assert recorded["key"] == Path.basename(info.output_dir)
+    end
+
     test "a pass records its key, name, module and duration" do
       %{"tests" => [recorded]} =
         run([test_struct(time: 41_200)], tmp("pass"))
@@ -79,6 +83,23 @@ defmodule AshBrowserTests.ReporterTest do
       assert recorded["status"] == "passed"
       assert recorded["time_us"] == 41_200
       assert recorded["failure"] == nil
+    end
+
+    test "a journey test records the journey and locale it ran" do
+      tags = %{
+        journey: :offboard_a_leaver,
+        journey_ref: {My.Journeys, :offboard_a_leaver, "en"},
+        locale: "en"
+      }
+
+      %{"tests" => [journey, plain]} =
+        run(
+          [test_struct(tags: tags, name: :"test a"), test_struct(name: :"test b")],
+          tmp("journey")
+        )
+
+      assert journey["journey"] == %{"id" => "offboard_a_leaver", "locale" => "en"}
+      assert plain["journey"] == nil
     end
 
     test "every ExUnit state maps to a status" do

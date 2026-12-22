@@ -63,6 +63,15 @@ defmodule AshEnterprise.Execution.AgentVersion do
     extra_extensions: [AshAgent.Effects],
     fragments: [AshAgent.AgentVersion]
 
+  calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+  end
+
   postgres do
     table "exec_agent_versions"
     repo AshEnterprise.Repo

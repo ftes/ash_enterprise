@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "manuals": {
+    "administrators": {
+      "en": {
+        "document_id": "ec956ca227f1f1190c9f9e659bad2096",
+        "file": "manuals/administrators/en.pdf",
+        "journeys": {
+          "create_and_rename_a_team": {
+            "figures": {
+              "create_the_team.created": "8beba1049a63d3ebb55bc47c0cb4a177f1889c3af6cc5d5843de78576390f0b7",
+              "create_the_team.filled": "16b37ea52a64c837a614bb483b31667ad7b549d18aa33d7892d25afa30aa2028",
+              "rename_the_team.renamed": "e6bda557fd5e4dfe22cb3c5f4ae994075f201169c34a9552afc41fd92fd7de7a",
+              "rename_the_team.renamed_form": "b052fbe43e6ba635aa8304fedafb3fedfc4eb44d34c4152053d0a50f71856eb5"
+            },
+            "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+            "manifest_sha256": "36755f58fcc5bf81c97cb4c51dcc67402dccfde121304b42319cad685a75495c"
+          },
+          "decide_a_match_candidate": {
+            "figures": {
+              "open_the_queue.queue": "70291911fe44c3fea63260a3f09384c218ddea61ab87da1cb3b7a5c593aed63f",
+              "read_the_pair_and_the_evidence.pair_and_evidence": "2e8a0c691bf51424de7d93dfdbdcff12be7d7be732d268acbcabdd14b4f2cba4",
+              "reject_the_match.rejected": "da462420a0e9535c1a5cfe8018265da675149d2c6b6a3a21d4998c613cf044bd"
+            },
+            "hash": "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
+            "manifest_sha256": "97450f269d972ea55db23e6cfe51bf1c28bfe763a75ebd2f197ee6cda5423248"
+          },
+          "revoke_a_leavers_access": {
+            "figures": {
+              "deactivate.confirm": "d0c7a33e56a1d858c101ac06f120bd05b5b342e72bd515c941536ef4dc76ed07",
+              "deactivate.deactivated": "6a76337727dc4987f485c7726ae2f9a34d795a5254f2178c0a01306a3f19e548",
+              "find_the_person.people": "b1317856c42b3e6aac11d78a27a5678b57b81c52997d8ad4b305605a340d408f",
+              "their_next_action_signs_them_out.sign_in": "2e9a62dd4bd868e88fb30ad5829715b7b46575cb70d224f962010609b662a30a"
+            },
+            "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+            "manifest_sha256": "97b230d4afebc2baca0714f6d08dc0e4a975b4f412d1ec06860f406e1874e7b7"
+          }
+        },
+        "layout": {
+          "hash": "8ac1f11ac209b0640d5d70ac768cd32e3fc287cb3b3c7e5327a2dd896b63d505",
+          "key": "ash_journeys_manual",
+          "version": 2
+        },
+        "manual_hash": "c59972c5c8322ac0f66478af9f2249895959af55175b22e6316cf9110c4ce1de",
+        "pages": 5,
+        "pdf_sha256": "7648b3cf8ca9099782cc6e17a06ddae49f8807dc93b9b03788c4124066bda35b",
+        "pins": {
+          "ash_typst": "0.6.1",
+          "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
+          "paper_lib": "dcdb860510d7fdc73a8b755b9aee1ee785fe3d2b5991d905ce45eec2df80706e",
+          "paper_lib:paper-exact.typ": "0cb30c4970f363943cacc286b3e32a15e7140f870d2a0571164c886426100a33",
+          "paper_lib:paper-figures.typ": "bebb5e9c9d1a03cec5fd2dcb6762dfbd3de2da3c6510a6cbdbf0d75147cf48c9",
+          "paper_lib:paper-sections.typ": "a875365efd2d77e5eb45fd8be1ad89e0b6cb663a7178bd8a341110fc62153e25",
+          "typst": "0.15.1"
+        },
+        "schema": {
+          "hash": "5e1917246b5ff2278b01e6c1b402ca2b3d12a76fad2cf5c7e3eccc72b478f898",
+          "key": "ash_journeys_manual",
+          "version": 2
+        },
+        "theme": {
+          "hash": "fa82fea2c6677ea4c0156a563cf6376d3f536724730acf2ebecf74f2e39e34d6",
+          "key": "ash-enterprise-carlito",
+          "version": 1
+        }
+      },
+      "fr": {
+        "document_id": "0d71e8fd79a91d005a26a3330e98f564",
+        "file": "manuals/administrators/fr.pdf",
+        "journeys": {
+          "create_and_rename_a_team": {
+            "figures": {
+              "create_the_team.created": "c00e1daf8267ecc651d954a3c80778a2321ca62cec5d1733a6bb641df632b898",
+              "create_the_team.filled": "dd9ace255cc27cb17d0e621b247a33aee75a8be5f42d1f5b68567125b01aff45",
+              "rename_the_team.renamed": "7182c09e5c391ce283b17a620f262ec4aaf5160438508cb4db42113a81727976",
+              "rename_the_team.renamed_form": "42da02b8acc49f02614fb8438d724113fbe47853a5e1cf51120645708a5f577e"
+            },
+            "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+            "manifest_sha256": "527a8cf78f8828acf63d52a13e8200bfb9e7c24c8b0f1a61a566a6a56030735d"
+          },
+          "decide_a_match_candidate": {
+            "figures": {
+              "open_the_queue.queue": "46fee8c865e529012defd0d038de56be1bf9d23262addcde4b5e5110d32ad6ef",
+              "read_the_pair_and_the_evidence.pair_and_evidence": "99e4ecf9b0adcad4f618da953663319ef7431bd2a890e7bf49ac6fcc7f84936d",
+              "reject_the_match.rejected": "a5deaf87e3401bba70411bace1700094bc35d845458618b95c7c4d264e3a208d"
+            },
+            "hash": "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
+            "manifest_sha256": "f4dfa4d88d76038ed17b5bad00ee14973c076f25f7b7f21eb77d04ef1d76fe74"
+          },
+          "revoke_a_leavers_access": {
+            "figures": {
+              "deactivate.confirm": "3a39e3e173d3f5aa3bb68fdadb419c53b655120e89fde7985e2614cfb567ea2e",
+              "deactivate.deactivated": "032f28b6370876d74980ffaa0f10d655b220177932f64dcaa47fdbb1a2a5926a",
+              "find_the_person.people": "f2612477a70e6708a7d9dbcaf37b5d74c50a698811c7956cd0f1669bd1c1a349",
+              "their_next_action_signs_them_out.sign_in": "fac4ed33041009168e064c442982cea2a0e314e2c6fedf069ad0c0b544b03bab"
+            },
+            "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+            "manifest_sha256": "89ba3799f2da20d89aaf41982762d5c74e8bec3fdf006a4378c9a541d23f2ac2"
+          }
+        },
+        "layout": {
+          "hash": "8ac1f11ac209b0640d5d70ac768cd32e3fc287cb3b3c7e5327a2dd896b63d505",
+          "key": "ash_journeys_manual",
+          "version": 2
+        },
+        "manual_hash": "c59972c5c8322ac0f66478af9f2249895959af55175b22e6316cf9110c4ce1de",
+        "pages": 5,
+        "pdf_sha256": "b775f7496cf37c24edad8b766e0db6145b2493ee23eeadd269a6fd6c9f656877",
+        "pins": {
+          "ash_typst": "0.6.1",
+          "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
+          "paper_lib": "dcdb860510d7fdc73a8b755b9aee1ee785fe3d2b5991d905ce45eec2df80706e",
+          "paper_lib:paper-exact.typ": "0cb30c4970f363943cacc286b3e32a15e7140f870d2a0571164c886426100a33",
+          "paper_lib:paper-figures.typ": "bebb5e9c9d1a03cec5fd2dcb6762dfbd3de2da3c6510a6cbdbf0d75147cf48c9",
+          "paper_lib:paper-sections.typ": "a875365efd2d77e5eb45fd8be1ad89e0b6cb663a7178bd8a341110fc62153e25",
+          "typst": "0.15.1"
+        },
+        "schema": {
+          "hash": "5e1917246b5ff2278b01e6c1b402ca2b3d12a76fad2cf5c7e3eccc72b478f898",
+          "key": "ash_journeys_manual",
+          "version": 2
+        },
+        "theme": {
+          "hash": "fa82fea2c6677ea4c0156a563cf6376d3f536724730acf2ebecf74f2e39e34d6",
+          "key": "ash-enterprise-carlito",
+          "version": 1
+        }
+      }
+    }
+  }
+}

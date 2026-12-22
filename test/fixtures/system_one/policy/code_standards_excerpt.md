@@ -3,8 +3,8 @@
 A fixture policy for the System One proposal mechanism (S1-61 /
 CAP2-POLICY). The clauses are an original, synthetic excerpt written for
 this repository's test suite in the style of its own house standards; no
-real standard text is quoted and no private wording appears (DEC-MOAT:
-the mechanism is domain-free — a domain contributes only policy text like
+real standard text is quoted and no organization-specific wording appears
+(the mechanism is domain-free — a domain contributes only policy text like
 this, and a subject resource at declaration time).
 
 <!-- SPDX-License-Identifier: CC0-1.0 -->

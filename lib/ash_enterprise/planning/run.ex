@@ -10,6 +10,12 @@ defmodule AshEnterprise.Planning.Run do
   the actions that move them. There is no objective, bound or gap column: they are decimals
   and live inside the sealed `result_payload`.
 
+  ## Asking is enough
+
+  `request` writes the run's job (`AshEnterprise.Planning.RunWorker`) in its own transaction, so
+  a caller has nothing to enqueue: the worker prepares, solves and checks the run when the solver
+  is free. Nothing it proposes is approved or applied without a person.
+
   ## Who may do what (ADR 0059, ADR 0052)
 
     * `request` and `cancel` are **self-service**: any active member may ask for a plan for
@@ -69,6 +75,13 @@ defmodule AshEnterprise.Planning.Run do
     change {Changes.PinModel, stage: :prepare}, on: [:update], where: action_is(:prepare)
     change {Changes.ScopeAndOwner, from: :requester}, on: [:create]
 
+    # Every write of the run — request, prepare, start, record_result — carries the run's
+    # own world (ADR 0080): a scenario's machinery is never stamped live.
+    change Changes.StampExecutionContext
+
+    # Whoever asks, the run's one job is written with it.
+    change Changes.EnqueueSolve, on: [:create]
+
     change {AshEnterprise.Erasure.Changes.SealUnderScope,
             fields: [:problem_payload, :result_payload]},
            on: [:create, :update]
@@ -86,6 +99,55 @@ defmodule AshEnterprise.Planning.Run do
       constraints instance_of: __MODULE__
       argument :run_id, :uuid, allow_nil?: false
       run AshEnterprise.Planning.Actions.CancelOwnRun
+    end
+  end
+
+  attributes do
+    attribute :forked_from_run_id, :uuid do
+      public? true
+      writable? false
+
+      description "The run this one is a copy of, when it was made by `Candidate.fork_world`."
+    end
+
+    attribute :forked_from_scenario_ref, :string do
+      public? true
+      writable? false
+      constraints max_length: 255
+
+      description "The scenario the copied run was in. Nil when it was an operational run, or this run is no copy."
+    end
+  end
+
+  calculations do
+    calculate :standing,
+              :atom,
+              expr(
+                cond do
+                  solve_status in [:optimal, :feasible] -> :solved
+                  solve_status == :infeasible -> :no_plan
+                  solve_status == :cancelled -> :cancelled
+                  not is_nil(solve_status) -> :not_solved
+                  preparation_status == :needs_input -> :needs_input
+                  preparation_status == :preparation_failed -> :not_solved
+                  not is_nil(cancellation_reason) -> :cancelled
+                  lease_epoch > 0 -> :solving
+                  true -> :waiting
+                end
+              ) do
+      public? true
+
+      constraints one_of: [
+                    :waiting,
+                    :needs_input,
+                    :solving,
+                    :solved,
+                    :no_plan,
+                    :not_solved,
+                    :cancelled
+                  ]
+
+      description "How far the run has got, in one word. `outcome_reason` says why one was not solved."
     end
   end
 

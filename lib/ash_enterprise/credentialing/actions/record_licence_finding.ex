@@ -16,7 +16,13 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
       beside the document version it was read from;
     * the model as requested (the run's, `AshEnterprise.Execution.AgentRuntime.model_label/1`);
     * the lineage: the run, the step, the tool call and the invocation that wrote it,
-      read from the invocation the call runs as (`context.ash_agent`);
+      read from the invocation the call runs as (`context.ash_agent`, through
+      `AshAgent.Lineage.from_context/1`), once `AshEnterprise.Credentialing.Actions.FindingContext`
+      has checked it against the rows the tenant stores. A call with no agent data at all
+      (a reading run by hand) records no lineage. A context that is malformed or foreign
+      (agent data that is not valid, a run-looking key with no stored run, a run the
+      invocation or the tenant does not hold) is refused and nothing is recorded: a run is
+      never guessed;
     * the cited lines' text, sealed under the clinician's erasure scope
       (`AshEnterprise.SystemOne.Changes.SealJudgedState`), so erasing the clinician
       erases the text a finding quotes and leaves its digests.
@@ -28,7 +34,7 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
 
   use Ash.Resource.Actions.Implementation
 
-  alias AshEnterprise.Credentialing.Actions.ReadLicenceText
+  alias AshEnterprise.Credentialing.Actions.{FindingContext, ReadLicenceText}
   alias AshEnterprise.Credentialing.{LicenceDocument, LicenceReader}
   alias AshEnterprise.Execution.AgentRuntime
   alias AshEnterprise.SystemOne
@@ -50,7 +56,8 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
          atoms = ReadLicenceText.atoms(document),
          {:ok, cited} <- cited(atoms, args.lines),
          {:ok, answer} <- answer(args, atoms, cited, question),
-         {:ok, judgment} <- record(question, answer, document, cited, input) do
+         {:ok, lineage} <- lineage(input.context, input.tenant),
+         {:ok, judgment} <- record(question, answer, document, cited, lineage, input) do
       {:ok,
        %{
          "judgment" => judgment.id,
@@ -59,6 +66,15 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
          "value" => answer.value && to_string(answer.value),
          "lines" => args.lines
        }}
+    end
+  end
+
+  defp lineage(context, tenant) do
+    case FindingContext.classify(context, tenant) do
+      :absent -> {:ok, nil}
+      {:valid, lineage} -> {:ok, lineage}
+      {:malformed, reason} -> {:error, FindingContext.message(reason)}
+      {:error, error} -> {:error, error}
     end
   end
 
@@ -86,7 +102,7 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
     )
   end
 
-  defp record(question, answer, document, cited, input) do
+  defp record(question, answer, document, cited, lineage, input) do
     state = %{
       "document" => document.title,
       "lines" => Enum.map(cited, &%{"line" => &1.seq, "text" => &1.text})
@@ -95,7 +111,7 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
     judge_context =
       SystemOne.judge_context(
         tenant: input.tenant,
-        lineage: lineage(input.context),
+        lineage: lineage,
         judgments: %{
           subject: %{type: @subject_type, id: document.id},
           model_spec: AgentRuntime.model_label(LicenceReader.key()),
@@ -116,21 +132,4 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
       judge_context
     )
   end
-
-  # The invocation the call runs as names the run, its step and the tool call:
-  # `run:<run id>:<step seq>:<tool call id>`.
-  defp lineage(%{ash_agent: ash_agent}), do: lineage(ash_agent)
-
-  defp lineage(%{invocation_id: id, invocation_key: "run:" <> rest}) do
-    case String.split(rest, ":", parts: 3) do
-      [run_id, step, call] ->
-        %{run_id: run_id, step_id: step, tool_call_id: call, invocation_id: id}
-
-      _other ->
-        %{invocation_id: id}
-    end
-  end
-
-  defp lineage(%{invocation_id: id}), do: %{invocation_id: id}
-  defp lineage(_none), do: nil
 end

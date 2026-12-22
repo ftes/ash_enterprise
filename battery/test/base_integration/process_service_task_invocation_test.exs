@@ -191,6 +191,7 @@ defmodule Battery.Integration.ProcessServiceTaskInvocationTest do
   defp start!(referral, starter) do
     {:ok, instance} =
       AshBpmn.start_instance(Battery.Domain,
+        execution_context: :live,
         process: "battery_referral_intake",
         subject: referral,
         started_by_id: starter.id

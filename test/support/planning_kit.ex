@@ -1,3 +1,60 @@
+defmodule AshEnterprise.Planning.TestKit.RecordedBackend do
+  @moduledoc false
+  # Schedules every task it is handed from slot 400. With `:planning_test_refusal` set to an
+  # error kind it does not start; with `:planning_test_pid` set it sends that process
+  # `{:solve_started, pid}` and answers only when `pid` is sent `:answer`.
+
+  @behaviour AshPlanning.Backend
+
+  @impl true
+  def start(problem, _opts) do
+    case Application.get_env(:ash_enterprise, :planning_test_refusal) do
+      nil -> {:ok, {make_ref(), problem}}
+      kind -> {:error, %AshPlanning.Error{kind: kind}}
+    end
+  end
+
+  @impl true
+  def await({_ref, problem}, _timeout) do
+    if watcher = Application.get_env(:ash_enterprise, :planning_test_pid) do
+      send(watcher, {:solve_started, self()})
+      receive do: (:answer -> :ok)
+    end
+
+    %{"n_tasks" => tasks, "n_meetings" => meetings} = problem.data
+
+    {:ok,
+     %AshPlanning.SolveResult{
+       status: :feasible,
+       complete?: true,
+       payload: %{
+         candidates: [
+           %{
+             index: 1,
+             objective: "1",
+             checker_output: nil,
+             checker_ok?: true,
+             data: %{
+               "scheduled" => List.duplicate(true, tasks),
+               "start" => Enum.map(0..(tasks - 1)//1, &(400 + &1 * 10)),
+               "attended" => List.duplicate(true, meetings)
+             }
+           }
+         ]
+       }
+     }}
+  end
+
+  @impl true
+  def cancel(_ref), do: :ok
+
+  @impl true
+  def status(_ref), do: {:error, :not_running}
+
+  @impl true
+  def capabilities, do: Map.new(AshPlanning.Backend.capability_keys(), &{&1, true})
+end
+
 defmodule AshEnterprise.Planning.TestKit do
   @moduledoc false
   # Fixtures for the snapshot builder, check pipeline and apply tests: a tenant whose admin
@@ -66,6 +123,28 @@ defmodule AshEnterprise.Planning.TestKit do
     {dir, %{model: sha(model), checker: sha(checker), validator: sha(@validator_source)}}
   end
 
+  @doc """
+  The binding selection that agrees with a model version: its model, checker and validator,
+  each with the version's pinned hash (`AshPlanning.Loop.definitions/2`).
+  """
+  def selection(mv) do
+    [
+      %{kind: "mzn", key: mv.key, version: to_string(mv.version), content_hash: mv.model_sha256},
+      %{
+        kind: "mzn",
+        key: mv.key <> ".checker",
+        version: to_string(mv.version),
+        content_hash: mv.checker_sha256
+      },
+      %{
+        kind: "validator",
+        key: mv.validator_module,
+        version: to_string(mv.version),
+        content_hash: mv.validator_sha256
+      }
+    ]
+  end
+
   @doc "A tenant, a published model version, a personal_week binding and a requested run."
   def world!(opts \\ []) do
     admin = tenant!()
@@ -93,7 +172,7 @@ defmodule AshEnterprise.Planning.TestKit do
         %{
           model_key: key,
           purpose: Keyword.get(opts, :purpose, "planning.personal_week"),
-          selection: [],
+          selection: selection(mv),
           backend_profile_hash: hex("d")
         },
         aopts ++ [as_of: DateTime.add(DateTime.utc_now(), -3600, :second)]
@@ -178,6 +257,39 @@ defmodule AshEnterprise.Planning.TestKit do
       )
 
     {solved, payload}
+  end
+
+  @doc """
+  The same week planned as the scenario `ref`: a `:scenario` run of the world's admin, solved
+  and checked. Returns its candidate, with the run loaded.
+  """
+  def scenario!(world, ref) do
+    run =
+      Planning.request_planning_run!(
+        %{
+          binding_id: world.binding.id,
+          model_version_id: world.mv.id,
+          world: :scenario,
+          scenario_ref: ref
+        },
+        world.aopts
+      )
+
+    {run, _payload} = solved!(%{world | run: run})
+    :ok = AshEnterprise.Planning.CheckPipeline.process(run)
+
+    [candidate] =
+      Planning.list_planning_candidates!(world.aopts ++ [query: [filter: [run_id: run.id]]])
+
+    Ash.load!(candidate, :run, world.aopts)
+  end
+
+  @doc "The solve jobs waiting for a run."
+  def jobs_of(run) do
+    Oban.Testing.all_enqueued(AshEnterprise.Repo,
+      worker: AshEnterprise.Planning.RunWorker,
+      args: %{run_id: run.id}
+    )
   end
 
   def event(%{admin: admin}, title, starts_at, minutes),

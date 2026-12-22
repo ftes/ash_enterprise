@@ -39,6 +39,7 @@ defmodule Battery.Execution.StartProcess do
                AshBpmn.start_instance(Battery.Domain,
                  process: key,
                  subject: subject,
+                 execution_context: :live,
                  started_by_id: context.actor.id
                ) do
           {:ok, %{"instance_id" => instance.id, "process" => key}}

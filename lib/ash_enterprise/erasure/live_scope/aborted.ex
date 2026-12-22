@@ -1,8 +1,8 @@
 defmodule AshEnterprise.Erasure.LiveScope.Aborted do
   @moduledoc """
-  Carries the structural reason a `AshEnterprise.Erasure.LiveScope.run/2`
+  Carries the structural reason a `AshEnterprise.Erasure.LiveScope.run/3`
   function returned through `Ash.transact/3`, which turns every error into an
-  Ash error class. `LiveScope.run/2` unwraps it again; nothing else sees it.
+  Ash error class. `LiveScope.run/3` unwraps it again; nothing else sees it.
   """
 
   use Splode.Error, fields: [:reason], class: :unknown

@@ -45,15 +45,29 @@ defmodule AshEnterprise.Repo.AdvisoryLock do
   """
   @spec xact_lock_audit_log!(module(), term()) :: :ok
   def xact_lock_audit_log!(resource, tenant) do
-    ensure_transaction!()
-
-    [key1, key2] =
+    [_key1, _key2] =
+      key =
       AshEvents.AdvisoryLockKeyGenerator.Default.generate_key!(
         %{resource: resource, tenant: tenant},
         0
       )
 
-    Repo.query!("SELECT pg_advisory_xact_lock($1, $2)", [key1, key2])
+    xact_lock_key!(key)
+  end
+
+  @doc """
+  Waits for the lock of a key an AshEvents key generator gave, one number or two, and holds it
+  until the enclosing transaction ends. Raises outside a transaction, as `xact_lock!/2` does.
+  """
+  @spec xact_lock_key!(integer() | [integer()]) :: :ok
+  def xact_lock_key!(key) do
+    ensure_transaction!()
+
+    case List.wrap(key) do
+      [key1, key2] -> Repo.query!("SELECT pg_advisory_xact_lock($1, $2)", [key1, key2])
+      [key] -> Repo.query!("SELECT pg_advisory_xact_lock($1)", [key])
+    end
+
     :ok
   end
 

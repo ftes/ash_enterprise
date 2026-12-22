@@ -133,14 +133,14 @@ defmodule AshEnterprise.Mdm.SourceIdentity do
   end
 
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy always() do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
-      authorize_if AshEnterprise.Security.Checks.SharedWithActor
-      authorize_if AshEnterprise.Security.Checks.HierarchyGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.SharedWithActor
+      authorize_if AshPlatform.Security.Checks.HierarchyGrant
     end
   end
 end

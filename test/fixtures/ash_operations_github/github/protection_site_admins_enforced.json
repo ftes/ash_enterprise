@@ -1,0 +1,28 @@
+{
+ "url": "https://api.github.com/repos/example-agency/site/branches/main/protection",
+ "required_status_checks": {
+  "strict": false,
+  "contexts": [
+   "gate"
+  ],
+  "checks": [
+   {
+    "context": "gate",
+    "app_id": null
+   }
+  ]
+ },
+ "required_pull_request_reviews": {
+  "required_approving_review_count": 1,
+  "dismiss_stale_reviews": false
+ },
+ "allow_force_pushes": {
+  "enabled": false
+ },
+ "allow_deletions": {
+  "enabled": false
+ },
+ "enforce_admins": {
+  "enabled": true
+ }
+}

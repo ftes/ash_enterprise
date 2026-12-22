@@ -68,7 +68,7 @@ reason.
 | #23 mix tasks start only what they need | 10 | Real debt. Every task that writes through Ash calls `app.start`. Converting them to `app.config` plus starting only the Repo is follow-up work from `docs/reviews/iron-law-audit.md`, fix item 3. `audit.verify` and `bpmn.publish` go first, because a verify or deploy task must not drain Oban. |
 | #21 no `assign_new` for per-mount values | 5 | False positive. These are function components in the generated `core_components.ex`, where `assign_new` defaults an attribute the caller left out. The law is about LiveView `mount`. |
 | #11 authorize every `handle_event` | 3 | Authorized through policies. Each handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for `Ash.can?` in the file. |
-| #10 no `String.to_atom` on user input | 2 | A compile-time constant naming a dev-only module, which is the exception the law itself makes. |
+| #10 no `String.to_atom` on user input | 2 | A compile-time constant naming a dev-only module. Both now use `String.to_existing_atom/1` and left the baseline (2026-12-03, AST-193); law #10 can no longer be baselined (below). |
 | #07 Oban jobs are idempotent | 1 | A detector bug. `unique:` is on the same line as `use Oban.Worker`, and the window detector starts looking one line after the match (`Enum.slice(lines, no, window)` with a 1-based `no`). When ash_agent_tools fixes it, the tree mode will report the entry as stale. |
 
 Review-tier notes (14, never failing): #16 `File.read!` without
@@ -76,9 +76,68 @@ Review-tier notes (14, never failing): #16 `File.read!` without
 #24, one catch-all near a Repo call in the compliance seeds; #02, one
 comprehension over an assign in `core_components.ex`.
 
+### Law #10 cannot be baselined
+
+Atoms are never garbage-collected, and every law-10 exception that once looked
+safe turned out to be reachable from input. So `scripts/iron-laws.sh` refuses
+any law-10 entry in the baseline, before it judges anything, and prints the
+offending entries. Fix the code instead: `String.to_existing_atom/1`, or a
+fixed allow-list.
+
+There is a single exception, hardcoded in the script and matched by exact file
+and text: `instrument_name/1` in
+`telemetry/lib/ash_enterprise/telemetry/metrics/reporter.ex`. An OpenTelemetry
+instrument name must be an atom (`otel_instrument:name() :: atom()`), and those
+names come from the host's own fixed metric list, read once at boot, never from
+input. Adding another exception means editing the script in a reviewed pull
+request, not adding a row to the baseline.
+
+The laws scripts of `ash_rules`, `ash_compliance`, `ash_judgments`, `ash_mdm`
+and `ash_evidence` refuse any law-10 baseline entry the same way.
+
+### Interpolated atoms and the compile-time marker
+
+Law #10 also flags an atom built by interpolation: `:"prefix_#{x}"` and
+`:'#{x}'` (definite), a quoted keyword or map key such as `["#{x}": 1]`
+(likely), and the word-list sigil `~w(... #{x} ...)a` (definite): lowercase
+`~w` interpolates and the `a` modifier makes each word an atom. Every sigil
+delimiter counts, and a sigil may span lines; the hit, and the place for a
+marker, is the line it opens on. `~W(...)a` and `~w(foo bar)a` interpolate
+nothing and are not hits. Such an atom built at runtime from a value is the same denial of
+service as `String.to_atom/1`. Fix it: keep the value a string, match the
+fixed set with explicit clauses or a map, or use `String.to_existing_atom/1`
+when the atom provably exists.
+
+Some atoms are built at compile time and are bounded by the source: a Spark
+transformer naming fields after the questions a resource declares, a module
+attribute over a literal list, the guide surfaces over the configured,
+lock-approved journeys. A reviewed one carries a marker on its own line,
+directly above the interpolated atom. It goes above because `mix format` moves
+every trailing comment onto its own line above the code, so a marker written at
+the end of the line ends up there anyway. Nothing may sit between the marker
+and the hit, not even a blank line, and a marker covers only the next line:
+
+```elixir
+# law-10: compile-time — transformer over DSL-declared question names
+status: :"#{question.name}_status",
+```
+
+The separator after `compile-time` may be `—`, `–`, `-` or `:`. The reason
+needs three words or more and must say why the set of atoms is fixed when the
+code compiles; a reviewer checks it like a baseline reason. The judge then
+lists the line under its report's `marked`, not as a violation. The marker is
+for compile-time code only, with a real reason: code that runs on a request, a
+job or any other input is fixed, not marked. It never excuses
+`String.to_atom/1`, `List.to_atom/1`, `:erlang.list_to_atom/1` or
+`:erlang.binary_to_atom/2`.
+
+Files under any `test/` path are exempt from the interpolated-atom and
+`~w(...)a` detectors, because a test builds atoms from input it wrote itself. The
+`String.to_atom` family still fires there.
+
 ### Adding to the baseline
 
-Fix the code if you honestly can. If a hit really is a false positive, add
+Fix the code if you honestly can. Law #10 never goes in the baseline (above). If a hit really is a false positive, add
 `{law, file, text, reason}` to the baseline in the same commit. `text` is the
 flagged line with its leading and trailing whitespace trimmed, and `reason`
 must be something a reviewer can check. Keys never include line numbers, so an

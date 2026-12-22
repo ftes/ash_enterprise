@@ -3,7 +3,7 @@ defmodule AshEnterprise.SystemOne.Checks.PersonActor do
   True when the actor is a person — a real user row — and nothing else.
 
   A system actor of any name is refused, including `replay` and `ai`. The
-  `ai` refusal is already structural (`AshEnterprise.Security.Checks.SystemActor`
+  `ai` refusal is already structural (`AshPlatform.Security.Checks.SystemActor`
   refuses it too, and an empty actor context fails every grant path), but
   this check carries its own refusal so a policy can require a person
   *positively* rather than by enumerating everything that is not one

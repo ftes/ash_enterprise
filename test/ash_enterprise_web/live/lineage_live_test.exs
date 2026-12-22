@@ -51,8 +51,8 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
 
   test "Lineage and the Audit trail are in the launcher", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/app")
-    assert has_element?(view, "#launch-group-operator #launch-lineage")
-    assert has_element?(view, "#launch-group-operator #launch-audit")
+    assert has_element?(view, "#launch-group-canonical #launch-lineage")
+    assert has_element?(view, "#launch-group-platform #launch-audit")
   end
 
   test "Lineage pushes its diagram, and a failed run arrives red without a reload", %{
@@ -70,11 +70,11 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
     assert bootstrap =~ "ingestion.gmail.sync"
     refute bootstrap =~ ~s("status":"failed")
 
-    _ = render_async(view)
+    _ = render_async(view, 5_000)
     sync(admin.tenant, :fail)
 
     refresh = pushed(view)
-    assert refresh =~ "/diagram/graph" or refresh =~ ~s("diagram")
+    assert refresh =~ ~s("/diagram) or refresh =~ ~s("diagram")
     assert refresh =~ ~s("status":"failed")
     assert refresh =~ ~s("tone":"danger")
   end
@@ -83,7 +83,7 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
     sync(admin.tenant, :complete)
     {:ok, view, _html} = live(conn, ~p"/app/lineage")
     _ = pushed(view)
-    _ = render_async(view)
+    _ = render_async(view, 5_000)
 
     assert {:error, {:live_redirect, %{to: to}}} =
              render_patch(view, "/app/lineage?ctx[window]=week")

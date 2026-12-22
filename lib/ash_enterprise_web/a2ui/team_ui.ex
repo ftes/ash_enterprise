@@ -29,6 +29,9 @@ defmodule AshEnterpriseWeb.A2ui.TeamUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:name, :team_type, :description, :is_default]
       read_action :read
       query :default
@@ -62,7 +65,23 @@ defmodule AshEnterpriseWeb.A2ui.TeamUI do
 
     component :detail, :team_detail do
       context :team
+      no_record_text "Choose a team to see it here."
       fields [:name, :team_type, :description, :administrator, :members]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:team]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:team_detail],
+        label: "Record"
     end
 
     field :administrator do

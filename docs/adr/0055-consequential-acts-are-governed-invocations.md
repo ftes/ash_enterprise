@@ -9,7 +9,9 @@
   [Amendment](#amendment-2026-11-01--the-sole-administrator-rule), superseded 2026-11-12. 2026-11-04 — the
   assistant asks, and its answer ends at the request; see
   [Amendment](#amendment-2026-11-04--the-assistants-changes-are-requests). 2026-11-12 — approval postures replace
-  the sole-administrator rule; see [Amendment](#amendment-2026-11-12--approval-postures)
+  the sole-administrator rule; see [Amendment](#amendment-2026-11-12--approval-postures). 2026-12-14 — a question
+  about an unknown outcome has a deadline and can be taken back; see
+  [Amendment](#amendment-2026-12-14--an-unknown-outcome-is-not-forgotten)
 - **Related:** [ADR 0015](0015-approvals-stay-in-ash.md) (approvals stay in Ash),
   [ADR 0043](0043-automation-authority-is-a-grant.md) (automation authority is a grant),
   [ADR 0052](0052-self-service-actions.md) (self-service actions),
@@ -623,3 +625,22 @@ its own rule. There is no compatibility path: the opt-in, its action and its bas
   administrator.
 - **Tests.** `test/ash_enterprise/execution/approval_posture_test.exs` and
   `test/ash_enterprise/execution/enable_agent_test.exs`.
+
+## Amendment, 2026-12-14 — an unknown outcome is not forgotten
+
+A lost acknowledgement the target cannot look up waits for a person. Three things could go wrong with that wait.
+
+- **Nobody answered.** The task had no due date and told nobody again. It is now due in a day, its candidates are
+  reminded then, and after three days it goes to their managers, or to the operators when they have none. It never
+  expires, because only an answer says what happened
+  (`AshEnterprise.Execution.Changes.OpenResolutionTask`).
+- **The outside system answered first.** A callback settled the row and left the task open, about a row nobody could
+  settle any more. The callback now withdraws the task and its timers in the same transaction. A task already decided
+  is left as it is (`AshEnterprise.Execution.Changes.WithdrawResolutionTask`).
+- **The outside system disagreed later.** A callback about a final row was appended to `evidence` and nobody was told.
+  It still never changes the row. When it contradicts the recorded outcome it now files one finding per row, under the
+  control `execution:outcome`, which the attention list shows
+  (`AshEnterprise.Execution.Changes.FileContradiction`). Nothing resolves that finding by itself.
+
+Settling already required a reason in the person's own words, and still does. No reference to evidence is required:
+what a person checked is often a telephone call.

@@ -172,7 +172,11 @@ defmodule Battery.Integration.ReleaseManifestTest do
   # The case's tier and the decision version that answered, as the engine recorded them.
   defp tier(subject) do
     {:ok, instance} =
-      AshBpmn.start_instance(Battery.Domain, process: "battery_risk", subject: subject)
+      AshBpmn.start_instance(Battery.Domain,
+        process: "battery_risk",
+        subject: subject,
+        execution_context: :live
+      )
 
     [event] =
       ProcessEvent

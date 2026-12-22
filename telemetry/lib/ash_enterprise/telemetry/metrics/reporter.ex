@@ -101,7 +101,10 @@ defmodule AshEnterprise.Telemetry.Metrics.Reporter do
   defp kind(%Telemetry.Metrics.Summary{}), do: :histogram
   defp kind(%Telemetry.Metrics.Distribution{}), do: :histogram
 
-  # Metric names come from the host's own definitions, a fixed set known at boot.
+  # The one law-10 exception scripts/iron-laws.sh allows (it is hardcoded there, and
+  # the baseline cannot add another): an OpenTelemetry instrument name must be an atom
+  # (`otel_instrument:name() :: atom()`), and these names come from the host's own
+  # Telemetry.Metrics definitions, a fixed set read once at boot, never from input.
   defp instrument_name(metric) do
     metric.name |> Enum.map_join(".", &Atom.to_string/1) |> String.to_atom()
   end

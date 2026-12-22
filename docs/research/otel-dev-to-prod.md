@@ -271,7 +271,7 @@ floor. A one-line fix, but it is the kind of comment that makes someone stop loo
 emits exactly `correlation_id`, `depth`, `system_actor`, `impersonator_id`. The
 [provenance envelope](../verification/provenance-envelope.md) design proposes `trace_id` and
 `span_id` fields; `AshEnterprise.Provenance.Envelope` does not exist in `lib/`. (The module
-that *does* exist, `AshEnterprise.Platform.Changes.StampProvenance`, fills Dataverse's four
+that *does* exist, `AshPlatform.Changes.StampProvenance`, fills Dataverse's four
 `*_by_id` columns and is unrelated.)
 
 **G13 — spans are never asserted on.** No test captures spans. `config/test.exs` sets

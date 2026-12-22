@@ -99,15 +99,27 @@ defmodule AshEnterprise.Bpmn.Outcomes do
   @doc """
   A task act's refusal as the error the surface shows: the engine's candidacy
   refusals (`ArgumentError`: not a candidate, not the holder, excluded) as
-  `Forbidden`; a sentence about the person's input as an invalid argument on
-  `field`; any Ash error as it is.
+  `Forbidden`; a record the process is about that could not be read
+  (`AshBpmn.SubjectUnreadable`) as a sentence that says nothing was decided,
+  without the record's type or id; a sentence about the person's input as an
+  invalid argument on `field`; any Ash error as it is.
   """
   @spec refusal(term(), atom()) :: Exception.t()
   def refusal(%ArgumentError{}, _field), do: Ash.Error.Forbidden.exception([])
+
+  def refusal(%AshBpmn.SubjectUnreadable{}, field),
+    do: refusal(subject_unreadable(), field)
+
   def refusal(%{__exception__: true} = error, _field), do: error
 
   def refusal(reason, field),
     do: Ash.Error.Changes.InvalidArgument.exception(field: field, message: to_string(reason))
+
+  @doc "What a person reads when the record a task is about could not be read."
+  @spec subject_unreadable() :: String.t()
+  def subject_unreadable,
+    do:
+      "the record this task is about could not be read just now, so nothing was decided: try again later"
 
   defp sentence([one]), do: one
 

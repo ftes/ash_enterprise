@@ -5,14 +5,15 @@ Two project-scoped MCP configs live at the repo root and must not drift silently
 | server | `.mcp.json` (Claude Code & friends) | `opencode.json` (opencode) | notes |
 |---|---|---|---|
 | `tidewave` | `http://localhost:4000/tidewave/mcp` | same | needs the dev server running (`iex-server`); shows disconnected otherwise. mix.lock holds tidewave 0.9.2; 0.9.0 removed the `get_*_schema` family (incl. `get_ash_resources`), see `docs/research/beam-observer-tooling.md`. |
-| `ash-agent` | `http://127.0.0.1:4197` | same | read-only introspection MCP (`ash_describe`, `ash_validate`, `ash_search`, `ash_context`, `ash_forbidden`, `ash_daemon_status`, `ash_reload` + concept tools). **No auth by design** (loopback-only, POST-only). |
-| `serena` | not configured (optional) | local: `uvx --from git+https://github.com/oraios/serena serena start-mcp-server --context ide-assistant` | symbolic Ash-DSL edits. Needs `uv`/`uvx` on PATH (host also has `~/.local/bin/uvx`). |
+| `ash-agent` | `http://127.0.0.1:4197` | same | read-only introspection MCP (`ash_describe`, `ash_validate`, `ash_search`, `ash_context`, `ash_forbidden`, `ash_laws`, `ash_daemon_status`, `ash_reload` + concept tools). **No auth by design** (loopback-only, POST-only). |
+| `ollaya` | stdio `ollaya mcp`, endpoint from `OLLAYA_BASE_URL` / `OLLAYA_API_KEY` | local `ollaya mcp`, same env, `enabled: false` | optional, advisory, in-zone only; needs the `ollaya` binary on PATH. Claude Code shows it disconnected without one; opencode keeps it off until enabled. |
+| `serena` | from the elixir-workbench plugin (`.claude/settings.json`), not this file | local: `sh -c "exec \"$HOME/omp-elixir-workbench/plugins/elixir-workbench/bin/ex-exec\" --serena"` | the workbench launcher starts it inside devenv at the release it pins, with the pinned Expert first on PATH. Needs `uv`/`uvx` and a checkout of lukegalea/omp-elixir-workbench at `~/omp-elixir-workbench` for opencode and omp (omp also gets it from the package's own `.mcp.json`). |
 
 ## In-app alternative: `/ash_agent/mcp`
 
 `lib/ash_enterprise_web/router.ex` mounts ash_agent_tools' ash_ai adapter at
-`http://localhost:4000/ash_agent/mcp` (dev routes only). It serves six of the daemon's tools
-(`ash_describe`, `ash_validate`, `ash_can`, `ash_forbidden`, `ash_context`, `ash_search`)
+`http://localhost:4000/ash_agent/mcp` (dev routes only). It serves seven of the daemon's tools
+(`ash_describe`, `ash_validate`, `ash_can`, `ash_forbidden`, `ash_context`, `ash_search`, `ash_laws`)
 inside the running dev server, so it needs `iex-server` but no separate daemon. The names
 match the daemon's, so it is deliberately in neither config: to use it, point `ash-agent` at
 that URL in both files instead of `:4197`. ash_ai wraps tool arguments in an `input` object.
@@ -40,13 +41,21 @@ curl -s -X POST http://127.0.0.1:4197 -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 200
 ```
 
-## Serena notes
+## Serena, Expert and the session environment
 
-- Cold MCP handshake measured at ~2.3s on the primed host (uv cache warm); the Elixir
-  language server spins up lazily on the first symbolic operation (Expert fork — see
-  `docs/research/serena-semantic-edits.md` for `ls_specific_settings`).
-- Serena writes a `.serena/` project dir on activation. It is **not** gitignored in this
-  repo yet (`.gitignore` churn pending) — expect it as untracked noise.
+The elixir-workbench plugin (lukegalea/omp-elixir-workbench, pinned by tag in
+`.claude/settings.json`) owns these for Claude Code:
+
+- `expert` (LSP) and `serena` (MCP) start through its `ex-exec` launcher, inside devenv, at the
+  versions its `pins.env` names. `.serena/project.yml` keeps serena on Elixir.
+- Its SessionStart hook writes devenv's variables to `CLAUDE_ENV_FILE`, so every Bash call in
+  the session uses devenv's `mix` and project-local `MIX_HOME`, and prints `ex-doctor`: one line
+  per server above with the command that brings it up.
+- omp loads the same package from `~/omp-elixir-workbench` (`.omp/config.yml`); `.omp/lsp.json`
+  pins Expert through the same launcher.
+
+`devenv.nix` detaches devenv's `git-hooks:run` task from shell entry: devenv 2.4 ran it on every
+`devenv shell`, about 27s here, which pushed serena past the 30s MCP start timeout.
 
 ## Change protocol
 

@@ -31,11 +31,11 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "0daf09f9d04ce8b478b5f95890e745c9aac5f348"
+      "lock": "d99d57a852f61c1dd6b7ef1ac90ea3768cbb03f6"
     },
     {
       "dep": "ash_oban",
-      "lock": "0.9.0"
+      "lock": "1cadb5f17d5e0ba0c0389355737f474783eb6803"
     },
     {
       "dep": "ash_ai",
@@ -45,7 +45,7 @@
     {
       "dep": "req_llm",
       "requirement": "~> 1.26",
-      "read_at": ["1.26.0", "1.29.0"]
+      "read_at": ["1.26.0", "1.29.0", "1.31.0"]
     }
   ],
   "areas": [
@@ -143,7 +143,7 @@
       "capability": "Durable waits",
       "status": "partial",
       "summary": "Message, signal and timer waits and receive tasks park a token in the database; a duplicate wake loses a compare-and-set, a lookback scan wakes a token only on an earlier event of the resource and action it subscribed to, and a deadline on a human task, a receive task or a call activity is a boundary timer.",
-      "gap": "No timeout on an intermediate message or signal catch event: a receive task is the waiting activity that takes one.",
+      "gap": "No timeout on an intermediate message or signal catch event: a receive task is the waiting activity that takes one. A timer boundary on a multi-instance activity is refused: a deadline on each element is a user task's own timer.",
       "deps": ["ash_bpmn"],
       "tests": [
         {"dep": "ash_bpmn", "file": "test/ash_bpmn/message_catch_test.exs", "test": "an event carrying the right key wakes the token and the process finishes"},
@@ -158,11 +158,13 @@
       "area": "workflow",
       "capability": "Scheduled starts",
       "status": "partial",
-      "summary": "A cron job starts work at a set hour, and the work runs as a process with a human approval in it.",
+      "summary": "A cron job starts work at a set hour, and the work runs as a process with a human approval in it. A process that declares ash:recurrence supersedes its own undecided run for the same key, so a person has one waiting task, not one per run.",
       "gap": "Schedules are fixed in code at compile time; there is no per-tenant schedule a person can change, and timer start events are refused.",
       "deps": ["ash_oban", "ash_bpmn"],
       "tests": [
         {"file": "test/ash_enterprise/daily_brief_loop_test.exs", "test": "scheduled at the compose hour, composed by the process, approved on Today"},
+        {"file": "test/ash_enterprise/morning_brief_test.exs", "test": "a new day's brief supersedes the owner's undecided one instead of piling up"},
+        {"dep": "ash_bpmn", "file": "test/ash_bpmn/recurrence_test.exs", "test": "supersedes the open run, cancels its task and says why on both"},
         {"dep": "ash_bpmn", "file": "test/ash_bpmn/triggers_runtime_test.exs", "test": "the cron fans one sweep per configured tenant"}
       ]
     },
@@ -287,6 +289,19 @@
       ]
     },
     {
+      "id": "bounded-delegation",
+      "area": "agents",
+      "capability": "Delegation between agents",
+      "status": "existing",
+      "summary": "An agent whose published tools include delegate may give part of its task to another agent, which runs as the same person with no tool its parent lacks and a share of its budget. Each of its calls is governed and approved on its own, and one that ran out or gave no readable report is never read as a success.",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "a child does its part under its parent, and the parent reads its report"},
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "that used up its budget ends as exhausted, cannot be extended, and its parent may start another"},
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "its calls ask for their own approval, which starting it did not give"}
+      ]
+    },
+    {
       "id": "tool-approvals",
       "area": "agents",
       "capability": "Tool approvals",
@@ -360,10 +375,10 @@
     {
       "id": "multi-agent-delegation",
       "area": "agents",
-      "capability": "Multi-agent delegation",
+      "capability": "Delegation from an outside coding session",
       "status": "refused",
-      "summary": "An agent cannot start another agent: no run-starting action is exposed as a tool.",
-      "gap": "Refused until bounded child runs (a subset of tools and a carved-out budget) are designed.",
+      "summary": "A coding agent that reads this application from outside (an omp session) cannot start a run: no run-starting action is exposed to it as a tool.",
+      "gap": "An agent that runs here gives work to another through a governed call, with its own tools and budget cut down (bounded-delegation). An outside session has neither a run to count against nor a budget to share.",
       "deps": [],
       "tests": [
         {"file": "test/ash_enterprise/agents_test.exs", "test": "only the read actions are typed tools — never run-start (no nesting)"}
@@ -470,7 +485,7 @@
       "area": "enterprise",
       "capability": "Visual authoring",
       "status": "existing",
-      "summary": "A process designer and a decision-table editor in the browser, each offering the platform's actions or decisions as a catalogue; a tenant forks the platform baseline into its own draft, and the designer saves, publishes and discards it.",
+      "summary": "A process designer and a decision-table editor in the browser, each offering the platform's actions or decisions as a catalogue; a tenant forks the platform baseline into its own draft, and the designer saves, publishes and discards it, authorizing each write as the signed-in actor.",
       "deps": ["ash_bpmn"],
       "tests": [
         {"file": "test/ash_enterprise_web/live/bpmn/baseline_editors_test.exs", "test": "Customize forks the baseline into the tenant's own draft"},
@@ -596,6 +611,71 @@
       "tests": [
         {"file": "test/ash_enterprise/platform/seeder_test.exs", "test": "seed_tenant/1 provisions a confirmed administrator who can sign in, and sends nothing"},
         {"file": "test/ash_enterprise/ai/models_test.exs", "test": "on: an in-zone call passes, pinned to the profile's host and key"}
+      ]
+    },
+    {
+      "id": "value-provenance",
+      "area": "enterprise",
+      "capability": "Where a value came from",
+      "status": "partial",
+      "summary": "Any value a person can read can be asked to explain itself: PROV-DM steps and typed gaps, read as that person, where a hidden value is masked, an unreadable source is a gap with no identifier, the assistant names no person to a caller outside the zone, a golden person's name and email and a match's score explain themselves from their statements and rule set, showing no competitor's value and no compared value, an applied plan's schedule explains itself down to the snapshot's inputs, and a provider-written reference names the outbound call that returned it.",
+      "gap": "Explainers for the ledger and strangler observations, and the ledger and signature integrity anchors, are not built (ADR 0078, 2026-11-30 amendments).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a title a person set names the write, its actor and its correlation id"},
+        {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a writer the reader may not read is a person, never an id"},
+        {"file": "test/ash_enterprise_web/mcp_explain_test.exs", "test": "a caller with no in-zone agent run is told only that a person acted"},
+        {"file": "test/ash_enterprise/provenance/golden_value_test.exs", "test": "a merged record the reader cannot read lost: answered, with one unreadable gap"},
+        {"file": "test/ash_enterprise/provenance/match_score_test.exs", "test": "a golden the reader cannot read hides the candidate: not found, like no candidate"},
+        {"file": "test/ash_enterprise/provenance/provider_write_test.exs", "test": "names the call that returned it, by the id the call carried"},
+        {"file": "test/ash_enterprise/provenance/provider_write_test.exs", "test": "a reader without the credential grants learns nothing of the call"}
+      ]
+    },
+    {
+      "id": "ontology-facades",
+      "area": "enterprise",
+      "capability": "Ontology façades over existing resources",
+      "status": "partial",
+      "summary": "A resource with no storage renames a source resource's rows, reads them as the viewer through the source's read, writes through named source actions with one audit row on the source, and explains its values down to the source. The application's own: a credential in the W3C Verifiable Credentials 2.0 vocabulary.",
+      "gap": "The generated ontology view a façade would appear in is not built (ADR 0081; ADR 0083, 2026-11-30 amendments).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "reads the licence number as hidden, and the rest in the vocabulary's words"},
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "a status is refused by the route with its reason, before the credential is touched"},
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "valid_until is derived from expires_on, and on to the correction that set it"},
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "is derived from the credential's issuer, and on to the record that set it"},
+        {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "a viewer reads the rows the source would give them, and no others"},
+        {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "finishing a work item completes the source task: one audit row, on the source"},
+        {"file": "test/ash_enterprise/provenance/facade_test.exs", "test": "is derived from the source value, which the source's own explainers then answer"}
+      ]
+    },
+    {
+      "id": "execution-context",
+      "area": "enterprise",
+      "capability": "Only live work has effects",
+      "status": "partial",
+      "summary": "Every act carries one of four execution contexts, stated where live work starts and never from input. A process instance and a declared operation call reach a provider only in the live context: any other context answers from a declared stub or is refused, and a missing, unknown or unreadable context is refused, never taken for live. The platform stamps the context on every audit write, and a call refused for it is denied and never retried.",
+      "gap": "Only the process engine and declared operations refuse outside the live context here; a shadow banding records its band and still materialises a fact (ADR 0080, 2026-12-06 amendment).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/platform/correlation_test.exs", "test": "a write by the platform's own action is stamped live"},
+        {"file": "test/ash_enterprise/platform/correlation_test.exs", "test": "a process step whose context is missing or unreadable is stamped with nothing"},
+        {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a context the write stamped that is not one of the four reads as not recorded, never live"},
+        {"file": "test/ash_enterprise/integration/operations_failure_class_test.exs", "test": "a call refused for its execution context is denied with its code, never retried"}
+      ]
+    },
+    {
+      "id": "planning-preview",
+      "area": "enterprise",
+      "capability": "A plan is previewed before it is applied",
+      "status": "partial",
+      "summary": "A planning candidate says how many times an apply would schedule and unschedule, from the snapshot it was planned from and without writing anything; a source that moved since the snapshot reads as stale with no counts, and the apply is refused. An applied time carries its candidate, its snapshot digest and its execution context, and explains itself down to the snapshot's inputs.",
+      "gap": "The preview is counts, not the edits themselves: the edit set in the review packet, and a candidate-conditioned what-if on the roster plan, are not built (ADR 0082).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/planning/planned_schedule_test.exs", "test": "loading the preview, however often, writes nothing: no event, no row, no change"},
+        {"file": "test/ash_enterprise/planning/planned_schedule_test.exs", "test": "a source that moved since the snapshot reads as stale, without counts"},
+        {"file": "test/ash_enterprise/planning/planned_schedule_test.exs", "test": "every task the apply placed carries the candidate, the snapshot and the context"}
       ]
     }
   ]

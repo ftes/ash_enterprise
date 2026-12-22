@@ -3,9 +3,10 @@ defmodule AshEnterpriseWeb.LauncherLive do
   The launcher at `/app`: the front door, where sign-in lands.
 
   A grid of the key interfaces, rendered from the surface registry
-  (`AshEnterprise.Surfaces`) — grouped as the registry groups them, and only
-  the surfaces the viewer may open (`Surfaces.openable/1`: an open door, over
-  a resource they may read). Nothing on this page names a surface by hand, so
+  (`AshEnterprise.Surfaces`): my day first, then each layer of the application
+  from the records up (`AshEnterprise.Surfaces.Layers`), with only the
+  surfaces the viewer may open (`Surfaces.openable/1`: an open door, over a
+  resource they may read). Nothing on this page names a surface by hand, so
   a surface added to the registry appears here (and in the nav, and over ACP)
   without anybody remembering to link it.
 
@@ -22,7 +23,17 @@ defmodule AshEnterpriseWeb.LauncherLive do
   socket connects (the dead render shows the grid without them), and re-read
   when a brief or a task changes.
 
-  Under the registry's groups, the viewer's own pinned apps ("My apps"):
+  ## How do I…
+
+  A card whose surface a proven journey walks carries a "How do I…" line under
+  it: a link to each guide the viewer may read whose journey opens, lands on or
+  acts on that surface, and that an approved run proves now
+  (`AshEnterprise.Guides.by_surface/2`, one read as the viewer, off the LiveView
+  process once the socket connects, like the signals). A stale guide is on no
+  card. The line sits under the card, not in it, because the card is
+  itself a link.
+
+  Under those groups, the viewer's own pinned apps ("My apps"):
   surfaces they composed in the agent chat and pinned
   (`AshEnterprise.Assistant.PinnedApp`, owner-only), read as them once the
   socket connects. Nobody else's launcher lists them.
@@ -33,7 +44,9 @@ defmodule AshEnterpriseWeb.LauncherLive do
   the surfaces declared for that audience (`Surfaces.for_audience/2`), so a
   reviewer, a builder and an operator each see their own launcher. It only
   narrows: the doors and policies still decide what is listed at all, and an
-  unknown name shows everything.
+  unknown name shows everything. The Builders view is empty for a person
+  without the builder capability (`ActorContext.builder?/1`); the audience tag
+  says who a surface is for, the grant says who may build.
 
   ## Finding a record
 
@@ -53,9 +66,11 @@ defmodule AshEnterpriseWeb.LauncherLive do
   alias AshEnterprise.Assistant.PinnedApp
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Explore.Labels
+  alias AshEnterprise.Guides
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
-  alias AshEnterprise.Surfaces.Search
+  alias AshEnterprise.Surfaces.{Layers, Search}
   alias AshEnterpriseWeb.Layouts
   alias AshEnterpriseWeb.Shell
 
@@ -71,7 +86,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   @impl true
   def mount(_params, _session, socket) do
     actor = socket.assigns[:current_user]
-    groups = Surfaces.grouped(actor, &Surfaces.openable/1)
+    groups = actor |> Surfaces.openable() |> Layers.group()
 
     socket =
       assign(socket,
@@ -86,25 +101,30 @@ defmodule AshEnterpriseWeb.LauncherLive do
         signals: %{},
         pins: [],
         entries: Shell.surfaces(actor),
+        guides: %{},
+        loading: MapSet.new(),
         filter: to_form(%{"q" => ""}, as: :launch),
         shown: nil,
         dev_routes?: Application.get_env(:ash_enterprise, :dev_routes, false)
       )
 
     if connected?(socket) do
-      for topic <-
-            Surfaces.topics(MorningBrief) ++ Surfaces.topics(HumanTask) ++ Surfaces.topics(Task) do
+      for resource <- [MorningBrief, HumanTask, Task],
+          topic <- Surfaces.topics(resource, ActorContext.tenant(actor)) do
         Phoenix.PubSub.subscribe(AshEnterprise.PubSub, topic)
       end
 
-      {:ok, socket |> load_signals() |> load_pins()}
+      {:ok, socket |> load_signals() |> load_pins() |> load_guides()}
     else
       {:ok, socket}
     end
   end
 
   # The audience view. Narrowing only: the groups were read through the doors
-  # and policies on mount.
+  # and policies on mount. The Builders view has one more condition, because
+  # belonging to an audience is not the capability: without the builder grant
+  # (`ActorContext.builder?/1`) it is empty, not a list of other people's
+  # builder apps.
   @impl true
   def handle_params(params, _uri, socket) do
     audience = Surfaces.audience(params["for"])
@@ -113,6 +133,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
       socket.assigns.all_groups
       |> Enum.map(&%{&1 | surfaces: Surfaces.for_audience(&1.surfaces, audience)})
       |> Enum.reject(&(&1.surfaces == []))
+      |> builder_view(audience, socket.assigns[:current_user])
 
     {:noreply,
      assign(socket,
@@ -125,13 +146,24 @@ defmodule AshEnterpriseWeb.LauncherLive do
      )}
   end
 
+  defp builder_view(groups, :builder, actor) do
+    if ActorContext.builder?(actor), do: groups, else: []
+  end
+
+  defp builder_view(groups, _audience, _actor), do: groups
+
   # A brief or a task changed: re-read the summary. Whatever arrives on those
   # topics (a Notification, a Broadcast, a bare map) means the same thing.
   @impl true
   def handle_info(_notification, socket), do: {:noreply, load_signals(socket)}
 
+  # Until every read started on connect has answered, the page says it is busy
+  # (`aria-busy`): what it shows is not yet what it will show.
   @impl true
-  def handle_async(:signals, {:ok, {pulse, brief}}, socket) do
+  def handle_async(name, result, socket),
+    do: {:noreply, socket |> update(:loading, &MapSet.delete(&1, name)) |> loaded(name, result)}
+
+  defp loaded(socket, :signals, {:ok, {pulse, brief}}) do
     signals =
       Enum.reduce(pulse, %{}, fn row, acc ->
         case signal_card(row.signal) do
@@ -142,14 +174,17 @@ defmodule AshEnterpriseWeb.LauncherLive do
       end)
       |> Map.update(:accounts, nil, &ngettext("%{count} linked", "%{count} linked", &1))
 
-    {:noreply, assign(socket, pulse: pulse, brief: brief, signals: signals)}
+    assign(socket, pulse: pulse, brief: brief, signals: signals)
   end
 
   # A summary that could not be read is a quieter card, not a broken page.
-  def handle_async(:signals, {:exit, _reason}, socket), do: {:noreply, socket}
+  defp loaded(socket, :signals, {:exit, _reason}), do: socket
 
-  def handle_async(:pins, {:ok, {:ok, pins}}, socket), do: {:noreply, assign(socket, :pins, pins)}
-  def handle_async(:pins, _failed, socket), do: {:noreply, socket}
+  defp loaded(socket, :pins, {:ok, {:ok, pins}}), do: assign(socket, :pins, pins)
+  defp loaded(socket, :pins, _failed), do: socket
+
+  defp loaded(socket, :guides, {:ok, guides}), do: assign(socket, :guides, guides)
+  defp loaded(socket, :guides, {:exit, _reason}), do: socket
 
   # Narrow the grid as the launcher's input narrows its list. `shown` is the
   # matching surface keys, or nil for all of them.
@@ -204,14 +239,31 @@ defmodule AshEnterpriseWeb.LauncherLive do
   defp load_pins(socket) do
     actor = socket.assigns[:current_user]
     opts = [actor: actor, tenant: ActorContext.tenant(actor), authorize?: true]
-    start_async(socket, :pins, fn -> PinnedApp.mine(opts) end)
+
+    socket
+    |> loading(:pins)
+    |> start_async(:pins, fn -> PinnedApp.mine(opts) end)
+  end
+
+  # The guides verify the lock and the approved runs on every read, so they are
+  # read off the LiveView process once the socket connects, in the locale the page
+  # is drawn in (a spawned task does not inherit it).
+  defp load_guides(socket) do
+    actor = socket.assigns[:current_user]
+    locale = Gettext.get_locale(AshEnterpriseWeb.Gettext)
+
+    socket
+    |> loading(:guides)
+    |> start_async(:guides, fn -> Guides.by_surface(locale, actor) end)
   end
 
   defp load_signals(socket) do
     actor = socket.assigns[:current_user]
     opts = [actor: actor, tenant: ActorContext.tenant(actor)]
 
-    start_async(socket, :signals, fn ->
+    socket
+    |> loading(:signals)
+    |> start_async(:signals, fn ->
       {:ok, pulse} = Today.pulse(opts)
 
       brief =
@@ -223,6 +275,8 @@ defmodule AshEnterpriseWeb.LauncherLive do
       {pulse, brief}
     end)
   end
+
+  defp loading(socket, name), do: update(socket, :loading, &MapSet.put(&1, name))
 
   defp signal_card(signal) do
     cond do
@@ -236,7 +290,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-7xl">
-      <div class="space-y-10">
+      <div id="launcher" class="space-y-10" aria-busy={MapSet.size(@loading) > 0 && "true"}>
         <header class="space-y-1">
           <h1 class="font-display text-3xl tracking-tight">{gettext("Key interfaces")}</h1>
           <p class="max-w-3xl text-sm text-foreground/70">
@@ -270,7 +324,9 @@ defmodule AshEnterpriseWeb.LauncherLive do
             {gettext(
               "From any page, ctrl k opens this list and ctrl p runs a command or asks the agent."
             )}
-            {gettext("Enter on a licence number or a run id opens that record.")}
+            {gettext(
+              "Enter on a licence number, a person's email or a run id opens that record, here and in ctrl k."
+            )}
           </p>
           <nav id="launch-audience" aria-label={gettext("Show the apps for")} class="pt-2">
             <ul class="flex flex-wrap gap-2">
@@ -316,7 +372,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
                   {Surfaces.translate(hit.surface.label)}
                 </.link>
                 <span class="text-sm text-foreground/70">
-                  {gettext("matched on %{field}", field: Phoenix.Naming.humanize(hit.field))}
+                  {gettext("matched on %{field}", field: Labels.field(hit.field, @locale))}
                 </span>
               </li>
             </ul>
@@ -392,17 +448,21 @@ defmodule AshEnterpriseWeb.LauncherLive do
             <p class="text-sm text-foreground/60">{Surfaces.translate(group.blurb)}</p>
           </div>
           <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <li :for={surface <- group.surfaces} :if={shown?(surface, @shown)}>
+            <li
+              :for={surface <- group.surfaces}
+              :if={shown?(surface, @shown)}
+              class="flex min-w-0 flex-col gap-2"
+            >
               <.link
                 id={"launch-#{surface.key}"}
                 navigate={surface.path}
-                class="group block h-full rounded-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                class="group block flex-1 rounded-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <.card
                   accent={accent(group.key)}
                   class="h-full transition-transform group-hover:-translate-y-0.5"
                 >
-                  <div class="flex items-start justify-between gap-3">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
                     <h3 class="flex items-center gap-2.5 font-heading">
                       <span class="grid size-8 shrink-0 place-items-center rounded-base border-2 border-border bg-background">
                         <.icon name={surface.icon} class="size-4" />
@@ -416,6 +476,21 @@ defmodule AshEnterpriseWeb.LauncherLive do
                   <p class="text-sm text-foreground/75">{Surfaces.translate(surface.blurb)}</p>
                 </.card>
               </.link>
+              <p
+                :if={@guides[Atom.to_string(surface.key)]}
+                id={"launch-#{surface.key}-how"}
+                class="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-sm"
+              >
+                <span class="font-heading text-foreground/70">{gettext("How do I…")}</span>
+                <.link
+                  :for={guide <- @guides[Atom.to_string(surface.key)]}
+                  id={"launch-#{surface.key}-how-#{guide.surface.key}"}
+                  navigate={guide.surface.path}
+                  class="underline decoration-2 underline-offset-2 hover:text-main"
+                >
+                  {guide.title}
+                </.link>
+              </p>
             </li>
           </ul>
         </section>
@@ -498,11 +573,11 @@ defmodule AshEnterpriseWeb.LauncherLive do
 
   # One accent per group, so a group reads as a group across the grid.
   defp accent(:day), do: "main"
-  defp accent(:operator), do: "orange"
-  defp accent(:processes), do: "violet"
-  defp accent(:compliance), do: "red"
-  defp accent(:org), do: "green"
-  defp accent(:data), do: "cyan"
-  defp accent(:legacy), do: "pink"
+  defp accent(:canonical), do: "cyan"
+  defp accent(:knowledge), do: "violet"
+  defp accent(:decision), do: "red"
+  defp accent(:process), do: "orange"
+  defp accent(:agency), do: "pink"
+  defp accent(:platform), do: "green"
   defp accent(_group), do: nil
 end

@@ -142,7 +142,13 @@ add a proper Ash action and expose it via `row_actions` instead.
   `/prompt/values/<action>` from the record, and clears `/errors`. The
   actual write is the subsequent `"invoke"` with `"values"`. The shipped
   hook keeps a field the person edited before the pre-fill arrived: the
-  pre-fill fills only the untouched fields.
+  pre-fill fills only the untouched fields. With `"place"`
+  (`"page_header"` or `"pinned_acts"`, admin catalog 3.91) it is the
+  prompt of a `header_action` or an `act`: `"action"` names the button,
+  the record (`"recordId"`) must be readable through the button's context
+  as the person and the act offered on it (`visible`, `Ash.can?/3`), as
+  `page_action` checks it, and the write is the `page_action` in the
+  button's `prompt.confirm`, which carries `"values"`.
 - `"query"` — context `%{"query" => <the query state map>}` plus optional
   `"page"`/`"pageDelta"`. Requires the table to declare a `query` entity;
   every search/sort/filter/page value is validated against that allowlist
@@ -218,6 +224,10 @@ surfaces, declare which tables an action's success rewrites:
 action :approve do
   refreshes [:new_items]    # only /records/new_items (+ /query/new_items)
 end
+
+action :claim do
+  refreshes board: [:open, :claimed]    # only these lanes of a board
+end
 ```
 
 Use it when a row action logically belongs to one section — refreshing
@@ -226,6 +236,32 @@ unrelated tables wastes reads and can visibly reset their pagination. The
 action reachability are compile-time verified. `refreshes` may be omitted
 when the entity only carries `prompt_fields`/`visible_when` — omitted means
 "refresh every table" (the default).
+
+## Tone
+
+```elixir
+action :reject do
+  label "Reject"
+  tone :danger          # red, and runs on the click
+end
+```
+
+- `tone :danger` is for an action that refuses, removes or stops. Every button
+  that runs the action is drawn in it: its row, bulk, prompt and Confirm
+  buttons, a `field_action`, the form's submit, and a `header_action` or
+  `step_action` that `run`s it. One of those two that is a link (`href`, `page`)
+  declares its own `tone`.
+- It is colour and nothing else. **It asks nothing.** `confirm :destructive` asks
+  first, and is red as well. Use `confirm` when a wrong click does harm, `tone`
+  when it does not, and never `tone` in place of a confirmation. A destroy always
+  asks and needs neither.
+- The label has to say what the button does ("Reject", not "Continue"): a tone is
+  not announced, and not everyone sees red.
+- `variant` is how loud a button is, and goes with it: a primary one gets a red
+  face, any other red words.
+- A form has one submit for creating and editing. Declare the tone on both
+  actions, or on none; the compiler refuses one of two.
+- The save bar, inline edits and a click on a row have no tone.
 
 ## Prompts and conditional visibility on `action` entities
 
@@ -238,6 +274,12 @@ action :decline do
 end
 ```
 
+- `confirm :destructive` makes the admin grid ask through its
+  ConfirmDialog before invoking the row action, as it does for every
+  destroy. Use it for an update whose effect is drastic but reversible
+  (deactivating a person); the dialog does not say it cannot be undone.
+  Not with `prompt_fields`: the prompt already is the confirmation.
+  To colour a button without asking, use `tone :danger` (see "Tone" below).
 - `label` is the text of the action's row, bulk and admin buttons, its
   prompt heading, its bulk status line and its success status ("Confirm
   match: done."; without a label, `Action "confirm_merge" completed.`). Use it instead of a thin
@@ -247,6 +289,18 @@ end
   from the entry's `prompt`) and freezes the `prompt`/`invoke "values"`
   wire contract above. Keep prompts to the action's real arguments — the
   handler filters everything else out anyway.
+- A `header_action` or an `act` of `pinned_acts` that `run`s the action, on
+  a context of the surface's resource, asks for the same `prompt_fields`
+  (admin catalog 3.91): its button opens the dialog the grid opens,
+  pre-filled from the record of its context, and Confirm sends
+  `prompt.confirm` (the button's `page_action` with the values), which runs
+  the action on that record as the person. The button's own `action` carries
+  no values, so a renderer that ignores `prompt` runs the act with no input,
+  as before. Declare the fields once, on the `action` entity, as for a row
+  action. An act on a context of another resource runs with no input; one
+  whose action no row or bulk action asks for does not compile. A prompt is
+  the act's confirmation: not with `confirm` or `effects`. The basic catalog
+  draws neither the header nor the bar.
 - Prompt inputs are typed like form inputs: a `belongs_to` source
   attribute (or a `field` with `relationship`) is a ChoicePicker over the
   actor's options (`/options/<field>`), or the searchable-select composite
@@ -299,6 +353,35 @@ end
   pre-filled as `""`. The field, read action and argument are
   compile-verified, and the read action must require no other argument
   without a default.
+- An action that is the reader's and cannot be run yet says why (admin
+  catalog 3.74): `validate {AshA2ui.Refusal, reasons: :approval_reasons}` on
+  the update or destroy action, with a calculation that returns a list of
+  complete sentences. The action refuses while there is one, and the buttons
+  of `row_actions`, `page_header` and `pinned_acts` show the same list. Never
+  write a second condition for the page, and never use `visible_when` for
+  "not yet": it hides the act and with it what is missing.
+  - Return `[]` only when nothing speaks against it. Return `nil` for "could
+    not find out": it refuses.
+  - A calculation gets hidden fields as they are. One in its `load` hides all
+    of its reasons from a reader who may not see it, and refuses the action
+    for them. To let them run it, read the field in the calculation with
+    `context.actor`, and return `:withheld` for a reason that names it.
+  - No `where` on the rule, and none on an action that a table runs with `via`.
+- An action that does more than its name says shows it before it is confirmed
+  (admin catalog 3.75): `effects :release_effects` on its `action`, a
+  calculation that returns complete sentences. Its row, header and pinned
+  buttons ask first. Compute the list from the function that the action
+  itself uses, and return `nil` for "could not find out": `[]` tells the
+  reader that nothing else happens. Never use it to refuse: that is
+  `AshA2ui.Refusal`. Not with `prompt_fields`.
+- An act that people run on one record after another can have a key (admin
+  catalog 3.78): `key "v"` on the `action` of a table's row action, where it is
+  for the row that has the focus, or on an `act` of `pinned_acts`, where it is for
+  the chosen record. It presses the button, so everything that the button does
+  stays. One letter from a to z, not `a`, and one act each. The page lists its
+  keys under `?`, with a switch that turns them off. See `AshA2ui.Keys`.
+  - ❌ Listen for keys in a hook of your own: it runs an act that the page refuses,
+    and nobody can turn it off.
 - `visible_when` is simple ANDed equality on public attributes or
   expression calculations (`nil` = is_nil, list = membership) —
   deliberately not a rules engine. Rendering hides the button per row in
@@ -341,8 +424,18 @@ end
   the server re-reads the page and rewrites its rows with `_selected` set
   (Select page / Clear). Carried rows are never echoed back. On a table
   without a query, Select page marks at most the bulk cap's worth of rows.
-- No `prompt_fields` on bulk actions, no bulk actions on related tables or
-  `display :board` tables,
+- A bulk action's `prompt_fields` ask once for the whole run: the toolbar
+  button becomes a Modal (`prompt` with `"bulk": true` opens it empty) and
+  its Confirm sends `bulk_invoke` with `"values"`, the same values for every
+  record. No `prompt_options` on a bulk action (no single row to scope to).
+- A record the action's policies forbid counts as `refused` and is listed
+  in `errors`; other errors are `failed`.
+- `bulk_selection :grid` keeps the admin `dataGrid` for such a table, with a
+  checkbox on each row (admin catalog 3.84). Prefer it for a list with more than
+  two or three fields: the default `:list` draws each row as a card of labels and
+  values, without columns. Not with `sections`, `editable`, `select_row` or a
+  board, timeline or matrix. The basic catalog draws the list.
+- No bulk actions on related tables or `display :board` tables,
   and bulk actions are not exposed as LLM tools. Full contract in the
   bulk-actions topic.
 
@@ -356,4 +449,8 @@ end
   transport-level authentication is the only gate. Say so in review rather
   than assuming enforcement.
 - Values are serialized JSON-safe on the way out (dates/datetimes to
-  ISO 8601, decimals to strings, atoms to strings) — don't re-serialize.
+  ISO 8601, decimals to strings, atoms to strings) — don't re-serialize. A
+  struct of another type is the text of its `String.Chars`, else what its
+  `Jason.Encoder` makes of it; one with neither, and a tuple, reads
+  "Not shown" (`AshA2ui.WireValue`). Give a type of your own a
+  `String.Chars`, or show a calculation instead.

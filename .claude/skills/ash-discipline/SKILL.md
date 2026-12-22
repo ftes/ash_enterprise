@@ -53,8 +53,20 @@ composition, calculations/aggregates, or bulk actions. `fragment/2` inside
   `Ash.Query.filter` pipeline in the caller). The helper built outside the
   resource "is meant to be obsoleted by your Ash resource".
 - Lifecycle: external calls in `before_transaction`/`after_transaction`;
-  DB-dependent writes in `after_action`; `require_atomic? false` only with
-  written justification.
+  `after_action` is for the resource's own writes in the same transaction;
+  `require_atomic? false` only with written justification.
+- When another domain must react and the action needs nothing back, emit a
+  signal instead of calling it from a hook (ADR 0097,
+  `docs/adr/0097-reactions-are-declared.md`):
+
+  ```elixir
+  # emitter (the owning domain's Signals module)
+  emit :order_shipped, [:order_id]   # ids only; the tenant comes from the delivery
+  # listener resource
+  signals_in do
+    signal :order_shipped, action: :notify
+  end
+  ```
 
 ## Actors, tenancy, queries
 

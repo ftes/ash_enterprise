@@ -4,7 +4,8 @@ defmodule AshEnterprise.Planning.RunWorker do
 
       %{"run_id" => uuid}
 
-  Enqueue with `enqueue/1` (after `Run.request`). Args are the run id and nothing else: what to
+  `Run.request` enqueues it, in the transaction that writes the run
+  (`AshEnterprise.Planning.Changes.EnqueueSolve`). Args are the run id and nothing else: what to
   solve is the run row's, never the job's.
 
   ## The steps, each re-entered safely

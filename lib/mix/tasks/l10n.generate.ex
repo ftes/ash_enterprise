@@ -21,6 +21,11 @@ defmodule Mix.Tasks.L10n.Generate do
       (default: `priv/l10n/glossary.<locale>.json` when it exists).
     * `--dry-run` — validate and report, write nothing.
 
+  Every message it fills is served at once (it is not `#, fuzzy`) and carries
+  the translator comment `# review: machine <model> <YYYY-MM-DD>`, which puts
+  it in the review queue: `mix l10n.review_queue`. A merge never waits for
+  that review.
+
   Only empty messages are sent and only validated answers are written
   (`AshEnterprise.L10n.Generator`); a refused batch leaves every catalog
   untouched and prints why. Running it twice changes nothing the second time.
@@ -88,6 +93,7 @@ defmodule Mix.Tasks.L10n.Generate do
       locale: locale,
       translator: translator(),
       translator_opts: Keyword.take(opts, [:model]),
+      model: opts[:model] || AshEnterprise.AI.model(),
       glossary: glossary,
       batch_size: Keyword.get(opts, :batch_size, 20)
     ]

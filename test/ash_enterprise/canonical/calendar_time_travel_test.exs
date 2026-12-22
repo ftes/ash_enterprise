@@ -10,7 +10,7 @@ defmodule AshEnterprise.Canonical.CalendarTimeTravelTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

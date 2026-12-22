@@ -10,9 +10,17 @@ defmodule AshEnterprise.Platform.LocalTime do
   deployment, because this is a single-operator daily driver; a per-user zone
   is a user attribute the day a second person uses it.
 
+  A stamp is written in English unless it is given the reader's locale
+  (`stamp/2`, `day/2`, `ago/2`).
+
   Pure functions over the clock and the `tz` database — nothing here reads
   the database, so it is safe inside preparations and calculations.
   """
+
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
+  @backend AshEnterpriseWeb.Gettext
+  @english "en"
 
   @db Tz.TimeZoneDatabase
 
@@ -79,11 +87,19 @@ defmodule AshEnterprise.Platform.LocalTime do
   @spec stamp_seconds(DateTime.t()) :: String.t()
   def stamp_seconds(%DateTime{} = datetime), do: "#{day(datetime)} #{clock(datetime)}"
 
-  @doc "`Mon 12 Oct`, in the display zone."
-  @spec day(DateTime.t() | Date.t() | nil) :: String.t()
-  def day(nil), do: ""
-  def day(%Date{} = date), do: Calendar.strftime(date, "%a %-d %b")
-  def day(%DateTime{} = datetime), do: datetime |> to_local() |> DateTime.to_date() |> day()
+  @doc "`Mon 12 Oct`, in the display zone; in French, `lun. 12 oct.`."
+  @spec day(DateTime.t() | Date.t() | nil, String.t()) :: String.t()
+  def day(moment, locale \\ @english)
+  def day(nil, _locale), do: ""
+
+  def day(%Date{} = date, locale) do
+    Gettext.with_locale(@backend, locale, fn ->
+      "#{weekday(Date.day_of_week(date))} #{date.day} #{month(date.month)}"
+    end)
+  end
+
+  def day(%DateTime{} = datetime, locale),
+    do: datetime |> to_local() |> DateTime.to_date() |> day(locale)
 
   @doc "`09:00–09:30`; an event crossing midnight carries the end's day."
   @spec range(DateTime.t(), DateTime.t()) :: String.t()
@@ -101,27 +117,59 @@ defmodule AshEnterprise.Platform.LocalTime do
     do: "#{day(starts_at)} · #{range(starts_at, ends_at)}"
 
   @doc "`Mon 12 Oct 09:30`, or `never` for nil."
-  @spec stamp(DateTime.t() | nil) :: String.t()
-  def stamp(nil), do: "never"
-  def stamp(%DateTime{} = datetime), do: "#{day(datetime)} #{time(datetime)}"
+  @spec stamp(DateTime.t() | nil, String.t()) :: String.t()
+  def stamp(datetime, locale \\ @english)
+  def stamp(nil, locale), do: never(locale)
+  def stamp(%DateTime{} = datetime, locale), do: "#{day(datetime, locale)} #{time(datetime)}"
+
+  @doc "`2026-10-12 09:30 UTC`, in the display zone: an instant that may be in another year."
+  @spec dated(DateTime.t()) :: String.t()
+  def dated(%DateTime{} = datetime),
+    do: datetime |> to_local() |> Calendar.strftime("%Y-%m-%d %H:%M %Z")
 
   @doc """
   How long ago, coarsely: `just now`, `12 min ago`, `3 h ago`, `2 d ago`.
   Relative to the real clock; nil reads `never`.
   """
-  @spec ago(DateTime.t() | nil) :: String.t()
-  def ago(nil), do: "never"
+  @spec ago(DateTime.t() | nil, String.t()) :: String.t()
+  def ago(datetime, locale \\ @english)
+  def ago(nil, locale), do: never(locale)
 
-  def ago(%DateTime{} = datetime) do
+  def ago(%DateTime{} = datetime, locale) do
     seconds = DateTime.diff(DateTime.utc_now(), datetime, :second)
 
-    cond do
-      seconds < 60 -> "just now"
-      seconds < 3_600 -> "#{div(seconds, 60)} min ago"
-      seconds < 86_400 -> "#{div(seconds, 3_600)} h ago"
-      true -> "#{div(seconds, 86_400)} d ago"
-    end
+    Gettext.with_locale(@backend, locale, fn ->
+      cond do
+        seconds < 60 -> gettext("just now")
+        seconds < 3_600 -> gettext("%{minutes} min ago", minutes: div(seconds, 60))
+        seconds < 86_400 -> gettext("%{hours} h ago", hours: div(seconds, 3_600))
+        true -> gettext("%{days} d ago", days: div(seconds, 86_400))
+      end
+    end)
   end
+
+  defp never(locale), do: Gettext.with_locale(@backend, locale, fn -> gettext("never") end)
+
+  defp weekday(1), do: pgettext("weekday", "Mon")
+  defp weekday(2), do: pgettext("weekday", "Tue")
+  defp weekday(3), do: pgettext("weekday", "Wed")
+  defp weekday(4), do: pgettext("weekday", "Thu")
+  defp weekday(5), do: pgettext("weekday", "Fri")
+  defp weekday(6), do: pgettext("weekday", "Sat")
+  defp weekday(7), do: pgettext("weekday", "Sun")
+
+  defp month(1), do: pgettext("month", "Jan")
+  defp month(2), do: pgettext("month", "Feb")
+  defp month(3), do: pgettext("month", "Mar")
+  defp month(4), do: pgettext("month", "Apr")
+  defp month(5), do: pgettext("month", "May")
+  defp month(6), do: pgettext("month", "Jun")
+  defp month(7), do: pgettext("month", "Jul")
+  defp month(8), do: pgettext("month", "Aug")
+  defp month(9), do: pgettext("month", "Sep")
+  defp month(10), do: pgettext("month", "Oct")
+  defp month(11), do: pgettext("month", "Nov")
+  defp month(12), do: pgettext("month", "Dec")
 
   defp local_date(datetime), do: datetime |> to_local() |> DateTime.to_date()
 

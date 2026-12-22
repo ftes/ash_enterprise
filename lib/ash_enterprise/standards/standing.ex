@@ -48,7 +48,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Standing) do
 
       * `:repository`: the repository name in each subject id (default
         `"ash_enterprise"`)
-      * `:questions`: the question names to run (default: all twenty-three)
+      * `:questions`: the question names to run (default: all twenty-four)
       * `:paths`: overrides each question's scan paths
       * `:limit`: at most this many judgeable pending units per question;
         units too large to judge are reported whatever the limit

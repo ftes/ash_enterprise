@@ -255,6 +255,22 @@ defmodule AshEnterprise.Canonical.Person do
       public? true
       description "The next not-cancelled event they organize, on the operator's wall clock."
     end
+
+    # Where the folded name and address came from (ADR 0078): the address each
+    # receipt opens on, nil when the reader is not offered one.
+    calculate :name_receipt,
+              :string,
+              {AshEnterprise.Provenance.Calculations.Receipt, field: :name} do
+      public? true
+      description "The address of the name, for its receipt, when one is offered."
+    end
+
+    calculate :email_receipt,
+              :string,
+              {AshEnterprise.Provenance.Calculations.Receipt, field: :email} do
+      public? true
+      description "The address of the email, for its receipt, when one is offered."
+    end
   end
 
   identities do
@@ -357,6 +373,15 @@ defmodule AshEnterprise.Canonical.Person do
 
       argument :statement_observed_at, :utc_datetime_usec do
         description "The source object's own modified time. Never the read time: a replay must be the same statement."
+      end
+
+      argument :statement_source_object_id, :uuid do
+        description "The landed source object the projector read, named by the statements this write makes."
+      end
+
+      argument :statement_projector, :string do
+        constraints max_length: 128
+        description "The projector's name, named by the statements this write makes."
       end
 
       change AshEnterprise.Mdm.Changes.AssertFromSource
@@ -477,6 +502,7 @@ defmodule AshEnterprise.Canonical.Person do
 
       accept []
       require_atomic? false
+      change AshEnterprise.Audit.Changes.AuditLockFirst
       change AshEnterprise.Canonical.Changes.SealLegacy
     end
   end

@@ -5,7 +5,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantDataSteward do
   Makes sure each tenant has the starter **Data Steward** role: the
   steward-queue grants (read and decide match candidates, and read what the
   steward surfaces show beside them) and the MDM egress grant. See
-  `AshEnterprise.Platform.Seeder.ensure_data_steward_role/2`.
+  `AshEnterprise.Platform.Seeder.ensure_role/3` (`AshEnterprise.Platform.StarterRoles`).
 
       mix ash_enterprise.platform.grant_data_steward                  # every tenant, dry run
       mix ash_enterprise.platform.grant_data_steward --tenant acme    # one tenant (unique_name or id)
@@ -37,7 +37,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantDataSteward do
 
     dry_run? = not Keyword.get(opts, :apply, false)
 
-    reports = Seeder.regrant_data_steward(tenant: opts[:tenant], dry_run?: dry_run?)
+    reports = Seeder.regrant(:data_steward, tenant: opts[:tenant], dry_run?: dry_run?)
 
     Enum.each(reports, &Mix.shell().info(describe(&1)))
 

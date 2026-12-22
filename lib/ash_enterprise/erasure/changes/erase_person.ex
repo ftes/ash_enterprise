@@ -15,7 +15,9 @@ defmodule AshEnterprise.Erasure.Changes.ErasePerson do
 
   ## Order
 
-  Derived joins, attribute statements and staged rows are deleted; each person is blanked;
+  Derived joins, attribute statements and staged rows are deleted; the pending match
+  candidates naming an erased person or a deleted staged row are superseded, so no verdict
+  can merge into the erased row or stage from a row that is gone; each person is blanked;
   survivors are refolded without the erased statements (`materialize_held: false`, as an
   unmerge does, so a value the survivor took from the erased record is not kept as a held
   statement); last, each live scope is shredded as the person asking, so the shred is
@@ -32,7 +34,8 @@ defmodule AshEnterprise.Erasure.Changes.ErasePerson do
   alias AshEnterprise.Erasure
   alias AshEnterprise.Erasure.BlindIndex
   alias AshEnterprise.Erasure.PersonErasure.Subject
-  alias AshEnterprise.Mdm.{AttributeAssertion, Refold}
+  alias AshEnterprise.Mdm.{AttributeAssertion, MatchCandidate, Refold}
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Repo.AdvisoryLock
 
   @residuals [
@@ -79,6 +82,7 @@ defmodule AshEnterprise.Erasure.Changes.ErasePerson do
          :ok <- forget(ConversationParticipant, tenant, ids),
          :ok <- erase_assertions(tenant, subject.assertion_ids),
          :ok <- each(subject.staged_records, &erase_staged(&1, tenant)),
+         :ok <- supersede_candidates(tenant, subject.candidate_ids),
          :ok <- each(subject.people, &blank(&1, tenant)),
          :ok <- each(subject.survivor_ids, &refold(&1, tenant)),
          {:ok, shredded} <-
@@ -128,6 +132,28 @@ defmodule AshEnterprise.Erasure.Changes.ErasePerson do
 
   defp erase_staged(staged, tenant) do
     Ash.destroy(staged, action: :erase, tenant: tenant, authorize?: false)
+  end
+
+  # The same supersession a merge applies to its loser's candidates
+  # (`AshEnterprise.Mdm.Changes.MergeInto`), through the machine's own update as
+  # a system actor, so each candidate's steward review ends with it.
+  defp supersede_candidates(_tenant, []), do: :ok
+
+  defp supersede_candidates(tenant, ids) do
+    system = SystemActor.system()
+
+    MatchCandidate
+    |> Ash.Query.filter(id in ^ids)
+    |> Ash.read!(tenant: tenant, authorize?: false)
+    |> each(fn candidate ->
+      candidate
+      |> Ash.Changeset.for_update(:update, %{status: :superseded},
+        tenant: tenant,
+        actor: system,
+        authorize?: true
+      )
+      |> Ash.update(tenant: tenant, actor: system, authorize?: true)
+    end)
   end
 
   # --- people --------------------------------------------------------------------

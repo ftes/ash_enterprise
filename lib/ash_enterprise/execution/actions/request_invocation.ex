@@ -13,6 +13,11 @@ defmodule AshEnterprise.Execution.Actions.RequestInvocation do
   the target knows it by (`%{record_id: "id"}` for an update's primary key). It runs as
   the caller, so the invocation is theirs and executes as them.
 
+  With `reason_argument: :reason`, the action's argument of that name is the request's
+  reason (`AshAgent.Invocation`, "Why it was asked"): free text for whoever approves it,
+  stored on the invocation and never one of the target's arguments, so never in the
+  request's digest. A repeat request keeps the reason it was first made with.
+
   By default each call is a request of its own, keyed by a fresh UUIDv7, so a repeated
   call asks again rather than returning an earlier row. With `key: "certify"` and
   `key_argument: :record_id` the key is `certify:<record id>` instead: asking again for
@@ -23,6 +28,8 @@ defmodule AshEnterprise.Execution.Actions.RequestInvocation do
 
     * `invocation_id`, `target`, `status`, `failure_class` and `error_code` (set when the request was
       rejected);
+    * `reason`, the reason the request carries: the one it was first made with, so a
+      repeat request with other words is told which words its approver reads;
     * `approval_url`, when the row waits for an approval: the approval task's address
       (`/app/r/approvals/<task id>`, see `AshEnterpriseWeb.RecordController`), for a
       person who may approve it to open. Until the MCP Tasks extension lands, this link
@@ -44,8 +51,14 @@ defmodule AshEnterprise.Execution.Actions.RequestInvocation do
 
     rename = Keyword.get(opts, :rename, %{})
 
+    {reason, arguments} =
+      case Keyword.get(opts, :reason_argument) do
+        nil -> {nil, input.arguments}
+        name -> Map.pop(input.arguments, name)
+      end
+
     args =
-      for {name, value} <- input.arguments,
+      for {name, value} <- arguments,
           not is_nil(value),
           into: %{},
           do: {Map.get(rename, name, to_string(name)), value}
@@ -54,7 +67,7 @@ defmodule AshEnterprise.Execution.Actions.RequestInvocation do
            Execution.invoke(
              target,
              args,
-             %{key: key(input, opts)},
+             request(key(input, opts), reason),
              Ash.Context.to_opts(context)
            ) do
       {:ok,
@@ -64,16 +77,37 @@ defmodule AshEnterprise.Execution.Actions.RequestInvocation do
          "status" => Atom.to_string(row.status),
          "failure_class" => row.failure_class && Atom.to_string(row.failure_class),
          "error_code" => row.error_code,
+         "reason" => row.reason,
          "approval_url" => approval_url(row)
        }}
     end
   end
+
+  defp request(key, nil), do: %{key: key}
+  defp request(key, reason), do: %{key: key, reason: reason}
 
   defp key(input, opts) do
     case opts[:key_argument] do
       nil -> "request:" <> Ash.UUIDv7.generate()
       argument -> "#{Keyword.fetch!(opts, :key)}:#{Map.fetch!(input.arguments, argument)}"
     end
+  end
+
+  @doc """
+  Whether `actor` may run what a request on `record` asks for. The request's own policy is
+  the one of a read, so a page that offers it to those it would serve asks here.
+  """
+  @spec may?(struct(), keyword(), term(), term()) :: boolean()
+  def may?(%resource{} = record, opts, actor, tenant) do
+    target = Keyword.fetch!(opts, :target)
+
+    subject =
+      case Ash.Resource.Info.action(resource, target).type do
+        type when type in [:update, :destroy] -> record
+        _of_no_record -> resource
+      end
+
+    Ash.can?({subject, target}, actor, tenant: tenant, maybe_is: false)
   end
 
   # The task is read without authorization: the requester is not asked to approve their

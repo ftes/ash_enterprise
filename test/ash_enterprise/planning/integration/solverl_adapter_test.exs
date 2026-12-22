@@ -2,10 +2,11 @@ defmodule AshEnterprise.Planning.Integration.SolverlAdapterTest do
   @moduledoc """
   The real Solverl/MiniZinc backend, no doubles.
 
-  Run only in a Coder workspace with minizinc 2.10.1 on `PATH` (the spike's tested version) and
-  `prlimit` present: `mix test --only integration test/ash_enterprise/planning/integration`.
-  Without a `minizinc` executable every test here is skipped, so the default suite stays green
-  on a host that has none.
+  Excluded from the default suite (tag `:integration`). Run with minizinc 2.10.1 on `PATH` (devenv
+  provides it) and `prlimit` present:
+  `mix test --only integration test/ash_enterprise/planning/integration`. CI runs it on every
+  `ci/**` push, in the `integration` job. Without a `minizinc` executable every test here is
+  skipped.
 
   Models are tiny and synthetic, written to a temp directory per test.
   """
@@ -19,7 +20,7 @@ defmodule AshEnterprise.Planning.Integration.SolverlAdapterTest do
   @moduletag skip:
                if(System.find_executable("minizinc"),
                  do: false,
-                 else: "minizinc not installed: run in a Coder workspace with minizinc 2.10.1"
+                 else: "minizinc not installed: use devenv (minizinc 2.10.1)"
                )
   @moduletag timeout: 120_000
 

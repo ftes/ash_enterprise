@@ -5,15 +5,15 @@
 | **Status** | **ACCEPTED — v0 FROZEN.** Luke, 2026-10-02 14:37 UTC: "Accepted - v0 frozen"; 14:39 UTC: "YES - fold S1-58 into this before freeze" — fold present as §7.4. Edits after this point go to a v1 draft, never to v0. |
 | **Revision** | 3 (2026-09-28: §7.4 query-side requirements and Q19–Q22 added for ADR 0048, a judgment is a predicate over any set). Revision 2: Q11 settled as `omitted` by Luke. Revision 1: 2026-09-28, overnight programme run |
 | **Work item** | Plane S1-24 (F-RFC-JUDGMENT), parent S1-4 (T-CORE). Linked: AST-9 (Lane G provenance envelope) |
-| **Gate** | Freezing it is one of the entry conditions for W2/W3 (HANDOFF §3; SYNTHESIS §5, "Entry gate for W3") |
+| **Gate** | Freezing it is one of the entry conditions for W2/W3 (an internal research note) |
 | **Target** | `ash_judgments` (ledger fragments, registry, calibration), the host ledger resource in ash_enterprise, `ash_evidence` (packets), `ash_decisions` (band tables, read-only here) |
 | **Extends** | The provenance envelope (`ash_enterprise/docs/verification/provenance-envelope.md` §2.1). Reuses the semantic-manifest RFC's id grammar (§4.3), hash format (§4.4) and canonical JSON (§7.2) |
 | **Grounded against** | `ash_ai` 1.1.0 and `req_llm` 1.24.0 as locked by ash_enterprise (`deps/`, read only); `ash_decisions` main `040ce6d`; ADRs 0038–0047 and thesis 8 (all *accepted, not built*, 2026-09-28); ADR 0048 (*accepted*, 2026-10-02) |
-| **Where this draft lives** | The private programme repo, `rfc/S1-24-judgment-record.md`, as tonight's run asked. The ticket's final home is public `ash_enterprise/docs/rfc/judgment-record-v0.md` with a `.schema.json` and fixtures. The text contains nothing private (DEC-MOAT), so it can move unchanged once frozen (§15) |
+| **Where this draft lives** | Public `ash_enterprise/docs/rfc/judgment-record-v0.md`, with its schema and fixtures |
 | **Supersedes** | Nothing. When it lands publicly, the provenance-envelope doc gets the status "Superseded in part by judgment-record-v0 §3–§5" |
 
 All examples use a synthetic veterinary clinic (the clinic-demo domain). No question wording, band values, families or
-data from any real deployment appear here, by design (DEC-MOAT: question wording, band tables, calibration runs and
+data from any real deployment appear here, by design (question wording, band tables, calibration runs and
 labelled sets are private assets).
 
 ---
@@ -190,7 +190,7 @@ join to a row rather than to code that may have changed since.
 | `question_version` | integer | yes | The declared `version`. Monotonic per `question_id`. Two different hashes under one version is a registry error at compile time |
 | `family` | string | yes | Calibration grouping (ADR 0041). Generic example: `clinic.notes_completeness` |
 | `answer_type` | string | yes | Module name |
-| `declaration` | object | yes | The exact object hashed in §3.2. Question wording is policy (DEC-MOAT treats it as a private asset for a deployment), so this field is envelope-class but *deployment-private*: it is never exported to a public artefact. See §9 |
+| `declaration` | object | yes | The exact object hashed in §3.2. Question wording is policy (it is deployment-specific content), so this field is envelope-class but *deployment-private*: it is never exported to a public artefact. See §9 |
 | `pin` | enum `required` \| `preferred` | yes | `required` for any family that can feed an admitted fact (ADR 0040: floating aliases are forbidden there). Default `required` |
 | `must_record` | boolean | yes | ADR 0040 must-record vs best-effort. `true` for any family that can feed a fact; tooling families (ADR 0045) may be `false` |
 | `data_class_ceiling` | enum | yes | The highest data class this question may be asked over (§5.4) |
@@ -341,7 +341,7 @@ Question block:
 | `model_digest` | string \| null | yes | The content digest of the model weights as the runtime reports it. **Required non-null when the question's `pin` is `required`**, or the row may not feed admission (ADR 0040). How to obtain it is Q7 |
 | `runtime` | string | yes | e.g. `ollaya`, `llama.cpp`, `ollama`, `vllm` |
 | `runtime_version` | string | yes | Pinned version as reported by the runtime |
-| `accelerator` | enum `gpu` \| `cpu` \| `unknown` | yes | What actually executed. Recorded because a runtime can fall back to CPU silently (HANDOFF §6). Observations with a different accelerator than the calibration run's are flagged at banding (Q8) |
+| `accelerator` | enum `gpu` \| `cpu` \| `unknown` | yes | What actually executed. Recorded because a runtime can fall back to CPU silently (an internal research note). Observations with a different accelerator than the calibration run's are flagged at banding (Q8) |
 | `wire_spec_version` | string \| null | no | The wire compatibility version the runtime declares (ADR 0042 contract tests) |
 | `wire_schema_hash` | digest \| null | generative: yes | ADR 0046 point 6. The exact JSON Schema sent, after per-call narrowing |
 | `sampling` | object \| null | generative: yes | Temperature, seed, top-p and similar, as sent. `null` for the decision rung |
@@ -391,7 +391,7 @@ every observation is `in_cluster` by construction.
 | `error` | object \| null | on failure | `{class, message_digest}`. The message itself is payload class, because runtime errors can echo input text |
 
 **Disposition is not admission.** `evidence` values are `supports | contradicts | insufficient | not_applicable`, plus
-the optional `wrong_scope` (SYNTHESIS §2.3). Nothing on the observation says `admitted`, `review`, `compliant` or any
+the optional `wrong_scope` (an internal research note). Nothing on the observation says `admitted`, `review`, `compliant` or any
 other value from another layer.
 
 ### 5.6 Call
@@ -428,7 +428,7 @@ other value from another layer.
 **The ledger's create action accepts every field of the observation as an input, including the answer. No change body
 on that action calls an instrument, reads the clock for an identity field, or reads anything that is not an input.**
 
-This is the AshEvents constraint (HANDOFF §6; seams §1.8; ADR 0040): during AshEvents replay, a change module's
+This is the AshEvents constraint (ADR 0040): during AshEvents replay, a change module's
 `change/3` still runs and only its hooks are stripped. A create action that called the model in `change/3` would call
 it again on replay and write a different answer into history.
 
@@ -596,7 +596,7 @@ with the runtime version and zone).
 | `started_at`, `finished_at` | timestamp | yes | |
 
 The run's labelled items and their text are **not** in the record. They live in the zone's evaluation store and never
-in git, Plane or a public artefact (DEC-MOAT; SYNTHESIS §8).
+in git, Plane or a public artefact (organization-specific wording and calibration data are out of scope for this repository).
 
 ### 8.2 The band-table link
 
@@ -636,7 +636,7 @@ fact admitted?" answer as joins.
    observation.
 5. **A floating alias as identity** in a `pin: required` family.
 6. **Deployment question wording in a public artefact.** The `declaration` field of a question record is
-   envelope-class for retention (it holds no personal data) but deployment-private for publication (DEC-MOAT). Public
+   envelope-class for retention (it holds no personal data) but deployment-private for publication (organization-specific content is out of scope for this repository). Public
    fixtures use synthetic wording only.
 7. **Customer content in fixtures, tests, transcripts, Plane or commits.** Fixtures are synthetic and CC0.
 8. **US-only restricted data, or any data whose residency tag the zone cannot satisfy.** It never entered the zone, so
@@ -665,7 +665,7 @@ Retention classes, extending envelope §2.7:
 | **Payload** | `input.state`, `answer.raw`, `answer.logprobs`, `answer.error` message, `human_verdict.note` | Per zone and tenant policy; per family (`digest_only` families never store it) | Erasable. Erasure sets the field to `null` and writes a tombstone record `{record_id, field, erased_at, basis}`. `record_hash` still verifies, because payload fields are outside it (§4.5) |
 | **Evidence blob** | Documents, atoms' text, exports | Compliance programme | Erasable. Erasing a document leaves `document_version_hash` and atom ids valid as references to something that no longer resolves |
 
-**Erasure versus replay (SYNTHESIS §7 Q7, ADR 0024).** Replay reads the answer, not the state, so it survives erasure.
+**Erasure versus replay (an internal research note, ADR 0024).** Replay reads the answer, not the state, so it survives erasure.
 What erasure costs is shadow evaluation and re-calibration over the erased subject, which is the correct loss. Payload
 encryption stays deferred inside one zone with full-disk encryption and one operator; the column exists from the first
 migration so turning it on is a data change (ADR 0040, ADR 0042 trigger table).
@@ -802,7 +802,7 @@ Numbered for reference in review. Each has a proposed position or an explicit de
   explicit input? For the implementer to confirm against AshEvents.
 - **Q11. The admission value `omitted` vs `unknown`.** **Settled: `omitted`, decided by Luke on 2026-09-28.** ADR 0038
   says `admitted | review | omitted`; `unknown` is an ash_rules outcome, and reusing the word across layers is the
-  mixing ADR 0038 forbids. SYNTHESIS §2.3 is amended to match.
+  mixing ADR 0038 forbids. the internal research note is amended to match.
 - **Q12. Cache-hit usage records.** A cache hit writes nothing (§4.4). Should high-consequence families record a
   lightweight "used" event so audit sees each use? *Proposed:* no; the admission or fact that consumed the observation
   already references it.
@@ -822,7 +822,7 @@ Numbered for reference in review. Each has a proposed position or an explicit de
   small next to state.
 - **Q18. Jurisdiction codes.** ISO 3166-2 subdivision codes *proposed*; the zone record owns the code. (Examples here use the placeholder `EX-1`, because public doctrine names no places.)
 
-- **Q19. Does admission grade vary by consumer?** (ADR 0048; SYNTHESIS §7 Q13.) *Proposed:* one fact per predicate and
+- **Q19. Does admission grade vary by consumer?** (ADR 0048; an internal research note.) *Proposed:* one fact per predicate and
   scope, carrying `admission_grade`; each consumer states the minimum grade it accepts (for example, a search filter
   accepts `grant`, a high-severity rule requires `person`). Not a band table per consumer.
 - **Q20. Staleness granularity.** A fact goes stale when the digest of the question's *state projection* changes, not
@@ -931,7 +931,7 @@ When frozen, per the ticket:
 
 ## 17. Changelog
 
-- **Revision 1 (2026-09-28).** First draft, written in the private programme repo during the overnight run. Proposed,
+- **Revision 1 (2026-09-28).** First draft, written during an overnight run. Proposed,
   not frozen.
 - **Revision 4 (2026-10-02).** Q7 answered from S1-21's live run: digests come over HTTP from `/api/tags` and
   `/api/ps` at call time (the decide reply carries the name only); corollaries recorded for Q6 (runtime version

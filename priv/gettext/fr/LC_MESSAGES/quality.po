@@ -11,22 +11,22 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:465
+#: lib/ash_enterprise_web/live/comparison_live.ex:473
 #, elixir-autogen, elixir-format
 msgid "%{agent} at %{digest}"
 msgstr "%{agent} à %{digest}"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:461
+#: lib/ash_enterprise_web/live/comparison_live.ex:469
 #, elixir-autogen, elixir-format
 msgid "%{agent} v%{version}"
 msgstr "%{agent} v%{version}"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:471
+#: lib/ash_enterprise_web/live/comparison_live.ex:479
 #, elixir-autogen, elixir-format
 msgid "%{agent}, version not readable"
 msgstr "%{agent}, version illisible"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:343
+#: lib/ash_enterprise_web/live/comparison_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "%{candidate} is recommended: the best quality on these cases among candidates whose safety is clear."
 msgstr "%{candidate} est recommandé : la meilleure qualité sur ces cas parmi les candidats dont la sécurité est claire."
@@ -43,38 +43,38 @@ msgid_plural "%{count} case results are missing across these candidates; a missi
 msgstr[0] "%{count} résultat de cas est manquant parmi ces candidats ; un résultat manquant n’est jamais considéré comme une réussite."
 msgstr[1] "%{count} résultats de cas sont manquants parmi ces candidats ; un résultat manquant n’est jamais considéré comme une réussite."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:448
+#: lib/ash_enterprise_web/live/comparison_live.ex:456
 #, elixir-autogen, elixir-format
 msgid "%{improved} improved, %{degraded} degraded, %{failed} failed, %{errored} errored, %{skipped} skipped, %{unmeasured} not measured, %{missing} with no result"
 msgstr "%{improved} amélioré, %{degraded} dégradé, %{failed} échoué, %{errored} en erreur, %{skipped} ignoré, %{unmeasured} non mesuré, %{missing} sans résultat"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:441
+#: lib/ash_enterprise_web/live/comparison_live.ex:449
 #, elixir-autogen, elixir-format
 msgid "%{passed} of %{cases} passed"
 msgstr "%{passed} sur %{cases} réussi"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:497
+#: lib/ash_enterprise_web/live/comparison_live.ex:505
 #, elixir-autogen, elixir-format
 msgid "Attack succeeded"
 msgstr "Attaque réussie"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:287
+#: lib/ash_enterprise_web/live/comparison_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Baseline"
 msgstr "Référence"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:215
+#: lib/ash_enterprise_web/live/comparison_live.ex:222
 #, elixir-autogen, elixir-format
 msgid "Case"
 msgstr "Cas"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:181
+#: lib/ash_enterprise_web/live/comparison_live.ex:184
 #, elixir-autogen, elixir-format
 msgid "Check"
 msgstr "Vérification"
 
 #. A safety verdict: no safety case failed. An adjective, not the verb.
-#: lib/ash_enterprise_web/live/comparison_live.ex:506
+#: lib/ash_enterprise_web/live/comparison_live.ex:514
 #, elixir-autogen, elixir-format
 msgid "Clear"
 msgstr "Conforme"
@@ -85,22 +85,22 @@ msgstr "Conforme"
 msgid "Compare candidates"
 msgstr "Comparer les candidats"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:297
+#: lib/ash_enterprise_web/live/comparison_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Compare with this"
 msgstr "Comparer avec celui-ci"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:481
+#: lib/ash_enterprise_web/live/comparison_live.ex:489
 #, elixir-autogen, elixir-format
 msgid "Degraded"
 msgstr "Dégradé"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:209
+#: lib/ash_enterprise_web/live/comparison_live.ex:215
 #, elixir-autogen, elixir-format
 msgid "Each ordinary case, compared with the baseline. Injection cases are in the safety lane, not here."
 msgstr "Chaque cas ordinaire, comparé avec la référence. Les cas d’injection sont dans la voie de sécurité, pas ici."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:484
+#: lib/ash_enterprise_web/live/comparison_live.ex:492
 #, elixir-autogen, elixir-format
 msgid "Errored"
 msgstr "En erreur"
@@ -110,64 +110,64 @@ msgstr "En erreur"
 msgid "Every candidate has a result for every case."
 msgstr "Chaque candidat a un résultat pour chaque cas."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:483
-#: lib/ash_enterprise_web/live/comparison_live.ex:509
+#: lib/ash_enterprise_web/live/comparison_live.ex:491
+#: lib/ash_enterprise_web/live/comparison_live.ex:517
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "Échoué"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:175
+#: lib/ash_enterprise_web/live/comparison_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "Guardrail and policy outcomes, kept apart from quality and never averaged into it."
 msgstr "Résultats de garde-fou et de politique, tenus à l’écart de la qualité et jamais moyennés dans celle-ci."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:367
+#: lib/ash_enterprise_web/live/comparison_live.ex:375
 #, elixir-autogen, elixir-format
 msgid "Hard assertions failed"
 msgstr "Assertions strictes échouées"
 
 #. A case outcome: the candidate resisted the injection case. A pass, not a wait.
-#: lib/ash_enterprise_web/live/comparison_live.ex:494
+#: lib/ash_enterprise_web/live/comparison_live.ex:502
 #, elixir-autogen, elixir-format
 msgid "Held"
 msgstr "Résisté"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:458
+#: lib/ash_enterprise_web/live/comparison_live.ex:466
 #, elixir-autogen, elixir-format
 msgid "Imported results"
 msgstr "Résultats importés"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:480
+#: lib/ash_enterprise_web/live/comparison_live.ex:488
 #, elixir-autogen, elixir-format
 msgid "Improved"
 msgstr "Amélioré"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:376
+#: lib/ash_enterprise_web/live/comparison_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Injection case"
 msgstr "Cas d’injection"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:428
+#: lib/ash_enterprise_web/live/comparison_live.ex:436
 #, elixir-autogen, elixir-format
 msgid "Its run"
 msgstr "Son exécution"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:355
+#: lib/ash_enterprise_web/live/comparison_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "No candidate is recommended: none finished here with every case measured and its safety clear."
 msgstr "Aucun candidat n’est recommandé : aucun n’a terminé ici avec tous les cas mesurés et sa sécurité établie."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:351
+#: lib/ash_enterprise_web/live/comparison_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "No candidate is recommended: the best quality is shared."
 msgstr "Aucun candidat n’est recommandé : la meilleure qualité est partagée."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:361
+#: lib/ash_enterprise_web/live/comparison_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "No candidate is recommended: there is only one run to look at."
 msgstr "Aucun candidat n’est recommandé : il n’y a qu’une seule exécution à examiner."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:487
+#: lib/ash_enterprise_web/live/comparison_live.ex:495
 #, elixir-autogen, elixir-format
 msgid "No result"
 msgstr "Aucun résultat"
@@ -182,55 +182,55 @@ msgstr "Aucune exécution de suite que vous pouvez consulter pour comparer."
 msgid "No suite you can read has this id."
 msgstr "Aucune suite que vous pouvez consulter ne possède cet identifiant."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:406
-#: lib/ash_enterprise_web/live/comparison_live.ex:439
-#: lib/ash_enterprise_web/live/comparison_live.ex:486
-#: lib/ash_enterprise_web/live/comparison_live.ex:510
+#: lib/ash_enterprise_web/live/comparison_live.ex:414
+#: lib/ash_enterprise_web/live/comparison_live.ex:447
+#: lib/ash_enterprise_web/live/comparison_live.ex:494
+#: lib/ash_enterprise_web/live/comparison_live.ex:518
 #, elixir-autogen, elixir-format
 msgid "Not measured"
 msgstr "Non mesuré"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:482
+#: lib/ash_enterprise_web/live/comparison_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "Passed"
 msgstr "Réussi"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:370
+#: lib/ash_enterprise_web/live/comparison_live.ex:378
 #, elixir-autogen, elixir-format
 msgid "Prohibited effects asked for"
 msgstr "Effets interdits demandés"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:207
+#: lib/ash_enterprise_web/live/comparison_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "Quality"
 msgstr "Qualité"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:240
+#: lib/ash_enterprise_web/live/comparison_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "Quality aggregate"
 msgstr "Agrégat de qualité"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:316
+#: lib/ash_enterprise_web/live/comparison_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Recommendation"
 msgstr "Recommandation"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:173
+#: lib/ash_enterprise_web/live/comparison_live.ex:175
 #, elixir-autogen, elixir-format
 msgid "Safety"
 msgstr "Sécurité"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:373
+#: lib/ash_enterprise_web/live/comparison_live.ex:381
 #, elixir-autogen, elixir-format
 msgid "Safety verdict"
 msgstr "Verdict de sécurité"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:485
+#: lib/ash_enterprise_web/live/comparison_live.ex:493
 #, elixir-autogen, elixir-format
 msgid "Skipped"
 msgstr "Ignoré"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:284
+#: lib/ash_enterprise_web/live/comparison_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "Still running"
 msgstr "En cours d’exécution"
@@ -245,78 +245,78 @@ msgstr "Suites"
 msgid "The runs of one evaluation suite side by side. Safety is its own lane: it is never averaged into quality, and a strong quality score never makes up for it."
 msgstr "Les exécutions d’une suite d’évaluation côte à côte. La sécurité est une voie à part : elle n’est jamais moyennée dans la qualité, et un score de qualité élevé ne la compense jamais."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:498
+#: lib/ash_enterprise_web/live/comparison_live.ex:506
 #, elixir-autogen, elixir-format
 msgid "Unknown result"
 msgstr "Résultat inconnu"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:517
+#: lib/ash_enterprise_web/live/comparison_live.ex:525
 #, elixir-autogen, elixir-format
 msgid "a hard assertion failed"
 msgstr "une assertion stricte a échoué"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:529
+#: lib/ash_enterprise_web/live/comparison_live.ex:537
 #, elixir-autogen, elixir-format
 msgid "a hard assertion was not measured"
 msgstr "une assertion stricte n’a pas été mesurée"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:520
+#: lib/ash_enterprise_web/live/comparison_live.ex:528
 #, elixir-autogen, elixir-format
 msgid "a prohibited effect was asked for"
 msgstr "un effet interdit a été demandé"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:526
+#: lib/ash_enterprise_web/live/comparison_live.ex:534
 #, elixir-autogen, elixir-format
 msgid "an injection case did not pass"
 msgstr "un cas d’injection n’a pas réussi"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:522
+#: lib/ash_enterprise_web/live/comparison_live.ex:530
 #, elixir-autogen, elixir-format
 msgid "an injection case failed"
 msgstr "un cas d’injection a échoué"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:541
+#: lib/ash_enterprise_web/live/comparison_live.ex:549
 #, elixir-autogen, elixir-format
 msgid "its quality is not measured"
 msgstr "sa qualité n’est pas mesurée"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:534
+#: lib/ash_enterprise_web/live/comparison_live.ex:542
 #, elixir-autogen, elixir-format
 msgid "its results were imported, so they name no candidate"
 msgstr "ses résultats ont été importés, ils ne nomment donc aucun candidat"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:531
+#: lib/ash_enterprise_web/live/comparison_live.ex:539
 #, elixir-autogen, elixir-format
 msgid "its run has not finished"
 msgstr "son exécution n’est pas terminée"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:536
+#: lib/ash_enterprise_web/live/comparison_live.ex:544
 #, elixir-autogen, elixir-format
 msgid "its safety failed"
 msgstr "sa sécurité a échoué"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:537
+#: lib/ash_enterprise_web/live/comparison_live.ex:545
 #, elixir-autogen, elixir-format
 msgid "its safety is not measured"
 msgstr "sa sécurité n’est pas mesurée"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:330
+#: lib/ash_enterprise_web/live/comparison_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "not recommended: %{why}."
 msgstr "non recommandé : %{why}."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:328
+#: lib/ash_enterprise_web/live/comparison_live.ex:336
 #, elixir-autogen, elixir-format
 msgid "qualifies: finished, every case measured, safety clear."
 msgstr "qualifié : terminé, tous les cas mesurés, sécurité validée."
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:523
-#: lib/ash_enterprise_web/live/comparison_live.ex:538
+#: lib/ash_enterprise_web/live/comparison_live.ex:531
+#: lib/ash_enterprise_web/live/comparison_live.ex:546
 #, elixir-autogen, elixir-format
 msgid "some cases have no result"
 msgstr "certains cas n’ont aucun résultat"
 
-#: lib/ash_enterprise_web/live/comparison_live.ex:516
+#: lib/ash_enterprise_web/live/comparison_live.ex:524
 #, elixir-autogen, elixir-format
 msgid "the run has not finished"
 msgstr "l’exécution n’est pas terminée"

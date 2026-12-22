@@ -16,7 +16,7 @@ defmodule AshEnterprise.Bpmn.AdoptionTest do
   very engine that has to write it.
 
   The fix is to put the engine bypasses first in the base's own policy set, which is what
-  `AshEnterprise.Security.Policies` now does. These tests fail if that ordering is ever
+  `AshPlatform.Security.Policies` now does. These tests fail if that ordering is ever
   disturbed — including by someone adding a policy above them.
 
   ## The property
@@ -27,7 +27,7 @@ defmodule AshEnterprise.Bpmn.AdoptionTest do
   to a system actor would leave the person who approved visible only in `decided_by_id`.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
@@ -76,7 +76,7 @@ defmodule AshEnterprise.Bpmn.AdoptionTest do
       decisions_at =
         Enum.find_index(flattened, &(&1 == AshDecisions.Checks.AshDecisionsInteraction))
 
-      system_at = Enum.find_index(flattened, &(&1 == AshEnterprise.Security.Checks.SystemActor))
+      system_at = Enum.find_index(flattened, &(&1 == AshPlatform.Security.Checks.SystemActor))
 
       assert bpmn_at, "the ash_bpmn engine bypass is not in the policy set at all"
       assert decisions_at, "the ash_decisions engine bypass is not in the policy set at all"
@@ -92,7 +92,7 @@ defmodule AshEnterprise.Bpmn.AdoptionTest do
 
     test "the same ordering holds on a hand-written platform resource, not just a generated one" do
       # The one policy allowed ahead of the engine bypass is the tenant boundary
-      # (`AshEnterprise.Security.TenantBoundary`). It applies only to a call whose tenant is
+      # (`AshPlatform.Security.TenantBoundary`). It applies only to a call whose tenant is
       # not the one its actor's context was built for, which the engine never makes for a
       # tenant's own run, so it forbids nothing the bypass is there to admit.
       [boundary, first | _] =
@@ -100,7 +100,7 @@ defmodule AshEnterprise.Bpmn.AdoptionTest do
         |> Ash.Policy.Info.policies()
         |> Enum.map(&(&1 |> Map.get(:condition) |> List.wrap() |> List.first() |> check_module()))
 
-      assert boundary == AshEnterprise.Security.Checks.ForeignTenant
+      assert boundary == AshPlatform.Security.Checks.ForeignTenant
 
       assert first == AshBpmn.Checks.AshBpmnInteraction,
              "the engine bypass is injected by the base resource, so it must be first everywhere"

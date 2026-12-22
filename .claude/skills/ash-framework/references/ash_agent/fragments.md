@@ -64,6 +64,9 @@ MyClinic.Execution.invoke(
    never says why or whether a record exists. Give the people who ask read access to the records they ask to act on.
 3. Use one key per request. The same key with the same target, arguments, principal and parent returns the existing
    row; the same key with anything different is `AshAgent.Invocation.IdempotencyConflict`. Nothing is upserted.
+   A request's `reason` (free text for whoever approves it) is not part of that comparison: the same key with other
+   wording returns the existing row, which keeps the reason it was first given. No digest covers `reason` and an
+   approval does not bind it.
 4. Do not call `invoke` inside a transaction you opened: a concurrent request with the same key is detected by the
    key's unique identity, and the failed insert would abort your transaction.
 5. `request` derives everything else on the row (principal, kind, mode, lineage, the effects snapshot, digests,
@@ -122,6 +125,9 @@ Which path a claimed row takes depends on the target's effects declaration:
 | `open_world?: true`, not idempotent | As above | `outcome_unknown`, then reconciled. Never called again blindly |
 | Returns an `AshAgent.Invocation.Dispatch` | `dispatched`: no lease, until `deadline_at` | — |
 
+    While an outside call is out, its worker renews the lease (`renew_lease`, every third of it), so a call slower
+    than the lease is left to finish and only a worker that is gone is reconciled. A call that never returns keeps
+    its row `executing`: give every outside target a timeout of its own.
 12. An idempotent outside target sends `context.ash_agent.invocation_key` as the outside service's idempotency key.
     Declare `idempotent?: true` only when it does: the declaration is what lets an expired lease call it again.
 13. Give an outside target that is not idempotent a `reconcile_with` lookup when the outside service can be asked by
@@ -131,7 +137,8 @@ Which path a claimed row takes depends on the target's effects declaration:
     `effect_system`. It gets the target's arguments it declares as inputs, and `invocation_key` if it declares one.
     It must not change anything.
 15. Return `AshAgent.BusinessError` (with a stable `code`) for a refusal the domain makes, so a process can route on
-    it. Implement `AshAgent.FailureClass` for your own error types (see `host-behaviours.md`); an unclassified error
+    it. Never build the code from what a model or a tool wrote: the sentence goes in `reason`, which is stored in
+    `rejection_details` and is what an agent run's model reads. Implement `AshAgent.FailureClass` for your own error types (see `host-behaviours.md`); an unclassified error
     is `:permanent`, except from an outside target that had started (it built valid and reached its subject): there
     an unclassified error, or a raise, is `:indeterminate`, because the call may already have gone out, and only a
     forbidden error stays `:denied`. Classify the errors your outside targets return before they call out, so they
@@ -160,6 +167,7 @@ Which path a claimed row takes depends on the target's effects declaration:
 | Policies | `invoke` and `request` for the people who may ask; `retry` and `request_cancel` for the people who may; every other action for your job runner alone |
 | Encryption of `args`, `result` and `rejection_details` | All three are marked `sensitive?`; seal them if you encrypt content at rest |
 | A check of `parent` | The fragment records the parent; whether the requester may name it is yours to decide |
+| Showing `reason` to the approver | It is the requester's own text (an agent's as often as a person's), bounded at `AshAgent.Invocation.reason_max_length/0` characters, blank read as none. Escape it wherever you render it, and never read it as a decision or an instruction |
 | The `:execute` trigger | `request` and `apply_decision` enqueue it for every ready row |
 | The `:reconcile` trigger | It settles rows whose lease expired, whose dispatch deadline passed or whose outcome is unknown |
 | A resolution task | Attach changes to `request_resolution` (open it) and `apply_resolution` (set its `outcome`) |
@@ -192,11 +200,13 @@ changes (`documentation/topics/approval-postures.md`). The fragment declares no 
 
 ## `AshAgent.AgentVersion`
 
-One immutable, numbered definition of an agent, which a run pins: `key` and `version`, `instructions` (plain text),
+One immutable, numbered definition of an agent, which a run pins: `key` and `version`, an optional `label`, `instructions` (plain text),
 `model_profile`, `toolset` (each target with its digest when the version was written), `limits`, `output_type`, and
-`content_hash` over them. Lifecycle `draft → published → retired`, one way. Declare an agent in code with
-`use AshAgent.Agent` (key, instructions, model profile, tools as `{resource, action}`, limits, output type) and sync it
-with `register_from_code`.
+`content_hash` over them. Lifecycle `draft → published → retired`, one way. When the latest published version is the live one, add
+`AshAgent.AgentVersion.Changes.RetireSuperseded` to `apply_publish` (a global `change ... where: action_is(:apply_publish)`)
+to retire the earlier ones as you publish; not when a release step chooses the live version. Declare an agent in code with
+`use AshAgent.Agent` (key, an optional label, instructions, model profile, tools as `{resource, action}`, limits,
+output type) and sync it with `register_from_code`.
 
 ```elixir
 defmodule MyClinic.Execution.AgentVersion do
@@ -217,27 +227,32 @@ end
 
 1. Sync code-declared agents with `register_from_code`. It returns the key's latest version when the content hash is
    unchanged and writes nothing; otherwise it writes the next version as a draft. Run it on every boot or deploy.
-2. Instructions are plain text. The fragment ships no template language. A version is identified by `content_hash`;
+2. Show a person an agent's `label`, not its key, and fall back to the key when it is `nil`. The label is one
+   language's words: translate it through the host's own catalog (Gettext, with the label as the message id, declared
+   in the host where the extractor finds it). The label is content, like the instructions: changing it writes the next
+   version, which is published as any other. A version with no label hashes as it did before labels existed, so
+   upgrading writes no new versions.
+3. Instructions are plain text. The fragment ships no template language. A version is identified by `content_hash`;
    what a model was shown at a step is identified by `AshAi.Transcript.fingerprint/2`, recorded on the step.
-3. A toolset target is `"<resource module>.<action>"`, as for an invocation. Its digest is the target's own
+4. A toolset target is `"<resource module>.<action>"`, as for an invocation. Its digest is the target's own
    (`AshAgent.Invocation.Target.digest/1`), derived when the version is written; a digest a caller supplies is
    ignored. A target that does not resolve, or declares no effects, is stored with a `nil` digest, and the version
    cannot be published.
-4. `apply_publish` refuses a draft with a toolset target that declares no effects, or whose declaration or input
+5. `apply_publish` refuses a draft with a toolset target that declares no effects, or whose declaration or input
    schema changed since the draft was written, or with a limit missing
    (`AshAgent.AgentVersion.Definition.publish_problems/1`). Revise the draft, then publish.
-5. Who runs act as is chosen at publish: `authority` defaults to the requester; an automation principal is named
+6. Who runs act as is chosen at publish: `authority` defaults to the requester; an automation principal is named
    explicitly (`%{"type" => "automation", "name" => principal}`). `requesterless: true` is allowed only with an
    automation authority. Check that the principal exists on your resource; the fragment cannot.
-6. Publish through an approval. Put `validate {AshAgent.Validations.Governed, invocation: MyClinic.Invocation}` and an
+7. Publish through an approval. Put `validate {AshAgent.Validations.Governed, invocation: MyClinic.Invocation}` and an
    effects declaration that asks for approval (`approval: :four_eyes, approver_role: ...`) on `apply_publish`, and
    reach it only through `invoke`. The approval binds the draft's `version_number`, so a draft revised while waiting
    goes stale. Check anything else you require of a published version (such as which model profiles may be used) in a
    validation of your own on `apply_publish`.
-7. A run pins a version's id and calls `AshAgent.AgentVersion.Definition.check_pinned/1` before every step. A
+8. A run pins a version's id and calls `AshAgent.AgentVersion.Definition.check_pinned/1` before every step. A
    drifted toolset target is `AshAgent.AgentVersion.DefinitionDrift` (`reason: :definition_drift`): fail the run
    closed. Publishing a later version or retiring this one does not stop a run already pinned to it.
-8. Start new runs on `latest_published` for the key. Never edit a published version; publish another.
+9. Start new runs on `latest_published` for the key. Never edit a published version; publish another.
 
 ### What you add on the resource
 
@@ -245,7 +260,7 @@ end
 |---|---|
 | Tenancy and ownership | Versions are numbered per key within whatever scope your base gives |
 | Policies | Who may sync, draft, request a publish and retire |
-| The governed publish path | An effects declaration and `Governed` on `apply_publish`, and an action that asks for it through `invoke` (rule 6) |
+| The governed publish path | An effects declaration and `Governed` on `apply_publish`, and an action that asks for it through `invoke` (rule 7) |
 | Publish checks of your own | Allowed model profiles, known automation principals |
 | Copying a shared baseline | `AshAgent.AgentVersion.Actions.RegisterFromCode.register/3` writes content from anywhere under the same rule as the sync, with `baseline_id` |
 
@@ -339,14 +354,16 @@ end
    is executing records the request. Nothing done is undone: reversing an effect is a separate request. A run that
    fails cancels its unstarted invocations the same way.
 8. `needs_step` is derived (queued, or waiting on `:tools` with no open invocation). Wake runs with
-   `AshAgent.Run.Changes.Wake` on your invocation resource, and keep the `:step` sweep: a lost wake-up costs a sweep's
-   delay, never a parked run.
+   `AshAgent.Run.Changes.Wake` on your invocation resource's updates, and keep the `:step` sweep: a lost wake-up costs
+   a sweep's delay, never a parked run. An invocation resource that names its run resource (`run`) and lacks `Wake`
+   does not compile: without it every run idles until the sweep.
 9. The run's `input` and `output` and the step's `parts` are marked `sensitive?`: seal them if you encrypt content at
    rest. The package reads a sealed field through the calculation that opens it.
 10. A model call that fails, or a model profile your runtime cannot use now, records nothing: the run stays `running`
     until its lease expires and `recover` queues it again, so the deadline bounds the retries.
 11. Every model call holds what is left of the run's token budget before it is made (`reserve`) and is settled after
-    it (`settle`: the hold released, the tokens its usage reports added to `budget_spent`), whatever became of it.
+    it (`settle`: the hold released, the tokens its usage reports recorded), whatever became of it or of its run. Only a
+    call whose worker died goes uncounted: nobody learns what it used.
     Both write under `optimistic_lock(:budget_lock)`, so holds read from one row are written once and never add up
     past `budget_limit`; a step whose reservation is refused waits on its budget (`"token_budget"`) and makes no call.
     A hold whose worker died is released by the run's next lease. Usage is known only after a call, so one call can
@@ -365,15 +382,240 @@ end
     nothing) has succeeded and answered it: the answer is content the host did not write. In-loop reads and writes
     that stay inside never taint it. It is set once and never cleared, and nothing here enforces it: a host reports it
     (an evaluation's injection lane) or admits on it. Hosts generate a migration for the column.
+14. `pause` holds a run that has not finished (`paused_at`) and `resume` lets it go on. Both are for a person acting as
+    themselves. A paused run claims no step, whatever finds it (a job, the sweep, a wake-up, `recover`, `extend`). A
+    step already claimed is finished and recorded, the run's tool calls are not held, and its deadline keeps running.
+    Pausing twice, resuming a run that is not paused, and either on a finished run are refused and change nothing.
+    Who may is your policy. Hosts generate a migration for the column.
 
 ### What you add on the resources
 
 | You add | Why |
 |---|---|
 | Tenancy and ownership | A run is the requester's; copy its owner onto each step so the same grants read both |
-| Policies | Who may start (a person, for themselves), read, cancel and `extend`; the machinery actions (`reserve` and `settle` among them) for the job runner only |
+| Policies | Who may start (a person, for themselves), read, cancel, `pause`, `resume` and `extend`; the machinery actions (`reserve` and `settle` among them) for the job runner only |
 | The `:step` and `:recover` triggers | triggers.md |
 | `Wake` on the invocation resource | A finished tool call enqueues its run's step |
 | A check that a tool call's parent run is the requester's | `invoke` records whatever `parent` it is given |
 | Sealing | `input`, `output` and `parts`, under the run's subject's key when it names one |
 | `AshAgent.Runtime` | The model, and the guarded transport that records each call |
+
+## `AshAgent.Run.Reading`
+
+How a run is doing, for a person who looks after it: `:moving`, `:thinking`, `:waiting_on_person`, `:stalled`,
+`:paused`, `:not_known`, or how it ended, with the reasons, its last progress and how long it has been silent.
+
+```elixir
+AshAgent.Run.Reading.read(facts, DateTime.utc_now(), recent: 120, pickup: 180, recovery: 180, attempts: 3)
+```
+
+It is a pure function: you read the rows as the person asking, and hand it their facts (the moduledoc lists them).
+`AshAgent.Run.Readings.read(ids, run: Run, step: Step, invocation: Invocation, actor: actor, tenant: tenant)` gathers
+them for you, as that actor, in a fixed number of queries, and returns the readings by run id. It is the only gatherer to
+write: name your resources and the limits, and say how a call's wait on a task is read (`tasks:`) or what your base calls
+its timestamps (`fields:`) when they differ from the defaults. A run resource without `AshAgent.Delegation` is read alone.
+
+1. Say what you could not read. A fact that is missing, not loaded or forbidden makes the reading `:not_known`; never
+   put `nil`, `[]` or a default in its place. `nil` means there is none.
+2. Progress is a turn of the model or a call that succeeded by itself. Leave out of `last_call` a call a person settled
+   or answered: what a person did is not the run's progress, and neither is a claim, a recovery or a resume.
+3. Choose the limits from your own sweeps: `pickup` and `recovery` are longer than the interval of the `:step`,
+   `:execute` and `:recover` sweeps with the time a queue takes, or every run reads stalled between two of them.
+4. Do not call a run stalled because it has been silent. Show `silent_for` beside the reading.
+5. Show an approved call by its `state` in `open_calls`. `:approved_not_run` is not a finished step; only `:done` is.
+6. Read the whole tree in a fixed number of queries (`root_run_id`), never one per run.
+
+## `AshAgent.Evidence` and `AshAgent.Span`
+
+Two more append-only fragments, each on a resource of its own with its own table and `postgres` block.
+
+1. `Evidence` is what a run's done-condition read, one row each time it gathered it: `checks` (maps your code stamped),
+   `tree` (the code tree they ran on, nil when no tree names it) and `recorded_at`. Write it where you gather the checks,
+   so a reader can point at a row, and it survives a restart. `latest_for_run` gives the one the run was decided on.
+2. `Span` is a finished span in OpenTelemetry's shape (`trace_id`, `span_id`, `name`, `start_us`, `end_us`, `attributes`).
+   `record` writes it; `for_trace` reads a trace in order. Put it in a domain no capture attaches to, so a capture never
+   records its own writes. The fragment is the store only; what fills it is yours.
+3. Neither declares tenancy, ownership, policies or relationships.
+
+## `AshAgent.Delegation`
+
+Opt-in, beside `AshAgent.Run` on the same resource. A run whose agent holds the target `MyClinic.Execution.Run.delegate`
+may start a child run of another agent, with some of its own tools and a share of its budget, and reads its report as
+the call's result.
+
+```elixir
+defmodule MyClinic.Execution.Run do
+  use MyClinic.Resource,
+    domain: MyClinic.Execution,
+    extensions: [AshOban, AshAgent.Effects],
+    fragments: [AshAgent.Run, AshAgent.Delegation]
+
+  effects do
+    action :delegate, kind: :execute, destructive?: false, open_world?: false, intent: :execute
+  end
+end
+```
+
+### Rules
+
+1. A child can do less than its parent, never more: its tools must be in both agents' toolsets, it runs as the same
+   principal (or an automation for the same person), about the same subject, inside the mission's
+   `write_scope["actions"]`. Asking for more is refused as `delegation_refused`, with the reason in the call's
+   `rejection_details`.
+2. One level. A child delegates again only when its published version holds nothing but `delegate` and in-loop reads,
+   and then only to a child that reads.
+3. A grant is at most 40% of what is free of each meter, and the parent keeps at least 40% of what is unspent. A run
+   with no limit on a meter cannot delegate. `extend` refuses a child.
+4. `budget_spent` of a run includes its children; `prompt_tokens_used`, `output_tokens_used` and `tool_call_count` are
+   its own. Do not sum `budget_spent` over a tree.
+5. The answer of a child is a report (`AshAgent.Delegation.Report`), whatever its version's `output_type`. Only the
+   envelope status `succeeded` is a success.
+6. An approval of the `delegate` call approves starting the child and nothing it does.
+7. A `delegate` call is for the version of the agent that was published when it was asked for, kept in the invocation's
+   `preconditions` (`AshAgent.Delegation.Binding`): show an approver its `agent` and `version`. When that version is no
+   longer the published one as the child would start, the call fails with a reason, and no child starts.
+8. A run that ends cancels its children. A paused run holds them. A child's own pause is its own.
+9. Name the arguments of a `delegate` call as content when you seal an invocation's `args`: `task` is the parent's
+   text.
+
+### What you add on the resource
+
+| You add | Why |
+|---|---|
+| The effects of `delegate` | Required at compile time, `open_world?: false`. An `approval` there asks a person before a child starts |
+| A migration | `parent_run_id`, `root_run_id`, `delegated_by_id` (unique), `delegation`, `delegated` |
+| Policies | `delegate` for whoever an agent may run as, as any governed target; `hold_grant` and `settle_grant` for no one: the package writes them itself |
+| Start grants | The parent's person needs one for each agent their agent may start |
+| An ash_ai tool for `delegate` | Optional: a name and description of your own. Without one the default name is used |
+| `AshAgent.Run.Changes.Wake` on the invocation resource | Already required: it also ends a child whose invocation was closed |
+
+## `AshAgent.Mission`
+
+A mission is the goal-bound unit of agent work: a goal held as acceptance criteria (with their lock), an envelope of
+four meters (prompt tokens, output tokens, tool calls, a deadline), a write scope, an agent version and a subject. A
+person approves it. Include it on your own base and name it in your run resource:
+
+```elixir
+defmodule MyClinic.Execution.Mission do
+  use Ash.Resource,
+    domain: MyClinic.Execution,
+    data_layer: AshPostgres.DataLayer,
+    fragments: [AshAgent.Mission]
+
+  postgres do
+    table "agent_missions"
+    repo MyClinic.Repo
+  end
+
+  mission do
+    execution_identity MyClinic.ExecutionIdentity
+  end
+end
+
+# in the run resource
+run do
+  # ...
+  mission MyClinic.Execution.Mission
+  done_condition MyClinic.Execution.DoneCondition   # optional; AshAgent.Mission.DoneCondition.Default
+end
+```
+
+### Rules
+
+1. `define` writes a draft. A criterion is a map with string keys and an `"id"`; one with an `"observe"` list is
+   checked deterministically, one without is judged. `criteria_lock` is the digest your acceptance tooling computes
+   over the criteria's lock entries. A mission with no criteria is refused.
+2. `approve` is a person's act: `c:AshAgent.ExecutionIdentity.principal_for/2` must name the actor a `:person`, and an
+   approval asked for from inside an agent's work (an in-loop tool call, an executing invocation) is refused
+   (`AshAgent.Mission.NotAPerson`). It binds the digest the person was shown (`AshAgent.Mission.Approval.digest/1`,
+   over the goal, the criteria lock, the envelope, the write scope and the agent version): a mission revised since is
+   refused. Write a policy for who may
+   approve which mission.
+3. `revise` changes the goal, the lock or the envelope; a change to what the approval bound returns the mission to
+   draft. The write scope and the agent version have no action that changes them: a new scope or version is a new
+   mission. `retire` ends it. Either stops the mission's runs, its children included, at their next call
+   (`AshAgent.Mission.Authority`): a call not yet claimed becomes `stale` and a run fails as `:denied`, both with
+   `"mission_not_approved"`, after the results that were already out are recorded. A call that is executing finishes.
+   A mission approved again on other terms is for another run: the runs of the earlier approval stay stopped. That
+   goes for `:eval` and `:shadow` runs too; only the write scope does not hold them.
+4. `start` with `mission_id` binds the run to an approved mission whose approval still holds, for the agent asked for.
+   The mission is read as the starter. The run pins the mission's version (whatever the release pins), takes the
+   mission's `criteria_lock`, the digest of its approval, its subject when the run names none, and the earlier deadline.
+   Its `envelope` is what is free of the mission's: the prompt tokens, output tokens and tool calls a person approved
+   are one account that all the mission's runs draw on (`AshAgent.Mission.Account`), not an amount for each. A run holds
+   all that was free until it ends and gives back what it did not use, so a mission with a meter has one run at work at
+   a time, and a start with nothing left is refused with the amounts. To run several at once, define several missions.
+   The account is read off the runs: deleting a mission's finished run gives back what it spent.
+5. A run under a mission is done when its done-condition says so (`AshAgent.Mission.DoneCondition`), not when its
+   answer casts. On its first final answer it gets one self-check turn when your done-condition gives a prompt. Then:
+   `met` completes it; `not_met` gives a repair turn naming the failed criteria, within `max_repairs`, then fails it
+   as `:rejected`, `"criteria_not_met"`; anything else (`insufficient`, `review`, an unknown value, a check that
+   raised) makes it wait on `:review` with its answer held. The verdict is recorded on the run (`verdict`) in the same
+   write that moves it. Unknown never passes.
+6. A run waiting on `:review` is decided by a person with `decide`: `:accept` completes it with the answer it holds,
+   `:repair` queues it with the note as a repair turn, `:reject` fails it as `:rejected`, `"verdict_rejected"`. Write
+   a policy for who may decide.
+7. A spent meter of the envelope makes the run wait on `:limit` (`"envelope_<meter>"`) at its next claim, until
+   `extend_envelope` raises it, which queues it again. The raise is for that run alone; what it uses of it counts as
+   spent. The deadline is a deadline, as for any run.
+8. `write_scope["actions"]` names every target a live run of the mission may call (`AshAgent.Mission.Scope`), and a
+   scope that names none allows none. Reads answered in the tool loop and `delegate` need no name; every other call
+   does, one that reads through an outside service included. The model is offered only those tools, a call to another
+   is refused as `"outside_write_scope"`, and a child is held to the same scope.
+9. A term nothing enforces cannot be approved. `write_scope["paths"]` is yours to enforce, in the tools that touch
+   files: name the module that does as `path_enforcer` in the `mission` section, or a mission with paths is refused at
+   `define` and at `approve`, as is any key but `"actions"` and `"paths"`.
+10. A run without a mission is held to none of this. Neither are `:eval` and `:shadow` runs to the scope: their calls
+   never reach a target.
+11. A person can review a criterion once a run has been judged, on a resource with the
+   `AshAgent.Mission.CriterionReview` fragment, under the rules of `AshAgent.Mission.Review`: accept a `met` criterion
+   or one waiting for a person (`review`, which then counts as met); waive one that is not known (`unknown` or
+   `stale`) with a written reason, which counts as waived and never as met; never accept or waive `not_met`. Never the
+   person who approved the mission, and once per criterion. The fragment's `review` takes the mission, criterion,
+   decision and reason; your change locks the mission, reads the criterion's outcome and judged run from your own
+   reading, calls `Review.check/4`, and stamps `Review.binding/3` and the reviewer's principal. Count with
+   `Review.lapsed?/3` and `Review.counts_as/2`: a review lapses when the criteria lock, the criterion's version or the
+   judged run changes, and a lapsed one counts for nothing.
+
+### What you add on the resource
+
+| You add | Why |
+|---|---|
+| Tenancy and ownership | A mission is its tenant's; its runs read it as their starter |
+| Policies | Who may define, approve (people only, and which people), revise, retire (`count_run` is the package's own write and needs no one's access); who may `decide` a run under review and `extend_envelope` |
+| A done-condition | Evidence the rows do not hold (code checks, the files changed), the journeys a change touches, a judge, and the self-check prompt |
+
+## `AshAgent.Workspace`, `AshAgent.ToolCall`, `AshAgent.Checkpoint` and `AshAgent.Objection`
+
+Four fragments for work an agent does in an isolated checkout. Each goes on a resource built from your own base, like
+the others, with its own table and `postgres` block.
+
+```elixir
+use Ash.Resource, domain: MyClinic.Execution, data_layer: AshPostgres.DataLayer, fragments: [AshAgent.Workspace]
+```
+
+1. `Workspace` records a checkout and its lease: `provision`, `mark_ready`, `mark_failed`, `tear_down`. It does not make
+   or remove the checkout; your code does, and calls the action to say so. A torn-down workspace never becomes ready
+   again.
+2. `ToolCall` is the journal of a run's tool calls, one row per call, numbered by `seq`, append-only. `args` and
+   `result` are sensitive; seal them if you encrypt at rest. It sits beside `AshAgent.Step`, which holds the
+   conversation.
+3. `Checkpoint` is a numbered, append-only row with a `kind` (`:progress`, `:restart`, `:resume`, `:completion`) and
+   seven free-form fields that say where a run stood. A restart is a `:restart` checkpoint, so count those.
+4. `Objection` is what a gate raised: `:nudge` (go on) or `:block`. `heed` and `override` resolve it, once; an override
+   needs `resolution_note`. Who may override is your policy.
+5. None of the four declares tenancy, ownership, policies or relationships.
+
+`AshAgent.Roles.instructions/1` gives plain-text instructions for the roles `:planner`, `:coder`, `:reviewer` and
+`:verifier`, with `{{variable}}` placeholders; `AshAgent.Roles.variables/1` lists what a run must supply.
+`use AshAgent.Roles.Agent, role: :coder, key: "...", model_profile: "..."` declares a role as an agent in code, with
+`AshAgent.Roles.limits/1` as its bound and no tools; a child is started with `delegate`.
+
+`AshAgent.ReviewPacket` holds the pure rules of what an approver is shown (`currency/2`, `evidence/3`, `decisions/2`,
+`arguments/3`, `AshAgent.ReviewPacket.EditSet`, `AshAgent.ReviewPacket.Escalation`). Read as the viewer in the host, then
+call it; a section that could not be read is incomplete or unknown, never empty or current.
+
+`AshAgent.Install.execution_resources(igniter, domain: ..., repo: ..., base: ..., table_prefix: ...)` writes the four resources
+into a host. The package has no mix task (the `mix ash_agent.*` names are another tool's), so the host calls it from its own
+`Igniter.Mix.Task`, with `igniter` in its deps. It leaves a module that exists alone and writes no policies and no migration: run
+`mix ash.codegen` after it and review the result.

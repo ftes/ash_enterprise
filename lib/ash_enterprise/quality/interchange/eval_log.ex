@@ -27,7 +27,7 @@ defmodule AshEnterprise.Quality.Interchange.EvalLog do
   The answer is not logged: the sample's output completion is empty.
   """
 
-  alias AshEnterprise.Quality.Assertions
+  alias AshEnterprise.Quality.Criteria
 
   @version 2
   @doc "The EvalLog version this module writes and reads."
@@ -349,7 +349,7 @@ defmodule AshEnterprise.Quality.Interchange.EvalLog do
        do: String.to_existing_atom(status)
 
   defp status(_metadata, results, sample),
-    do: Assertions.case_status(results, is_nil(sample["error"]))
+    do: Criteria.status_of(results, is_nil(sample["error"]))
 
   defp uuid(value) when is_binary(value) do
     case Ecto.UUID.cast(value) do

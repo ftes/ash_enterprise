@@ -45,18 +45,29 @@ defmodule AshEnterpriseBattery.MixProject do
       # --- The judgment substrate (System One) --------------------------------
       {:ash_judgments, github: "lukegalea/ash_judgments"},
       # --- The evidence pipeline substrate (System One adjudication) ----------
-      {:ash_evidence, github: "lukegalea/ash_evidence", branch: "main"},
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
       # --- Rules engine and the compliance plane it powers --------------------
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Declared as the platform root declares it (no ref): the battery's own
       # mix.lock pins the commit. A `ref:` here would diverge from every
       # derived app's declaration and force it to override. See README "Pins".
-      {:ash_compliance, github: "lukegalea/ash_compliance"},
+      # Declared as the host declares it (ref + override): the pinned producer
+      # lives at a ref, and the pins-match check compares the options too.
+      {:ash_compliance,
+       github: "lukegalea/ash_compliance",
+       ref: "b8a19e9fe1bdbfab3681551e740ae4663165333a",
+       override: true},
       # --- Business processes and the decisions they route on -----------------
       # NOTE: ash_decisions brings boxic_dmn, which shells out to `xmllint`:
       # libxml2 must be on PATH (the devenv provides it).
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
+      # ash_decisions' Induction modules search through the kernel; the
+      # host declares it with override (ash_agent_tools scopes it dev/test).
+      {:ash_induction, github: "lukegalea/ash_induction", override: true},
       # --- The business-event ledger (BIZEV) -----------------------------------
       {:ash_discrete_business_events, github: "lukegalea/ash_discrete_business_events"},
       # BIZEV declares ash_open_lineage unpinned; the platform pins it (mix.exs,
@@ -64,16 +75,33 @@ defmodule AshEnterpriseBattery.MixProject do
       # to resolve the commit the platform runs.
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "c35de0bccf39cc2c64db89729736344f1d51462b",
+       ref: "d96ea73e7114d330a0744bde2c6b01c657c123e0",
+       override: true},
+      # The platform pins the fork with `override: true` (docs/BLEEDING-EDGE.md):
+      # ash_agent declares ash_oban from Hex, so the battery does the same to
+      # resolve the commit the platform runs.
+      {:ash_oban,
+       github: "lukegalea/ash_oban",
+       ref: "1cadb5f17d5e0ba0c0389355737f474783eb6803",
        override: true},
       # --- Master data management (builds on the BIZEV raw layer) -------------
       {:ash_mdm, github: "lukegalea/ash_mdm"},
+      # The platform base (ADR 0087).
+      {:ash_platform, github: "lukegalea/ash_platform"},
       # The planning kernel (fragments, Backend/Fake, IR, validators).
       {:ash_planning, github: "lukegalea/ash_planning"},
       # --- Governed invocations (the agent runtime's fragments) ---------------
-      {:ash_agent, github: "lukegalea/ash_agent"},
+      {:ash_agent,
+       github: "lukegalea/ash_agent", ref: "4c079592c38c2f1d775424b4c457888f5e7e538c"},
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
-      {:ash_operations, github: "lukegalea/ash_operations"},
+      {:ash_operations,
+       github: "lukegalea/ash_operations",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
+       override: true},
+      {:ash_operations_github,
+       github: "lukegalea/ash_operations_github",
+       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       override: true},
       # --- Facades over canonical resources (a resource over resources) -------
       {:ash_strangler, github: "lukegalea/ash_strangler"},
       # --- AshEvents (the audit log extension) ---------------------------------

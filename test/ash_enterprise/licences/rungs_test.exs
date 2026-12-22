@@ -225,6 +225,22 @@ defmodule AshEnterprise.Licences.RungsTest do
         assert answers.package_licence_requires_attribution, id
       end
     end
+
+    test "the LGPL, MPL-1.1, EPL and ErlPL ids are weak copyleft, and MIT-0 sets no conditions" do
+      for id <-
+            ~w(LGPL-2.1 LGPL-2.1-only LGPL-3.0 LGPL-3.0-only MPL-1.1 EPL-1.0 EPL-2.0 ErlPL-1.1) do
+        answers = Rungs.route(%{declared_licences: [id]}).answers
+        assert answers.package_licence_is_weak_copyleft, id
+        refute answers.package_licence_is_strong_copyleft, id
+        refute answers.package_licence_is_permissive, id
+        assert answers.package_licence_requires_attribution, id
+      end
+
+      mit0 = Rungs.route(%{declared_licences: ["MIT-0"]}).answers
+      assert mit0.package_is_public_domain_dedication
+      assert mit0.package_licence_is_permissive
+      refute mit0.package_licence_requires_attribution
+    end
   end
 
   describe "AC-2: the declaration-first rung" do

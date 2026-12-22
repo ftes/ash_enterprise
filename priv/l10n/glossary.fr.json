@@ -14,6 +14,8 @@
   "fault panel": "panneau de pannes",
   "registry": "registre",
   "shadow": "fantôme",
+  "_run": "\"run\" is the noun for one execution (exécution); only \"rerun\" is relance. The verb follows its sentence (exécuter, lancer).",
+  "run": "exécution",
   "rerun": "relance",
   "request": "demande",
   "digest": "empreinte",

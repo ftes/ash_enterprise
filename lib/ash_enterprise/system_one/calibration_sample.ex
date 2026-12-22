@@ -29,12 +29,19 @@ defmodule AshEnterprise.SystemOne.CalibrationSample do
     repo AshEnterprise.Repo
   end
 
+  # ADR 0032: the sample's split manifest (Calibration.SampleFragment,
+  # upstreamed lukegalea/ash_judgments#65) is split hashes and counts over
+  # verdict ids: no record values.
+  greenmask do
+    keep(:split_manifest, because: "split hashes and counts over verdict ids; no record values")
+  end
+
   events do
     create_timestamp :added_at
   end
 
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
@@ -43,7 +50,7 @@ defmodule AshEnterprise.SystemOne.CalibrationSample do
     end
 
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 end

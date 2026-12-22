@@ -31,7 +31,7 @@ Shaped after the Dataverse `audit` entity:
 ### Sensitive values
 
 Mark an attribute `sensitive?` and it never reaches the log:
-`AshEnterprise.Audit.Changes.RedactSensitive` writes it as `nil` in `data`,
+`AshPlatform.Audit.Changes.RedactSensitive` writes it as `nil` in `data`,
 `changed_attributes` and `metadata` (the key stays, so "the password changed"
 is still recorded). ash_events only does this for `data` on its own, which is
 how `User.hashed_password` leaked through `changed_attributes` until

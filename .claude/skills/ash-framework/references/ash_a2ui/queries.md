@@ -41,6 +41,10 @@ end
   (1.7) every column whose field is in `sortable` gets a sort control in
   its header; a click sends the `query` action with the new sort and page 1,
   validated against the same allowlist.
+- **`default_sort` need not be `sortable`.** Leave a field out of `sortable`
+  when readers should get its order but not choose it (`position`). The page
+  may send the default back as it got it; another direction, or another field
+  that is not in `sortable`, is rejected.
 - **Declare allowlists minimally.** Only add fields to `sortable`/`filters`/
   `search_fields` that the surface actually needs — every entry is
   client-reachable. Never mirror all public attributes "because they exist".
@@ -76,6 +80,28 @@ end
   scoping — authorization stays in Ash policies. `preset_picker false`
   leaves the picker out when the page selects presets itself (tabs linking
   to `?q[preset]=...`); the presets still apply.
+- **Presets as tabs, with counts.** `preset_display :tabs` draws the
+  presets as a row of tabs over the table (admin catalog 3.90,
+  `presetTabs`) instead of the "View" picker: a chosen tab sends the same
+  `query` action with `preset`, at page 1 (on an `apply_on_change` query
+  with a controls card, the hidden Apply button sends it, once). The
+  manifest lists the tabs as `:tab` anchors (`data-a2ui-preset`).
+  `preset_counts true` counts the
+  records behind each preset at `/query/presetCounts/<preset>`, each under
+  its own `filter` or `read_action` instead of the selected one, with
+  search, ranges, the context scope, a calendar's window (for an unselected
+  preset with a `calendar_anchor`, the window it would move to) and every
+  filter, under the actor's policies; the tabs (or the picker) show the
+  count after each label. One count query per preset other than the
+  selected one (its count is the read's total), on every read. A preset that
+  cannot be counted has no key, and "All" (no `default_preset`) has no
+  count. Both need presets, and tabs need the picker (not
+  `preset_picker false`) — the verifier says so. Under the basic catalog
+  tabs stay a picker whose labels bind `/query/presetLabels/<preset>`
+  ("Open (12)", or "Open" without a count); a table the admin catalog
+  draws with basic components keeps the admin picker, with the counts.
+  Prefer these to tabs of your own that link to
+  `?q[preset]=...`.
 - `apply_on_change true` applies the query as its controls change (search
   after a 300 ms pause) instead of on Apply. The Apply button stays in the
   tree; renderers that honour the `/query` state's `autoApply` hide it.
@@ -100,8 +126,9 @@ end
   - `facet_counts true` (or a list) — per-option counts at
     `/query/facets/<name>/<value>`, counted with search, ranges, the
     preset, the context scope and every *other* filter, under the actor's
-    policies. One aggregate call per faceted filter (a filtered count per
-    option); keep option lists short.
+    policies. One query per faceted filter: an aggregate, or for a path
+    through a relationship a read of every matching record's related values;
+    keep those to tables of a moderate size.
   - `filter_hints status: "..."` and `filter_labels supplier: "Supplier"` —
     the picker's footer hint and label (the label defaults to the field's
     declared `label`, then the humanized name).
@@ -153,6 +180,17 @@ end
   resources do **not** need Ash `pagination` enabled on their read actions.
   `totalCount` may be `null` on data layers that cannot count — handle that
   in renderers.
+
+- **A hidden field is empty to every query.** A field the reader's field
+  policies forbid is `nil` wherever a query names it: `filters`, ranges,
+  `path_filters` and their options, facets, search, `sortable`, the default
+  sort, a preset's `filter`, a calendar window, a context's scope and an
+  option search. A condition on it finds no row and a sort on it gives no
+  order, so neither says what it holds. A related record the reader may not
+  read is not there to be found by. This is decided record by record, as the
+  policy is. A preset that must find rows by a field its readers may not see
+  names a `read_action` that filters: its rows then say what they were
+  chosen by, which is for you to decide.
 
 ## Avoid list
 

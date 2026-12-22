@@ -5,21 +5,21 @@ defmodule AshEnterprise.Audit.SensitiveRedactionTest do
   The regression: `ash_events` nils sensitive values in an event's `data`, but
   not in `changed_attributes`, so the bcrypt hash `HashPasswordChange` sets on
   every registration was written into `audit_events`, a table that can never be
-  cleaned. `AshEnterprise.Audit.Changes.RedactSensitive` closes it for every
+  cleaned. `AshPlatform.Audit.Changes.RedactSensitive` closes it for every
   resource; these tests pin the cases that exist today.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
   alias AshEnterprise.Accounts.{Organization, User}
-  alias AshEnterprise.Audit.Changes.RedactSensitive
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Message
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Repo
   alias AshEnterprise.Security.ActorContext
+  alias AshPlatform.Audit.Changes.RedactSensitive
 
   @password "redaction-password-1234"
   @new_password "redaction-password-5678"

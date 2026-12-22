@@ -35,7 +35,7 @@ defmodule AshEnterprise.Erasure.PersonErasure do
   erasure scopes, since the shreds run as them. Both are operator-only
   (`AshEnterprise.Security.Privilege.operator_only?/1`): no tenant Administrator holds
   them. `confirm` must repeat the address. Like every tenant-scoped call, it runs in the
-  tenant the person's authority was built for (`AshEnterprise.Security.TenantBoundary`).
+  tenant the person's authority was built for (`AshPlatform.Security.TenantBoundary`).
 
   Audited, never deleted (`archival?: false`, no destroy action): the receipt is the
   evidence that the erase happened.
@@ -126,6 +126,22 @@ defmodule AshEnterprise.Erasure.PersonErasure do
       validate AshEnterprise.Erasure.Validations.ConfirmErasure
       change AshEnterprise.Erasure.Changes.ErasePerson
     end
+
+    read :by_shredded_scope do
+      description """
+      The receipt of the erase that shredded one erasure scope: what an
+      explanation (ADR 0078, section 3) names to a reader who may read one,
+      as that reader. Anyone else is refused, and the explanation shows the
+      erasure alone.
+      """
+
+      get? true
+
+      argument :scope_id, :uuid, allow_nil?: false
+
+      prepare build(sort: [inserted_at: :desc], limit: 1)
+      filter expr(^arg(:scope_id) in shredded_scope_ids)
+    end
   end
 
   # Declared in full (`policies?: false`) for the reason the scope's are: the inherited
@@ -139,7 +155,43 @@ defmodule AshEnterprise.Erasure.PersonErasure do
 
     policy action_type(:read) do
       description "Granted operators may read the receipts."
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
+  end
+
+  @doc """
+  Whether `person` (an `AshEnterprise.Canonical.Person`) was erased: its sealed
+  address reads as shredded, or, when it holds no address the reader sees (a
+  merged-away row whose address the merge released, or a hidden field), a
+  person erase shredded its scope (`erased_scope?/2`). An address that opens is
+  never erased: it is sealed under the person's own scope.
+  """
+  @spec erased_person?(map(), term()) :: boolean()
+  def erased_person?(%{email: %AshEnterprise.Erasure.Shredded{}}, _tenant), do: true
+
+  def erased_person?(%{email: email, erasure_scope_id: scope_id}, tenant)
+      when is_nil(email) or is_struct(email, Ash.ForbiddenField),
+      do: erased_scope?(scope_id, tenant)
+
+  def erased_person?(_person, _tenant), do: false
+
+  @doc """
+  Whether a person erase shredded `scope_id` in `tenant`: a receipt names it.
+  Read with authorization off, for the machinery that must not act on an erased
+  person and for an explanation that says a row was erased to every reader of
+  it (as a shredded value does); who may read the receipt itself is the
+  `:by_shredded_scope` read's policies.
+  """
+  @spec erased_scope?(Ash.UUID.t() | nil, term()) :: boolean()
+  def erased_scope?(nil, _tenant), do: false
+
+  def erased_scope?(scope_id, tenant) do
+    match?(
+      {:ok, %{}},
+      AshEnterprise.Erasure.person_erasure_by_shredded_scope(scope_id,
+        tenant: tenant,
+        authorize?: false
+      )
+    )
   end
 end

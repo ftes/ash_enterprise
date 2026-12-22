@@ -30,7 +30,12 @@ defmodule AshEnterprise.Mdm.Changes.StewardEscalation do
     verdict = "unsure"
 
     judgment = AshEnterprise.Mdm.MatchObservation.record!(candidate, tenant)
-    human = record_human_verdict!(candidate, judgment, verdict, actor, tenant)
+
+    reason =
+      AshEnterprise.Mdm.StewardTask.reason(changeset) ||
+        "Steward escalated match candidate #{candidate.id}: the verdict stays open for a senior steward."
+
+    human = record_human_verdict!(judgment, verdict, reason, actor, tenant)
 
     ref = %{"verdict" => verdict, "verdict_id" => human.id, "judgment_id" => judgment.id}
 
@@ -47,7 +52,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardEscalation do
     {:ok, candidate}
   end
 
-  defp record_human_verdict!(candidate, judgment, verdict, actor, tenant) do
+  defp record_human_verdict!(judgment, verdict, reason, actor, tenant) do
     AshEnterprise.SystemOne.HumanVerdict
     |> Ash.Changeset.for_create(
       :record,
@@ -56,8 +61,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardEscalation do
         question_hash: judgment.question_hash,
         model_answer: AshEnterprise.Mdm.MatchObservation.model_answer(judgment),
         human_value: verdict,
-        reason:
-          "Steward escalated match candidate #{candidate.id}: the verdict stays open for a senior steward.",
+        reason: reason,
         reviewer: to_string(actor.email),
         # An escalation is not an answer to the question, so it does not
         # feed calibration: `:override` is the basis the sample writer skips.

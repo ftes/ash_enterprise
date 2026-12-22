@@ -6,8 +6,12 @@ Built: the effects extension, the invocation fragment with its execution paths, 
 outside work whose outcome is unknown, the `Governed` validation that keeps a governed action behind its invocation,
 the two behaviours and one protocol it calls, the agent version fragment with code-declared agents, and durable agent
 runs (the run and step fragments, the step cycle and the runtime behaviour), and the execution-history behaviour
-(`AshAgent.Execution.Source`, with the six shared statuses in `AshAgent.Execution.Status`). Not yet built: the
-approvals behaviour.
+(`AshAgent.Execution.Source`, with the six shared statuses in `AshAgent.Execution.Status`), and approvals: what an
+approval binds and whether it still holds (`AshAgent.Invocation.Approval`), the approver facts behaviour
+(`AshAgent.Approval.Authority`) and the tenant approval posture (`AshAgent.Approval.Posture`), and missions: the
+mission fragment (goal, criteria lock, envelope, write scope, a person's approval), the run binding, and the
+done-condition behaviour that decides when a run under a mission is done (`AshAgent.Mission.DoneCondition`), and
+bounded delegation: a run starts a narrowed child run on a share of its budget (`AshAgent.Delegation`, opt-in).
 
 ## Understanding AshAgent
 
@@ -28,11 +32,14 @@ declarations; the application turns them into resources.
 4. Do not add a reference to Phoenix, or to any application, to this package. CI fails on one
    (`scripts/check-boundary.sh`).
 5. This package defines no mix tasks.
+6. OpenLineage run facets (`config :ash_agent, :open_lineage_run_facets`) carry structural names
+   only — what a run is about, never its input, its answer or a data value. The package's own
+   `parent` facet wins a key clash with a host's.
 
 ## Sub-rules
 
 - [effects](usage-rules/effects.md): declaring what each action does to the world, and checking exposed tools.
-- [fragments](usage-rules/fragments.md): the invocation, agent version, run and step fragments and how to include
-  them.
+- [fragments](usage-rules/fragments.md): the invocation, agent version, run, step, delegation and mission fragments
+  and how to include them.
 - [triggers](usage-rules/triggers.md): the ash_oban triggers a host declares.
 - [host-behaviours](usage-rules/host-behaviours.md): the behaviours a host implements.

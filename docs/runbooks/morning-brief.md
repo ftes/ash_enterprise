@@ -66,7 +66,7 @@ tenant needs nothing set up to run the baseline. The brief is started directly
 from the action, not through an event subscription, so the subscription lane's
 in-tenant-only lookup does not apply (see `AshEnterprise.Process`).
 
-If compose fails with `no published morning.brief process`, run
+If compose fails with `no published definition found for process: morning.brief`, run
 `mix ash_enterprise.bpmn.publish`.
 
 ## Checking on it

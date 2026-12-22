@@ -1,4 +1,12 @@
+# Each invocation of this suite is a run of its own: the suite runs its fixture
+# journeys more than once on purpose, and a run id shared with an earlier
+# invocation would count those as retries.
+if System.get_env("JOURNEYS_RUN_ID") in [nil, ""],
+  do: System.put_env("JOURNEYS_RUN_ID", "package-#{System.pid()}")
+
 alias AshBrowserTests.Fixture.Endpoint
+alias AshBrowserTests.Fixture.GadgetMigration
+alias AshBrowserTests.Fixture.GizmoMigration
 alias AshBrowserTests.Fixture.Migration
 alias AshBrowserTests.Fixture.Repo
 
@@ -16,7 +24,12 @@ _ =
   end
 
 {:ok, _} = Repo.start_link(pool: DBConnection.ConnectionPool, pool_size: 2)
-Ecto.Migrator.run(Repo, [{1, Migration}], :up, all: true, log: false)
+
+Ecto.Migrator.run(Repo, [{1, Migration}, {2, GadgetMigration}, {3, GizmoMigration}], :up,
+  all: true,
+  log: false
+)
+
 :ok = GenServer.stop(Repo)
 
 {:ok, _} = Repo.start_link()
@@ -40,6 +53,12 @@ Application.put_env(
   )
 
 {:ok, _} = Endpoint.start_link()
+
+# The second app the multi-app journeys walk, on a port of its own.
+:ok = AshBrowserTests.Fixture.SecondApp.start!()
+
+# The single-page app the navigation and session journeys walk, on a port of its own.
+:ok = AshBrowserTests.Fixture.SpaApp.start!()
 
 {:ok, _} =
   Oban.start_link(

@@ -40,6 +40,9 @@ defmodule AshEnterpriseWeb.A2ui.BusinessUnitUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:tree_label, :breadcrumb, :is_disabled]
       read_action :read
       query :default
@@ -83,7 +86,23 @@ defmodule AshEnterpriseWeb.A2ui.BusinessUnitUI do
 
     component :detail, :business_unit_detail do
       context :business_unit
+      no_record_text "Choose a business unit to see it here."
       fields [:name, :division_name, :cost_center, :parent, :children, :is_disabled]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:business_unit]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:business_unit_detail],
+        label: "Record"
     end
 
     field :parent do

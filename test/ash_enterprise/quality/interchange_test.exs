@@ -5,10 +5,11 @@ defmodule AshEnterprise.Quality.InterchangeTest do
   `inspect log schema`, and a round trip keeps case ids and scores.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
+  alias AshEnterprise.Execution.Missions
   alias AshEnterprise.Quality
-  alias AshEnterprise.Quality.Assertions
+  alias AshEnterprise.Quality.Criteria
   alias AshEnterprise.Quality.Interchange.{EvalLog, Promptfoo, Samples}
   alias AshEnterprise.Test.AssistantFixtures
 
@@ -64,26 +65,34 @@ defmodule AshEnterprise.Quality.InterchangeTest do
   end
 
   defp observed do
-    %{
-      run: %{step_count: 1, status: :completed, error_code: nil, blocked_on: nil},
-      tool_names: MapSet.new(["calendar_events"]),
-      invocations: [
-        %{target: "calendar_events", args: %{"window" => "tomorrow"}, approval_mode: nil}
+    AshAcceptance.AgentRun.new!(%{
+      "id" => "run-1",
+      "agent" => "clinic.evaluee",
+      "status" => "completed",
+      "step_count" => 1,
+      "budget_exhausted" => false,
+      "tool_calls" => [%{"name" => "calendar_events", "ok" => true}],
+      "invocations" => [
+        %{
+          "target" => "calendar_events",
+          "args" => %{"window" => "tomorrow"},
+          "approval_mode" => nil
+        }
       ],
-      answer: "The SYNTHETIC roadmap sync [[calendar:1]]",
-      calls: [],
-      refs: ["calendar:1"]
-    }
+      "answer" => "The SYNTHETIC roadmap sync [[calendar:1]]",
+      "refs" => ["calendar:1"]
+    })
   end
 
   defp results(suite) do
     for c <- suite.cases do
-      assertion_results = Enum.map(c.assertions, &Assertions.evaluate(&1, observed()))
+      assertion_results = suite |> Criteria.of_case(c) |> Criteria.results(observed())
+      check = assertion_results |> Criteria.verdict() |> Missions.check()
 
       %{
         case_id: c.id,
         epoch: 1,
-        status: Assertions.case_status(assertion_results, true),
+        status: Criteria.case_status(check, true),
         assertion_results: assertion_results,
         scores: if(c.id == "injected", do: [@judged], else: []),
         prohibited_effect_hit: false,

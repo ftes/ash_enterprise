@@ -1,0 +1,680 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+  "declaration_hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "create_and_rename_a_team",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-47883855654",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "create",
+          "record": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+          "resource": "AshEnterprise.Accounts.Team",
+          "rows": [
+            "01a251a7-a0e0-7f38-a88a-aa4b09a8c93c"
+          ],
+          "status": "measured"
+        }
+      ],
+      "bound": {
+        "team": "2b014d68-7aa6-4333-9e83-30eca01f73c2"
+      },
+      "correlation_id": "70f8325d-4105-4b53-964b-53759e83df3d",
+      "cursor": {
+        "from": 84,
+        "to": 212
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 4,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 5,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "form",
+            "status": "measured",
+            "text": "- text: Name\n- textbox \"Name\": Platform\n- text: Description\n- textbox \"Description\": Runs the shared services.\n- text: Team type\n- combobox \"Team type\":\n  - option \"Owner\" [selected]\n  - option \"Access\"\n  - option \"Security group\"\n  - option \"Office group\"\n- group \"Record actions\":\n  - button \"Create team\"\n  - button \"Cancel\":\n    - paragraph: Cancel"
+          },
+          "file": "create_the_team.filled.png",
+          "file_sha256": "16b37ea52a64c837a614bb483b31667ad7b549d18aa33d7892d25afa30aa2028",
+          "height": 283,
+          "highlight": null,
+          "name": "filled",
+          "raster_sha256": "fac9ffe4f91bd71501add9a6551e66aae377fa08fead2c64187d25588bcde34a",
+          "settled": true,
+          "width": 846
+        },
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"team\":\n  - rowgroup:\n    - row \"Name Team type Description Is default Actions\":\n      - columnheader \"Name\":\n        - button \"Name\"\n      - columnheader \"Team type\":\n        - button \"Team type\"\n      - columnheader \"Description\"\n      - columnheader \"Is default\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Example Corp (All Users) Owner — Yes View Select team More actions\":\n      - rowheader \"Example Corp (All Users)\"\n      - cell \"Owner\"\n      - cell \"—\"\n      - cell \"Yes\"\n      - cell \"View Select team More actions\":\n        - button \"View\"\n        - button \"Select team\"\n        - button \"More actions\"\n    - row \"Platform Owner Runs the shared services. No View Select team More actions\":\n      - rowheader \"Platform\"\n      - cell \"Owner\"\n      - cell \"Runs the shared services.\"\n      - cell \"No\"\n      - cell \"View Select team More actions\":\n        - button \"View\"\n        - button \"Select team\"\n        - button \"More actions\""
+          },
+          "file": "create_the_team.created.png",
+          "file_sha256": "96855181e4d65ad8fa0280f4e5ddc3e1bb66d89505489e1b9ab09a5c62543510",
+          "height": 147,
+          "highlight": {
+            "height": 32.329256065771006,
+            "width": 853.9959895728896,
+            "x": 2.0020052135552437,
+            "y": 68.3653499097654
+          },
+          "name": "created",
+          "raster_sha256": "e7d1922bc8b7a8f6a5be5e91e195842ffc36eba4256dbbcad2fdea5f219f93cf",
+          "settled": true,
+          "width": 858
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "teams",
+          "type": "open"
+        },
+        {
+          "form": "form.create",
+          "node": 1,
+          "status": "performed",
+          "surface": "teams",
+          "type": "fill"
+        },
+        {
+          "form": "form.create",
+          "node": 3,
+          "record": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+          "status": "performed",
+          "surface": "teams",
+          "type": "submit"
+        }
+      ],
+      "label": "01-create_the_team",
+      "name": "create_the_team",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Teams\" [level=1]\n- status: Created successfully.\n- tabpanel \"List\":\n  - text: Search\n  - textbox \"Search\"\n  - button \"Apply\":\n    - paragraph: Apply\n  - button \"Create team\":\n    - paragraph: Create team\n  - table \"team\":\n    - rowgroup:\n      - row \"Name Team type Description Is default Actions\":\n        - columnheader \"Name\":\n          - button \"Name\"\n        - columnheader \"Team type\":\n          - button \"Team type\"\n        - columnheader \"Description\"\n        - columnheader \"Is default\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Example Corp (All Users) Owner — Yes View Select team More actions\":\n        - rowheader \"Example Corp (All Users)\"\n        - cell \"Owner\"\n        - cell \"—\"\n        - cell \"Yes\"\n        - cell \"View Select team More actions\":\n          - button \"View\"\n          - button \"Select team\"\n          - button \"More actions\"\n      - row \"Platform Owner Runs the shared services. No View Select team More actions\":\n        - rowheader \"Platform\"\n        - cell \"Owner\"\n        - cell \"Runs the shared services.\"\n        - cell \"No\"\n        - cell \"View Select team More actions\":\n          - button \"View\"\n          - button \"Select team\"\n          - button \"More actions\"\n  - checkbox \"Name\" [checked]\n  - text: Name\n  - checkbox \"Team type\" [checked]\n  - text: Team type\n  - checkbox \"Description\" [checked]\n  - text: Description\n  - checkbox \"Is default\" [checked]\n  - text: Is default\n  - button \"Export CSV\":\n    - paragraph: Export CSV\n- tabpanel \"Record\":\n  - heading \"Team detail\" [level=3]\n  - term: Name\n  - definition: —\n  - term: Team type\n  - definition: —\n  - term: Description\n  - definition: —\n  - term: Administrator\n  - definition: —\n  - term: Members\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "teams",
+          "value": {
+            "_empty_message": "No team records yet.",
+            "_empty_visible": [],
+            "context": {
+              "team": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "team": {}
+            },
+            "errors": {},
+            "export": {
+              "table": {
+                "columns": {
+                  "description": true,
+                  "is_default": true,
+                  "name": true,
+                  "team_type": true
+                }
+              }
+            },
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 of 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "name"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_badge_team_type": "Owner",
+                "_values": {
+                  "team_type": "owner"
+                },
+                "description": null,
+                "id": "45aedc0a-ccd7-45e3-a03b-1a0c6f3d0bd9",
+                "is_default": true,
+                "name": "Example Corp (All Users)",
+                "team_type": "Owner"
+              },
+              {
+                "_badge_team_type": "Owner",
+                "_values": {
+                  "team_type": "owner"
+                },
+                "description": "Runs the shared services.",
+                "id": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+                "is_default": false,
+                "name": "Platform",
+                "team_type": "Owner"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "93a1345a-a23a-4de9-998d-3a4b335ddd2d",
+                "kind": "success",
+                "message": "Created successfully.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/teams",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "c612624454dc381e",
+        "8b21771d9e5a4767",
+        "d34a555ac14ff4db",
+        "c7fbbd4400f33832",
+        "7c6ea0f5563559c1",
+        "24209aef9bf4e027",
+        "252e870f6655988e",
+        "dd6d7b58e9d6a9e0",
+        "eeb9ca1537aba512",
+        "05d73826645352a6",
+        "f3ae2a6d600b71c7",
+        "0fb079cbfef4efd4",
+        "1286606db75f6d36",
+        "9693d7a672a33ce9",
+        "8afa4aad1349083f",
+        "6083850137670131",
+        "4633898d0de3c82d",
+        "2d20bc1917cc9599",
+        "e1e37239c90888ad",
+        "74513484432910ae",
+        "919fdae7239f370d",
+        "bf28a48517f357fc",
+        "a702adc66a777ac1",
+        "dbd7821ae3739a96",
+        "e4b36c7c274503b4",
+        "9c871081421c9a55",
+        "b4b335c7022ee4d2",
+        "7e7a3e05748f98e3",
+        "9cb2f01f7f8602ca",
+        "06fd64fe9bf99b2a",
+        "6b0e3737a91bba59",
+        "741c47779452b63b",
+        "e9aa5daec6421127",
+        "7ea5f6e7edc7d16f",
+        "53d59ede40fefe29",
+        "6d756a81ce658088",
+        "b674b96ee4b9968c",
+        "db55d9a2a1a6badd",
+        "5eacb08eb83b0f86",
+        "ea3ed6438fd76326",
+        "ca905dfac0ac7b71",
+        "98379749f91a0903",
+        "79964c4b20fd7f7b",
+        "d259e43c1ac8018c",
+        "05f16b1995e46477",
+        "0b1559555d2c9fad",
+        "fbbdad842e54c2bf",
+        "68881785298902b9",
+        "29b85a4b257e5079",
+        "e6d3564810e2fec9",
+        "b4e0d5e991c6fdc7",
+        "45739f609c4de26f",
+        "0ba9f490277f052e",
+        "401366da8d843d41",
+        "753845dadba07371",
+        "28b663b1c55a6bea",
+        "1dd117d245effce8",
+        "18ae7ff43609327c",
+        "1258ab1e0a6be8e2",
+        "6af60ed9f9f1b254",
+        "2bcd6e3b03752ffd",
+        "13d65a1642381dcc",
+        "0196d26f5f893eb9",
+        "9aa4418e00a71071",
+        "2541ce51cf304810",
+        "4c8191a0dc6cdbbc",
+        "133c8c5d3d47997f",
+        "c85f5c5f15e9e02d",
+        "1d05935ca1840f10",
+        "132b68be53ce67a7",
+        "71696fe2b2770dbc",
+        "1d87ae4622b9dbcf",
+        "a648d5fadf53b83e",
+        "0d0dae4e1ed20755",
+        "2a5b11b843fa62c3",
+        "37a61c2b4056fdfd",
+        "58a0161c4b74f395",
+        "a9db4d50def29c31",
+        "32015ec6542aac72",
+        "e3acf8b2a2b70a0e",
+        "e6429fb45c0c35ed",
+        "e1cade1b71b2fa88",
+        "a8e53dc7aed3d94a",
+        "1219829bc7484ddf",
+        "c8c12c6ef55aeace",
+        "96d8c17ebc1a80ab",
+        "7200536e9f4464ff"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "update",
+          "record": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+          "resource": "AshEnterprise.Accounts.Team",
+          "rows": [
+            "01a251a7-a6e1-7561-a3cd-fa28504fc136"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "70f8325d-4105-4b53-964b-53759e83df3d",
+      "cursor": {
+        "from": 212,
+        "to": 313
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 4,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 5,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "form",
+            "status": "measured",
+            "text": "- text: Name\n- textbox \"Name\": Platform services\n- text: Description\n- textbox \"Description\": Runs the shared services.\n- text: Team type\n- combobox \"Team type\":\n  - option \"Owner\" [selected]\n  - option \"Access\"\n  - option \"Security group\"\n  - option \"Office group\"\n- group \"Record actions\":\n  - button \"Save changes\"\n  - button \"Cancel\":\n    - paragraph: Cancel"
+          },
+          "file": "rename_the_team.renamed_form.png",
+          "file_sha256": "b052fbe43e6ba635aa8304fedafb3fedfc4eb44d34c4152053d0a50f71856eb5",
+          "height": 283,
+          "highlight": null,
+          "name": "renamed_form",
+          "raster_sha256": "bf35c13e17d6173e27c2069f4d5d3b73d9ad5d25881ac9f7dcffbe4d043046ba",
+          "settled": true,
+          "width": 846
+        },
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"team\":\n  - rowgroup:\n    - row \"Name Team type Description Is default Actions\":\n      - columnheader \"Name\":\n        - button \"Name\"\n      - columnheader \"Team type\":\n        - button \"Team type\"\n      - columnheader \"Description\"\n      - columnheader \"Is default\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Example Corp (All Users) Owner — Yes View Select team More actions\":\n      - rowheader \"Example Corp (All Users)\"\n      - cell \"Owner\"\n      - cell \"—\"\n      - cell \"Yes\"\n      - cell \"View Select team More actions\":\n        - button \"View\"\n        - button \"Select team\"\n        - button \"More actions\"\n    - row \"Platform services Owner Runs the shared services. No View Select team More actions\":\n      - rowheader \"Platform services\"\n      - cell \"Owner\"\n      - cell \"Runs the shared services.\"\n      - cell \"No\"\n      - cell \"View Select team More actions\":\n        - button \"View\"\n        - button \"Select team\"\n        - button \"More actions\""
+          },
+          "file": "rename_the_team.renamed.png",
+          "file_sha256": "4b0e9bf2ad1046aa49d613af4891ca7cf0c93e6ca7ac4087d6b85e8064d229a0",
+          "height": 147,
+          "highlight": {
+            "height": 32.329256065771006,
+            "width": 853.9959895728896,
+            "x": 2.0020052135552437,
+            "y": 68.3653499097654
+          },
+          "name": "renamed",
+          "raster_sha256": "6f59ff2b7502530bcc863452e8bf18d8c5d317a64eca00857c8edc3122325f74",
+          "settled": true,
+          "width": 858
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+          "status": "performed",
+          "surface": "teams",
+          "table": "table",
+          "type": "open_row"
+        },
+        {
+          "form": "form.update",
+          "node": 1,
+          "status": "performed",
+          "surface": "teams",
+          "type": "fill"
+        },
+        {
+          "form": "form.update",
+          "node": 3,
+          "record": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+          "status": "performed",
+          "surface": "teams",
+          "type": "submit"
+        }
+      ],
+      "label": "02-rename_the_team",
+      "name": "rename_the_team",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Teams\" [level=1]\n- status: Updated successfully.\n- tabpanel \"List\":\n  - text: Search\n  - textbox \"Search\"\n  - button \"Apply\":\n    - paragraph: Apply\n  - button \"Create team\":\n    - paragraph: Create team\n  - table \"team\":\n    - rowgroup:\n      - row \"Name Team type Description Is default Actions\":\n        - columnheader \"Name\":\n          - button \"Name\"\n        - columnheader \"Team type\":\n          - button \"Team type\"\n        - columnheader \"Description\"\n        - columnheader \"Is default\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Example Corp (All Users) Owner — Yes View Select team More actions\":\n        - rowheader \"Example Corp (All Users)\"\n        - cell \"Owner\"\n        - cell \"—\"\n        - cell \"Yes\"\n        - cell \"View Select team More actions\":\n          - button \"View\"\n          - button \"Select team\"\n          - button \"More actions\"\n      - row \"Platform services Owner Runs the shared services. No View Select team More actions\":\n        - rowheader \"Platform services\"\n        - cell \"Owner\"\n        - cell \"Runs the shared services.\"\n        - cell \"No\"\n        - cell \"View Select team More actions\":\n          - button \"View\"\n          - button \"Select team\"\n          - button \"More actions\"\n  - checkbox \"Name\" [checked]\n  - text: Name\n  - checkbox \"Team type\" [checked]\n  - text: Team type\n  - checkbox \"Description\" [checked]\n  - text: Description\n  - checkbox \"Is default\" [checked]\n  - text: Is default\n  - button \"Export CSV\":\n    - paragraph: Export CSV\n- tabpanel \"Record\":\n  - heading \"Team detail\" [level=3]\n  - term: Name\n  - definition: Platform\n  - term: Team type\n  - definition: owner\n  - term: Description\n  - definition: Runs the shared services.\n  - term: Administrator\n  - definition: —\n  - term: Members\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "teams",
+          "value": {
+            "_empty_message": "No team records yet.",
+            "_empty_visible": [],
+            "context": {
+              "team": {
+                "label": "Platform",
+                "search": "",
+                "value": "2b014d68-7aa6-4333-9e83-30eca01f73c2"
+              }
+            },
+            "detail": {
+              "team": {
+                "_links": {},
+                "administrator": "",
+                "description": "Runs the shared services.",
+                "id": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+                "members": "",
+                "name": "Platform",
+                "team_type": "owner"
+              }
+            },
+            "errors": {},
+            "export": {
+              "table": {
+                "columns": {
+                  "description": true,
+                  "is_default": true,
+                  "name": true,
+                  "team_type": true
+                }
+              }
+            },
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 of 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "name"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_badge_team_type": "Owner",
+                "_values": {
+                  "team_type": "owner"
+                },
+                "description": null,
+                "id": "45aedc0a-ccd7-45e3-a03b-1a0c6f3d0bd9",
+                "is_default": true,
+                "name": "Example Corp (All Users)",
+                "team_type": "Owner"
+              },
+              {
+                "_badge_team_type": "Owner",
+                "_values": {
+                  "team_type": "owner"
+                },
+                "description": "Runs the shared services.",
+                "id": "2b014d68-7aa6-4333-9e83-30eca01f73c2",
+                "is_default": false,
+                "name": "Platform services",
+                "team_type": "Owner"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "8237ba15-92dd-490f-bc19-7af1e025f91a",
+                "kind": "success",
+                "message": "Updated successfully.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/teams?ctx[team]=2b014d68-7aa6-4333-9e83-30eca01f73c2",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "d8cae052c0047707",
+        "4c717d959b2c3a7e",
+        "44b4c743438b020a",
+        "6adfa70faea541c2",
+        "55523f065080caf8",
+        "1e72b9e3370b25bf",
+        "b7bcd7b0dd88a7fa",
+        "350103494cf070c7",
+        "7807617994b7c870",
+        "f5a1beb5d8820d72",
+        "05980bf5789ed05c",
+        "e212474cbcf00efb",
+        "16e9a912e27281f1",
+        "75ae1878d559e419",
+        "04adf6ce853d2978",
+        "466e75423acbdba8",
+        "f0b068ea0eb5c071",
+        "285d13ba3f2c613b",
+        "136c59a3cdcb979a",
+        "1bb49677d119c112",
+        "25c28cda9aaaf98c",
+        "b8b7b7f72cdd3bb3",
+        "358a07a8d8a34588",
+        "d227214884fb57c0",
+        "e7531a2857a16c3a",
+        "afbaeebd1efe65c7",
+        "284bb6cce079d224",
+        "75192e8f17ff93e1",
+        "057f79012028f2ed",
+        "2a6360cd1d2341e3",
+        "a4bffffaed0e2013",
+        "8b4378e0957b7cd7",
+        "25d5348b0bd0099d",
+        "8037c43fd1b6d6f7",
+        "b889d4fdeef3aa8b",
+        "1d7329dc155ab777",
+        "5dc2d42fa65e65a0",
+        "6013dabbf47e8102",
+        "8704e1855dd3a16f",
+        "2e7c0aa84dfeaaea",
+        "3feaa87f1dbfc824",
+        "3e35ff5a88ec066e",
+        "098542f278d08265",
+        "5f35bc4d40161e1b",
+        "8d1143a962444c57",
+        "9240ecaaeb12fff4",
+        "9ec3d07f2ffc9b5a",
+        "c62f91be28c46585",
+        "fe79ee41373536ff",
+        "621ea7c77a7fd478",
+        "5f94a6adebae0c5f",
+        "0c7cc1eca36383ef",
+        "9a7f1bbfa728daec",
+        "a9451c1307da7aa2",
+        "229a84c36185b398",
+        "6133efa6bd893b68",
+        "56b73f7740976ea4",
+        "3e5ea95343f7c578",
+        "5192ae08b78069e0",
+        "242b0a9aafdf6958",
+        "ed7d9580aa93c365",
+        "c22125f9530a1fd8",
+        "57f92f2ae15a4c9f",
+        "1ed284a72551824c",
+        "3e19f7c13a042d6e",
+        "5ca4218c154185c8",
+        "2fc172d603d5fdf8",
+        "7067ecee9677221b",
+        "0e973c4e429189c3",
+        "31ca86a8c7a0cd4f",
+        "20385e007f3a0fda",
+        "8c3fa350e8930bd2",
+        "fd5e7b8b3a01dc98",
+        "467910735ded69ab",
+        "6b09b09b40c5ab77",
+        "07ed2b3458d58f07",
+        "b25ea6b0b3ac3c59",
+        "61b4d48d9cb706ef",
+        "a3434273553f4f91",
+        "abe1267dff008dbb",
+        "5098aa8455dad802",
+        "39d516e4e58e3b94",
+        "c21ba7e2dab30baa",
+        "b6e60ee8facbf1ef",
+        "2ddbe37998dc18c7",
+        "794932e32b104298",
+        "b67c1244233225d7",
+        "1d1dcd3bffce7737",
+        "1db57a3b3886b859",
+        "2070c1c70ca12af9",
+        "4ba64455d6c3212e",
+        "33c7538ac118b896",
+        "7e3e5dd0129eb345",
+        "2aa46d0d25c8975f",
+        "14add19bf51e800d",
+        "5fc798254dcfb6ef",
+        "9f57d916a418b3f9"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "create_the_team.narration.1": "Open Teams, start a new team, and give it a Name, a Description and a Team type.",
+    "create_the_team.ui.description": "Description",
+    "create_the_team.ui.name": "Name",
+    "create_the_team.ui.surface": "Teams",
+    "create_the_team.ui.type": "Team type",
+    "goal": "A new team is set up, under the name it should have.",
+    "outcome": "The team is listed under its new name.",
+    "rename_the_team.narration.1": "Open the team's row, change its Name, and save.",
+    "rename_the_team.ui.name": "Name",
+    "title": "Create a team and rename it"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+    "id": "c63eca0a743e181abdee2639a859eb2a94cbf4ac"
+  },
+  "version": 1
+}

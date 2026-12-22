@@ -34,6 +34,7 @@ defmodule AshEnterpriseWeb.A2ui.Judgments.QuestionProposalsUI do
 
     context :proposal do
       resource AshEnterprise.SystemOne.QuestionProposal
+      record_name :source
       picker false
     end
 
@@ -49,6 +50,9 @@ defmodule AshEnterpriseWeb.A2ui.Judgments.QuestionProposalsUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:source, :question_names, :profile, :created_on]
       read_action :awaiting_confirmation
       query :awaiting
@@ -64,7 +68,23 @@ defmodule AshEnterpriseWeb.A2ui.Judgments.QuestionProposalsUI do
 
     component :detail, :proposal_detail do
       context :proposal
+      no_record_text "Choose a proposal to see it here."
       fields [:source, :policy_digest, :questions]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:proposal]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:proposal_detail],
+        label: "Record"
     end
 
     action :confirm do

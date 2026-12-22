@@ -3,7 +3,7 @@
 if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
   defmodule AshEnterprise.Standards.Questions do
     @moduledoc """
-    The twenty-three confirmed standards questions as data: the clause each
+    The twenty-four confirmed standards questions as data: the clause each
     one asks about, where its standard is written, the projection it sees,
     the unit kinds and paths it is asked over, and which answers are
     violations.
@@ -15,6 +15,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     | `handle_event_authorizes` | iron law 11 | `ModuleHeader` |
     | `comments_are_durable_facts_only` | iron law 26 | `Text` |
     | `association_query_strategy` | iron law 06 | `ModuleHeader` |
+    | `association_queries_follow_law_06` | iron law 06 | `ModuleHeader` |
     | `oban_args_string_keyed` | iron law 08 | `ModuleHeader` |
     | `stores_ids_not_structs` | iron law 09 | `ModuleHeader` |
     | `third_party_api_wrapped` | iron law 20 | `FacadeView` |
@@ -101,6 +102,14 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
                    roll_up: :any
                  },
                  Map.merge(@noul, %{
+                   name: :association_queries_follow_law_06,
+                   clause: "std-law-06-has-many-queries",
+                   source: "iron law 06",
+                   projection: ModuleHeader,
+                   kinds: [:function],
+                   paths: @code_paths
+                 }),
+                 Map.merge(@noul, %{
                    name: :oban_args_string_keyed,
                    clause: "std-law-08-oban-args-string-keyed",
                    source: "iron law 08",
@@ -186,6 +195,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     @by_name Map.new(@questions, &{&1.name, &1})
 
     # Each question's generated judge action, spelled out at compile time.
+    # law-10: compile-time — attribute over the literal @questions list
     @judge_actions Map.new(@questions, &{&1.name, :"judge_#{&1.name}"})
 
     @doc "Every question, in clause order."
@@ -217,8 +227,9 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     its yes/no questions, in clause order. These are the names
     `AshJudgments.Bridge.Dmn.inputs/2` flattens their answers to, and the
     `:score_input` of `AshJudgments.Calibration.ProposalDmn.render/2`. A
-    choice question (`hs9_interface_copy_languages`) is left out: the
-    family's calibration measured only its yes/no questions.
+    choice question (`association_query_strategy`,
+    `hs9_interface_copy_languages`) is left out: a family's calibration
+    measures only its yes/no questions.
     """
     @spec score_inputs(atom() | String.t()) :: [String.t()]
     def score_inputs(family) do

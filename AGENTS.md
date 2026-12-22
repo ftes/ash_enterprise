@@ -5,6 +5,12 @@ This is a web application written using the Phoenix web framework.
 This repo ships read-only Ash introspection tooling (`ash_agent_tools`, dev-only dep).
 **Every agent session — you, reading this — must consult it BEFORE grepping source.**
 
+- Before a change whose governing decision you don't know: find its context in
+  `docs/DOMAIN-MAP.md` and follow the context's ADR links. Each link shows the record's
+  current status, so a proposed or "accepted, not built" ADR is intent, not evidence of
+  code. Then verify the live contract with `describe`/`validate`. When you edit an ADR, run
+  `mix ash_agent.domain_map --affected origin/main` and update the contexts it lists in the
+  same change. `mix ash_agent.adr` prints the register, with supersedes/amends chains.
 - Before calling any Ash action or writing a changeset/query call: run
   `mix ash_agent.validate <Resource> <action> '<json-params>'` — it casts against the
   real contract and reports required/optional/unknown inputs with per-path errors.
@@ -59,7 +65,7 @@ is open: ship the smallest workaround with an exception row naming the PR and a 
 the next pin bump. Never merge upstream, never push to a package's `main`, never publish to Hex. Say in the PR
 which step you took.
 
-- Use `mix precommit` alias when you are done with all changes and fix any pending issues
+- Use `mix precommit` alias when you are done with all changes and fix any pending issues. It runs the static checks and the tests your change affects (`mix test.changed`), not the whole suite: CI runs that, and `mix precommit.full` runs it locally in hours
 - Use the already included and available `:req` (`Req`) library for HTTP requests, **avoid** `:httpoison`, `:tesla`, and `:httpc`. Req is included by default and is the preferred HTTP client for Phoenix apps
 
 ### Phoenix v1.8 guidelines
@@ -268,6 +274,8 @@ end
   end
   ```
 
+- **Validations that query the database** - `validate/3` runs when the changeset is built, outside the transaction. Implement `atomic/3` so the check runs in the data layer. If the check can't be an expression, use `before_action?: true`, which needs `require_atomic? false` on update and destroy actions.
+
 - **Avoid redundant validations** - Don't add validations that duplicate attribute constraints:
   ```elixir
   # WRONG - redundant validation
@@ -415,6 +423,12 @@ end
 
   # Usage in resource:
   change {MyApp.Changes.ProcessOrder, []}
+  ```
+
+- **Guard external calls in the same hook phase** - `before_transaction` hooks run before `before_action` hooks, so a `before_action?: true` validation can't stop an external call in `before_transaction`. Put the guard in a `before_transaction` hook, in a change declared ahead of the call.
+  ```elixir
+  change {MyApp.Changes.EnsureCustomerActive, []}
+  change {MyApp.Changes.ReserveInventory, []}
   ```
 
 ## Atomic Changes
@@ -1792,6 +1806,10 @@ _An Ash extension that generates A2UI (Agent to UI) 1.0 payloads from Ash resour
 ## ash_a2ui:time-travel usage
 [ash_a2ui:time-travel usage rules](deps/ash_a2ui/usage-rules/time-travel.md)
 <!-- ash_a2ui:time-travel-end -->
+<!-- ash_a2ui:worlds-start -->
+## ash_a2ui:worlds usage
+[ash_a2ui:worlds usage rules](deps/ash_a2ui/usage-rules/worlds.md)
+<!-- ash_a2ui:worlds-end -->
 <!-- ash_a2ui:zero-jank-start -->
 ## ash_a2ui:zero-jank usage
 [ash_a2ui:zero-jank usage rules](deps/ash_a2ui/usage-rules/zero-jank.md)
@@ -2047,6 +2065,35 @@ use Ash.Resource,
   extensions: [AshOban]
 ```
 <!-- ash_oban:setting_up_ash_oban-end -->
+<!-- ash_oban:signals-start -->
+## ash_oban:signals usage
+# Queued signal listeners
+
+`AshOban.Signals` runs a signal listener in an Oban job. Rules for using it:
+
+- **Inline is the default.** Work that must succeed or fail together with the emitting action stays
+  an inline listener. Queue only slow, external or retryable work.
+- **Queue only from the Oban repo.** The emitter must use the same repo as the Oban instance, and emit
+  `:after_action`. Otherwise the job is not part of the action's transaction, so it survives a
+  rollback and can run before the changes are committed.
+- **Declare the actor.** A queued listener has no actor unless the actor persister stored one. For a
+  system identity, use `default_actor`, with `actor_persister: :none` when the initiator should
+  not be stored in the job:
+
+  ```elixir
+  on :order_placed, :send_receipt,
+    delivery: {AshOban.Signals, queue: :mailers, actor_persister: :none, default_actor: %MyApp.SystemActor{id: "oban"}}
+  ```
+
+- **A discarded job is not re-driven.** Work that must eventually run, such as state that has to
+  converge, keeps an AshOban trigger. The signal only makes it prompt.
+- **Deduplicate per change.** Jobs are unique by `signal_id`, which only stops the same signal being
+  emitted twice. To keep one job per change, use `unique: [keys: [:some_signal_field]]`.
+- **Never run a listener across tenants.** For a multitenant resource with `global? true`, a job
+  with no tenant would read every tenant. Cancel it in the listener, for example with
+  `AshOban.Errors.CancelJob`, instead of running it.
+
+<!-- ash_oban:signals-end -->
 <!-- ash_oban:triggering_jobs_programmatically-start -->
 ## ash_oban:triggering_jobs_programmatically usage
 # Triggering Jobs Programmatically
@@ -2085,22 +2132,18 @@ AshOban can persist the actor that triggered a job, making it available when the
 ```elixir
 # Define an actor persister module
 defmodule MyApp.ObanActorPersister do
-  @behaviour AshOban.PersistActor
+  use AshOban.ActorPersister
 
+  # Convert the actor to a value that can be stored in the job's JSON arguments
   @impl true
-  def store(actor) do
-    # Convert actor to a format that can be stored in JSON
-    Jason.encode!(actor)
-  end
+  def store(%MyApp.Accounts.User{id: id}), do: %{"type" => "user", "id" => id}
 
+  # Convert the stored value back to an actor
   @impl true
-  def lookup(actor_json) do
-    # Convert the stored JSON back to an actor
-    case Jason.decode(actor_json) do
-      {:ok, data} -> {:ok, MyApp.Accounts.get_user!(data["id"])}
-      error -> error
-    end
-  end
+  def lookup(%{"type" => "user", "id" => id}), do: MyApp.Accounts.get_user_by_id(id)
+
+  # Jobs scheduled without an actor
+  def lookup(nil), do: {:ok, nil}
 end
 
 # Configure it
@@ -2837,6 +2880,22 @@ own platform base and keeps its own policies._
 
 [ash_mdm usage rules](deps/ash_mdm/usage-rules.md)
 <!-- ash_mdm-end -->
+<!-- ash_platform-start -->
+## ash_platform usage
+_The platform base resource and its grant model for Ash: ownership, provenance,
+lifecycle, tenancy, audit and soft delete inherited by every resource, and an
+additive union of grants whose checks never query. The package ships the base
+builder, the checks and the actor context machinery; the host declares its base,
+its context and its concrete resources._
+
+[ash_platform usage rules](deps/ash_platform/usage-rules.md)
+<!-- ash_platform-end -->
+<!-- ash_provenance-start -->
+## ash_provenance usage
+_Plain-data contract for explaining where a value came from: addresses, PROV-DM steps, typed gaps and a PROV-O JSON-LD export._
+
+[ash_provenance usage rules](deps/ash_provenance/usage-rules.md)
+<!-- ash_provenance-end -->
 <!-- ash_rules-start -->
 ## ash_rules usage
 _Predicates over sets (ADR 0048): a Spark DSL compiling declared questions to a
@@ -2848,6 +2907,42 @@ missing data is never a pass._
 
 [ash_rules usage rules](deps/ash_rules/usage-rules.md)
 <!-- ash_rules-end -->
+<!-- ash_journeys-start -->
+## ash_journeys usage
+_Declarative user journeys for Ash: one declaration, proven by runs, published as docs._
+
+[ash_journeys usage rules](deps/ash_journeys/usage-rules.md)
+<!-- ash_journeys-end -->
+<!-- ash_acceptance-start -->
+## ash_acceptance usage
+_Acceptance criteria for Ash applications, declared in the vocabulary their journeys use._
+
+[ash_acceptance usage rules](deps/ash_acceptance/usage-rules.md)
+<!-- ash_acceptance-end -->
+<!-- ash_ontology-start -->
+## ash_ontology usage
+_The ontology overlay: a generated, byte-stable description of one build's Ash resources — their backing, relations, actions and edges — plus the model map that reads it as rows._
+
+[ash_ontology usage rules](deps/ash_ontology/usage-rules.md)
+<!-- ash_ontology-end -->
+<!-- ash_versions-start -->
+## ash_versions usage
+_Versions of Ash records: a registry of versioned artifacts with semantic diffs, and every version of a temporal record through as-of reads._
+
+[ash_versions usage rules](deps/ash_versions/usage-rules.md)
+<!-- ash_versions-end -->
+<!-- spark-start -->
+## spark usage
+_Generic tooling for building DSLs_
+
+[spark usage rules](deps/spark/usage-rules.md)
+<!-- spark-end -->
+<!-- ash_induction-start -->
+## ash_induction usage
+_ash_induction_
+
+[ash_induction usage rules](deps/ash_induction/usage-rules.md)
+<!-- ash_induction-end -->
 <!-- phoenix:ecto-start -->
 ## phoenix:ecto usage
 ## Ecto Guidelines
@@ -2855,7 +2950,7 @@ missing data is never a pass._
 - **Always** preload Ecto associations in queries when they'll be accessed in templates, ie a message that needs to reference the `message.user.email`
 - Remember `import Ecto.Query` and other supporting modules when you write `seeds.exs`
 - `Ecto.Schema` fields always use the `:string` type, even for `:text`, columns, ie: `field :name, :string`
-- `Ecto.Changeset.validate_number/2` **DOES NOT SUPPORT the `:allow_nil` option**. By default, Ecto validations only run if a change for the given field exists and the change value is not nil, so such as option is never needed
+- `Ecto.Changeset.validate_number/3` **DOES NOT SUPPORT the `:allow_nil` option**. By default, Ecto validations only run if a change for the given field exists and the change value is not nil, so such as option is never needed
 - You **must** use `Ecto.Changeset.get_field(changeset, :field)` to access changeset fields
 - Fields which are set programmatically, such as `user_id`, must not be listed in `cast` calls or similar for security purposes. Instead they must be explicitly set when creating the struct
 - **Always** invoke `mix ecto.gen.migration migration_name_using_underscores` when generating migration files, so the correct timestamp and conventions are applied
@@ -3443,10 +3538,12 @@ mix ash_agent.laws FILE --ignore-comments     # comments and @doc are not code
 ```
 
 Default floor is `likely`: review-tier hits stay out of `violations` but are
-always visible in `counts`. Seven laws are behavioral (see
-`laws_without_detectors`) — apply them as a review checklist; the judge is
-grep-tier, not a parser, so read a hit's `hint` and judge context (a
-compile-time-constant `String.to_atom` is the documented exception).
+always visible in `counts`. Five laws are behavioral (#06, #18, #20, #22,
+#26; see `laws_without_detectors`, where #18 and #22 say
+`detectable_from: "session"`) — apply them as a review checklist. The judge is
+grep-tier, with one parse-based exception: #08 and #09 parse the source and
+look at the args of an Oban job being built (`Oban.Job.new`, `Some.Worker.new`,
+anything given to `Oban.insert*`). So read a hit's `hint` and judge context.
 
 The judge reads text, so a comment or a `@doc` that mentions a pattern
 trips the law about it. `--ignore-comments` (`ignore_comments: true`) blanks
@@ -3536,17 +3633,68 @@ end
   declare `unique:` and make `perform/1` replay-safe.
 - **#08 — Args are string-keyed.** Oban serializes through JSON; atom keys
   come back as strings and `perform/1` pattern matches silently miss.
+  Detected (`:likely` on a recognised job constructor, `:review` on a
+  `...Job.new`) when the args map literal has an atom key at any depth.
 - **#09 — Store IDs, not structs.** Structs freeze state at enqueue time;
-  pass the id and re-read fresh.
+  pass the id and re-read fresh. Detected the same way for a struct literal,
+  a `__struct__` key, or a variable bound to a struct literal in the same
+  function; `user.id` and `Map.from_struct/1` are not hits.
 
 ### Security
 
 - **#10 — No `String.to_atom` on user input.** The atom table never GCs:
-  DoS. `String.to_existing_atom/1` or a fixed allow-list. The same holds
-  for `List.to_atom/1`, `:erlang.list_to_atom/1` and
-  `:erlang.binary_to_atom/2`; the judge flags all four.
+  DoS. Keep the value a string, or use `String.to_existing_atom/1` or a
+  fixed allow-list. The same holds for `List.to_atom/1`,
+  `:erlang.list_to_atom/1` and `:erlang.binary_to_atom/2`, and for an atom
+  built by interpolation: a quoted atom (`:"prefix_#{x}"`, `:'#{x}'`) is
+  `definite`, and a quoted keyword or map key (`["#{x}": 1]`,
+  `%{"#{x}": v}`) is `likely`, because a JSON or YAML template in a
+  heredoc has the same shape. The word-list sigil `~w(... #{x} ...)a` is
+  `definite` too: lowercase `~w` interpolates and `a` makes each word an
+  atom. Any delimiter counts and the sigil may span lines; the hit is the
+  line it opens on. Quoted atoms with no interpolation (`:"foo-bar"`),
+  `~W(...)a`, `~w(foo bar)a` and interpolation in other strings and
+  sigils are not hits.
+  Do not baseline a #10 hit: fix the code. A conversion that is safe today
+  becomes a denial of service once a caller passes it input.
+
+  Some atoms must be built at compile time: a Spark transformer that names
+  a generated action after a declared question, a macro, a module
+  attribute, a fixed pool. A reviewed one carries a marker on its own line
+  directly above the code, where review sees it:
+
+  ```elixir
+  # law-10: compile-time — named after a declared question
+  name = :"answer_#{question.name}"
+  ```
+
+  `mix format` moves a trailing comment onto its own line above the code,
+  so write it there. A marker on the hit's own line also counts. The
+  separator after `compile-time` may be `—`, `–`, `-` or `:`, and the
+  reason needs three words or more. The judge then lists the hit under the
+  report's `marked` (with its `reason`) instead of `violations`, and leaves
+  it out of `counts`. A marker line covers only the line right below it:
+  a marker two lines up, or with a blank line, a code line or another
+  comment between it and the hit, does not count. A marker with no reason,
+  or a shorter one, leaves the hit in place with a hint asking for it. The
+  marker is read from the raw lines, so it holds under `--ignore-comments`
+  and `--diff`. In a diff the line above is the nearest context or added
+  line in the same hunk; a hit on a hunk's first line (as `git diff -U0`
+  produces) has none, so only a same-line marker counts there. The marker
+  covers interpolated atoms, keys and `~w(...)a` sigils only: `String.to_atom/1`,
+  `List.to_atom/1`, `:erlang.list_to_atom/1` and
+  `:erlang.binary_to_atom/2` cannot be marked.
+
+  Files with a `test/` directory in their path (`test/...`,
+  `apps/a/test/...`, `test/support/...`) may interpolate atoms: those
+  detectors skip them. In `--diff` mode the path is the hunk's `+++` path;
+  a `--code` snippet has no path and is judged in full. `String.to_atom` and
+  its relatives still fire in tests.
 - **#11 — Authorize in EVERY `handle_event`.** An event handler is a public
-  endpoint; route through Ash actions with policies or check `Ash.can?`.
+  endpoint; route through Ash actions with policies or check `Ash.can?`. The
+  judge reads a file as authorizing when it calls `Ash.can?` or is an
+  `AshA2ui.LiveRenderer` with an `actor_fn`: the renderer runs every A2UI event
+  as that actor through Ash policies.
 - **#12 — Never `raw/1` untrusted content.** `raw/1` marks content safe
   HTML: stored XSS. Sanitize first or drop it.
 
@@ -3576,6 +3724,13 @@ end
   exceptions; the judge's existence is this law mechanized for style.
 - **#26 — Comments aren't commit messages.** Only durable facts in code;
   narrative belongs to the commit.
+
+## The judge over MCP
+
+`ash_laws` serves the same judge from the daemon and the ash_ai router:
+`{source | file | diff, min_tier?, laws?, ignore_comments?}` in, the report
+above out. `file` is read relative to the project root and nothing outside
+it. Call it with `diff` before proposing a change.
 
 ## Why this section exists
 

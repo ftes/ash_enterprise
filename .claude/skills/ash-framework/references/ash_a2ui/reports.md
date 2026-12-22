@@ -42,6 +42,11 @@ actions) and `export` blocks (server-generated CSV via a
   `ashAction` call) carries `"result": {"count": n}`.
 - Reports cannot carry table/form options (`query`, `row_actions`,
   `read_action`, `sections`, `editable`, …) — compile-time verified.
+- A link can open a report already answered:
+  `?report[<report>][<param>]=<value>` on a LiveRenderer page fills in
+  those params and runs it once the surface is built (see the liveview
+  rules, "Deep links"). Keep report actions free of writes: a URL runs
+  them.
 - Multiple reports per surface are fine (name them:
   `component :report, :usage do ... end`); the Run buttons carry
   `"component"` so the handler targets the right one.
@@ -94,3 +99,32 @@ actions) and `export` blocks (server-generated CSV via a
   empty in the table), never the value.
 - CSV is RFC-4180 (`AshA2ui.Csv`), headers are the humanized (or declared)
   field labels, translated in the metadata domain like every other label.
+
+## `:chart` components
+
+- Draw a generic action's rows with `component :chart, <name>`: `action`,
+  `params` (like a report), `type :line | :stacked_bar | :dots |
+  :calibration`, `x`, `y` and the optional `band` (two numbers, or two row
+  keys for a range per x). All shape rules compile-verify; `band` is
+  `:line` only, `rules` `:calibration` only, `events` `:line` and `:dots`
+  only.
+- The action runs actor-scoped like a report run; rows land at
+  `/chart/<name>/points` trimmed to the row keys the chart names. Keep the
+  action cheap: the whole response rewrites the points.
+- Declare `simulated true` on a chart whose rows come from a simulation, and
+  `synthetic true` when they were made up. Nothing hides the labels; do not
+  write them into a `field` label yourself.
+- A `:calibration` does not compile without `synthetic true` or `synthetic
+  false`. `false` claims that its predictions and outcomes really happened:
+  write it only when you know that they did, and ask when you do not.
+- A `:calibration` row is a bucket: `x`, the one `y`, and `count`; with
+  `rules` also `band_source` and `band_age`. Send a bucket with nothing in
+  it with `count: 0`, never with a guessed `observed`: the chart says it has
+  no data.
+- `events` names a row key with a list of `%{at:, label:, tone:}`.
+- A `field` override labels the chart, a row key it names or a param, shared with
+  the surface's other components; `param_placeholders` applies as for a
+  report.
+- Charts need the admin catalog and the host's chart engine entry
+  (`@observablehq/plot`, ISC — the host owns the dependency). The basic
+  catalog and `AshA2ui.Dynamic` plans leave them out.

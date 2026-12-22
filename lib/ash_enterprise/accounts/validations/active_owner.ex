@@ -1,6 +1,10 @@
 defmodule AshEnterprise.Accounts.Validations.ActiveOwner do
   @moduledoc """
   The user a record is being issued to must exist and be `:active`.
+
+  It looks at that user's row, so the action runs it only once the actor may name them
+  (`AshEnterprise.Accounts.Validations.IssuedToSelf`, then `only_when_valid?`): whether
+  somebody else is active is not the actor's to learn.
   """
   use Ash.Resource.Validation
 

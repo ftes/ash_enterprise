@@ -241,7 +241,9 @@ DONE. Approved.").
 - **Owner-only reads.** What those projections write — `Canonical.Conversation` (now user-owned), `Message`,
   `Person` — is owner-only (`AshEnterprise.Security.Privilege.owner_only?/1`): grantable at `:basic` and no wider, so
   no Administrator and no manager through hierarchy security reads another user's mail or Slack. Existing wider
-  grants are narrowed by `Seeder.seed_privileges/0`.
+  grants are narrowed by `Seeder.seed_privileges/0`. Since 2026-11-30 the same holds for a person's calendar
+  and day: `Canonical.CalendarEvent`, `Canonical.Task` (action items, proposed from that mail) and
+  `Agents.MorningBrief` (which renders its owner's event titles on read) are owner-only too.
 - **Every Slack conversation kind.** Slack projection covers public and private channels, group DMs and DMs, through
   the same gate, sealed under the same scope and
   owner-only. `Conversation.kind` records which; a DM is titled with the other participants' names, sealed.

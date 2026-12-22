@@ -44,12 +44,18 @@ defmodule AshBrowserTests.Surfaces do
 
   When the host implements `c:AshBrowserTests.Surfaces.Host.a2ui_manifest/0` and
   `c:AshBrowserTests.Surfaces.Host.row_for/3`, each row action in the manifest for a
-  surface becomes an action with id `"row:<id>"`.
+  surface becomes an action with id `"row:<id>"`, driven by
+  `AshBrowserTests.RowActions.perform/3` on the row `row_for/3` names by its id. Its
+  chain is `c:AshBrowserTests.Surfaces.Host.row_action_chain/1` when the host
+  implements it, and `AshBrowserTests.RowActions.chain/1` otherwise.
   """
 
   alias AshBrowserTests.Action
   alias AshBrowserTests.Browser
+  alias AshBrowserTests.Callbacks
   alias AshBrowserTests.Ledger
+  alias AshBrowserTests.RowActions
+  alias AshBrowserTests.Span
   alias AshBrowserTests.Surface
   alias AshBrowserTests.Trace
 
@@ -73,16 +79,40 @@ defmodule AshBrowserTests.Surfaces do
     @callback a2ui_manifest() :: module()
 
     @doc """
-    The row a generated row-action test acts on: a map with `:text`, identifying the
-    row, and `:inputs`, a map of field name to value for `prompt_fields`. `nil` fails
-    the test.
+    The row a generated row-action test acts on: a map with `:id`, the record's id as
+    its row's `data-a2ui-row-id` renders it, `:text`, naming the row in failure
+    messages, and `:inputs`, a map of field name to value for `prompt_fields`. `nil`
+    fails the test, and so does a row with no `:id`.
     """
     @callback row_for(Surface.t(), A2uiManifest.row_action(), context :: map()) :: map() | nil
 
-    @doc "Runs after a row action, with its correlation id, to assert an audit row."
-    @callback assert_audit(correlation_id :: String.t(), context :: map()) :: any()
+    @doc """
+    Runs after a row action, with the correlation id of its `handle_event` span, to
+    assert an audit row.
+    """
+    @callback assert_audit(correlation_id :: String.t() | nil, context :: map()) :: any()
 
-    @optional_callbacks a2ui_manifest: 0, row_for: 3, assert_audit: 2
+    @doc """
+    The span chain a generated row-action test asserts. Without it the chain is rooted
+    at the browser's event span: browser event, `handle_event`, the Ash action. A host
+    with no browser tracing roots it at `handle_event` instead. Keep `handle_event()`
+    in it: `assert_audit/2` gets that span's correlation id.
+    """
+    @callback row_action_chain(A2uiManifest.row_action()) :: [AshBrowserTests.Span.matcher()]
+
+    @doc """
+    The user tasks of the BPMN processes the host publishes, as `{process_key,
+    task_id}`: what the documentation ledger's `:task` account holds it to
+    (`AshBrowserTests.Journeys.assert_processes_documented!/3`). Without it the
+    account is empty.
+    """
+    @callback user_tasks() :: [{String.t(), String.t()}]
+
+    @optional_callbacks a2ui_manifest: 0,
+                        row_for: 3,
+                        assert_audit: 2,
+                        row_action_chain: 1,
+                        user_tasks: 0
   end
 
   defmacro __using__(opts) do
@@ -169,9 +199,10 @@ defmodule AshBrowserTests.Surfaces do
 
   defp with_row_actions(%Surface{} = surface, host) do
     row_actions =
-      with true <- function_exported?(host, :a2ui_manifest, 0),
+      with true <- Callbacks.defines?(host, :a2ui_manifest, 0),
            manifest_module = host.a2ui_manifest(),
-           %{row_actions: actions} <- manifest_module.manifest(surface.id) do
+           %{row_actions: actions} <-
+             manifest_module.manifest(surface.id) |> AshBrowserTests.A2uiManifest.check!() do
         Enum.map(actions, &row_action(&1, surface, host))
       else
         _none -> []
@@ -184,14 +215,18 @@ defmodule AshBrowserTests.Surfaces do
     %Action{
       id: "row:#{row_action.id}",
       setup: &row_setup(&1, surface, row_action, host),
-      run: &run_row_action(&1, &2, row_action),
+      run: &RowActions.perform(&1, &2.row, row_action),
       verify: &verify_row_action(&1, &2, host),
-      chain: [
-        Trace.browser_event(),
-        Trace.handle_event(),
-        Trace.ash_action(action: row_action.ash_action)
-      ]
+      chain: row_action_chain(host, row_action)
     }
+  end
+
+  defp row_action_chain(host, row_action) do
+    if Callbacks.defines?(host, :row_action_chain, 1) do
+      host.row_action_chain(row_action)
+    else
+      RowActions.chain(row_action)
+    end
   end
 
   # --- Running -------------------------------------------------------------------
@@ -223,9 +258,10 @@ defmodule AshBrowserTests.Surfaces do
   defp open(host, surface, context) do
     context.conn
     |> host.sign_in(surface.actor, context)
-    |> PhoenixTest.visit(surface.path)
-    |> Browser.assert_connected()
-    |> PhoenixTest.assert_has(surface.mounted || "[data-phx-main]", timeout: 15_000)
+    |> Fluffy.visit(surface.path)
+    |> Fluffy.Assert.assert_has(Fluffy.Locator.by_css(surface.mounted || "[data-phx-main]"),
+      timeout: 15_000
+    )
   end
 
   defp fetch_surface!(host, id) do
@@ -241,70 +277,33 @@ defmodule AshBrowserTests.Surfaces do
   def row_setup(context, surface, row_action, host) do
     row = host.row_for(surface, row_action, context)
 
-    if row == nil do
-      raise ExUnit.AssertionError,
-        message:
-          "no row to act on for #{surface.id} / #{row_action.id}; seed one in row_for/3 " <>
-            "or waive the action"
-    end
+    case row do
+      nil ->
+        raise ExUnit.AssertionError,
+          message:
+            "no row to act on for #{surface.id} / #{row_action.id}; seed one in row_for/3 " <>
+              "or waive the action"
 
-    Map.put(context, :row, row)
-  end
+      # The host's own keys stay on the row: its assert_audit/2 reads them back.
+      %{id: id} when id != nil ->
+        row = Map.merge(row, %{id: to_string(id), text: row[:text], inputs: row[:inputs] || %{}})
+        Map.put(context, :row, row)
 
-  @doc false
-  def run_row_action(conn, %{row: row}, row_action) do
-    conn = click_in_row(conn, row.text, row_action.label)
-
-    conn =
-      Enum.reduce(row_action[:prompt_fields] || [], conn, fn field, acc ->
-        PhoenixTest.fill_in(acc, field.label, with: Map.fetch!(row[:inputs] || %{}, field.name))
-      end)
-
-    case row_action[:confirm_label] do
-      nil -> conn
-      label -> Browser.deep_click(conn, "button, atlas-button", text: label)
+      _no_id ->
+        raise ExUnit.AssertionError,
+          message:
+            "row_for/3 returned no :id for #{surface.id} / #{row_action.id}: the row is found " <>
+              "by its data-a2ui-row-id, so return the record's id as the row renders it"
     end
   end
 
   # An audit row carrying the correlation id of the action proves the action
-  # actually wrote, with no domain knowledge in the generator.
-  defp verify_row_action([_browser, event | _rest], context, host) do
-    if function_exported?(host, :assert_audit, 2) do
-      host.assert_audit(event.attributes["ash.correlation_id"], context)
-    end
-  end
-
-  defp click_in_row(conn, row_text, label) do
-    clicked =
-      eval(conn, """
-      (() => {
-        #{Browser.walker()}
-        const row = deep(document, 'tr, [role="row"]').find((el) => el.textContent.includes(#{Jason.encode!(row_text)}))
-        if (!row) return "no row"
-        const button = deep(row, 'button, atlas-button, a').find((el) => el.textContent.trim() === #{Jason.encode!(label)})
-        if (!button) return "no button"
-        ;(button.shadowRoot && button.shadowRoot.querySelector("button") || button).click()
-        return "clicked"
-      })()
-      """)
-
-    if clicked != "clicked" do
-      raise ExUnit.AssertionError,
-        message: "row action #{inspect(label)} in row #{inspect(row_text)}: #{clicked}"
-    end
-
-    conn
-  end
-
-  defp eval(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, result} -> result
-    after
-      5_000 -> raise ExUnit.AssertionError, message: "the page did not answer evaluate"
+  # actually wrote, with no domain knowledge in the generator. The id is the
+  # server's `handle_event` span's: the browser never supplies one.
+  defp verify_row_action(spans, context, host) do
+    if Callbacks.defines?(host, :assert_audit, 2) do
+      event = Enum.find(spans, &Span.matches?(&1, Trace.handle_event()))
+      host.assert_audit(event && event.attributes["ash.correlation_id"], context)
     end
   end
 end

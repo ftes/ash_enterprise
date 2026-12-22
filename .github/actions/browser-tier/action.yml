@@ -1,0 +1,53 @@
+name: Set up the browser tier
+description: >
+  Everything a job needs before it runs `mix test.browser`: the BEAM, the
+  dependency and build cache (restore only), the Playwright driver, the Chromium
+  build pinned by the approved journeys, and the asset dependencies.
+
+runs:
+  using: composite
+  steps:
+    - id: beam
+      uses: ./.github/actions/setup-beam
+
+    # Restore only: the main job saves this cache.
+    - name: Restore dependency and build cache
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          deps
+          _build
+        key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+        restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+
+    # boxic_dmn shells out to `xmllint`; see the main job's step.
+    - name: Install xmllint
+      shell: bash
+      run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
+
+    - run: mix deps.get
+      shell: bash
+    - run: mix deps.compile
+      shell: bash
+    # ash_browser_tests is rebuilt for the reason given in the shards job.
+    - run: mix deps.compile ash_browser_tests --force
+      shell: bash
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: assets/package-lock.json
+
+    - name: Install asset dependencies and the approved Chromium build
+      shell: bash
+      run: |
+        npm ci --prefix assets
+        mix playwright.cli install-deps chromium
+        version=$(jq -er '.browser.version | select(test("^[0-9]+(\\.[0-9]+){3}$"))' priv/journeys/journeys.lock.json)
+        curl -fsSL --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chrome-headless-shell-linux64.zip" -o "$RUNNER_TEMP/chromium.zip"
+        unzip -qo "$RUNNER_TEMP/chromium.zip" -d "$RUNNER_TEMP"
+        echo "E2E_CHROMIUM=$RUNNER_TEMP/chrome-headless-shell-linux64/chrome-headless-shell" >> "$GITHUB_ENV"
+
+    - run: mix assets.setup
+      shell: bash

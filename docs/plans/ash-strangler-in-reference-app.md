@@ -485,7 +485,7 @@ against PG 17.10 (see the extension plan §10.6 for the full table): joins, `DIS
 key all push down and use the base index. **Filters on computed columns do not** — they produce a `Seq Scan` with the
 expression in `Filter`.
 
-That is precisely the case here. `AshEnterprise.Security.Checks.RoleGrant` filters on `owning_business_unit_id`, which
+That is precisely the case here. `AshPlatform.Security.Checks.RoleGrant` filters on `owning_business_unit_id`, which
 in the phase-1 view is a *constant expression*, and would be a `CASE` over `company_id` after §4.3 step 2. So the
 performance failure mode is not "views are slow" — it is specifically "**every column a policy filters on must be a
 real column or have an expression index**."

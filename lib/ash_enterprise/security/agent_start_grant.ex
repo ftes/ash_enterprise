@@ -58,7 +58,7 @@ defmodule AshEnterprise.Security.AgentStartGrant do
       description "The user or team that may start it."
     end
 
-    attribute :principal_type, AshEnterprise.Platform.Types.OwnerType do
+    attribute :principal_type, AshPlatform.Types.OwnerType do
       allow_nil? false
       public? true
       description "Discriminates principal_id between a user and a team."

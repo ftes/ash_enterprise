@@ -3,7 +3,7 @@
     {
       "id": "platform",
       "name": "Platform",
-      "purpose": "The inherited base: one base resource, identity, grants, audit, erasure, tenancy — everything arrives by inheritance, nothing by discipline."
+      "purpose": "The inherited base: one base resource, identity, grants, audit, erasure, tenancy \u2014 everything arrives by inheritance, nothing by discipline."
     },
     {
       "id": "canonical",
@@ -18,7 +18,7 @@
     {
       "id": "decision",
       "name": "Deterministic authority",
-      "purpose": "Rules, DMN decision tables, compliance projection, constraint planning — declarations that decide, with audit trails."
+      "purpose": "Rules, DMN decision tables, compliance projection, constraint planning \u2014 declarations that decide, with audit trails."
     },
     {
       "id": "process",
@@ -28,7 +28,7 @@
     {
       "id": "agency",
       "name": "Agents & models",
-      "purpose": "The agent runtime, model residency zones, assistant surfaces, quality gating and releases — agents as users, never a parallel path."
+      "purpose": "The agent runtime, model residency zones, assistant surfaces, quality gating and releases \u2014 agents as users, never a parallel path."
     },
     {
       "id": "experience",
@@ -44,17 +44,19 @@
       "plane": "platform",
       "mission": "The base resource and its inherited concerns; the cross-substrate battery proving the seams.",
       "packages": [
+        "ash_platform",
         "battery"
       ],
       "adrs": [
         4,
         52,
-        59
+        59,
+        87
       ],
       "terms": [
         {
           "term": "base resource",
-          "definition": "Every resource uses AshEnterprise.Platform.Resource; opting out is explicit and greppable, never silent."
+          "definition": "Every resource uses AshEnterprise.Platform.Resource, this application's declaration of the ash_platform base; opting out is explicit and greppable, never silent."
         },
         {
           "term": "ActorContext",
@@ -104,7 +106,9 @@
       "domain": "AshEnterprise.Security",
       "plane": "platform",
       "mission": "Authorization as data: (role, privilege, depth) grants as a pure union; the automation principal and its grants.",
-      "packages": [],
+      "packages": [
+        "ash_platform"
+      ],
       "adrs": [
         3,
         23,
@@ -188,6 +192,10 @@
           "definition": "Each chain's rows link by hash; the verifier walks every chain and reports where, if anywhere, it stops adding up."
         },
         {
+          "term": "known-at cutoff",
+          "definition": "The last event of a tenant's chain recorded by a given moment; a record read at it shows what had been recorded by then, and nothing dated earlier but recorded later."
+        },
+        {
           "term": "projection",
           "definition": "A read model built from the event log; how far each projector has processed is its checkpoint."
         }
@@ -238,7 +246,7 @@
       "terms": [
         {
           "term": "standards review",
-          "definition": "The cheapest place to use a fast typed judgment is not the product; it is the tooling around it — the review judges this repository's own code."
+          "definition": "The cheapest place to use a fast typed judgment is not the product; it is the tooling around it \u2014 the review judges this repository's own code."
         },
         {
           "term": "advisory",
@@ -270,7 +278,7 @@
         },
         {
           "term": "kill",
-          "definition": "The fault that kills the calling process outright, uncatchable — the nearest thing to the node dying that a test can do without stopping the node."
+          "definition": "The fault that kills the calling process outright, uncatchable \u2014 the nearest thing to the node dying that a test can do without stopping the node."
         }
       ],
       "edges": []
@@ -328,7 +336,7 @@
       "edges": [
         {
           "to": "canonical",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Lands as resources shaped by the schema commons."
         }
       ]
@@ -340,7 +348,8 @@
       "plane": "canonical",
       "mission": "The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.",
       "packages": [
-        "ash_operations"
+        "ash_operations",
+        "ash_operations_github"
       ],
       "adrs": [
         11,
@@ -456,7 +465,7 @@
         },
         {
           "term": "legacy write",
-          "definition": "A write in the old schema; the chain legacy write → ledger row → drain → canonical action is the strangler demo in one line."
+          "definition": "A write in the old schema; the chain legacy write \u2192 ledger row \u2192 drain \u2192 canonical action is the strangler demo in one line."
         }
       ],
       "edges": []
@@ -538,7 +547,7 @@
       "edges": [
         {
           "to": "mdm",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Temporal SourceRecord landing feeds resolution."
         }
       ]
@@ -571,11 +580,23 @@
         },
         {
           "term": "source identity",
-          "definition": "The cross-reference registry: which external source identity points at which golden record, right now — temporal, one open period per identity."
+          "definition": "The cross-reference registry: which external source identity points at which golden record, right now \u2014 temporal, one open period per identity."
         },
         {
           "term": "golden record",
           "definition": "The survived, merged record the operational store reads; merges are non-destructive."
+        },
+        {
+          "term": "match rule set",
+          "definition": "A tenant's versioned matching rules, as data. A person activates each version; a learned one merges on its own only once a band table is certified for its content hash."
+        },
+        {
+          "term": "match rule proposal",
+          "definition": "Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject."
+        },
+        {
+          "term": "audited pair",
+          "definition": "A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured. A blocking key on trial draws pairs the same way, to measure what blocking misses."
         }
       ],
       "edges": [
@@ -621,6 +642,56 @@
       ]
     },
     {
+      "id": "provenance",
+      "name": "Provenance",
+      "domain": "AshEnterprise.Provenance",
+      "plane": "knowledge",
+      "mission": "Where a value came from (ADR 0078): one explain question over any readable value, answered as the reader through one dispatch, with steps and typed gaps and nothing the reader could not read one record at a time.",
+      "packages": [
+        "ash_provenance"
+      ],
+      "adrs": [
+        78,
+        23,
+        52,
+        73
+      ],
+      "terms": [
+        {
+          "term": "address",
+          "definition": "Where a value lives: <base>/<type>/<id>#<attribute>; the type token is declared in the explainer registry, never derived from a module name. The registry gives every resource a token or a reason to have none, and a token gives nobody a right to read."
+        },
+        {
+          "term": "explainer",
+          "definition": "One answerer in the dispatch (package explainers, derived values, the audit log, the record columns); the first that does not pass answers, and each antecedent it names is asked again."
+        },
+        {
+          "term": "gap",
+          "definition": "Where an answer stops, and why: unreadable, failed, erased, not recorded, or archived \u2014 never read as empty or as a clean answer."
+        },
+        {
+          "term": "masked",
+          "definition": "What a step shows of a value the reader may not see; never empty, which would read as a known, empty value."
+        },
+        {
+          "term": "receipt",
+          "definition": "An explanation as a page draws it beside the value: opened by an address, read as the reader, every step admitted or unknown, and the same answer for every address that opens nothing."
+        }
+      ],
+      "edges": [
+        {
+          "to": "audit",
+          "pattern": "customer\u2013supplier",
+          "note": "Reads the newest event that changed the attribute, as the reader, hot log then archive."
+        },
+        {
+          "to": "canonical",
+          "pattern": "open host service",
+          "note": "Explains canonical values through their own registry tokens."
+        }
+      ]
+    },
+    {
       "id": "exports",
       "name": "Exports",
       "domain": "AshEnterprise.Exports",
@@ -654,7 +725,8 @@
       "mission": "Declared questions, the append-only judgment ledger, banding, admitted facts, human verdicts; evidence adjudication as assertions.",
       "packages": [
         "ash_judgments",
-        "ash_evidence"
+        "ash_evidence",
+        "ash_provenance"
       ],
       "adrs": [
         38,
@@ -668,7 +740,8 @@
         46,
         47,
         48,
-        53
+        53,
+        96
       ],
       "terms": [
         {
@@ -693,7 +766,15 @@
         },
         {
           "term": "evidence assertion",
-          "definition": "The aggregate evidence verdict one packet's adjudication produced — the admission's provenance."
+          "definition": "The aggregate evidence verdict one packet's adjudication produced \u2014 the admission's provenance."
+        },
+        {
+          "term": "candidate verdict",
+          "definition": "A person's opinion of a candidate on a case: confirm, reject or unsure, with a reason. Nothing that decides reads it."
+        },
+        {
+          "term": "rederivation",
+          "definition": "A person's recorded request to search again for one refuted candidate; its refutations stay as they are."
         }
       ],
       "edges": [
@@ -705,7 +786,7 @@
         {
           "to": "compliance",
           "pattern": "partnership",
-          "note": "Judgments as predicates over sets (ADR 0048, proposed)."
+          "note": "Judgments as predicates over sets (ADR 0048)."
         }
       ]
     },
@@ -716,7 +797,11 @@
       "plane": "knowledge",
       "mission": "The credentialing vertical slice composing evidence, judgment and process end to end.",
       "packages": [],
-      "adrs": [],
+      "adrs": [
+        55,
+        63,
+        73
+      ],
       "terms": [
         {
           "term": "clinic",
@@ -740,7 +825,9 @@
       "plane": "knowledge",
       "mission": "Dependency licence adjudication; judgments declared on dependency resources.",
       "packages": [],
-      "adrs": [],
+      "adrs": [
+        39
+      ],
       "terms": [
         {
           "term": "dependency",
@@ -806,7 +893,8 @@
       ],
       "adrs": [
         21,
-        35
+        35,
+        77
       ],
       "terms": [
         {
@@ -828,6 +916,10 @@
         {
           "term": "evaluation",
           "definition": "The append-only record of one evaluation: what the engine decided and why."
+        },
+        {
+          "term": "rule trial",
+          "definition": "What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it, put there by somebody who did not write it."
         }
       ],
       "edges": []
@@ -875,7 +967,8 @@
         "solverl"
       ],
       "adrs": [
-        62
+        62,
+        80
       ],
       "terms": [
         {
@@ -897,12 +990,16 @@
         {
           "term": "check result",
           "definition": "One check of one candidate."
+        },
+        {
+          "term": "scenario",
+          "definition": "The planning runs asked for under one `scenario_ref`, with their candidates and checks: a world a page opens at `?world=plan:<scenario_ref>`, never applied."
         }
       ],
       "edges": [
         {
           "to": "canonical",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Planning proposes; people commit (ADR 0062)."
         }
       ]
@@ -950,7 +1047,7 @@
       "edges": [
         {
           "to": "decisions",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Via the configured DecisionResolver; no package dependency."
         },
         {
@@ -1022,7 +1119,9 @@
       "mission": "Identity resolution and the governed-invocation lease/job handoff every consequential act runs through.",
       "packages": [],
       "adrs": [
-        55
+        55,
+        89,
+        99
       ],
       "terms": [
         {
@@ -1040,6 +1139,22 @@
         {
           "term": "intervention",
           "definition": "A person's act on one invocation from the recovery surface, with who did it and why; an act that is refused leaves no row."
+        },
+        {
+          "term": "paused run",
+          "definition": "An agent run a person is holding: it claims no step until a person resumes it, and its deadline goes on."
+        },
+        {
+          "term": "comment",
+          "definition": "What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs."
+        },
+        {
+          "term": "mission",
+          "definition": "Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met."
+        },
+        {
+          "term": "pin",
+          "definition": "What an approved mission is held to besides its goal and limits: the code commit the deployment runs, the active policy bundle and the evaluator suites run against its agent. Recorded at approval; one that moved needs a new approval; one nothing records is shown as not known."
         }
       ],
       "edges": []
@@ -1098,8 +1213,12 @@
           "definition": "A coding agent's tool call, asked of the person its run belongs to."
         },
         {
+          "term": "delegation",
+          "definition": "An agent's run gives a part of its task to a run of another agent, which works for the same person with no tool its parent lacks and a share of its budget, and reports back."
+        },
+        {
           "term": "console",
-          "definition": "The terminal's prompts, each answering from ordinary reads as the calling actor — the same read actions, under the same policies, the matching web surface uses."
+          "definition": "The terminal's prompts, each answering from ordinary reads as the calling actor \u2014 the same read actions, under the same policies, the matching web surface uses."
         }
       ],
       "edges": [
@@ -1170,7 +1289,11 @@
       "plane": "agency",
       "mission": "The host assistant and its evaluation harness.",
       "packages": [],
-      "adrs": [],
+      "adrs": [
+        42,
+        56,
+        58
+      ],
       "terms": [
         {
           "term": "thread",
@@ -1240,7 +1363,7 @@
       "edges": [
         {
           "to": "agents",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Suites gate attested releases (ADR 0058)."
         }
       ]
@@ -1254,7 +1377,9 @@
       "packages": [
         "ash_acp"
       ],
-      "adrs": [],
+      "adrs": [
+        57
+      ],
       "terms": [
         {
           "term": "session",
@@ -1272,6 +1397,71 @@
       "edges": []
     },
     {
+      "id": "attention",
+      "name": "Attention",
+      "domain": "AshEnterprise.Attention",
+      "plane": "experience",
+      "mission": "What needs someone, and what waits for a decision, read as them from the records that have the state; what cannot be read is said to be unknown.",
+      "packages": [],
+      "adrs": [
+        92
+      ],
+      "terms": [
+        {
+          "term": "attention item",
+          "definition": "One thing that needs someone, with a severity and a state, computed from its record and never stored."
+        },
+        {
+          "term": "severity",
+          "definition": "How soon someone should look: critical, warning or caution. Not a statement about evidence."
+        },
+        {
+          "term": "blocked",
+          "definition": "The state of an item whose answer is not known, so that it never reads as a pass."
+        },
+        {
+          "term": "proposal",
+          "definition": "What somebody or something proposed that waits for a person's decision. Nothing is wrong while it waits, so it is listed apart from the items and has no part in the badge."
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "explore",
+      "name": "Explore",
+      "domain": "AshEnterprise.Explore",
+      "plane": "experience",
+      "mission": "Finding records of any type a person may read, asking only about the fields they may see.",
+      "packages": [],
+      "adrs": [
+        73,
+        81
+      ],
+      "terms": [
+        {
+          "term": "explorable type",
+          "definition": "A platform resource with a table and a primary read that Ash keeps to one tenant and that asks its caller for nothing. A person is offered the ones their grants leave them any row of."
+        },
+        {
+          "term": "open column",
+          "definition": "A column the reader may filter, range, sort and search by: not secured, or granted to them on every row, and under no field policy of its own."
+        },
+        {
+          "term": "exploration",
+          "definition": "A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed."
+        },
+        {
+          "term": "saved set",
+          "definition": "An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found."
+        },
+        {
+          "term": "record page",
+          "definition": "One page for one record of any type, composed for its reader (AshEnterprise.RecordPage): its values, the records it belongs to and those that belong to it, and what the reader may do to it."
+        }
+      ],
+      "edges": []
+    },
+    {
       "id": "surfaces",
       "name": "Surfaces",
       "domain": null,
@@ -1283,7 +1473,8 @@
       "adrs": [
         5,
         33,
-        61
+        61,
+        88
       ],
       "terms": [
         {
@@ -1297,6 +1488,14 @@
         {
           "term": "client catalog",
           "definition": "A client-side catalog renders the payload."
+        },
+        {
+          "term": "door",
+          "definition": "Who may open a surface: one predicate over the actor's precomputed grants, asked by the web and by ACP before either opens it, and closed unless it is certainly open."
+        },
+        {
+          "term": "surface extension",
+          "definition": "A module that an application built on this one names in configuration to add surfaces, groups, menus, doors and a skin to the registry; it adds, and never changes what is there (ADR 0088)."
         }
       ],
       "edges": [
@@ -1388,10 +1587,10 @@
       "name": "Telemetry",
       "domain": null,
       "plane": "experience",
-      "mission": "Tracer → OpenTelemetry → OTLP wiring.",
+      "mission": "Tracer \u2192 OpenTelemetry \u2192 OTLP wiring.",
       "packages": [],
       "adrs": [
-        18
+        65
       ],
       "terms": [
         {
@@ -1415,7 +1614,9 @@
       "domain": null,
       "plane": "experience",
       "mission": "The artifact registry: every versioned thing a person authors, reviews or releases, declared once.",
-      "packages": [],
+      "packages": [
+        "ash_versions"
+      ],
       "adrs": [],
       "terms": [
         {
@@ -1424,7 +1625,7 @@
         },
         {
           "term": "differ",
-          "definition": "A module that compares two versions by meaning — graph nodes, cases, tools — never by text."
+          "definition": "A module that compares two versions by meaning \u2014 graph nodes, cases, tools \u2014 never by text."
         },
         {
           "term": "semantic diff",
@@ -1433,6 +1634,92 @@
         {
           "term": "header",
           "definition": "Identity, version, lifecycle, content hash, provenance and who published it, with the run it was opened from."
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "documents",
+      "name": "Documents",
+      "domain": "AshEnterprise.Documents",
+      "plane": "experience",
+      "mission": "The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`).",
+      "packages": [],
+      "adrs": [
+        67,
+        68
+      ],
+      "terms": [
+        {
+          "term": "Paper binding",
+          "definition": "What a document kind is rendered with (ADR 0062's binding, on the paper kernel's vocabulary): `AshPlanning.Fragment.Binding` on the platform base, in table `paper_bindings`, one temporal row per (organization, kind)."
+        },
+        {
+          "term": "Paper run",
+          "definition": "One attempt to produce a document: `AshPaper.Fragment.Run` on the platform base, in table `paper_runs`, tenant-scoped in the `AshEnterprise.Documents` domain."
+        },
+        {
+          "term": "Paper draft",
+          "definition": "A rendered document waiting for a person (R10): `AshPlanning.Fragment.Candidate` on the platform base, in table `paper_drafts`."
+        },
+        {
+          "term": "Paper clause",
+          "definition": "One wording clause a document may carry, per locale: tenant data, drafted and admitted by people, in the table `paper_clauses`."
+        },
+        {
+          "term": "Paper question",
+          "definition": "The questions a requirement is still asking the signed-in person, one row per fact one of their blocked runs is missing (R1)."
+        },
+        {
+          "term": "Paper answer",
+          "definition": "A person's answer to a question a requirement asked (R1, R8): the record of who answered what, on which blocked run, and the fact it admitted."
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "forecast",
+      "name": "Forecast",
+      "domain": "AshEnterprise.Forecast",
+      "plane": "process",
+      "mission": "Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed \u2014 never a fact, never a scenario, never an action.",
+      "packages": [],
+      "adrs": [
+        80,
+        98
+      ],
+      "terms": [
+        {
+          "term": "spec",
+          "definition": "The declared question: subject type, horizon and the minimum evidence below which the runner abstains."
+        },
+        {
+          "term": "case",
+          "definition": "What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start."
+        },
+        {
+          "term": "comparable case",
+          "definition": "A past case that was still open at the age an open case has now, and whose following horizon has closed: the only history that speaks to that case's odds."
+        },
+        {
+          "term": "issued forecast",
+          "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. The weekly schedule issues one per organization, question and Monday."
+        },
+        {
+          "term": "abstention",
+          "definition": "A typed reason a run has no result \u2014 never zero, never a missing row."
+        },
+        {
+          "term": "review",
+          "definition": "What was later observed, attached to a run once its window closed; it never rewrites the run."
+        },
+        {
+          "term": "case forecast",
+          "definition": "What a run says about one open case, for a reader who may read that case; a run with others says only that there are some."
+        },
+        {
+          "term": "track record",
+          "definition": "How one model's runs for a question turned out, from its reviews, beside the baseline's at the same cutoffs; a run that cannot be scored is counted as such, never as right, wrong or zero."
         }
       ],
       "edges": []
@@ -1447,6 +1734,15 @@
         "audit"
       ],
       "role": "Audit/event ledger with as-of capture/replay (ADR 0002)."
+    },
+    {
+      "package": "ash_oban",
+      "repo": "lukegalea/ash_oban",
+      "kind": "fork",
+      "context": [
+        "execution"
+      ],
+      "role": "Triggers and scheduled actions on the resources."
     },
     {
       "package": "ash_events_projections",
@@ -1477,6 +1773,15 @@
       "role": "Declared provider operations + webhook ingress."
     },
     {
+      "package": "ash_operations_github",
+      "repo": "lukegalea/ash_operations_github",
+      "kind": "first-party",
+      "context": [
+        "integration"
+      ],
+      "role": "The forge's declared operations pack: vendored spec, transport, resource macro."
+    },
+    {
       "package": "ash_discrete_business_events",
       "repo": "lukegalea/ash_discrete_business_events",
       "kind": "first-party",
@@ -1484,6 +1789,16 @@
         "business-events"
       ],
       "role": "SourceRecord landing + chained event ledger."
+    },
+    {
+      "package": "ash_platform",
+      "repo": "lukegalea/ash_platform",
+      "kind": "first-party",
+      "context": [
+        "platform",
+        "security"
+      ],
+      "role": "The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087)."
     },
     {
       "package": "ash_mdm",
@@ -1522,6 +1837,15 @@
       "role": "Document versions, addressed atoms, parse runs, assertions."
     },
     {
+      "package": "ash_provenance",
+      "repo": "lukegalea/ash_provenance",
+      "kind": "first-party",
+      "context": [
+        "system-one"
+      ],
+      "role": "Plain-data contract that explains a value: steps, typed gaps, PROV-O export."
+    },
+    {
       "package": "ash_rules",
       "repo": "lukegalea/ash_rules",
       "kind": "first-party",
@@ -1537,7 +1861,7 @@
       "context": [
         "compliance"
       ],
-      "role": "Catalogs/profiles/waivers → immutable bundles; findings projection."
+      "role": "Catalogs/profiles/waivers \u2192 immutable bundles; findings projection."
     },
     {
       "package": "ash_decisions",
@@ -1573,7 +1897,7 @@
       "context": [
         "bpmn"
       ],
-      "role": "Process documents → graph snapshot → token interpreter."
+      "role": "Process documents \u2192 graph snapshot \u2192 token interpreter."
     },
     {
       "package": "ash_planning",
@@ -1624,6 +1948,7 @@
       "package": "battery",
       "repo": "in-repo",
       "kind": "in-repo",
+      "path": "battery",
       "context": [
         "platform"
       ],
@@ -1655,6 +1980,65 @@
         "signatures"
       ],
       "role": "The signature and acknowledgement fragments the host instantiates (ADR 0074)."
+    },
+    {
+      "package": "ash_versions",
+      "repo": "lukegalea/ash_versions",
+      "kind": "first-party",
+      "context": [
+        "artifacts"
+      ],
+      "role": "The version registry the artifact pages read through, and temporal history."
+    },
+    {
+      "package": "ash_paper",
+      "repo": "lukegalea/ash_paper",
+      "kind": "first-party",
+      "context": [
+        "documents"
+      ],
+      "role": "Deterministic PDF documents from Ash data (early; the API may change)."
+    },
+    {
+      "package": "ash_journeys",
+      "repo": "lukegalea/ash_journeys",
+      "kind": "first-party",
+      "context": [
+        "surfaces"
+      ],
+      "role": "User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change)."
+    },
+    {
+      "package": "ash_acceptance",
+      "repo": "lukegalea/ash_acceptance",
+      "kind": "first-party",
+      "context": [
+        "quality"
+      ],
+      "role": "Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change)."
+    },
+    {
+      "package": "ash_ontology",
+      "repo": "lukegalea/ash_ontology",
+      "kind": "first-party",
+      "context": [],
+      "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
+    },
+    {
+      "package": "scoped_env",
+      "repo": "lukegalea/scoped_env",
+      "kind": "first-party",
+      "context": [],
+      "role": "Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests)."
+    },
+    {
+      "package": "ash_induction",
+      "repo": "lukegalea/ash_induction",
+      "kind": "first-party",
+      "context": [
+        "system-one"
+      ],
+      "role": "The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096)."
     }
   ],
   "adopted": [
@@ -1681,10 +2065,6 @@
     {
       "package": "ash_admin",
       "role": "The operator-facing admin surface over the resources."
-    },
-    {
-      "package": "ash_oban",
-      "role": "Triggers and scheduled actions on the resources."
     },
     {
       "package": "ash_state_machine",
@@ -1750,5 +2130,39 @@
       "package": "igniter",
       "role": "Code generation and project patching."
     }
+  ],
+  "first_party_orgs": [
+    "lukegalea"
+  ],
+  "vendor_tokens": [
+    "Nango",
+    "Meltano",
+    "Airbyte",
+    "Marquez",
+    "OpenMetadata",
+    "Superset",
+    "Metabase",
+    "Grafana",
+    "Unleash",
+    "FunWithFlags",
+    "Kafka",
+    "Elasticsearch",
+    "DataHub",
+    "Slack",
+    "Gmail",
+    "GitHub",
+    "daisyUI",
+    "Phoenix",
+    "Elixir",
+    "Postgres",
+    "PostgreSQL",
+    "Oban",
+    "Google",
+    "Microsoft",
+    "Outlook",
+    "Zoom",
+    "Notion",
+    "Dropbox",
+    "Teams"
   ]
 }

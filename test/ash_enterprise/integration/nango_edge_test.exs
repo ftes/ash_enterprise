@@ -20,7 +20,7 @@ defmodule AshEnterprise.Integration.NangoEdgeTest do
   alias AshEnterprise.Integration.Nango.Verifiers.NoConnectionParams
   alias AshEnterprise.Integration.{ProxyError, Slack, SourceRecord}
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.ActorContext.Grant
+  alias AshPlatform.Security.ActorContext.Grant
 
   @stub Proxy
   @fake_secret "nango-test-secret-not-a-real-key"

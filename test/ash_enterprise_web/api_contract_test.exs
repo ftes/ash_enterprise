@@ -4,7 +4,7 @@ defmodule AshEnterpriseWeb.ApiContractTest do
   and when a breaking change may be pinned.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   alias AshEnterpriseWeb.ApiContract
   alias AshEnterpriseWeb.ApiContract.{Deprecations, Diff}

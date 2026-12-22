@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lukegalea/ash_journeys/priv/schemas/dom-anchors.schema.json",
+  "title": "DOM anchor manifest",
+  "description": "The anchors of an app that is not drawn with A2UI, as AshJourneys.Anchors.Dom reads them. An anchor is a test id, or an ARIA role and a translation key; never a CSS selector. Format 2 adds an anchor's `scope`; a format 1 manifest is still read.",
+  "type": "object",
+  "required": ["format", "anchors"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"description": "1, or 2 when an anchor may carry a `scope`.", "enum": [1, 2]},
+    "source": {
+      "description": "Where the manifest was generated from (a repository, a commit, a tool). Free-form; journeys do not read it.",
+      "type": "object"
+    },
+    "anchors": {
+      "description": "Anchors present on every surface of the app.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/anchor"}
+    },
+    "surfaces": {
+      "description": "Anchors by the surface id they are on, as the app's AshJourneys.SurfaceRegistry names it.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["anchors"],
+        "additionalProperties": false,
+        "properties": {
+          "anchors": {"type": "array", "items": {"$ref": "#/$defs/anchor"}}
+        }
+      }
+    }
+  },
+  "if": {"properties": {"format": {"const": 1}}},
+  "then": {
+    "description": "A format 1 manifest has no scopes.",
+    "properties": {
+      "anchors": {"items": {"not": {"required": ["scope"]}}},
+      "surfaces": {"additionalProperties": {"properties": {"anchors": {"items": {"not": {"required": ["scope"]}}}}}}
+    }
+  },
+  "$defs": {
+    "scope_testid": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:-]*$"},
+    "anchor": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The id journeys name the anchor by. Unique within its surface and the global anchors, except that anchors with different scopes may share it; a journey then names one as `scope/id` (`outer/inner/id` for a chain).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:-]*$"
+        },
+        "testid": {
+          "description": "The element's data-testid.",
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "description": "The element's ARIA role.",
+          "type": "string",
+          "minLength": 1
+        },
+        "name_key": {
+          "description": "The translation key of the element's accessible name, resolved per locale by the provider's translate or gettext option.",
+          "type": "string",
+          "minLength": 1
+        },
+        "names": {
+          "description": "The element's accessible name by locale, used when no translation callback resolves name_key.",
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "steps": {
+          "description": "The step kinds that may name the anchor. Without it: click, fill, select and text.",
+          "type": "array",
+          "items": {"enum": ["click", "fill", "select", "text", "row"]},
+          "uniqueItems": true
+        },
+        "key_attribute": {
+          "description": "For a row anchor: the attribute each row carries the key of its record in, which `expect row: {anchor, on: binding}` matches.",
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "description": "Format 2: the data-testid of the element the anchor is inside, or the test ids of the elements it is inside, outermost first. The anchor is found only inside its scope, so a test id the page repeats in several sections names the one in this section.",
+          "oneOf": [
+            {"$ref": "#/$defs/scope_testid"},
+            {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scope_testid"}}
+          ]
+        },
+        "description": {"type": "string"},
+        "sources": {
+          "description": "Where the anchor is declared in the app's source. Free-form.",
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      },
+      "oneOf": [
+        {"required": ["testid"], "not": {"anyOf": [{"required": ["role"]}, {"required": ["name_key"]}, {"required": ["names"]}]}},
+        {"required": ["role"], "not": {"required": ["testid"]}}
+      ]
+    }
+  }
+}

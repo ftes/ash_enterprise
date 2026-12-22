@@ -11,6 +11,8 @@
   Battery.Domain,
   Battery.Repo,
   Battery.Events.EventLog,
+  Battery.Platform.WorkOrder,
+  Battery.Platform.ActorContext,
   Battery.SystemOne.CaseFile,
   Battery.SystemOne.Judgment,
   Battery.SystemOne.Fact,

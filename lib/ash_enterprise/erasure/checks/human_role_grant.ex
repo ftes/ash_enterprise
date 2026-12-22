@@ -1,6 +1,6 @@
 defmodule AshEnterprise.Erasure.Checks.HumanRoleGrant do
   @moduledoc """
-  `AshEnterprise.Security.Checks.RoleGrant`, minus the system-actor pass.
+  `AshPlatform.Security.Checks.RoleGrant`, minus the system-actor pass.
 
   `RoleGrant` treats a system actor as granted, because a system actor is "not
   subject to grants". A shred must be subject to one: it destroys data
@@ -21,7 +21,7 @@ defmodule AshEnterprise.Erasure.Checks.HumanRoleGrant do
   use Ash.Policy.FilterCheck
 
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.Checks.RoleGrant
+  alias AshPlatform.Security.Checks.RoleGrant
 
   @impl true
   def describe(_opts),

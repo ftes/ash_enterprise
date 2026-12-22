@@ -236,6 +236,49 @@ under the resource's policies and ADR 0073 grants. No policy check reads the ove
 - The overlay describes the code, not a deployment: it cannot say which tenant holds rows of a type, and a host's
   overlay differs from this repository's.
 
+## What is built on it: Explore
+
+*Added 2026-12-14.* `/app/explore` (`AshEnterprise.Explore`, flag `ont_explore`, off) finds records of any type a
+person may read. The types come from the overlay; what a person may see and ask comes from the platform base.
+
+- **A type is offered when its policies leave the reader any row.** `Ash.can?/3` allows a read that a policy filters,
+  whatever the filter, so the policies are asked for the filter itself. It comes from the precomputed grants and
+  queries nothing. A type that is not offered is absent, and its address answers as one that names nothing.
+- **A field is asked about only where the reader sees it on every row.** A secured column granted at a narrower depth
+  ([ADR 0073](0073-secured-columns-are-grants.md)) is shown on the rows it is granted on, and can be neither filtered,
+  ranged, sorted nor searched by: an answer would cover the rows where it is withheld. The same holds for a field with
+  a field policy of its own. The default order is the creation date, which no resource secures.
+- **The page is composed again for every message**, from the grants held then, and an address holds only what its
+  reader chose. Opening somebody else's address asks again as oneself.
+- **A resource outside the platform base is not offered.** Nothing hides its columns or its deleted rows.
+- **A resource whose read is not kept to one tenant is not offered**, to an administrator either. A few hold every
+  organization's rows and are safe only because nothing leads to them (an API key, a model call). Ash has to keep the read
+  to the tenant itself (`multitenancy`), so a policy that happens to do it does not count, and `Accounts.User` is left out.
+- **An exploration can be kept** (`AshEnterprise.Explore.SavedSet`): its question, asked again each time, or the ids of
+  up to 200 records it found. It is read as whoever opens it, so sharing a set shares nothing it found. One that asks
+  about a column its reader may not see is refused whole: without that condition it would show more than it means. Sets
+  are owner-only; another person opens one through an explicit share.
+
+## What is built on it: the record page
+
+*Added 2026-12-14.* `/app/r/:surface/:id` (`AshEnterprise.RecordPage`, flag `ont_record_page`, off) is one page for one
+record of any type. With the flag off it is the redirect to the record's own surface it has always been. The page has the
+record's values, the records it refers to, the lists of those that refer to it, and what the reader may do.
+
+- **An address names a surface or a type.** A type that has no surface is called by its name, and only for a reader whom
+  Explore offers the type. So the page is no way to a record that nothing led to, and a type of the legacy estate has a
+  page as any other does.
+- **One answer for everything a reader may not open**: no such record, a deleted one, another organization's, one they may
+  not read, an id that is none, a name that is no type.
+- **A type they may not read is absent**: no link to it, no empty list, no name. A list with nothing in it for them is left
+  out as well, so its absence says nothing.
+- **An action comes from the type's own pages, with the label and condition it has there**, and only when the reader may take
+  it on this record. The policy of a generic action asks for a read and no more, so the action is asked whom it would serve
+  (`may?/4`). When one of them cannot be drawn as its own page draws it (it asks first, or is marked as a refusal), the page
+  offers none, and its link to the record's own page leads to them all: *Approve* without *Reject* would lean on the person
+  who decides.
+- **A sealed value is shown only when the type gives a receipt for it.** The others are opened on the type's own page.
+
 ## Reversal
 
 The overlay is a generated file and a generator. Dropping it means deleting `docs/ontology.json`, its mix task and
@@ -244,3 +287,7 @@ columns and keep working from `Ash.Resource.Info`. The dataset naming rule is re
 identity change in recorded lineage, so a reversal should come with a `SymlinksDatasetFacet` from the new name to the
 old for consumers that stored it. Adding a DSL later would need this record superseded and the §2 item 4 argument
 answered.
+
+## Placement
+
+The generator and the model map are the [`ash_ontology`](https://github.com/lukegalea/ash_ontology) package: the overlay format and its writer, the generator and its fixed backing-kind precedence, the runtime reader and the A2UI surface are package code, and this application declares its source (`AshEnterprise.Governance.OntologySource`) and regenerates the file with `mix ash_ontology.overlay`. The file, not the generator, is what a release carries, and `--check` in CI still gates drift.

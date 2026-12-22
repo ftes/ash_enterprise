@@ -6,7 +6,8 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
 
   Phrased first as what must not happen: an erase by anyone but a granted person, an
   unconfirmed one, one that reaches another tenant, a fixture value left readable, a
-  receipt holding the address, a half-done erase, a resurrected row. SYNTHETIC data only.
+  receipt holding the address, a half-done erase, a resurrected row (also through a match
+  candidate left pending on the erased person). SYNTHETIC data only.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -14,6 +15,7 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
   require Ash.Query
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1, member!: 3]
+  import AshEnterprise.Mdm.TestSupport, only: [staged_candidate!: 4]
 
   alias AshEnterprise.Assistant.Thread
   alias AshEnterprise.Audit.Verify
@@ -32,7 +34,7 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
   alias AshEnterprise.Erasure
   alias AshEnterprise.Erasure.{BlindIndex, Changes.ErasePerson, PersonErasure, Scope, Shredded}
   alias AshEnterprise.Execution.Changes.SealingScope
-  alias AshEnterprise.Mdm.{AttributeAssertion, StagedRecord}
+  alias AshEnterprise.Mdm.{AttributeAssertion, MatchCandidate, Refold, StagedRecord}
   alias AshEnterprise.Platform.{AutomationPrincipal, SystemActor}
   alias AshEnterprise.Repo
   alias AshEnterprise.Security.ActorContext
@@ -95,7 +97,7 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
         acting = %{
           principal
           | id: ctx.operator.user.id,
-            __ash_enterprise_context__: context
+            __ash_platform_context__: context
         }
 
         assert {:error, %Ash.Error.Forbidden{}} = erase(ctx, ctx.address, acting)
@@ -442,7 +444,131 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
     end
   end
 
+  describe "pending match candidates" do
+    test "a candidate pending on an erased golden is superseded, and no verdict brings the person back",
+         ctx do
+      org = ctx.operator.tenant
+
+      {candidate, _staged, golden} =
+        staged_candidate!(
+          org,
+          ctx.operator.user,
+          ctx.name,
+          "staged-#{ctx.unique}@erase-person.synthetic.test"
+        )
+
+      golden =
+        golden
+        |> Ash.Changeset.for_update(:mdm_survivor_update, %{email: ctx.address},
+          tenant: org,
+          authorize?: false
+        )
+        |> Ash.update!(tenant: org, authorize?: false)
+
+      assert {:ok, receipt} = erase(ctx, ctx.address, ctx.operator.actor)
+      assert receipt.counts["match_candidates"] == 1
+      assert %{status: :superseded} = reload_candidate(org, candidate)
+
+      for verdict <- [:confirm, :reject] do
+        assert {:error, %Ash.Error.Invalid{}} = verdict(ctx, candidate, verdict)
+      end
+
+      # A candidate left pending by an erase from before candidates were
+      # superseded: refused as not found, never raised, and nothing is written.
+      reopen!(org, candidate)
+
+      for verdict <- [:confirm, :reject] do
+        assert {:error, %Ash.Error.Invalid{errors: errors}} = verdict(ctx, candidate, verdict)
+        assert [%Ash.Error.Query.NotFound{resource: Person}] = errors
+      end
+
+      erased = reload(ctx.operator, golden)
+      assert erased.name == nil
+      assert %Shredded{} = erased.email
+      assert statements_on(org, golden) == []
+      assert %{status: :pending} = reload_candidate(org, candidate)
+    end
+
+    test "a candidate pending on a staged row the erase deleted is superseded", ctx do
+      org = ctx.operator.tenant
+
+      {candidate, staged, _golden} =
+        staged_candidate!(org, ctx.operator.user, ctx.name, ctx.address)
+
+      assert {:ok, receipt} = erase(ctx, ctx.address, ctx.operator.actor)
+      assert receipt.counts["staged_records"] == 1
+      assert receipt.counts["match_candidates"] == 1
+      assert {:error, _gone} = StagedRecord.by_id(staged.id, tenant: org, authorize?: false)
+      assert %{status: :superseded} = reload_candidate(org, candidate)
+
+      # Gone from the steward's queue, and refused rather than raising.
+      refute candidate.id in Enum.map(queue(ctx), & &1.id)
+
+      for verdict <- [:confirm, :reject] do
+        assert {:error, %Ash.Error.Invalid{}} = verdict(ctx, candidate, verdict)
+      end
+
+      # Left pending by an erase from before candidates were superseded: refused
+      # as not found, never raised from the verdict, and it stays pending.
+      reopen!(org, candidate)
+
+      for verdict <- [:confirm, :reject] do
+        assert {:error, %Ash.Error.Invalid{errors: errors}} = verdict(ctx, candidate, verdict)
+        assert [%Ash.Error.Query.NotFound{resource: StagedRecord}] = errors
+      end
+
+      assert %{status: :pending} = reload_candidate(org, candidate)
+    end
+
+    test "a refold of an erased person is refused, and writes nothing", ctx do
+      person = person!(ctx.operator, ctx.address, ctx.name)
+      assert {:ok, _receipt} = erase(ctx, ctx.address, ctx.operator.actor)
+
+      assert_raise Ash.Error.Changes.InvalidChanges, fn ->
+        Refold.refold!(ctx.operator.tenant, person.id)
+      end
+
+      assert statements_on(ctx.operator.tenant, person) == []
+      assert reload(ctx.operator, person).name == nil
+    end
+  end
+
   # --- helpers -----------------------------------------------------------------
+
+  defp verdict(ctx, candidate, action) do
+    ctx.operator.tenant
+    |> reload_candidate(candidate)
+    |> Ash.Changeset.for_update(action, %{},
+      tenant: ctx.operator.tenant,
+      actor: ctx.operator.actor
+    )
+    |> Ash.update()
+  end
+
+  defp reload_candidate(tenant, candidate),
+    do: Ash.get!(MatchCandidate, candidate.id, tenant: tenant, authorize?: false)
+
+  defp reopen!(tenant, candidate) do
+    tenant
+    |> reload_candidate(candidate)
+    |> Ash.Changeset.for_update(:update, %{status: :pending}, tenant: tenant, authorize?: false)
+    |> Ash.update!()
+  end
+
+  defp queue(ctx) do
+    MatchCandidate
+    |> Ash.Query.for_read(:review_queue, %{},
+      actor: ctx.operator.actor,
+      tenant: ctx.operator.tenant
+    )
+    |> Ash.read!()
+  end
+
+  defp statements_on(tenant, person) do
+    AttributeAssertion
+    |> Ash.Query.filter(golden_id == ^person.id)
+    |> Ash.read!(tenant: tenant, authorize?: false)
+  end
 
   defp erase(ctx, email, actor, reason \\ "erase person test") do
     Erasure.erase_person(email, email, reason, actor: actor, tenant: ctx.operator.tenant)

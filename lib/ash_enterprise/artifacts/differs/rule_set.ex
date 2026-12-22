@@ -9,28 +9,16 @@ defmodule AshEnterprise.Artifacts.Differs.RuleSet do
 
   The package owns the comparison, so it changes with the bundle format it reads. This
   module gives the aspects their labels in this application's catalogue and turns the
-  package's plain change maps into `AshEnterprise.Artifacts.Change`s.
+  package's plain change maps into `AshVersions.Change`s.
   """
-
-  @behaviour AshEnterprise.Artifacts.Differ
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  alias AshEnterprise.Artifacts.Change
-
-  @impl true
-  def aspects do
-    [
+  use AshVersions.Differ.Wrapper,
+    diff: AshCompliance.RuleSet.Diff,
+    aspects: [
       layer: dgettext_noop("artifacts", "Layer"),
       rules: dgettext_noop("artifacts", "Rules"),
       facts: dgettext_noop("artifacts", "Facts")
     ]
-  end
-
-  @impl true
-  def diff(old, new, _opts) do
-    with {:ok, changes} <- AshCompliance.RuleSet.Diff.diff(old, new) do
-      {:ok, Enum.map(changes, &struct!(Change, &1))}
-    end
-  end
 end

@@ -8,7 +8,7 @@ defmodule AshEnterprise.Platform.CorrelationTest do
   several unrelated edits that occurred close in time.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
@@ -77,6 +77,98 @@ defmodule AshEnterprise.Platform.CorrelationTest do
       # both be a null user_id.
       assert event.user_id == nil
       assert event.metadata["system_actor"] == "seed"
+    end
+  end
+
+  describe "the execution context" do
+    defp create_bu_in(name, org, context) do
+      BusinessUnit
+      |> Ash.Changeset.for_create(:create, %{name: name},
+        authorize?: false,
+        tenant: org,
+        actor: SystemActor.seed(),
+        context: context
+      )
+      |> Ash.create!()
+    end
+
+    test "a write by the platform's own action is stamped live", ctx do
+      [event] = "Root" |> create_bu(ctx.org) |> events_for()
+
+      assert event.metadata["execution_context"] == "live"
+    end
+
+    test "a write a process step makes carries the context the engine set, not live", ctx do
+      for context <- [:scenario, :eval, :shadow] do
+        bu = create_bu_in("Step #{context}", ctx.org, %{ash_bpmn: %{execution_context: context}})
+        [event] = events_for(bu)
+
+        assert event.metadata["execution_context"] == Atom.to_string(context)
+      end
+    end
+
+    test "a process step whose context is missing or unreadable is stamped with nothing", ctx do
+      # Not live by being unreadable: the audit explainer reads a missing stamp as "not
+      # recorded" (ADR 0080).
+      for {name, value} <- [
+            {"sandbox", :sandbox},
+            {"none", nil},
+            {"notloaded", %Ash.NotLoaded{field: :execution_context}},
+            {"forbidden", %Ash.ForbiddenField{field: :execution_context}}
+          ] do
+        bu = create_bu_in("Odd #{name}", ctx.org, %{ash_bpmn: %{execution_context: value}})
+        [event] = events_for(bu)
+
+        refute Map.has_key?(event.metadata, "execution_context")
+      end
+
+      bu = create_bu_in("No context key", ctx.org, %{ash_bpmn: %{trigger_depth: 1}})
+      refute Map.has_key?(hd(events_for(bu)).metadata, "execution_context")
+    end
+
+    test "an explicitly supplied context is stamped ahead of the live fallback", ctx do
+      for context <- [:scenario, :eval, :shadow, "shadow"] do
+        bu = create_bu_in("Explicit #{context}", ctx.org, %{execution_context: context})
+        [event] = events_for(bu)
+
+        assert event.metadata["execution_context"] == to_string(context)
+      end
+    end
+
+    test "an explicit scenario context wins over a live step and over the live default", ctx do
+      stepped =
+        create_bu_in("Scenario step", ctx.org, %{
+          execution_context: :scenario,
+          ash_bpmn: %{execution_context: :live}
+        })
+
+      assert hd(events_for(stepped)).metadata["execution_context"] == "scenario"
+
+      # A nil value is not a stamp: the write reads as the step's, or live when it is no step's.
+      for {name, context, expected} <- [
+            {"nil live", %{execution_context: nil}, "live"},
+            {"nil step", %{execution_context: nil, ash_bpmn: %{execution_context: :eval}}, "eval"}
+          ] do
+        bu = create_bu_in("Explicit #{name}", ctx.org, context)
+
+        assert hd(events_for(bu)).metadata["execution_context"] == expected
+      end
+    end
+
+    test "an explicit context that is not one of the four stamps nothing, never live", ctx do
+      bu = create_bu_in("Explicit bad", ctx.org, %{execution_context: :sandbox})
+      [event] = events_for(bu)
+
+      refute Map.has_key?(event.metadata, "execution_context")
+    end
+
+    test "a write that stamps a context of its own keeps it", ctx do
+      bu =
+        create_bu_in("Own", ctx.org, %{ash_events_metadata: %{"execution_context" => "scenario"}})
+
+      [event] = events_for(bu)
+
+      assert event.metadata["execution_context"] == "scenario"
     end
   end
 

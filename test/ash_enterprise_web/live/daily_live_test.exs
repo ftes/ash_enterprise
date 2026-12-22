@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.DailyLiveTest do
   task; and the erasure page is the platform operator's alone.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures
@@ -84,19 +84,22 @@ defmodule AshEnterpriseWeb.DailyLiveTest do
       )
     )
 
+    # The approval runs in a task (ADR 0058): it has landed once the view has settled.
+    render_async(view, 30_000)
+
     assert %{status: :approved} = reload_brief!(brief, ctx.tenant)
   end
 
   test "an empty inbox explains itself; one with mail does not", %{conn: conn, ctx: ctx} do
     {:ok, view, _html} = live(conn, "/app/inbox")
     _ = pushed(view)
-    assert render_async(view) =~ "held back until zone admission (ADR 0042)"
+    assert render_async(view, 5_000) =~ "held back until zone admission (ADR 0042)"
     assert has_element?(view, "#inbox-notice")
 
     conversation!(ctx, "slack", "#eng", "Deploy is green")
     {:ok, view, _html} = live(conn, "/app/slack")
     assert pushed(view) =~ "Deploy is green"
-    render_async(view)
+    render_async(view, 5_000)
     refute has_element?(view, "#inbox-notice")
   end
 

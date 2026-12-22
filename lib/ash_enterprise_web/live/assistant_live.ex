@@ -169,6 +169,11 @@ defmodule AshEnterpriseWeb.AssistantLive do
   def handle_event("suggest", %{"question" => question}, socket),
     do: {:noreply, ask(socket, question)}
 
+  # The next question, kept as it is typed: the page is drawn again each second while an
+  # answer runs, and the box would otherwise be drawn again empty.
+  def handle_event("draft", %{"ask" => %{"question" => question}}, socket),
+    do: {:noreply, assign(socket, :form, to_form(%{"question" => question}, as: :ask))}
+
   def handle_event("stop", _params, %{assigns: %{run: %{} = run}} = socket) do
     opts = actor_opts(socket)
     thread = socket.assigns.thread
@@ -946,7 +951,7 @@ defmodule AshEnterpriseWeb.AssistantLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-7xl">
-      <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside class="flex flex-col gap-3" aria-label="Conversations">
           <.button id="new-chat" patch={~p"/app/agent"} variant="primary" size="sm" class="w-full">
             <.icon name="hero-plus" class="size-4" /> New conversation
@@ -995,6 +1000,7 @@ defmodule AshEnterpriseWeb.AssistantLive do
                 id={"suggestion-#{i}"}
                 type="button"
                 size="sm"
+                wrap
                 phx-click="suggest"
                 phx-value-question={question}
                 disabled={@model == :not_configured}
@@ -1015,6 +1021,7 @@ defmodule AshEnterpriseWeb.AssistantLive do
           <.form
             for={@form}
             id="ask-form"
+            phx-change="draft"
             phx-submit="ask"
             class="sticky bottom-0 mt-auto flex items-end gap-2 border-t-2 border-border bg-background pt-3"
           >
@@ -1535,8 +1542,8 @@ defmodule AshEnterpriseWeb.AssistantLive do
 
   # A request the pre-check refused at request time: each field's own message, so the
   # person sees what to fix; a refusal of permission says no more than that.
-  defp request_line(%{status: :rejected, error_code: "invalid_request"} = item)
-       when is_list(item.rejection) do
+  defp request_line(%{status: :rejected, error_code: code} = item)
+       when code in ["invalid_request", "invalid_arguments"] and is_list(item.rejection) do
     request_summary(item.description) <>
       ": " <>
       dgettext("assistant", "it could not be asked: %{errors}. Nothing was changed.",

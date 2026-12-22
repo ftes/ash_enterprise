@@ -21,8 +21,8 @@ defmodule AshEnterprise.Execution.AutomationPrincipalTest do
   alias AshEnterprise.Platform.{AutomationPrincipal, Seeder, SystemActor}
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.ActorContext.Grant
   alias AshEnterprise.Test.Execution.ClinicNote
+  alias AshPlatform.Security.ActorContext.Grant
 
   @record "AshEnterprise.Test.Execution.ClinicNote.record"
   @agent "note-tidier"

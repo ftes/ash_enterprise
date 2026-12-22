@@ -18,7 +18,9 @@ defmodule AshEnterprise.Durability do
 
   import ExUnit.Assertions
 
+  alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Repo
+  alias AshEnterprise.Repo.AdvisoryLock
 
   @doc "Whether this run is the durability tier (`ASH_ENTERPRISE_DURABILITY` set at config time)."
   @spec enabled?() :: boolean()
@@ -31,6 +33,9 @@ defmodule AshEnterprise.Durability do
   @doc """
   Configures ExUnit for a durability run: only `:durability` tests, one at a time, and the
   database dropped when the suite ends. Called from `test_helper.exs`.
+
+  A run that executed no test fails: everything else is excluded here, so a file without the
+  tag would otherwise pass by doing nothing.
   """
   @spec configure_suite!() :: :ok
   def configure_suite! do
@@ -38,8 +43,22 @@ defmodule AshEnterprise.Durability do
     # here means a durability run cannot pick up a sandboxed test by accident, which would
     # fail on the missing sandbox at best and commit into this database at worst.
     ExUnit.configure(exclude: [:test], include: [:durability], max_cases: 1)
-    ExUnit.after_suite(fn _result -> drop_database!() end)
+
+    ExUnit.after_suite(fn result ->
+      drop_database!()
+      refuse_empty_run!(result)
+    end)
+
     :ok
+  end
+
+  defp refuse_empty_run!(%{total: total, excluded: excluded, skipped: skipped}) do
+    if total - excluded - skipped == 0 do
+      raise """
+      this durability run executed no test (#{excluded} excluded, #{skipped} skipped). A test of \
+      the tier uses AshEnterprise.DurabilityCase (see docs/DURABILITY-TESTS.md).
+      """
+    end
   end
 
   @doc """
@@ -138,5 +157,117 @@ defmodule AshEnterprise.Durability do
 
     Enum.each(tasks, &send(&1.pid, :go))
     Task.await_many(tasks, timeout)
+  end
+
+  @doc """
+  Runs `first` and `second` on connections of their own and returns both results, with the
+  interleaving forced: this holds `tenant`'s audit lock until `first` waits for it, then until
+  `second` does, and Postgres grants it in that order. So `first` holds the lock and wants
+  whatever `second` took on its way there. Nothing depends on timing.
+  """
+  @spec in_turn(Ash.UUID.t(), (-> first), (-> second)) :: {first, second}
+        when first: term(), second: term()
+  def in_turn(tenant, first, second) do
+    test_pid = self()
+
+    holder =
+      Task.async(fn ->
+        Repo.transaction(fn ->
+          AdvisoryLock.xact_lock_audit_log!(Person, tenant)
+          send(test_pid, :holding_audit_lock)
+
+          receive do
+            :release -> :ok
+          end
+        end)
+      end)
+
+    assert_receive :holding_audit_lock, 10_000
+    first = Task.async(first)
+    await_advisory_waiters(1)
+    second = Task.async(second)
+    await_advisory_waiters(2)
+    send(holder.pid, :release)
+
+    assert {:ok, :ok} = Task.await(holder, 20_000)
+    {Task.await(first, 20_000), Task.await(second, 20_000)}
+  end
+
+  @doc """
+  Runs `first` and keeps its transaction open until `second`, on a connection of its own,
+  waits for a lock or has finished; then commits `first` and returns `second`'s result. A
+  `second` that waits sees what `first` committed, and one that read past it does not.
+  """
+  @spec before_commit((-> term()), (-> second)) :: second when second: term()
+  def before_commit(first, second) do
+    test_pid = self()
+
+    writer =
+      Task.async(fn ->
+        Repo.transaction(fn ->
+          {:ok, _written} = first.()
+          send(test_pid, :written)
+
+          receive do
+            :commit -> :ok
+          end
+        end)
+      end)
+
+    assert_receive :written, 20_000
+    second = Task.async(second)
+    await_waiting_or_done(second)
+    send(writer.pid, :commit)
+
+    assert {:ok, :ok} = Task.await(writer, 20_000)
+    Task.await(second, 20_000)
+  end
+
+  defp await_waiting_or_done(task, attempts \\ 1_000) do
+    %{rows: [[waiting]]} =
+      Repo.query!(
+        "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() " <>
+          "AND wait_event_type = 'Lock'"
+      )
+
+    cond do
+      waiting > 0 or not Process.alive?(task.pid) ->
+        :ok
+
+      attempts == 0 ->
+        flunk("the second writer neither waited for a lock nor finished")
+
+      true ->
+        # Polled for the same reason as `await_advisory_waiters/2`.
+        Process.sleep(20)
+        await_waiting_or_done(task, attempts - 1)
+    end
+  end
+
+  @doc """
+  Waits until `count` connections are waiting for an advisory lock. A test that holds the
+  lock uses it to queue other writers behind it one by one; Postgres grants them in that
+  order.
+  """
+  @spec await_advisory_waiters(pos_integer(), non_neg_integer()) :: :ok
+  def await_advisory_waiters(count, attempts \\ 500) do
+    %{rows: [[waiting]]} =
+      Repo.query!(
+        "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted " <>
+          "AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+      )
+
+    cond do
+      waiting >= count ->
+        :ok
+
+      attempts == 0 ->
+        flunk("#{waiting} of #{count} connections were waiting on an advisory lock")
+
+      true ->
+        # Polled because Postgres has no notification for a backend starting to wait.
+        Process.sleep(20)
+        await_advisory_waiters(count, attempts - 1)
+    end
   end
 end

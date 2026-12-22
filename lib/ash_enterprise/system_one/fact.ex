@@ -111,12 +111,18 @@ defmodule AshEnterprise.SystemOne.Fact do
       authorize_if always()
     end
 
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+    end
+
+    # The table carries no organization, so a `:global` grant alone would reach every
+    # tenant's facts. Beside the grant: the fact is the reader's tenant's.
+    policy action_type(:read) do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
     end
   end
 end

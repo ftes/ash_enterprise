@@ -170,7 +170,7 @@ The primary `:read` is unchanged and still answers single-record `get` routes an
 unpaged.
 
 Every other list read on a platform resource now names a page size too
-(`AshEnterprise.Platform.Transformers.DefaultPagination`: `default_limit` 50, `max_page_size` 250),
+(`AshPlatform.Transformers.DefaultPagination`: `default_limit` 50, `max_page_size` 250),
 without being required, so internal reads still return lists. Which surfaces must page is checked by
 `test/ash_enterprise/platform/bounded_reads_test.exs`, and the cost of a page at 50,000 rows by the
 `scale` CI job (`test/ash_enterprise/scale/fifty_thousand_test.exs`). If versioning is adopted, the

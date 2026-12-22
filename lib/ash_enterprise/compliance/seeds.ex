@@ -20,7 +20,15 @@ defmodule AshEnterprise.Compliance.Seeds do
   Idempotent where it matters: rule set revisions, catalog versions and
   profile revisions are keyed by content hash and unique constraint, so
   re-running compiles a fresh bundle only when the layers changed. The waiver
-  is skipped when one is already in force for the rule.
+  is skipped when one is already in force for the rule. Each step looks for its
+  row first and raises when it cannot write one that is missing, so a write that
+  is refused is never taken for a row that was there before.
+
+  No person is behind a seed, so every write says `authorize?: false`: the
+  organization is the argument, and `AshCompliance.WriteScope` holds the rest.
+  The rule sets are written as `SystemActor.seed/0` as well, because who wrote a
+  rule set decides who may put it into force and a write that names nobody has
+  no author (`AshEnterprise.Compliance.Authorship`).
 
   Called by `mix ash_enterprise.compliance.seed` and by the compliance test
   suite's setup; that dual use is why the logic lives in the domain rather
@@ -35,12 +43,16 @@ defmodule AshEnterprise.Compliance.Seeds do
     CatalogVersion,
     Control,
     ControlMapping,
+    ControlRevision,
+    PolicyBundle,
     PolicyOverride,
     Profile,
     ProfileRevision,
     RuleSetRevision,
     TenantPolicySet
   }
+
+  alias AshEnterprise.Platform.SystemActor
 
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -55,16 +67,29 @@ defmodule AshEnterprise.Compliance.Seeds do
     seed_waiver(organization_id)
     seed_v2_rule_set(organization_id)
 
-    bundle =
-      AshCompliance.Domain.compile_policy_bundle!(%{organization_id: organization_id},
-        authorize?: false
-      )
-
-    bundle = AshCompliance.Domain.activate_policy_bundle!(bundle, authorize?: false)
+    bundle = active_bundle(organization_id) || seed_bundle(organization_id)
 
     Logger.info("Compliance program seeded; bundle #{bundle.content_hash} is active.")
 
     {:ok, bundle}
+  end
+
+  # The active bundle, if it is what the layers compile to now: one bundle per content.
+  defp active_bundle(organization_id) do
+    {:ok, %{content_hash: hash}, _lineage} =
+      AshCompliance.Compiler.compile(organization_id: organization_id)
+
+    PolicyBundle
+    |> Ash.Query.filter(
+      organization_id == ^organization_id and content_hash == ^hash and status == :active
+    )
+    |> Ash.read_one!(authorize?: false)
+  end
+
+  defp seed_bundle(organization_id) do
+    %{organization_id: organization_id}
+    |> AshCompliance.Domain.compile_policy_bundle!(authorize?: false)
+    |> AshCompliance.Domain.activate_policy_bundle!(authorize?: false)
   end
 
   # --- the pieces ---------------------------------------------------------------
@@ -75,32 +100,45 @@ defmodule AshEnterprise.Compliance.Seeds do
            |> Ash.Query.filter(organization_id == ^organization_id and name == "KYC Baseline")
            |> Ash.read_one!(authorize?: false) do
         nil ->
-          Ash.create!(Catalog, %{
-            organization_id: organization_id,
-            name: "KYC Baseline",
-            description: "The KYC control baseline for the compliance slice.",
-            oscal_uuid: "00000000-0000-0000-0000-00000000c7c7"
-          })
+          Ash.create!(
+            Catalog,
+            %{
+              organization_id: organization_id,
+              name: "KYC Baseline",
+              description: "The KYC control baseline for the compliance slice.",
+              oscal_uuid: "00000000-0000-0000-0000-00000000c7c7"
+            },
+            authorize?: false
+          )
 
         catalog ->
           catalog
       end
 
-    # The unique (catalog, content_hash) index makes a re-seed fail here;
-    # that failure is the no-op, so swallow it.
-    case Ash.create(CatalogVersion, %{
-           catalog_id: catalog.id,
-           version: "1",
-           source: "seeded from AshEnterprise.Compliance.KycRules",
-           content_hash: content_hash("catalog-v1"),
-           published_at: now()
-         }) do
-      {:ok, _} -> :ok
-      {:error, _} -> :ok
-    end
-
+    seed_catalog_version(catalog)
     catalog
   end
+
+  defp seed_catalog_version(catalog) do
+    hash = content_hash("catalog-v1")
+
+    unless exists?(CatalogVersion, catalog_id: catalog.id, content_hash: hash) do
+      Ash.create!(
+        CatalogVersion,
+        %{
+          catalog_id: catalog.id,
+          version: "1",
+          source: "seeded from AshEnterprise.Compliance.KycRules",
+          content_hash: hash,
+          published_at: now()
+        },
+        authorize?: false
+      )
+    end
+  end
+
+  defp exists?(resource, filter),
+    do: resource |> Ash.Query.filter_input(filter) |> Ash.exists?(authorize?: false)
 
   @gaps [
     {"kyc.identity", "Identity confirmation"},
@@ -119,35 +157,35 @@ defmodule AshEnterprise.Compliance.Seeds do
   ]
 
   defp seed_controls(organization_id, catalog) do
-    Enum.each(@gaps, fn {gap, title} ->
-      case Ash.create(Control, %{
-             organization_id: organization_id,
-             catalog_id: catalog.id,
-             control_id: gap,
-             title: title
-           }) do
-        {:ok, control} ->
-          {:ok, _} =
-            Ash.create(AshCompliance.Resources.ControlRevision, %{
-              control_id: control.id,
-              version: "1",
-              statement: title,
-              status: :active
-            })
+    for {gap, title} <- @gaps,
+        not exists?(Control, organization_id: organization_id, control_id: gap),
+        do: seed_control(organization_id, catalog, gap, title)
+  end
 
-          {:ok, _} =
-            Ash.create(ControlMapping, %{
-              organization_id: organization_id,
-              gap: gap,
-              control_id: gap
-            })
+  defp seed_control(organization_id, catalog, gap, title) do
+    control =
+      Ash.create!(
+        Control,
+        %{
+          organization_id: organization_id,
+          catalog_id: catalog.id,
+          control_id: gap,
+          title: title
+        },
+        authorize?: false
+      )
 
-        {:error, _} ->
-          # Seeded before; the unique constraint on (organization, control_id)
-          # is the idempotence.
-          :ok
-      end
-    end)
+    Ash.create!(
+      ControlRevision,
+      %{control_id: control.id, version: "1", statement: title, status: :active},
+      authorize?: false
+    )
+
+    Ash.create!(
+      ControlMapping,
+      %{organization_id: organization_id, gap: gap, control_id: gap},
+      authorize?: false
+    )
   end
 
   defp seed_rule_set(organization_id) do
@@ -214,22 +252,28 @@ defmodule AshEnterprise.Compliance.Seeds do
            )
            |> Ash.read_one!(authorize?: false) do
         nil ->
-          Ash.create!(RuleSetRevision, %{
-            organization_id: organization_id,
-            name: name,
-            revision: revision_number,
-            layer: layer,
-            combining: :deny_overrides,
-            source_module: inspect(module),
-            rules_json: AshRules.Ir.encode!(bundle),
-            content_hash: bundle.content_hash
-          })
+          Ash.create!(
+            RuleSetRevision,
+            %{
+              organization_id: organization_id,
+              name: name,
+              revision: revision_number,
+              layer: layer,
+              combining: :deny_overrides,
+              source_module: inspect(module),
+              rules_json: AshRules.Ir.encode!(bundle),
+              content_hash: bundle.content_hash
+            },
+            actor: SystemActor.seed(),
+            authorize?: false
+          )
 
         revision ->
           revision
       end
 
-    if opts[:activate?] && revision.status != :active do
+    # Only one that is still a draft: a revision a later one has replaced stays retired.
+    if opts[:activate?] && revision.status == :draft do
       activate(revision)
     end
 
@@ -255,7 +299,9 @@ defmodule AshEnterprise.Compliance.Seeds do
     |> Ash.read_one!(authorize?: false)
     |> case do
       nil ->
-        Ash.create!(Profile, %{organization_id: organization_id, name: "kyc-tailoring"})
+        Ash.create!(Profile, %{organization_id: organization_id, name: "kyc-tailoring"},
+          authorize?: false
+        )
 
       profile ->
         profile
@@ -276,13 +322,17 @@ defmodule AshEnterprise.Compliance.Seeds do
     |> Ash.read_one!(authorize?: false)
     |> case do
       nil ->
-        Ash.create!(ProfileRevision, %{
-          profile_id: profile.id,
-          version: "1",
-          source: "seeded tailoring",
-          operations: operations,
-          content_hash: content_hash("profile-v1")
-        })
+        Ash.create!(
+          ProfileRevision,
+          %{
+            profile_id: profile.id,
+            version: "1",
+            source: "seeded tailoring",
+            operations: operations,
+            content_hash: content_hash("profile-v1")
+          },
+          authorize?: false
+        )
 
       revision ->
         reconcile_revision(revision, operations)
@@ -309,12 +359,15 @@ defmodule AshEnterprise.Compliance.Seeds do
     |> Ash.read_one!(authorize?: false)
     |> case do
       nil ->
-        {:ok, _} =
-          Ash.create(TenantPolicySet, %{
+        Ash.create!(
+          TenantPolicySet,
+          %{
             organization_id: organization_id,
             name: "compliance-program",
             profile_revision_ids: [revision.id]
-          })
+          },
+          authorize?: false
+        )
 
         :ok
 
@@ -368,13 +421,12 @@ defmodule AshEnterprise.Compliance.Seeds do
   end
 
   defp activate(revision) do
+    as = [actor: SystemActor.seed(), authorize?: false]
+
     revision
-    |> Ash.Changeset.for_update(:validate)
-    |> Ash.update!(authorize?: false)
-    |> Ash.Changeset.for_update(:approve)
-    |> Ash.update!(authorize?: false)
-    |> Ash.Changeset.for_update(:activate)
-    |> Ash.update!(authorize?: false)
+    |> AshCompliance.Domain.validate_rule_set_revision!(as)
+    |> AshCompliance.Domain.approve_rule_set_revision!(as)
+    |> AshCompliance.Domain.activate_rule_set_revision!(as)
   end
 
   defp content_hash(term) do

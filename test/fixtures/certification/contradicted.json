@@ -1,0 +1,696 @@
+{
+  "atoms": {
+    "A28804ce8d588": {
+      "attempt": 1,
+      "digest": "f2568b088657a4534f2df51ce4c222d088a4173ab2e35b357418da57ab62ca69",
+      "figure": null,
+      "id": "A28804ce8d588",
+      "journey": "revoke_a_leavers_access",
+      "key": "data_model/records/u-dana",
+      "kind": "record",
+      "locale": "fr",
+      "run": "ci-1",
+      "step": "deactivate",
+      "text": "Record u-dana: email: dana@example.com, id: u-dana, lifecycle_status: Inactif",
+      "value": {
+        "email": "dana@example.com",
+        "id": "u-dana",
+        "lifecycle_status": "Inactif"
+      }
+    },
+    "A30def70bf692": {
+      "attempt": 1,
+      "digest": "546e4d71a8213eb73302c813287edcccbe75b90cfcc6c8e4df31988389fad2de",
+      "figure": null,
+      "id": "A30def70bf692",
+      "journey": "revoke_a_leavers_access",
+      "key": "expectation.1",
+      "kind": "expectation",
+      "locale": "fr",
+      "run": "ci-1",
+      "step": "signed_out",
+      "text": "Expectation expect (lands_on sign_in): passed.",
+      "value": {
+        "node": 1,
+        "status": "passed",
+        "type": "expect"
+      }
+    },
+    "A784b0b5a81c5": {
+      "attempt": 1,
+      "digest": "e6ff552aa5f8d19c1b09152cead5d28a80b9d9e425bb8ea3394934a0502b065f",
+      "figure": null,
+      "id": "A784b0b5a81c5",
+      "journey": "browse_people",
+      "key": "a11y",
+      "kind": "text",
+      "locale": "fr",
+      "run": "ci-regression",
+      "step": "look",
+      "text": "- heading \"People\" [level=1]",
+      "value": {
+        "region": "surface"
+      }
+    },
+    "A80039992b9af": {
+      "attempt": 1,
+      "digest": "d97501fff69faa2d34a154948299071750d4c8b1f332946b134b41d3f7286909",
+      "figure": null,
+      "id": "A80039992b9af",
+      "journey": "revoke_a_leavers_access",
+      "key": "expectation.1",
+      "kind": "expectation",
+      "locale": "fr",
+      "run": "ci-1",
+      "step": "deactivate",
+      "text": "Expectation expect (record {\"attributes\":{\"lifecycle_status\":\"inactive\"},\"binding\":\"leaver\"}): passed.",
+      "value": {
+        "node": 1,
+        "status": "passed",
+        "type": "expect"
+      }
+    },
+    "Aa9ead4341c84": {
+      "attempt": 1,
+      "digest": "116dec91dc985b76c7dc7760d793340583e37e16f63baaffc3a76634543d79dc",
+      "figure": null,
+      "id": "Aa9ead4341c84",
+      "journey": "revoke_a_leavers_access",
+      "key": "a11y",
+      "kind": "text",
+      "locale": "fr",
+      "run": "ci-1",
+      "step": "find_the_person",
+      "text": "- heading \"Personnes\" [level=1]\n- table \"Personnes\":\n  - row \"admin@example.com Actif\"\n  - row \"dana@example.com Inactif\"",
+      "value": {
+        "region": "surface"
+      }
+    }
+  },
+  "complete": true,
+  "criteria": [
+    {
+      "contradiction_facts": [],
+      "contradictions": [
+        {
+          "band": "none",
+          "band_table_version": null,
+          "citation_error": null,
+          "cited": [],
+          "claim": "Given a person is leaving, when an administrator deactivates them and confirms, then their row shows them inactive.",
+          "criterion": "OFF-1/AC-1",
+          "decisions": [
+            {
+              "answer": "supports",
+              "atom": "Aa9ead4341c84",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "Aca7021566eb4",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A28804ce8d588",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A5708161a5d09",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "Aa6a55a07931d",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A0e2ed36a8512",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A784b0b5a81c5",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            }
+          ],
+          "dropped": [],
+          "kind": "contradiction",
+          "locale": "fr",
+          "model_verdict": null,
+          "observation": "contradiction",
+          "reason": "stage 3 found no atom that contradicts it",
+          "recalled": [
+            "Aa9ead4341c84",
+            "Aca7021566eb4",
+            "A28804ce8d588",
+            "A5708161a5d09",
+            "Aa6a55a07931d",
+            "A0e2ed36a8512",
+            "A784b0b5a81c5"
+          ],
+          "reranked": [
+            "Aa9ead4341c84",
+            "Aca7021566eb4",
+            "A28804ce8d588",
+            "A5708161a5d09",
+            "Aa6a55a07931d",
+            "A0e2ed36a8512",
+            "A784b0b5a81c5"
+          ],
+          "shortlist": [],
+          "stage0": [
+            "A0e2ed36a8512",
+            "A28804ce8d588",
+            "A5708161a5d09",
+            "A784b0b5a81c5",
+            "Aa6a55a07931d",
+            "Aa9ead4341c84",
+            "Aca7021566eb4"
+          ],
+          "verdict": "none"
+        }
+      ],
+      "evidence": {
+        "A28804ce8d588": "f2568b088657a4534f2df51ce4c222d088a4173ab2e35b357418da57ab62ca69",
+        "A80039992b9af": "d97501fff69faa2d34a154948299071750d4c8b1f332946b134b41d3f7286909"
+      },
+      "facts": [
+        {
+          "atoms": [
+            "A80039992b9af"
+          ],
+          "block": 0,
+          "contradiction": false,
+          "criterion": "OFF-1/AC-1",
+          "journey": "revoke_a_leavers_access",
+          "locale": "fr",
+          "observation": 0,
+          "partition": "in",
+          "reason": "the step's expectation that it record [\"user\", \"dana\"] has %{\"lifecycle_status\" => \"inactive\"} passed",
+          "run": "ci-1",
+          "stack": null,
+          "step": "deactivate",
+          "subject": "OFF-1/AC-1#0.0@ci-1/fr/1/deactivate",
+          "type": "record"
+        },
+        {
+          "atoms": [
+            "A28804ce8d588"
+          ],
+          "block": 0,
+          "contradiction": false,
+          "criterion": "OFF-1/AC-1",
+          "journey": "revoke_a_leavers_access",
+          "locale": "fr",
+          "observation": 1,
+          "partition": "in",
+          "reason": "lifecycle_status shows \"Inactif\"",
+          "run": "ci-1",
+          "stack": null,
+          "step": "deactivate",
+          "subject": "OFF-1/AC-1#0.1@ci-1/fr/1/deactivate",
+          "type": "cell"
+        },
+        {
+          "atoms": [
+            "A28804ce8d588"
+          ],
+          "block": 0,
+          "contradiction": false,
+          "criterion": "OFF-1/AC-1",
+          "journey": "revoke_a_leavers_access",
+          "locale": "fr",
+          "observation": 2,
+          "partition": "in",
+          "reason": "1 row(s) of \"dana\" in table people, as expected",
+          "run": "ci-1",
+          "stack": null,
+          "step": "deactivate",
+          "subject": "OFF-1/AC-1#0.2@ci-1/fr/1/deactivate",
+          "type": "rows"
+        }
+      ],
+      "hash": "e008aef6c112eec278ece5c018bba2a4f0b83f485d881c06bf5f49c7a3e00cd7",
+      "id": "OFF-1/AC-1",
+      "item": "OFF-1",
+      "judged": [],
+      "kind": "observed",
+      "reasons": [
+        "no first-attempt run of a candidate journey in locale en"
+      ],
+      "risk": "high",
+      "status": "reachable",
+      "verdict": "insufficient",
+      "version": 1
+    },
+    {
+      "contradiction_facts": [],
+      "contradictions": [
+        {
+          "band": "none",
+          "band_table_version": null,
+          "citation_error": null,
+          "cited": [],
+          "claim": "Given a person has been deactivated, when they next open the app, then they land on sign in.",
+          "criterion": "OFF-1/AC-2",
+          "decisions": [
+            {
+              "answer": "supports",
+              "atom": "A0adfd24b8f4e",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            }
+          ],
+          "dropped": [],
+          "kind": "contradiction",
+          "locale": "fr",
+          "model_verdict": null,
+          "observation": "contradiction",
+          "reason": "stage 3 found no atom that contradicts it",
+          "recalled": [
+            "A0adfd24b8f4e"
+          ],
+          "reranked": [
+            "A0adfd24b8f4e"
+          ],
+          "shortlist": [],
+          "stage0": [
+            "A0adfd24b8f4e"
+          ],
+          "verdict": "none"
+        }
+      ],
+      "evidence": {
+        "A30def70bf692": "546e4d71a8213eb73302c813287edcccbe75b90cfcc6c8e4df31988389fad2de"
+      },
+      "facts": [
+        {
+          "atoms": [
+            "A30def70bf692"
+          ],
+          "block": 0,
+          "contradiction": false,
+          "criterion": "OFF-1/AC-2",
+          "journey": "revoke_a_leavers_access",
+          "locale": "fr",
+          "observation": 0,
+          "partition": "in",
+          "reason": "the step's expectation that it lands on sign_in passed",
+          "run": "ci-1",
+          "stack": null,
+          "step": "signed_out",
+          "subject": "OFF-1/AC-2#0.0@ci-1/fr/1/signed_out",
+          "type": "lands_on"
+        }
+      ],
+      "hash": "51879aebce2b29039bfbec747da8fc8cded7ca24c7fb1af0318eb3284e423f2f",
+      "id": "OFF-1/AC-2",
+      "item": "OFF-1",
+      "judged": [],
+      "kind": "observed",
+      "reasons": [
+        "no first-attempt run of a candidate journey in locale en"
+      ],
+      "risk": "high",
+      "status": "reachable",
+      "verdict": "insufficient",
+      "version": 1
+    },
+    {
+      "contradiction_facts": [
+        {
+          "atoms": [
+            "A784b0b5a81c5"
+          ],
+          "block": 0,
+          "contradiction": true,
+          "criterion": "OFF-1/AC-3",
+          "journey": "browse_people",
+          "locale": "fr",
+          "observation": 0,
+          "partition": "out",
+          "reason": "untranslated in fr: [\"People\"]",
+          "run": "ci-regression",
+          "stack": null,
+          "step": "look",
+          "subject": "OFF-1/AC-3#0.0@ci-regression/fr/1/look",
+          "type": "untranslated"
+        }
+      ],
+      "contradictions": [
+        {
+          "band": "none",
+          "band_table_version": null,
+          "citation_error": null,
+          "cited": [],
+          "claim": "Given my language is French, when I open the people list, then every label is in French.",
+          "criterion": "OFF-1/AC-3",
+          "decisions": [
+            {
+              "answer": "supports",
+              "atom": "A784b0b5a81c5",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "Aa9ead4341c84",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "Aca7021566eb4",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A5708161a5d09",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "Aa6a55a07931d",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A28804ce8d588",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            },
+            {
+              "answer": "supports",
+              "atom": "A0e2ed36a8512",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            }
+          ],
+          "dropped": [],
+          "kind": "contradiction",
+          "locale": "fr",
+          "model_verdict": null,
+          "observation": "contradiction",
+          "reason": "stage 3 found no atom that contradicts it",
+          "recalled": [
+            "A784b0b5a81c5",
+            "Aa9ead4341c84",
+            "Aca7021566eb4",
+            "A5708161a5d09",
+            "Aa6a55a07931d",
+            "A28804ce8d588",
+            "A0e2ed36a8512"
+          ],
+          "reranked": [
+            "A784b0b5a81c5",
+            "Aa9ead4341c84",
+            "Aca7021566eb4",
+            "A5708161a5d09",
+            "Aa6a55a07931d",
+            "A28804ce8d588",
+            "A0e2ed36a8512"
+          ],
+          "shortlist": [],
+          "stage0": [
+            "A0e2ed36a8512",
+            "A28804ce8d588",
+            "A5708161a5d09",
+            "A784b0b5a81c5",
+            "Aa6a55a07931d",
+            "Aa9ead4341c84",
+            "Aca7021566eb4"
+          ],
+          "verdict": "none"
+        }
+      ],
+      "evidence": {
+        "A784b0b5a81c5": "e6ff552aa5f8d19c1b09152cead5d28a80b9d9e425bb8ea3394934a0502b065f",
+        "Aa9ead4341c84": "116dec91dc985b76c7dc7760d793340583e37e16f63baaffc3a76634543d79dc"
+      },
+      "facts": [
+        {
+          "atoms": [
+            "Aa9ead4341c84"
+          ],
+          "block": 0,
+          "contradiction": false,
+          "criterion": "OFF-1/AC-3",
+          "journey": "revoke_a_leavers_access",
+          "locale": "fr",
+          "observation": 0,
+          "partition": "in",
+          "reason": "no string shown is untranslated in fr",
+          "run": "ci-1",
+          "stack": null,
+          "step": "find_the_person",
+          "subject": "OFF-1/AC-3#0.0@ci-1/fr/1/find_the_person",
+          "type": "untranslated"
+        },
+        {
+          "atoms": [
+            "Aa9ead4341c84"
+          ],
+          "block": 0,
+          "contradiction": false,
+          "criterion": "OFF-1/AC-3",
+          "journey": "revoke_a_leavers_access",
+          "locale": "fr",
+          "observation": 2,
+          "partition": "in",
+          "reason": "the text shows every one of [\"Personnes\"]",
+          "run": "ci-1",
+          "stack": null,
+          "step": "find_the_person",
+          "subject": "OFF-1/AC-3#0.2@ci-1/fr/1/find_the_person",
+          "type": "text"
+        }
+      ],
+      "hash": "03959bccc8cec2a1f9dece7f23e5bd5a8a19733a5eca2fb57351ad72d857610a",
+      "id": "OFF-1/AC-3",
+      "item": "OFF-1",
+      "judged": [
+        {
+          "band": "review",
+          "band_table_version": null,
+          "citation_error": null,
+          "cited": [
+            "Aa9ead4341c84"
+          ],
+          "claim": "Given my language is French, when I open the people list, then every label is in French. Question: Is any label on this screen not in French?",
+          "criterion": "OFF-1/AC-3",
+          "decisions": [
+            {
+              "answer": "supports",
+              "atom": "Aa9ead4341c84",
+              "band": "kept",
+              "probabilities": {
+                "contradicts": 0.04999999999999999,
+                "irrelevant": 0.04999999999999999,
+                "supports": 0.9
+              }
+            }
+          ],
+          "dropped": [],
+          "kind": "judged",
+          "locale": "fr",
+          "model_verdict": "supports",
+          "observation": "no_english_visible",
+          "reason": "the shortlist shows it",
+          "recalled": [
+            "Aa9ead4341c84"
+          ],
+          "reranked": [
+            "Aa9ead4341c84"
+          ],
+          "shortlist": [
+            "Aa9ead4341c84"
+          ],
+          "stage0": [
+            "Aa9ead4341c84"
+          ],
+          "verdict": "supports"
+        }
+      ],
+      "kind": "observed",
+      "reasons": [
+        "contradicted in run ci-regression (fr, browse_people step look): untranslated in fr: [\"People\"]"
+      ],
+      "risk": "medium",
+      "status": "reachable",
+      "verdict": "not_met",
+      "version": 1
+    },
+    {
+      "contradiction_facts": [],
+      "contradictions": [],
+      "facts": [],
+      "hash": "7fe4fc8f03d9ed21921db8df92df745b8d081f7b4ceb29d1243928fbb9d6e797",
+      "id": "OFF-1/AC-4",
+      "item": "OFF-1",
+      "judged": [],
+      "kind": "attested",
+      "reasons": [
+        "attested by qa"
+      ],
+      "risk": "low",
+      "status": "attested",
+      "verdict": "attested",
+      "version": 1
+    }
+  ],
+  "digest": "ec7d9244ada4efea6896f6e9b8bc19f8259d976b7db121786a7bad01854ba9c4",
+  "excluded": [],
+  "format": 2,
+  "runs": [
+    {
+      "attempt": 1,
+      "journey": "revoke_a_leavers_access",
+      "locale": "fr",
+      "manifest_sha256": "eea704fed35c703a573f19c38ae9ddaba3f07639a2d2b2e5605340b621111348",
+      "run_id": "ci-1",
+      "stack": null,
+      "version": 1
+    },
+    {
+      "attempt": 1,
+      "journey": "browse_people",
+      "locale": "fr",
+      "manifest_sha256": "7481c64f00282d6c7f2e21c3325e58f8de254838106b3b637673d1ecffc1bce9",
+      "run_id": "ci-regression",
+      "stack": null,
+      "version": 1
+    }
+  ],
+  "summary": {
+    "attested": 1,
+    "insufficient": 2,
+    "met": 0,
+    "not_met": 1,
+    "retired": 0,
+    "review": 0,
+    "unreachable": 0
+  },
+  "tree": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "versions": {
+    "ash_acceptance": "0.1.0",
+    "candidate_format": 2,
+    "ir_format": 1,
+    "judge": {
+      "band_table": null,
+      "components": {
+        "decider": {
+          "adapter": "AshAcceptance.Test.StubJudge",
+          "digest": null,
+          "model": "stub",
+          "runtime": "stub"
+        },
+        "embedder": {
+          "adapter": "AshAcceptance.Test.StubJudge",
+          "digest": null,
+          "model": "stub",
+          "runtime": "stub"
+        },
+        "reranker": {
+          "adapter": "AshAcceptance.Test.StubJudge",
+          "digest": null,
+          "model": "stub",
+          "runtime": "stub"
+        },
+        "verdicter": {
+          "adapter": "AshAcceptance.Test.StubJudge",
+          "digest": null,
+          "model": "stub",
+          "runtime": "stub"
+        }
+      },
+      "ledger": "AshAcceptance.Test.MemoryLedger",
+      "prompts": {
+        "decision": "be46bb4f79520d760f5c74c5ae6e2bd5d5423dc58cc4cbe22102bbc55a73efec",
+        "verdict": "10243dfc3217a55bb325858c22a7e30bd8dccd95ac5cb3bcbfd542d7801a0387"
+      },
+      "settings": {
+        "decide_k": 20,
+        "drop_at": 0.85,
+        "recall_k": 50,
+        "shortlist_k": 6
+      }
+    },
+    "plan_format": 1
+  }
+}

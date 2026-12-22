@@ -91,10 +91,14 @@ defmodule AshEnterpriseWeb.AgentLive do
      |> assign(:cue_ref, nil)}
   end
 
+  # The model call runs in a task (ADR 0058 of ash_a2ui's host recipe):
+  # the person sees the page thinking at once, and the LiveView process
+  # never blocks on the model.
   @impl true
   def handle_event("propose", %{"request" => request}, socket) do
     actor = socket.assigns.current_user
     tenant = tenant(socket)
+    locale = Locale.live_locale(socket)
 
     socket =
       assign(socket,
@@ -102,58 +106,43 @@ defmodule AshEnterpriseWeb.AgentLive do
         error: nil,
         result: nil,
         approval_url: nil,
-        role_request: nil
+        role_request: nil,
+        thinking?: true
       )
 
-    case Interpreter.interpret(request, actor, tenant, Locale.live_locale(socket)) do
-      {:ok, plan} -> {:noreply, carry_out(plan, socket, actor, tenant)}
-      {:error, message} -> {:noreply, assign(socket, :error, message)}
-    end
+    socket =
+      Phoenix.LiveView.start_async(socket, {:agent_propose, request}, fn ->
+        Interpreter.interpret(request, actor, tenant, locale)
+      end)
+
+    {:noreply, socket}
   end
+
+  # What the person is typing, kept as they type it: the page re-renders when the surface
+  # under it refreshes, and the box would otherwise be drawn again empty.
+  def handle_event("draft", %{"request" => request}, socket),
+    do: {:noreply, assign(socket, :request, request)}
 
   def handle_event("approve", _params, %{assigns: %{role_request: nil}} = socket) do
     {:noreply, socket}
   end
 
   # Sends the request as the person: a governed invocation that waits for another
-  # administrator, and runs as them once approved. Nothing is assigned here.
+  # administrator, and runs as them once approved. The write runs in a task; the
+  # outcome lands in `handle_async`.
   def handle_event("approve", _params, %{assigns: %{role_request: request}} = socket) do
     actor = socket.assigns.current_user
+    tenant = tenant(socket)
 
-    case UserRole.request_assignment(request.user_id, request.role_id,
-           actor: actor,
-           tenant: tenant(socket)
-         ) do
-      {:ok, %{"status" => "awaiting_approval"} = sent} ->
-        {:noreply,
-         socket
-         |> assign(role_request: nil, request: "", approval_url: sent["approval_url"])
-         |> assign(:result, requested_message(request))}
+    socket =
+      Phoenix.LiveView.start_async(socket, {:agent_approve, request}, fn ->
+        UserRole.request_assignment(request.user_id, request.role_id,
+          actor: actor,
+          tenant: tenant
+        )
+      end)
 
-      {:ok, %{"status" => "succeeded"}} ->
-        {:noreply,
-         socket
-         |> assign(role_request: nil, request: "")
-         |> assign(:result, done_message(request))}
-
-      {:ok, %{"status" => status} = sent} ->
-        {:noreply,
-         assign(socket, role_request: nil, error: not_sent_message(status, sent["error_code"]))}
-
-      {:error, %Ash.Error.Forbidden{}} ->
-        {:noreply,
-         assign(socket,
-           role_request: nil,
-           error: dgettext("assistant", "You may not ask for that. Nothing was changed.")
-         )}
-
-      {:error, _error} ->
-        {:noreply,
-         assign(socket,
-           role_request: nil,
-           error: dgettext("assistant", "The request could not be sent. Nothing was changed.")
-         )}
-    end
+    {:noreply, socket}
   end
 
   def handle_event("reject", _params, socket) do
@@ -178,7 +167,11 @@ defmodule AshEnterpriseWeb.AgentLive do
         socket =
           socket
           |> assign(error: nil, role_request: nil, request: "")
-          |> present(Host.declared(surface), socket.assigns.current_user, tenant(socket))
+          |> present(
+            Host.declared(surface, tenant(socket)),
+            socket.assigns.current_user,
+            tenant(socket)
+          )
 
         {:noreply, socket}
     end
@@ -218,6 +211,76 @@ defmodule AshEnterpriseWeb.AgentLive do
   # A reference link in the hosted surface: navigate to its deep link, which
   # re-authorizes the record (`AshEnterpriseWeb.RecordController`).
   def handle_event("a2ui:open_surface", args, socket), do: Host.open_surface(args, socket)
+
+  @impl true
+  def handle_async({:agent_approve, request}, {:ok, sent}, socket) do
+    case sent do
+      {:ok, %{"status" => "awaiting_approval"} = sent} ->
+        {:noreply,
+         socket
+         |> assign(role_request: nil, request: "", approval_url: sent["approval_url"])
+         |> assign(:result, requested_message(request))}
+
+      {:ok, %{"status" => "succeeded"}} ->
+        {:noreply,
+         socket
+         |> assign(role_request: nil, request: "")
+         |> assign(:result, done_message(request))}
+
+      {:ok, %{"status" => status} = sent} ->
+        {:noreply,
+         assign(socket, role_request: nil, error: not_sent_message(status, sent["error_code"]))}
+
+      {:error, %Ash.Error.Forbidden{}} ->
+        {:noreply,
+         assign(socket,
+           role_request: nil,
+           error: dgettext("assistant", "You may not ask for that. Nothing was changed.")
+         )}
+
+      {:error, _error} ->
+        {:noreply,
+         assign(socket,
+           role_request: nil,
+           error: dgettext("assistant", "The request could not be sent. Nothing was changed.")
+         )}
+    end
+  end
+
+  def handle_async({:agent_approve, _request}, {:exit, reason}, socket) do
+    require Logger
+
+    Logger.error("The role request could not be sent: #{Exception.format_exit(reason)}")
+
+    {:noreply,
+     assign(socket,
+       role_request: nil,
+       error: dgettext("assistant", "The request could not be sent. Nothing was changed.")
+     )}
+  end
+
+  @impl true
+  def handle_async({:agent_propose, _request}, {:ok, {:ok, plan}}, socket) do
+    {:noreply,
+     carry_out(plan, socket, socket.assigns.current_user, tenant(socket))
+     |> assign(:thinking?, false)}
+  end
+
+  def handle_async({:agent_propose, _request}, {:ok, {:error, message}}, socket) do
+    {:noreply, assign(socket, error: message, thinking?: false)}
+  end
+
+  def handle_async({:agent_propose, _request}, {:exit, reason}, socket) do
+    require Logger
+
+    Logger.error("The assistant's model call failed: #{Exception.format_exit(reason)}")
+
+    {:noreply,
+     assign(socket,
+       thinking?: false,
+       error: dgettext("assistant", "The request could not be read. Nothing was changed.")
+     )}
+  end
 
   @impl true
   def handle_info(:clear_cue, socket) do
@@ -272,11 +335,11 @@ defmodule AshEnterpriseWeb.AgentLive do
   # resource's own read action with this user as the actor -- the rows a person
   # sees are the rows their policies allow, decided before anything renders.
   defp carry_out({:surface, surface}, socket, actor, tenant) do
-    present(socket, Host.declared(surface), actor, tenant)
+    present(socket, Host.declared(surface, tenant), actor, tenant)
   end
 
   defp carry_out({:designed, surface, title}, socket, actor, tenant) do
-    present(socket, Host.dynamic(surface, title), actor, tenant)
+    present(socket, Host.dynamic(surface, title, tenant), actor, tenant)
   end
 
   # A question about the person's own calendar, mail or tasks: the assistant
@@ -354,7 +417,7 @@ defmodule AshEnterpriseWeb.AgentLive do
           </p>
         </header>
 
-        <form phx-submit="propose" class="flex w-full gap-3" id="agent-request">
+        <form phx-change="draft" phx-submit="propose" class="flex w-full gap-3" id="agent-request">
           <input
             type="text"
             name="request"

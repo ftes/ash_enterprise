@@ -28,6 +28,7 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
     # The brief opens in detail: its events and its approval, as links.
     context :brief do
       resource AshEnterprise.Agents.MorningBrief
+      record_name :headline
       picker false
     end
 
@@ -52,6 +53,7 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
 
     component :detail, :brief_detail do
       context :brief
+      no_record_text "Choose a brief to see it here."
       fields [:headline, :status, :summary, :brief_events, :approval, :process_stage]
     end
 
@@ -80,12 +82,28 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
       fields [:signal, :value]
     end
 
+    component :chart, :pulse_chart do
+      action :pulse
+      type :stacked_bar
+      x(:signal)
+      y([:count])
+    end
+
+    field :pulse_chart do
+      label "Pulse"
+    end
+
+    field :count do
+      label "Count"
+    end
+
     action :approve do
       via {AshEnterprise.Agents.BriefDecision, :decide, ["approved"]}
       visible_when status: :pending_approval
     end
 
     action :reject do
+      tone :danger
       via {AshEnterprise.Agents.BriefDecision, :decide, ["rejected"]}
       visible_when status: :pending_approval
     end
@@ -164,6 +182,7 @@ defmodule AshEnterpriseWeb.A2ui.CalendarUI do
 
     context :event do
       resource AshEnterprise.Canonical.CalendarEvent
+      record_name :title
       picker false
     end
 
@@ -216,6 +235,7 @@ defmodule AshEnterpriseWeb.A2ui.CalendarUI do
 
     component :detail, :event_detail do
       context :event
+      no_record_text "Choose an event to see it here."
       fields [:title, :status, :when, :location, :organizer_label, :attendee_count]
     end
 
@@ -284,6 +304,7 @@ defmodule AshEnterpriseWeb.A2ui.PeopleUI do
     # View button. Either fills the detail beside the directory.
     context :person do
       resource AshEnterprise.Canonical.Person
+      record_name :label
       label "Open a person"
       option_label :name
       # Addresses are sealed (Person, "Erasure"): the database searches and
@@ -329,6 +350,7 @@ defmodule AshEnterpriseWeb.A2ui.PeopleUI do
 
     component :detail, :person_detail do
       context :person
+      no_record_text "Choose a person to see them here."
 
       fields [
         :label,
@@ -476,6 +498,7 @@ defmodule AshEnterpriseWeb.A2ui.InboxUI do
 
     context :thread do
       resource AshEnterprise.Canonical.Conversation
+      record_name :subject
       picker false
     end
 
@@ -509,6 +532,7 @@ defmodule AshEnterpriseWeb.A2ui.InboxUI do
 
     component :detail, :thread_detail do
       context :thread
+      no_record_text "Choose a thread to see it here."
       fields [:subject, :last_activity, :message_count, :people]
     end
 
@@ -580,6 +604,7 @@ defmodule AshEnterpriseWeb.A2ui.SlackUI do
 
     context :conversation do
       resource AshEnterprise.Canonical.Conversation
+      record_name :subject
       picker false
     end
 
@@ -614,6 +639,7 @@ defmodule AshEnterpriseWeb.A2ui.SlackUI do
 
     component :detail, :conversation_detail do
       context :conversation
+      no_record_text "Choose a conversation to see it here."
       fields [:subject, :kind_label, :last_activity, :message_count, :people]
     end
 
@@ -670,11 +696,20 @@ end
 defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
   @moduledoc """
   Approvals — the human tasks waiting on the actor (or one of their teams),
-  oldest first, with what each is about. Approve / Reject decide the task
-  through the process engine (`HumanTask.approve` / `.reject`, which check
-  candidacy first); Reject asks for an optional comment. On a request an
+  grouped by step (the task's `name`), each group with its count and its
+  newest task first, with what each is about. Approve / Reject decide the
+  task through the process engine (`HumanTask.approve` / `.reject`, which
+  check candidacy first), each asking for an optional comment. Select page
+  and the bulk Approve / Reject decide every selected task of a group at
+  once, with one comment recorded on each: every task is decided through
+  the same action, as the reader, and one they may not decide is refused
+  and reported while the rest go through. Under "Requested by me" the
+  reader withdraws requests of theirs that still wait, one or many, with
+  one reason (`HumanTask.cancel_request`: the recovery surface's cancel,
+  whose grants decide). On a request an
   agent or a person made (an invocation), the detail carries its review
-  packet (`AshEnterprise.Execution.ReviewPacket`): what would run, with what,
+  packet (`AshEnterprise.Execution.ReviewPacket`): what would run, why it was
+  asked (the requester's own words, as text), with what,
   the digest approved, whether that still binds, the evidence and decisions
   behind it, due and escalation; and Ask for more information parks it until
   the requester answers (`HumanTask.request_info`). An open task is any
@@ -695,14 +730,30 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     context :task do
       resource AshEnterprise.Bpmn.HumanTask
+      record_name :subject_label
       picker false
     end
 
     component :table do
+      # Named, as the surface's only table was by its record label, now that
+      # "Requested by me" sits beside it.
+      label "approval"
       fields [:subject_label, :status, :subject_outline, :name, :waiting_since, :routing_label]
-      read_action :awaiting_me
+      # Newest first within each group; ACP and the assistant number
+      # `:awaiting_me`, oldest first.
+      read_action :awaiting_me_newest
       row_actions [:approve, :reject, :request_info, :answer, :resolve]
+      # Many tasks of one kind are decided together: each selected task runs
+      # the same action as the reader, with the one comment asked for.
+      bulk_actions [:approve, :reject]
       select_context :task
+
+      # One group per step, so a long queue of one kind of task is one
+      # group to clear, not a page of rows to scan.
+      sections do
+        scope_by :name
+        from_rows? true
+      end
 
       row_layout do
         title :subject_label
@@ -713,8 +764,38 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       end
     end
 
+    # The approvals the reader asked for that still wait, and on whom
+    # (`HumanTask.requested_by_me`): where a requester finds their own request,
+    # including one four eyes keeps out of the table above.
+    component :table, :requested_by_me do
+      heading "Requested by me"
+      description "What you asked for that still waits on a decision, and whom it waits on."
+      fields [:subject_label, :standing_status, :name, :waiting_since]
+      read_action :requested_by_me
+      row_actions [:cancel_request]
+      bulk_actions [:cancel_request]
+      select_context :task
+    end
+
+    # Why the reader may not decide the selected approval, and, when nobody may,
+    # what would unblock it (`AshEnterprise.Execution.Approval.standing/3`, the
+    # rule the decision uses). Drawn only while they may not.
+    component :detail, :standing do
+      context :task
+      lead true
+      visible :standing_blocked
+
+      alert do
+        variant :warning
+        message :standing_note
+        link_href :standing_link
+        link_label :standing_link_label
+      end
+    end
+
     component :detail, :task_detail do
       context :task
+      no_record_text "Choose a task to see it here."
 
       fields [
         :subject_label,
@@ -726,7 +807,9 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
         :subject_detail,
         :review_currency,
         :review_target,
+        :review_reason,
         :review_arguments,
+        :review_edits,
         :review_digest,
         :review_evidence,
         :review_decision,
@@ -742,9 +825,26 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     # id that is not theirs would get a bare "request failed" instead of the
     # action's Forbidden (AcpLowPrivilegeTest). A claimed task is its
     # holder's alone to decide; `DecideTask` refuses everyone else.
+    # One comment, optional, recorded on the task (or, from the bulk
+    # toolbar, on every selected task).
+    action :approve do
+      prompt_fields [:comment]
+      prompt_title "Approve — add a note for the record (optional)"
+    end
+
     action :reject do
+      tone :danger
       prompt_fields [:comment]
       prompt_title "Reject — add a note for the record (optional)"
+    end
+
+    # The requester's own withdrawal, with a reason, recorded as the
+    # recovery surface's cancel.
+    action :cancel_request do
+      label "Cancel request"
+      tone :danger
+      prompt_fields [:reason]
+      prompt_title "Cancel — say why, for the record"
     end
 
     # Only an invocation's approval task asks; `DecideTask` refuses the rest
@@ -758,7 +858,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     # A question you were asked, an agent's or an approver's; and an invocation whose
     # outcome is unknown, settled. `DecideTask` refuses each on any other task.
     action :answer do
-      label "Answer"
+      label "Reply"
       prompt_fields [:answer]
       prompt_title "Answer the question"
     end
@@ -789,6 +889,10 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       label "Outline"
     end
 
+    field :standing_status do
+      label "Waiting on"
+    end
+
     field :name do
       label "Step"
     end
@@ -809,8 +913,18 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       label "Would run"
     end
 
+    # The requester's own words, an agent's as often as a person's: shown as
+    # text (A2UI renders every field value escaped), never as markup.
+    field :review_reason do
+      label "Why it was asked"
+    end
+
     field :review_arguments do
       label "With"
+    end
+
+    field :review_edits do
+      label "What it wrote"
     end
 
     field :review_digest do

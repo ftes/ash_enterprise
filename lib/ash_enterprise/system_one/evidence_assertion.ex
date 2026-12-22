@@ -65,14 +65,14 @@ defmodule AshEnterprise.SystemOne.EvidenceAssertion do
     # the role model. The check structurally refuses the `ai` actor — model
     # work can never launder itself through the assertion record as its own
     # authority (ADR 0043).
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     # Same gate as the audit log's read policy: a role grant, at whatever
     # depth reaches the row. Tenancy is enforced by the data layer.
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 end

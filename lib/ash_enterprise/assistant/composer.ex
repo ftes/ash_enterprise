@@ -40,9 +40,10 @@ defmodule AshEnterprise.Assistant.Composer do
 
   ## Read-only, as the person
 
-  No spec written here has a form, a row action or a bulk action, so a
-  composed surface can only show rows; `approved/1` holds every resolved
-  spec, written here or read back from a pin, to that. It is built with the person as actor
+  No spec written here has a form, a row action, a button or a bulk action,
+  so a composed surface can only show rows; `approved/1` holds every resolved
+  spec, written here or read back from a pin, to the parts this module writes
+  (`parts/0`) and refuses the rest. It is built with the person as actor
   (`authorize?: true`): the rows are the ones their policies allow, decided
   when the surface is built and again on every refresh.
 
@@ -268,41 +269,214 @@ defmodule AshEnterprise.Assistant.Composer do
     end
   end
 
-  @doc """
-  A resolved surface, if it is one this module could have written: it shows
-  rows and does nothing else, and it reads them through the catalogue's own
-  read actions. `{:ok, surface}` or `{:error, [reason]}`.
+  # What a composed view may have, by where it sits in its spec: the parts this module
+  # writes, and nothing else. A list under a path is walked item by item. `approved/1`
+  # refuses every other part, so a part the spec vocabulary gains is refused until it is
+  # listed here.
+  @parts %{
+    [] => ~w(resource title components queries fields),
+    ["components"] =>
+      ~w(kind name display fields read_action query date_field end_date_field granularity
+         row_layout sections),
+    ["components", "row_layout"] => ~w(title meta),
+    ["components", "sections"] => ~w(scope_by values labels),
+    ["queries"] => ~w(name page_size presets default_preset default_sort sortable search_fields
+         range_filters),
+    ["queries", "presets"] => ~w(name filter),
+    ["fields"] => ~w(name label format)
+  }
 
-  A stored spec is text that may have been written by anything able to call
-  the pin action, so resolving is not enough: a spec with a form, a row or
-  bulk action, an inline edit, a report or a prompt would put an operation
-  on the page that nobody declared for a composed view, and one reading
-  through another read action would show rows the catalogue never offered.
+  # The kinds of component and the displays of a table it may have.
+  @kinds ~w(table)
+  @table_displays ~w(list calendar board)
+
+  # The parts a composed view does not have, refused on purpose, each with what the
+  # person is told (nil: the plain "it has ..., which composed views do not have").
+  # `approved/1` refuses a part this does not name too; the list is the record that
+  # each one was weighed.
+  @refused %{
+    [] => %{
+      "actions" => "it declares actions",
+      "contexts" => "it picks records through a context, which composed views do not use",
+      "layout" => nil,
+      "document_pane" => "it shows a document pane",
+      "page_header" => "it has a page header",
+      "actions_from" => "it takes its actions from a declared surface",
+      "recipe" => nil,
+      "bindings" => nil
+    },
+    ["components"] => %{
+      "row_actions" => "it has row actions",
+      "primary_action" => "it has a main action on its rows",
+      "create_action" => "it has a form",
+      "update_action" => "it has a form",
+      "groups" => "it has a form",
+      "nested_forms" => "it has a form",
+      "context" => "it picks records through a context, which composed views do not use",
+      "context_filter" => "it picks records through a context, which composed views do not use",
+      "require_context" => "it picks records through a context, which composed views do not use",
+      "select_context" => "it picks records through a context, which composed views do not use",
+      "resource" => "it reads another resource in a table",
+      "source" => "it reads a source",
+      "label" => nil,
+      "section" => nil,
+      "section_note" => nil,
+      "heading" => nil,
+      "description" => nil,
+      "footer_note" => nil,
+      "footer_link" => nil,
+      "hide_empty" => nil,
+      "granularities" => nil,
+      "columns" => nil,
+      "row_field" => nil,
+      "column_field" => nil,
+      "cell_field" => nil,
+      "cell_mark" => nil,
+      "cell_evidence" => nil,
+      "cell_assurance" => nil,
+      "cell_disagreement" => nil,
+      "cell_receipt" => nil,
+      "cell_sign" => nil,
+      # What charts, reports, tapes and log tails draw from a source.
+      "type" => nil,
+      "x" => nil,
+      "y" => nil,
+      "band" => nil,
+      "rules" => nil,
+      "events" => nil,
+      "params" => nil,
+      "param_placeholders" => nil,
+      "window" => nil,
+      "live_end" => nil,
+      "limit" => nil,
+      "follow" => nil
+    },
+    ["components", "row_layout"] =>
+      Map.new(
+        ~w(badge badge_text badge_tones badge_help trailing expand leading expand_label group_by
+           group_subtitle group_icon receipt mark evidence assurance disagreement columns),
+        &{&1, nil}
+      ),
+    ["components", "sections"] => %{
+      "source" => "it reads another resource for its lanes",
+      "read_action" => "it reads another resource for its lanes",
+      "label" => nil,
+      "value" => nil,
+      "sort" => nil,
+      "limit" => nil,
+      "swimlanes_by" => nil,
+      "swimlane_values" => nil,
+      "swimlane_labels" => nil,
+      "swimlane_tones" => nil
+    },
+    ["queries"] =>
+      Map.new(~w(filters hidden_filters preset_picker apply_on_change max_page_size), &{&1, nil}),
+    ["queries", "presets"] => %{
+      "read_action" => nil,
+      "calendar_anchor" => nil
+    },
+    ["fields"] =>
+      %{
+        "field_action" => "it has a button on a field",
+        "field_action_visible" => "it has a button on a field",
+        "widget" => "it has a form"
+      }
+      |> Map.merge(
+        Map.new(
+          ~w(order hidden source relationship option_label option_value option_sort option_limit
+             option_search link links link_label link_url download pairs steps review receipt mark
+             evidence assurance disagreement note hide_label empty_text badge_text badge_tones
+             badge_help),
+          &{&1, nil}
+        )
+      )
+  }
+
+  @refused_kinds %{
+    "form" => "it has a form",
+    "report" => "it runs a report",
+    "detail" => nil,
+    "chart" => nil,
+    "tree" => nil,
+    "graph" => nil,
+    "diff" => nil,
+    "log_tail" => nil,
+    "tape" => nil,
+    "receipt" => nil
+  }
+
+  @refused_displays ~w(rows cards compact timeline matrix)
+
+  @doc """
+  What a composed view may have and what it is refused on purpose, by where each part
+  sits in its spec (`[]` is the spec itself, `["components"]` each component, and so
+  on): `%{allowed: %{path => [key]}, refused: %{path => [key]}, kinds: ..., displays: ...}`.
+  """
+  @spec parts() :: map()
+  def parts do
+    %{
+      allowed: @parts,
+      refused: Map.new(@refused, fn {path, keys} -> {path, Map.keys(keys)} end),
+      kinds: %{allowed: @kinds, refused: Map.keys(@refused_kinds)},
+      displays: %{allowed: @table_displays, refused: @refused_displays}
+    }
+  end
+
+  @doc """
+  A resolved surface, if it is one this module could have written: it has only the
+  parts a composed view may have (`parts/0`), so it shows rows and does nothing else,
+  and it reads them through the catalogue's own read actions. `{:ok, surface}` or
+  `{:error, [reason]}`.
+
+  A stored spec is text that may have been written by anything able to call the pin
+  action, so resolving is not enough: any other part could put an operation on the
+  page that nobody declared for a composed view, and one reading through another read
+  action would show rows the catalogue never offered. The parts are held to a list of
+  what is allowed, not a list of what is refused, so a part the spec vocabulary gains
+  later is refused until it is allowed here.
   """
   @spec approved(AshA2ui.Dynamic.Surface.t()) ::
           {:ok, AshA2ui.Dynamic.Surface.t()} | {:error, [String.t()]}
   def approved(%AshA2ui.Dynamic.Surface{} = surface) do
     view = AshA2ui.ResolvedView.resolve(surface.dsl_state)
 
-    case acting_parts(view) ++ unapproved_reads(view) do
+    case Enum.uniq(unlisted_parts(surface.spec, []) ++ unapproved_reads(view)) do
       [] -> {:ok, surface}
       reasons -> {:error, Enum.map(reasons, &("This view cannot be shown: " <> &1 <> "."))}
     end
   end
 
-  # Whatever on the view could run an operation.
-  defp acting_parts(view) do
-    [
-      {Enum.any?(view.components, &(&1.name == :form)), "it has a form"},
-      {view.row_actions != [], "it has row actions"},
-      {view.bulk_actions != [], "it has bulk actions"},
-      {Enum.any?(view.tables, & &1.editable), "it edits cells"},
-      {view.reports != [] or Enum.any?(view.components, &(&1.name == :report)),
-       "it runs a report"},
-      {view.prompts != %{}, "it prompts for input"},
-      {view.actions != %{}, "it declares actions"}
-    ]
-    |> Enum.flat_map(fn {refused?, reason} -> if refused?, do: [reason], else: [] end)
+  # Every part of the spec under `path` that is not listed for it, walking the
+  # parts that are.
+  defp unlisted_parts(%{} = node, path) do
+    Enum.flat_map(node, fn {key, value} ->
+      if key in Map.get(@parts, path, []),
+        do: value_refusals(path, key, value) ++ nested_parts(value, path ++ [key]),
+        else: [refusal(path, key)]
+    end)
+  end
+
+  defp unlisted_parts(_leaf, _path), do: []
+
+  defp nested_parts(value, path) when is_map_key(@parts, path),
+    do: value |> List.wrap() |> Enum.flat_map(&unlisted_parts(&1, path))
+
+  defp nested_parts(_value, _path), do: []
+
+  defp value_refusals(["components"], "kind", kind) when kind not in @kinds,
+    do: [Map.get(@refused_kinds, kind) || "it has a #{kind}, which composed views do not show"]
+
+  defp value_refusals(["components"], "display", display)
+       when not is_nil(display) and display not in @table_displays,
+       do: ["it shows rows as #{display}, which composed views do not use"]
+
+  defp value_refusals(_path, _key, _value), do: []
+
+  defp refusal(path, key) do
+    case @refused |> Map.get(path, %{}) |> Map.get(key) do
+      nil -> "it has #{Enum.join(path ++ [key], ".")}, which composed views do not have"
+      reason -> reason
+    end
   end
 
   # Every read a table can make: its own, each query preset's (a preset may switch

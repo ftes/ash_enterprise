@@ -6,7 +6,10 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   A renderer written by hand and not declared fails here.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  # Async in the :legacy_estate group: these files read and write the one legacy estate
+  # (its fixed organization, its schema's rows and its PubSub topics), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :legacy_estate
 
   import AshEnterprise.Test.DailyFixtures
   import Phoenix.LiveViewTest
@@ -20,23 +23,30 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     use AshA2ui.LiveRenderer, ui: AshEnterpriseWeb.A2ui.UserUI
   end
 
-  # The addresses the thin pages were served at before they were generated.
-  # They must keep working.
+  # The addresses the generated pages are served at. They must keep working.
   @thin_paths ~w(
     /app/users /app/teams /app/roles /app/business-units
-    /app/mdm /app/mdm/mappings /app/mdm/batches
+    /app/mdm /app/mdm/mappings /app/mdm/match-rules /app/mdm/active-match-rules /app/mdm/batches
     /app/judgments /app/judgments/band-tables /app/judgments/certifications
     /app/judgments/calibration /app/judgments/facts /app/judgments/question-proposals
     /app/tasks /app/acknowledgements /app/reviews/stalled /app/credentialing
     /app/compliance/findings /app/compliance/evaluations /app/compliance/bundles
     /app/compliance/rule-sets /app/compliance/catalogs /app/compliance/profiles
     /app/deliveries /app/webhook-endpoints /app/webhook-deliveries
+    /app/documents/paper-questions /app/documents/document-wording /app/documents/clause-tables
+    /app/why /app/certification/review /app/ontology /app/attention /app/planning
+    /app/placement
   )
 
   @specialists ~w(
     today calendar inbox slack people action_items approvals accounts erasure
     lineage audit flight brief_flight steward_flight directory mdm_golden legacy_users
+    guide_revoke_a_leavers_access guide_create_and_rename_a_team
+    guide_decide_a_match_candidate explore missions
   )a
+
+  # A page about one record has no address to list: it is reached through `/app/r` only.
+  @unlisted [AshEnterpriseWeb.RecordLive]
 
   defp renderer?(module) do
     Code.ensure_loaded?(module) and function_exported?(module, :__ash_a2ui_config__, 0)
@@ -50,9 +60,14 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     for module <- modules,
         renderer?(module),
         module not in generated,
+        module not in @unlisted,
         not match?(%Surface{renderer: :specialist}, Surfaces.by_live(module)),
         do: module
   end
+
+  # This application's own, without the page the suite's test extension adds.
+  defp own_generated,
+    do: Enum.filter(Surfaces.generated(), &is_nil(Surfaces.extension(&1)))
 
   defp app_modules do
     {:ok, modules} = :application.get_key(:ash_enterprise, :modules)
@@ -99,8 +114,8 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
 
   describe "the generated pages" do
     test "each renders its entry's UI, named after its key, with deep links" do
-      generated = Surfaces.generated()
-      assert length(generated) == 26
+      generated = own_generated()
+      assert length(generated) == 37
 
       for surface <- generated do
         config = surface.live.__ash_a2ui_config__()
@@ -110,8 +125,8 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
       end
     end
 
-    test "are routed at the addresses they had before" do
-      generated = Map.new(Surfaces.generated(), &{&1.path, &1.live})
+    test "are routed at these addresses" do
+      generated = Map.new(own_generated(), &{&1.path, &1.live})
       assert Enum.sort(Map.keys(generated)) == Enum.sort(@thin_paths)
 
       for path <- @thin_paths do

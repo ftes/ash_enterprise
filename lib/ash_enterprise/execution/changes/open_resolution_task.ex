@@ -9,6 +9,12 @@ defmodule AshEnterprise.Execution.Changes.OpenResolutionTask do
   tenant's administrators. Nobody is excluded: settling what happened is a matter of
   fact, not a second pair of eyes on a request, and the requester may be the one who
   can check it. No `on_complete`: the `:apply_resolution` trigger applies the decision.
+
+  It is due in a day. Its candidates are reminded then, and after three days their managers
+  are added, or the operators when they have none
+  (`AshEnterprise.Process.AssignmentResolver.escalate/2`); an escalation that reaches nobody
+  is a finding. It never expires: only an answer says what happened. When the outside system
+  answers first, `AshEnterprise.Execution.Changes.WithdrawResolutionTask` takes it back.
   """
 
   use Ash.Resource.Change
@@ -24,7 +30,10 @@ defmodule AshEnterprise.Execution.Changes.OpenResolutionTask do
         key: Resolution.key(),
         name: "Settle an invocation whose outcome is unknown",
         outcomes: [:succeeded, :failed, :retry],
-        candidates: [%{"kind" => "role", "of" => "Administrator"}]
+        candidates: [%{"kind" => "role", "of" => "Administrator"}],
+        due_in: [hours: 24],
+        remind_in: [hours: 24],
+        escalate_in: [hours: 72]
       ],
       context
     )

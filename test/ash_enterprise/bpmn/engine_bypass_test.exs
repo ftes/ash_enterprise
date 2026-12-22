@@ -19,14 +19,15 @@ defmodule AshEnterprise.Bpmn.EngineBypassTest do
   still works.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Platform.{AutomationPrincipal, SystemActor}
-  alias AshEnterprise.Security.{ActionReach, ActorContext}
-  alias AshEnterprise.Security.Checks.{EngineReach, SystemActorReach}
+  alias AshEnterprise.Security.ActorContext
+  alias AshPlatform.Security.ActionReach
+  alias AshPlatform.Security.Checks.{EngineReach, SystemActorReach}
 
   @engine_checks [AshBpmn.Checks.AshBpmnInteraction, AshDecisions.Checks.AshDecisionsInteraction]
   @human_only [:approve, :reject, :request_info, :resolve, :settle, :answer]
@@ -78,8 +79,7 @@ defmodule AshEnterprise.Bpmn.EngineBypassTest do
         assert bypasses == [
                  {[AshBpmn.Checks.AshBpmnInteraction], [{:authorize_if, EngineReach}]},
                  {[AshDecisions.Checks.AshDecisionsInteraction], [{:authorize_if, EngineReach}]},
-                 {[AshEnterprise.Security.Checks.SystemActor],
-                  [{:authorize_if, SystemActorReach}]}
+                 {[AshPlatform.Security.Checks.SystemActor], [{:authorize_if, SystemActorReach}]}
                ],
                "#{inspect(resource)} carries a bypass the platform did not put there"
       end

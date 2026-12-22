@@ -1,0 +1,150 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/ash_enterprise/execution/missions/rows.ex:203
+#: lib/ash_enterprise/provenance/labels.ex:88
+#, elixir-autogen, elixir-format
+msgid "a person"
+msgstr "une personne"
+
+#: lib/ash_enterprise/provenance/labels.ex:51
+#, elixir-autogen, elixir-format
+msgid "an automation principal (%{name})"
+msgstr "un principal d’automatisation (%{name})"
+
+#: lib/ash_enterprise/provenance/labels.ex:48
+#, elixir-autogen, elixir-format
+msgid "the system (%{name})"
+msgstr "le système (%{name})"
+
+#: lib/ash_enterprise/provenance/why.ex:93
+#, elixir-autogen, elixir-format
+msgid "Stopped at depth %{depth} of %{max_depth} and %{steps} of %{max_steps} steps."
+msgstr "Arrêtée à la profondeur %{depth} sur %{max_depth} et à %{steps} étapes sur %{max_steps}."
+
+#: lib/ash_enterprise/provenance/why.ex:156
+#, elixir-autogen, elixir-format
+msgid "attributed to"
+msgstr "attribué à"
+
+#: lib/ash_enterprise/provenance/why.ex:163
+#: lib/ash_enterprise/system_one/fact_lineage/rows.ex:56
+#, elixir-autogen, elixir-format
+msgid "could not be read"
+msgstr "n’a pas pu être lu"
+
+#: lib/ash_enterprise/provenance/why.ex:167
+#, elixir-autogen, elixir-format
+msgid "cut short"
+msgstr "interrompue"
+
+#: lib/ash_enterprise/provenance/why.ex:154
+#, elixir-autogen, elixir-format
+msgid "derived from"
+msgstr "dérivé de"
+
+#: lib/ash_enterprise/provenance/why.ex:157
+#, elixir-autogen, elixir-format
+msgid "done by"
+msgstr "fait par"
+
+#: lib/ash_enterprise/provenance/why.ex:164
+#, elixir-autogen, elixir-format
+msgid "erased"
+msgstr "effacé"
+
+#: lib/ash_enterprise/provenance/why.ex:159
+#, elixir-autogen, elixir-format
+msgid "erased by"
+msgstr "effacé par"
+
+#: lib/ash_enterprise/provenance/why.ex:145
+#: lib/ash_enterprise/provenance/why.ex:165
+#, elixir-autogen, elixir-format
+msgid "not recorded"
+msgstr "non enregistré"
+
+#: lib/ash_enterprise/provenance/why.ex:162
+#, elixir-autogen, elixir-format
+msgid "not yours to read"
+msgstr "vous ne pouvez pas le lire"
+
+#: lib/ash_enterprise/provenance/why.ex:158
+#, elixir-autogen, elixir-format
+msgid "on behalf of"
+msgstr "au nom de"
+
+#: lib/ash_enterprise/provenance/why.ex:166
+#, elixir-autogen, elixir-format
+msgid "past the archive"
+msgstr "au-delà de l’archive"
+
+#: lib/ash_enterprise/provenance/why.ex:160
+#, elixir-autogen, elixir-format
+msgid "revision of"
+msgstr "révision de"
+
+#: lib/ash_enterprise/provenance/why.ex:153
+#, elixir-autogen, elixir-format
+msgid "set by"
+msgstr "défini par"
+
+#: lib/ash_enterprise/provenance/why.ex:161
+#, elixir-autogen, elixir-format
+msgid "sourced from"
+msgstr "issu de"
+
+#: lib/ash_enterprise/provenance/why.ex:155
+#, elixir-autogen, elixir-format
+msgid "used"
+msgstr "utilisé"
+
+#: lib/ash_enterprise/provenance/why.ex:126
+#, elixir-autogen, elixir-format
+msgid "keyed digest %{prefix}"
+msgstr "empreinte à clé %{prefix}"
+
+#: lib/ash_enterprise/system_one/fact_lineage/rows.ex:57
+#, elixir-autogen, elixir-format
+msgid "Where this fact came from could not be read."
+msgstr "L’origine de ce fait n’a pas pu être lue."
+
+# review: machine anthropic:claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise/provenance/receipt_source.ex:169
+#, elixir-autogen, elixir-format
+msgid "About the record, not this value alone"
+msgstr "Porte sur l’enregistrement, pas seulement sur cette valeur"
+
+# review: machine anthropic:claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise/provenance/receipt_source.ex:173
+#, elixir-autogen, elixir-format
+msgid "From: %{from}"
+msgstr "De : %{from}"
+
+# review: machine anthropic:claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise/provenance/receipt_source.ex:122
+#, elixir-autogen, elixir-format
+msgid "It names no value, or the value is not yours to read."
+msgstr "Elle ne désigne aucune valeur, ou vous n’avez pas le droit de lire cette valeur."
+
+# review: machine anthropic:claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise/provenance/receipt_source.ex:117
+#, elixir-autogen, elixir-format
+msgid "Nothing to show for this address"
+msgstr "Rien à montrer pour cette adresse"
+
+# review: machine anthropic:claude-opus-5-5 2026-12-12
+#: lib/ash_enterprise/provenance/receipt_source.ex:167
+#, elixir-autogen, elixir-format
+msgid "Plan: %{plan}"
+msgstr "Plan : %{plan}"

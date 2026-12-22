@@ -30,7 +30,12 @@ defmodule AshBrowserTests.TablesTest do
   # A host is just a module with the callbacks, so each test builds one.
   defp host(opts) do
     surfaces = Keyword.get(opts, :surfaces, [%Surface{id: "orders", path: "/orders"}])
-    manifests = Keyword.get(opts, :manifests, %{})
+
+    manifests =
+      opts
+      |> Keyword.get(:manifests, %{})
+      |> Map.new(fn {id, manifest} -> {id, Map.put_new(manifest, :version, 3)} end)
+
     table_waivers = Keyword.get(opts, :table_waivers, [])
     waivers = Keyword.get(opts, :waivers, [])
 
@@ -54,6 +59,12 @@ defmodule AshBrowserTests.TablesTest do
   defp plans(host), do: host |> Tables.generated() |> Enum.map(&elem(&1, 1))
 
   describe "generated/1" do
+    test "a version 2 manifest is refused, never read as the current one" do
+      host = host(manifests: %{"orders" => %{version: 2, tables: [table("all")]}})
+
+      assert_raise ArgumentError, ~r/version 3.*version 2/s, fn -> Tables.generated(host) end
+    end
+
     test "one test per table, plus one per switchable preset" do
       host =
         host(

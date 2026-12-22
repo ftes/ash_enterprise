@@ -8,7 +8,7 @@ defmodule AshEnterprise.Surfaces.SavedSurfaceTest do
   operation a composed view does not declare (DS-01). Clinic data, SYNTHETIC.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
@@ -58,7 +58,7 @@ defmodule AshEnterprise.Surfaces.SavedSurfaceTest do
       principal_type: :user,
       resource_name: inspect(Person),
       record_id: person.id,
-      rights_mask: Security.AccessRight.to_mask([:read])
+      rights_mask: AshPlatform.Security.AccessRight.to_mask([:read])
     })
     |> Ash.create!(tenant: admin.tenant, authorize?: false)
   end
@@ -324,6 +324,29 @@ defmodule AshEnterprise.Surfaces.SavedSurfaceTest do
       assert has_element?(view, "#pinned-validity[data-validity=invalid]")
       assert render(view) =~ "row actions"
       refute_push_event(view, "a2ui:messages", %{}, 200)
+    end
+
+    test "a stored view with a button on a field says it cannot be shown, and the page still works",
+         %{conn: conn, member: member} do
+      spec =
+        edit_spec(people_spec(), fn decoded ->
+          Map.put(decoded, "fields", [%{"name" => "label", "field_action" => "mdm_unmerge"}])
+        end)
+
+      refused?(spec, member)
+
+      app = stored!(member, spec)
+      view = open!(conn, app)
+      assert has_element?(view, "#pinned-validity[data-validity=invalid]")
+      assert has_element?(view, "#pinned-refused", "it has a button on a field")
+      assert has_element?(view, "#pinned-title", "People")
+      refute_push_event(view, "a2ui:messages", %{}, 200)
+
+      # The rest of the page still answers: the stored view can be unpinned.
+      assert {:error, {:live_redirect, %{to: "/app"}}} =
+               view |> element("#unpin") |> render_click()
+
+      assert PinnedApp.mine!(actor: member.actor, tenant: member.tenant) == []
     end
 
     test "an action the resource does not declare is refused", %{member: member} do

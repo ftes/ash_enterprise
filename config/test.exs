@@ -1,4 +1,8 @@
 import Config
+# `ScopedEnv` reads a test's own override first (`ScopedEnv.Test.put_env/3`), so a
+# test that switches a setting can run async. Compiled in for the suite only.
+config :scoped_env, process_overrides?: true
+
 # The history seed's engine (`AshEnterprise.Showcase.History.HeldJobs`) is Oban's Basic
 # engine until a process holds its jobs, so the suite runs on it and the seed's tests test
 # the engine the seed runs on.
@@ -39,6 +43,11 @@ config :ash_enterprise, self_registration?: true
 # The suite seeds its tenants without naming a password, so they get the fixed one
 # (`AshEnterprise.Platform.Seeder.default_password!/0`); a test of the refusal turns this off.
 config :ash_enterprise, fixed_seed_password?: true
+
+# The browser tier walks each journey once more in this locale, which has no catalog: every
+# message is its msgid accented, so a visible English word was never translated
+# (`AshEnterpriseWeb.Locale.pseudo/0`, `test/e2e/journeys`).
+config :ash_enterprise, pseudo_locale: "en_XA"
 
 # The OIDC strategy is declared under test (ADR 0071), against a provider that is never
 # called: the tests drive the sign-in action with what a provider would assert.
@@ -87,6 +96,16 @@ config :ash, warn_on_transaction_hooks?: false
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
 # See config/dev.exs for why host and port are read from the environment.
+#
+# Each of the two repos below opens TEST_POOL_SIZE connections, twice the scheduler count when it
+# is unset (what CI uses). Lanes sharing one host share the cluster's max_connections, and one
+# suite at the default held 97 of 200, so set it on a shared host (the ship-a-change skill).
+test_pool_size =
+  case System.get_env("TEST_POOL_SIZE", "") do
+    "" -> System.schedulers_online() * 2
+    size -> String.to_integer(size)
+  end
+
 config :ash_enterprise, AshEnterprise.Repo,
   username: System.get_env("DB_USER", "postgres"),
   password: System.get_env("DB_PASSWORD", "postgres"),
@@ -94,7 +113,7 @@ config :ash_enterprise, AshEnterprise.Repo,
   port: String.to_integer(System.get_env("PGPORT", "5432")),
   database: "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: test_pool_size
 
 # The evidence substrate's repo rides the SAME test database (the adjudication
 # orchestrator joins its packets to the host's ledger rows in one sandbox), so
@@ -107,7 +126,7 @@ config :ash_evidence, AshEvidence.Repo,
   port: String.to_integer(System.get_env("PGPORT", "5432")),
   database: "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: test_pool_size
 
 # The hosted-schema knobs, mirroring config/dev.exs: when this application runs
 # inside somebody else's database (ASH_SCHEMA set), that database may install
@@ -159,8 +178,8 @@ config :ash_enterprise, :sql_sandbox, true
 
 # Chromium comes from the environment, never a Playwright download: devenv's
 # `pkgs.chromium` by default, `E2E_CHROMIUM=<path>` for another binary, or
-# `E2E_CHROMIUM=bundled` for the one Playwright installed for its driver, which
-# is what CI uses — the runner image's own Chromium changes with every release.
+# `E2E_CHROMIUM=bundled` for the one `mix playwright.install chromium` installs.
+# CI supplies the executable pinned by the approved journeys.
 e2e_chromium =
   case System.get_env("E2E_CHROMIUM") do
     "bundled" -> nil
@@ -168,30 +187,25 @@ e2e_chromium =
     path -> path
   end
 
-config :phoenix_test,
-  otp_app: :ash_enterprise,
+config :fluffy,
   endpoint: AshEnterpriseWeb.Endpoint,
-  playwright: [
-    browser_pool: :chromium_pool,
-    browser_pools: [
-      [id: :chromium_pool, browser: :chromium, size: 2] ++
-        if(e2e_chromium, do: [executable_path: e2e_chromium], else: [])
-    ],
-    # A module holds its browser from setup_all to its last test, so a module
-    # can queue behind every other module. The bound is the whole tier's run
-    # rather than one module's.
-    browser_pool_checkout_timeout: 10 * 60_000,
-    assets_dir: "./assets",
-    timeout: 30_000,
-    browser_launch_timeout: 90_000,
-    # Both halves of each pair. `screenshot_dir` without `screenshot: true`
-    # writes nothing at all, which is an easy way to upload an empty directory
-    # for months without noticing.
-    screenshot: true,
-    screenshot_dir: "tmp/playwright/screenshots",
-    trace: System.get_env("PW_TRACE") == "1",
-    trace_dir: "tmp/playwright/traces"
-  ]
+  ecto_repos: [AshEnterprise.Repo, AshEvidence.Repo]
+
+# `AshBrowserTests.SandboxHook` reads the sandbox metadata from the user agent.
+config :fluffy, Fluffy.Sandbox, header: "user-agent"
+
+config :playwright, :test,
+  browser_name: :chromium,
+  workers: 2,
+  launch_options:
+    [timeout: 90_000] ++ if(e2e_chromium, do: [executable_path: e2e_chromium], else: []),
+  action_timeout: 30_000,
+  navigation_timeout: 30_000,
+  expect: [timeout: 30_000],
+  # Under test-results/: a screenshot of every test, and a trace of a failed one, or of
+  # every test when PW_TRACE is set.
+  screenshot: :on,
+  trace: if(System.get_env("PW_TRACE") == "1", do: :on, else: :retain_on_failure)
 
 # In test we don't send emails
 config :ash_enterprise, AshEnterprise.Mailer, adapter: Swoosh.Adapters.Test
@@ -243,6 +257,11 @@ config :ash_enterprise, trigger_index?: false
 # escalation test deterministic instead of a sleep.
 config :ash_bpmn, oban_testing: :inline
 
+# The engine runs inline here, so an operated run's finish finds its process tasks at once
+# and never waits for them (`AshEnterprise.Journeys.OperatedRun.settle_ms/0`). A finish whose
+# task never comes waits this long before it fails; the tests of the wait set their own.
+config :ash_enterprise, :operated_run_settle_ms, 250
+
 # The projector engine runs no servers in tests. A `Server` drains on its own
 # connection outside any test's sandbox transaction, so async findings would be
 # invisible (or fatal) to the test that caused them; the compliance tests drive
@@ -258,7 +277,8 @@ config :ash_events_projections, start_projectors?: false, start_probe?: false
 # The test-support subjects are the only ones declaring questions today.
 config :ash_enterprise, :system_one_subject_resources, [
   AshEnterprise.SystemOne.TestSupport.Note,
-  AshEnterprise.SystemOne.TestSupport.Standard
+  AshEnterprise.SystemOne.TestSupport.Standard,
+  AshEnterprise.SystemOne.ShowcaseSubject
 ]
 
 # The boot-time privilege sync (AshEnterprise.Platform.PrivilegeSync) writes
@@ -268,9 +288,24 @@ config :ash_enterprise, privilege_sync?: false
 # SYNTHETIC feature flags for the flag tests (ADR 0072); no code path checks them.
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{
+    "ont_model_map" => "The model map at /app/ontology, which tests turn on (ADR 0081).",
+    "ont_why" => "The Why page and explain's value form, which tests turn on (ADR 0078).",
+    "ont_steward_why" => "The steward's Why links, which tests turn on (ADR 0078).",
+    "ont_explore" => "Explore at /app/explore, which tests turn on.",
+    "ont_record_page" => "The record page at /app/r, which tests turn on.",
+    "ont_proposals" => "The proposals on /app/approvals, which tests turn on.",
+    "ont_missions" => "The missions at /app/missions, which tests turn on.",
     "test.alpha" => "A synthetic flag the flag tests turn on and off.",
     "test.beta" => "A second synthetic flag, for isolation between keys."
   }
+
+# The registry is built with two extensions, so the whole suite runs with the extension
+# points in use (`AshEnterprise.Surfaces.Extension`, ADR 0088). Their surfaces open only for a
+# person the tests mark as a field lead, or for nobody.
+config :ash_enterprise, :surface_extensions, [
+  AshEnterprise.Test.FieldExtension,
+  AshEnterprise.Test.FaultyExtension
+]
 
 # MDM proposals: tests stub the LLM MFA per test; no default model runs.
 config :ash_enterprise, :mdm_proposal_llm, nil
@@ -283,6 +318,14 @@ config :ash_enterprise, AshEnterprise.Faults, enabled?: true
 # to see it go.
 config :ash_enterprise, AshEnterprise.Showcase, fault_controls?: true
 
+# Each test's audit-chain lock is its own (`AshEvents.Chain.LockKeyGenerator`, "Tests in a
+# database sandbox"). A sandboxed test holds the lock it takes until it ends, and every tenant a
+# test seeds writes to the one chain with no tenant, so without this async tests wait on each
+# other, one at a time. The durability tier commits for real and turns it off below. The
+# browser tier keeps the shared lock too: its trace assertions lose spans when every
+# browser test really runs at once.
+config :ash_events_chain, scope_locks_to_test_case?: System.get_env("E2E") != "1"
+
 # The durability tier (`mix test.durability`, see docs/DURABILITY-TESTS.md). Its tests need
 # what the SQL sandbox takes away: commits other connections can see, and a real Oban
 # instance running jobs in its own processes. So the whole run switches over: no sandbox pool,
@@ -292,6 +335,9 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
   durability_database = "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}_durability"
 
   config :ash_enterprise, :durability?, true
+
+  # Its races and lock-order tests need the real chain lock, shared between processes.
+  config :ash_events_chain, scope_locks_to_test_case?: false
 
   # Small pools: enough for a race to really overlap, few enough that a durability run beside
   # other checkouts' suites does not exhaust a shared cluster.
@@ -314,11 +360,15 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
   # schedule; a test that needs a sweep runs it. AshOban still adds the entries for resource
   # triggers that declare a scheduler. The inherited Lifeline and Pruner stay: they act after
   # minutes and days, and AshOban treats an Oban with no plugins as one that never leads.
+  #
+  # The `planning` queue starts paused. Asking for a run enqueues its solve, and the tests here
+  # drive a run by hand, so a worker would be a second one at the same run. A test that wants
+  # the queue resumes it.
   config :ash_enterprise, Oban,
     testing: :disabled,
     plugins: [{Oban.Plugins.Cron, crontab: []}],
     peer: {Oban.Peers.Isolated, [leader?: true]},
-    queues: [durability: 5]
+    queues: [durability: 5, induction: 2, planning: [limit: 3, paused: true]]
 end
 
 # FEEL expression compile budget: the 250ms default flakes on loaded machines
@@ -335,3 +385,33 @@ config :ash_enterprise, AshEnterprise.Audit.ClearRecordsForReplay,
 # Keyset cursors are signed, so a cursor a client wrote is refused (ADR 0073). A deployment
 # derives its own from SECRET_KEY_BASE in config/runtime.exs.
 config :ash, keyset_signing_secret: "test-only keyset signing secret, not a deployment value"
+
+# The fixture documents the kernel's `mix paper.impact --layout <module>` compares a
+# layout change against (test/support; run it as `MIX_ENV=test mix paper.impact`).
+config :ash_paper, :impact_samples, AshEnterprise.Test.PaperSamples
+
+# The host's kinds plus the synthetic ones the generic paper tests issue
+# (test/support/paper_kind): the paper machinery is tested on a kind that is
+# nobody's business data.
+config :ash_enterprise, AshEnterprise.Documents.Paper,
+  kinds: [
+    AshEnterprise.Credentialing.Paper.CredentialStatusLetter,
+    AshEnterprise.Test.Paper.ActivitySummary,
+    AshEnterprise.Test.Paper.ActivitySummaryBrief
+  ]
+
+# The boot-time orphan sweeps read their LOCAL registries through a task
+# outside the SQL sandbox's ownership, racing the first tests that start the
+# app — a flake, not a fixture (the sweeps exist for the real instance, and
+# the agents test calls its sweep directly).
+config :ash_enterprise, :agents, sweep_orphans_on_boot?: false
+config :ash_enterprise, :planning, sweep_orphans_on_boot?: false
+
+# The random audit of the match band table draws by candidate id, which differs
+# on every run: tests that are not about it draw nothing, and the audit tests set
+# their own rate (`AshEnterprise.Mdm.Audit`).
+config :ash_enterprise, AshEnterprise.Mdm.Audit, per_10_000: [admit: 0, omit: 0]
+
+# Nor does any row go looking under the blocking keys on trial; the tests that
+# want one set the rate (`AshEnterprise.Mdm.ShadowKeys`).
+config :ash_enterprise, AshEnterprise.Mdm.ShadowKeys, per_10_000: 0

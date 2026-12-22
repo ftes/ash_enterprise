@@ -34,6 +34,7 @@ defmodule AshEnterprise.Credentialing.Actions.LookupActivation do
   alias AshEnterprise.Credentialing
   alias AshEnterprise.Credentialing.RegistryApi
   alias AshEnterprise.Faults
+  alias AshEnterprise.Integration.Operations.Live
 
   @effect_system "credential-registry"
 
@@ -45,7 +46,7 @@ defmodule AshEnterprise.Credentialing.Actions.LookupActivation do
          :ok <- Faults.point(:credential_registry_lookup) do
       reference = RegistryApi.reference(credential.organization_id, credential.id)
 
-      case find(reference, Keyword.put(opts, :authorize?, false)) do
+      case find(reference, opts |> Keyword.put(:authorize?, false) |> Live.opts()) do
         {:ok, activation} -> {:ok, answer("succeeded", activation["id"])}
         :none -> {:ok, answer("unknown", nil)}
         {:many, _activations} -> {:ok, answer("unknown", nil, "reconcile_many")}

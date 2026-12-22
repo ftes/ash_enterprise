@@ -22,7 +22,7 @@ defmodule AshEnterprise.Accounts.BusinessUnitHierarchyTest do
       is worse than no indentation at all.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.BusinessUnit
 

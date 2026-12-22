@@ -15,7 +15,7 @@ defmodule Battery.Operations.LookupSubmission do
 
   use Ash.Resource.Actions.Implementation
 
-  alias Battery.Operations.Registry
+  alias Battery.Operations.{Live, Registry}
 
   @effect_system "battery-registry"
 
@@ -28,7 +28,7 @@ defmodule Battery.Operations.LookupSubmission do
            :create_activation,
            %{client_reference: key},
            fn body -> Enum.filter(body["data"] || [], &(&1["clientReference"] == key)) end,
-           Ash.Context.to_opts(context)
+           Live.opts(Ash.Context.to_opts(context))
          ) do
       {:ok, activation} -> {:ok, answer("succeeded", activation["id"])}
       :none -> {:ok, answer("unknown", nil)}

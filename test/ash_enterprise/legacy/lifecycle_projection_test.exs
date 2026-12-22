@@ -8,7 +8,7 @@ defmodule AshEnterprise.Legacy.LifecycleProjectionTest do
 
   alias AshEnterprise.Accounts.ProjectedUser
   alias AshEnterprise.Legacy.User
-  alias AshEnterprise.Platform.Lifecycle
+  alias AshPlatform.Lifecycle
   alias AshStrangler.Verifiers.VerifyStateMachineBacked
 
   test "the read model carries no state machine and no write action" do
@@ -53,7 +53,7 @@ defmodule AshEnterprise.Legacy.LifecycleProjectionTest do
         false
       )
 
-    assert {:error, error} = AshEnterprise.Platform.Verifiers.ProjectedLifecycle.verify(dsl)
+    assert {:error, error} = AshPlatform.Verifiers.ProjectedLifecycle.verify(dsl)
     assert Exception.message(error) =~ "read-only strangler"
   end
 

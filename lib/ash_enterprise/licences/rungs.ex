@@ -48,6 +48,7 @@ defmodule AshEnterprise.Licences.Rungs do
   @model_questions @questions -- [:package_licence_declaration_invalid]
 
   # Each question's generated judge action, spelled out at compile time.
+  # law-10: compile-time — attribute over the fixed @questions list
   @judge_actions Map.new(@questions, &{&1, :"judge_#{&1}"})
 
   @type route :: %{

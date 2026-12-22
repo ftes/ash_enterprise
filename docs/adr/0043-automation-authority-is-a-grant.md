@@ -22,7 +22,7 @@ The facts, verified on 2026-09-27 against this repository:
 
 - **System actors bypass grants.** `AshEnterprise.Platform.SystemActor` is a closed, compile-time list of named
   non-human actors (`oban`, `replay`, `migration`, `seed`, `ai`, `process`, `projection`, `system`), deliberately not a
-  resource so that nobody can mint new ones at runtime. `AshEnterprise.Security.Checks.SystemActor` is used as a
+  resource so that nobody can mint new ones at runtime. `AshPlatform.Security.Checks.SystemActor` is used as a
   `bypass` in the shared policy set: in its own words, a system actor is "not subject to grants".
 - **One of them is `ai`**: "An AI agent acting without a human actor. Prefer the human's actor where one exists." As of
   2026-09-27 it carries the same bypass as the others.

@@ -75,14 +75,18 @@ defmodule AshEnterprise.Test.OutboundWebhooks do
     )
   end
 
-  @doc "One audited team create in `admin`'s tenant."
-  def team!(admin, name) do
+  @doc """
+  One audited team create in `admin`'s tenant, under `context` when given (a scenario
+  write's execution context, say).
+  """
+  def team!(admin, name, context \\ %{}) do
     Team
     |> Ash.Changeset.for_create(
       :create,
       %{name: name, owning_business_unit_id: admin.user.owning_business_unit_id},
       actor: SystemActor.seed(),
-      tenant: admin.tenant
+      tenant: admin.tenant,
+      context: context
     )
     |> Ash.create!()
   end

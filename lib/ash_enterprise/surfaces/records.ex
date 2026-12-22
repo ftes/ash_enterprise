@@ -141,7 +141,7 @@ defmodule AshEnterprise.Surfaces.Records do
   defp door(surface, actor) do
     if Surfaces.open?(surface, actor),
       do: :ok,
-      else: {:error, {:door_closed, "#{surface.label} is for #{Doors.audience(surface.door)}."}}
+      else: {:error, {:door_closed, Doors.refusal(surface)}}
   end
 
   defp read(%Surface{context: nil} = surface, _id, _actor), do: {:error, {:no_detail, surface}}

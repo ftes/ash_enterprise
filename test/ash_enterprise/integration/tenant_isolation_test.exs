@@ -58,7 +58,7 @@ defmodule AshEnterprise.Integration.TenantIsolationTest do
     context = ActorContext.build(ctx.a.user, tenant: ctx.a.org.id)
 
     for resource <- [SourceObject, Scope, AshEnterprise.Erasure.Key],
-        verb <- Security.AccessRight.verbs() do
+        verb <- AshPlatform.Security.AccessRight.verbs() do
       refute ActorContext.grant(context, resource, verb).global?,
              "Administrator holds #{verb} on #{inspect(resource)}"
     end

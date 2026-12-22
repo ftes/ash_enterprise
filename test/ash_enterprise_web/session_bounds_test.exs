@@ -122,21 +122,40 @@ defmodule AshEnterpriseWeb.SessionBoundsTest do
     assert is_binary(filter(view))
   end
 
+  # The view must be connected before its token expires, or there is nothing to expire. A
+  # token of `lifetime` seconds is spent when the connected mount outlasts it (a slow host:
+  # the view is sent to sign-in at its first check), which says nothing about the behaviour
+  # under test, so a spent token is replaced by one that lives twice as long. The assertions
+  # below still hold the view to its own timer: they pass only if it is redirected at the
+  # token's expiry.
+  defp connected_before_expiry(conn, user, lifetime \\ 2) do
+    {:ok, token, claims} =
+      AshAuthentication.Jwt.token_for_user(user, %{}, token_lifetime: {lifetime, :seconds})
+
+    session_conn =
+      conn |> Plug.Test.init_test_session(%{}) |> Plug.Conn.put_session("user_token", token)
+
+    case live(session_conn, ~p"/app") do
+      {:ok, view, _html} ->
+        {view, token, claims}
+
+      {:error, {:redirect, %{to: "/sign-in"}}} when lifetime < 32 ->
+        connected_before_expiry(conn, user, lifetime * 2)
+    end
+  end
+
   test "a live view connected before the token expired stops acting after it",
        %{conn: conn, user: user} do
-    # A token that lives two seconds, issued the way sign-in issues one.
-    {:ok, token, claims} =
-      AshAuthentication.Jwt.token_for_user(user, %{}, token_lifetime: {2, :seconds})
-
-    conn = conn |> Plug.Test.init_test_session(%{}) |> Plug.Conn.put_session("user_token", token)
-    {:ok, view, _html} = live(conn, ~p"/app")
+    {view, token, claims} = connected_before_expiry(conn, user)
     monitor = Process.monitor(view.pid)
 
     assert LiveUserAuth.session_expiry(%{"user_token" => token}) == claims["exp"]
 
-    # No sleep: the view's own timer redirects it at the token's expiry.
-    assert {"/sign-in", flash} = assert_redirect(view, 5_000)
+    # No sleep: the view's own timer redirects it at the token's expiry, so wait for that
+    # message for as long as the token has left, and then for the view to go down.
+    left = max(claims["exp"] * 1000 - System.os_time(:millisecond), 0)
+    assert {"/sign-in", flash} = assert_redirect(view, left + 5_000)
     assert flash["error"] =~ "expired"
-    assert_receive {:DOWN, ^monitor, :process, _pid, _reason}, 1_000
+    assert_receive {:DOWN, ^monitor, :process, _pid, _reason}, 5_000
   end
 end

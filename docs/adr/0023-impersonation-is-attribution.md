@@ -7,7 +7,7 @@
 
 Two findings, verified on 2026-08-19, that turned out to be the same finding.
 
-**The provenance columns were never filled.** `AshEnterprise.Platform.SystemAttributes` declares
+**The provenance columns were never filled.** `AshPlatform.SystemAttributes` declares
 Dataverse's four provenance columns — `created_by_id`, `modified_by_id`, `created_on_behalf_by_id`,
 `modified_on_behalf_by_id` — on every platform resource. A `grep` for `created_by_id` outside the
 transformer that declares them returned nothing. No change, no preparation, no `relate_actor` ever
@@ -27,9 +27,9 @@ application or delegate did this for the user named in `created_by`", which is p
 
 **The subject stays the actor. The operator is recorded alongside, everywhere.**
 
-`AshEnterprise.Security.Impersonation.acting_as(customer, operator)` returns the customer's user
+`AshPlatform.Attribution.acting_as(customer, operator)` returns the customer's user
 struct carrying the operator's id in Ash metadata.
-`AshEnterprise.Platform.Changes.StampProvenance` — new, applied by the base resource to every platform
+`AshPlatform.Changes.StampProvenance` — new, applied by the base resource to every platform
 resource — writes `created_by_id` from the actor and `created_on_behalf_by_id` from the operator, and
 `AshEnterprise.Platform.Correlation` puts `impersonator_id` into every audit event's metadata.
 

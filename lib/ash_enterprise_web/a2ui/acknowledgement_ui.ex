@@ -35,10 +35,14 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     context :request do
       resource AshEnterprise.Signatures.Signer
+      record_name :policies_label
       picker false
     end
 
     component :table, :requests do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:policies_label, :status, :notified_at, :signed_at]
       read_action :mine
       row_actions [:view, :consent, :sign, :decline]
@@ -52,6 +56,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     component :detail, :request_detail do
       context :request
+      no_record_text "Choose a request to see it here."
 
       fields [
         :policies_label,
@@ -64,6 +69,21 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
         :signed_at,
         :shown_sha256
       ]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:requests], contexts: [:request]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:request_detail],
+        label: "Record"
     end
 
     action :view do
@@ -86,6 +106,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     action :decline do
       label "Decline"
+      tone :danger
       visible_when status: [:notified, :viewed]
       prompt_fields [:reason]
       prompt_title "Decline: why you are not acknowledging"

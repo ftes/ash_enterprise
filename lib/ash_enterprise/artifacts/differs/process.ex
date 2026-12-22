@@ -10,25 +10,16 @@ defmodule AshEnterprise.Artifacts.Differs.Process do
 
   The package owns the comparison, so it changes with the graph format it reads. This
   module gives the aspects their labels in this application's catalogue and turns the
-  package's plain change maps into `AshEnterprise.Artifacts.Change`s.
+  package's plain change maps into `AshVersions.Change`s.
   """
-
-  @behaviour AshEnterprise.Artifacts.Differ
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  alias AshEnterprise.Artifacts.Change
-
-  @impl true
-  def aspects do
-    [
+  use AshVersions.Differ.Wrapper,
+    diff: AshBpmn.Diff,
+    aspects: [
       steps: dgettext_noop("artifacts", "Steps"),
       routing: dgettext_noop("artifacts", "Routing"),
       start: dgettext_noop("artifacts", "Start")
     ]
-  end
-
-  @impl true
-  def diff(old, new, _opts),
-    do: {:ok, Enum.map(AshBpmn.Diff.diff(old, new), &struct!(Change, &1))}
 end

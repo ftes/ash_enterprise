@@ -124,6 +124,17 @@ defmodule AshEnterprise.Legacy.ReconcileWorkerTest do
     assert Enum.all?(missed_events, &(status_fact(&1) == "active"))
   end
 
+  test "a repair wakes the compliance projectors once its events are committed" do
+    victim = Enum.find(projected(), &(&1.login == "awhitfield"))
+    Repo.query!("UPDATE legacy.users SET state = 'suspended' WHERE id = $1", [victim.legacy_id])
+
+    Phoenix.PubSub.subscribe(AshEnterprise.PubSub, AshEvents.Projections.Config.pubsub_topic())
+
+    assert %{converged?: true} = ReconcileWorker.run()
+
+    assert_receive {:event_committed, ComplianceLog}, 2_000
+  end
+
   test "a projected row that disagrees with its legacy row is reported by key range, repaired, and the estate converges" do
     victim = Enum.find(projected(), &(&1.login == "awhitfield"))
 

@@ -153,9 +153,14 @@ defmodule AshEnterprise.Lineage.Store do
   end
 
   # The tenant arrives as whatever the write was made under: an organization
-  # id, or a struct carrying one. Only the id is kept.
+  # id, or a struct carrying one. Only the id is kept. The execution context is
+  # already one of the four atoms (the transport cast it), or absent.
   defp normalize_meta(meta) when is_map(meta) do
-    %{tenant: tenant_id(meta[:tenant]), linked_account_id: meta[:linked_account_id]}
+    %{
+      tenant: tenant_id(meta[:tenant]),
+      linked_account_id: meta[:linked_account_id],
+      execution_context: meta[:execution_context]
+    }
   end
 
   defp normalize_meta(_meta), do: %{tenant: nil, linked_account_id: nil}

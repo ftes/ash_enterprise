@@ -132,10 +132,25 @@ defmodule AshEnterprise.SystemOne.Evidence do
       "profile" => profile_name(Keyword.get(opts, :profile))
     }
 
+    # The agent run that opened the adjudication (`:lineage`, as
+    # `SystemOne.judge_context/1` takes it) rides the job, so the run's
+    # observations record it across the hop.
+    args =
+      case lineage_args(Keyword.get(opts, :lineage)) do
+        lineage when map_size(lineage) == 0 -> args
+        lineage -> Map.put(args, "lineage", lineage)
+      end
+
     case args |> AshEnterprise.SystemOne.Evidence.Worker.new() |> Oban.insert() do
       {:ok, job} -> {:ok, %{job: job}}
       {:error, error} -> {:error, error}
     end
+  end
+
+  defp lineage_args(lineage) do
+    lineage
+    |> AshJudgments.Lineage.take()
+    |> Map.new(fn {key, value} -> {Atom.to_string(key), to_string(value)} end)
   end
 
   @doc """
@@ -148,7 +163,8 @@ defmodule AshEnterprise.SystemOne.Evidence do
   host's tag → atom-ids map — tagging is ingestion machinery, the
   orchestrator only reads it). Optional: `:actor` (default the system
   actor), `:mode`, `:correlation_id`, `:rule_ref`, `:profile`,
-  `:max_expansion_steps`.
+  `:max_expansion_steps`, `:lineage` (the agent run's position, recorded on
+  each observation; see `AshEnterprise.SystemOne.judge_context/1`).
 
   Returns `{:ok, %{evaluation:, packet:, assertion:, disposition:,
   distribution:, observation_ids:, expansion_steps:, candidate_set_ids:}}`

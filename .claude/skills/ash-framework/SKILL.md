@@ -28,6 +28,10 @@ metadata:
 - [temporal](references/ash/temporal.md)
 - [testing](references/ash/testing.md)
 
+### spark
+
+- [spark](references/spark/spark.md)
+
 ### ash_a2ui
 
 - [ash_a2ui](references/ash_a2ui/ash_a2ui.md)
@@ -44,7 +48,12 @@ metadata:
 - [reports](references/ash_a2ui/reports.md)
 - [shell](references/ash_a2ui/shell.md)
 - [time-travel](references/ash_a2ui/time-travel.md)
+- [worlds](references/ash_a2ui/worlds.md)
 - [zero-jank](references/ash_a2ui/zero-jank.md)
+
+### ash_acceptance
+
+- [ash_acceptance](references/ash_acceptance/ash_acceptance.md)
 
 ### ash_acp
 
@@ -114,6 +123,14 @@ metadata:
 
 - [ash_greenmask](references/ash_greenmask/ash_greenmask.md)
 
+### ash_induction
+
+- [ash_induction](references/ash_induction/ash_induction.md)
+
+### ash_journeys
+
+- [ash_journeys](references/ash_journeys/ash_journeys.md)
+
 ### ash_json_api
 
 - [ash_json_api](references/ash_json_api/ash_json_api.md)
@@ -139,8 +156,13 @@ metadata:
 - [multi_tenancy_support](references/ash_oban/multi_tenancy_support.md)
 - [scheduled_actions](references/ash_oban/scheduled_actions.md)
 - [setting_up_ash_oban](references/ash_oban/setting_up_ash_oban.md)
+- [signals](references/ash_oban/signals.md)
 - [triggering_jobs_programmatically](references/ash_oban/triggering_jobs_programmatically.md)
 - [working_with_actors](references/ash_oban/working_with_actors.md)
+
+### ash_ontology
+
+- [ash_ontology](references/ash_ontology/ash_ontology.md)
 
 ### ash_open_lineage
 
@@ -149,6 +171,10 @@ metadata:
 ### ash_operations
 
 - [ash_operations](references/ash_operations/ash_operations.md)
+
+### ash_operations_github
+
+- [ash_operations_github](references/ash_operations_github/ash_operations_github.md)
 
 ### ash_phoenix
 
@@ -164,6 +190,10 @@ metadata:
 
 - [ash_planning](references/ash_planning/ash_planning.md)
 
+### ash_platform
+
+- [ash_platform](references/ash_platform/ash_platform.md)
+
 ### ash_postgres
 
 - [ash_postgres](references/ash_postgres/ash_postgres.md)
@@ -177,6 +207,10 @@ metadata:
 - [migrations](references/ash_postgres/migrations.md)
 - [multitenancy](references/ash_postgres/multitenancy.md)
 
+### ash_provenance
+
+- [ash_provenance](references/ash_provenance/ash_provenance.md)
+
 ### ash_rules
 
 - [ash_rules](references/ash_rules/ash_rules.md)
@@ -189,10 +223,14 @@ metadata:
 
 - [ash_strangler](references/ash_strangler/ash_strangler.md)
 
+### ash_versions
+
+- [ash_versions](references/ash_versions/ash_versions.md)
+
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_open_lineage -p ash_operations -p ash_phoenix -p ash_planning -p ash_postgres -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler
+mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acceptance -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_induction -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_ontology -p ash_open_lineage -p ash_operations -p ash_operations_github -p ash_paper -p ash_phoenix -p ash_planning -p ash_platform -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
 ```
 
 ## Available Mix Tasks
@@ -224,26 +262,43 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash.signals` - Prints the signals of your application, and what emits and listens to them
 - `mix ash.tear_down` - Runs all tear_down tasks for any extension on any resource/domain in your application.
 - `mix compile.ash_signals`
+- `mix spark.cheat_sheets` - Creates cheat sheets for each Extension provided. Useful for CI with `--check` flag.
+- `mix spark.cheat_sheets_in_search` - Includes generated cheat sheets in the search bar
+- `mix spark.formatter` - Manages a variable called `spark_locals_without_parens` in the .formatter.exs from a list of DSL extensions.
+- `mix spark.install` - Installs spark by adding the `Spark.Formatter` plugin, and providing a basic configuration for it in `config.exs`.
+- `mix spark.replace_doc_links` - Replaces any spark dsl specific doc links with text appropriate for hex docs.
 - `mix ash_a2ui.gen.gettext` - Copies ash_a2ui's .pot file for interface translation
 - `mix ash_a2ui.gettext.extract` - Extracts ash_a2ui's translatable strings into a .pot file
 - `mix ash_a2ui.gettext.extract_metadata` - Extracts your A2UI surfaces' display labels into a .pot file
 - `mix ash_a2ui.install` - Installs AshA2ui
-- `mix ash_a2ui.install.docs`
+- `mix ash_acceptance.attest` - Writes an attestation entry for a declared attested criterion
+- `mix ash_acceptance.bands` - Writes a certified band table file
+- `mix ash_acceptance.certify` - Compiles a certification candidate from recorded runs, with no database
+- `mix ash_acceptance.chain` - Appends or verifies an acceptance certification hash chain
+- `mix ash_acceptance.export` - Generates, or checks, the .sdlc/acceptance YAML from the criteria
+- `mix ash_acceptance.lock` - Writes, or checks, the acceptance lock
+- `mix ash_acceptance.packet` - Builds the self-contained HTML ceremony packet and optional PDF record
+- `mix ash_acceptance.plan` - Reports journey and host-check plans for acceptance criteria
 - `mix ash_acp.stdio` - Runs the ash_acp ACP server on stdio
 - `mix ash_admin.install` - Installs AshAdmin
-- `mix ash_admin.install.docs`
+- `mix ash_agent.adr` - Lists the ADR register as JSON, or checks it agrees with itself
 - `mix ash_agent.can` - Answers can <actor> perform <action>? as JSON, without executing
 - `mix ash_agent.context` - Describes the Ash context at a file position as JSON
 - `mix ash_agent.decisions` - Lists DMN decision definitions per key as JSON
 - `mix ash_agent.describe` - Describes Ash resources and actions as JSON
 - `mix ash_agent.diff` - Diffs two semantic-manifest JSON files as JSON
+- `mix ash_agent.domain_map` - Render the domain map regions in a markdown file from an editorial JSON + Ash introspection
 - `mix ash_agent.edit` - Semantic DSL-entity edits (dry-run by default) as JSON
 - `mix ash_agent.evaluate` - Dry-evaluates a DMN decision against JSON inputs
 - `mix ash_agent.gaps` - Digests the kaizen tool-gap telemetry aggregate as JSON
+- `mix ash_agent.gate` - Explains a pre-flight gate decision, or verifies the gate's tables, as JSON
 - `mix ash_agent.graph` - Prints one BPMN definition's compiled graph as JSON
 - `mix ash_agent.instance` - Shows in-flight BPMN instances, tokens, and open tasks as JSON
+- `mix ash_agent.journeys` - Lists the declared journeys and their proof, or the journeys a change touches, as JSON
 - `mix ash_agent.laws` - Judges code against the codified iron laws as JSON
+- `mix ash_agent.manifest` - Writes the semantic manifest of the compiled application as JSON
 - `mix ash_agent.processes` - Lists BPMN process definitions per key as JSON
+- `mix ash_agent.references` - Prints what refers to a resource's field or action, as JSON
 - `mix ash_agent.rules` - Lists AshRules rule sets and dry-evaluates them as JSON
 - `mix ash_agent.runtime` - BEAM runtime snapshot, top processes, or supervision tree as JSON
 - `mix ash_agent.search` - Searches symbols across loaded Ash resources as JSON
@@ -253,22 +308,14 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_agent.transitions` - Describes an AshStateMachine resource as JSON (+ Mermaid)
 - `mix ash_agent.validate` - Validates params for an Ash action without running it
 - `mix ash_ai.gen.chat` - Generates the resources and views for a conversational UI backed by `ash_postgres` and `ash_oban`
-- `mix ash_ai.gen.chat.docs`
 - `mix ash_ai.gen.mcp` - Sets up an MCP server for your application
-- `mix ash_ai.gen.mcp.docs`
 - `mix ash_ai.gen.mcp_oauth` - Generates encrypted storage and routes for connecting to MCP servers that use OAuth
-- `mix ash_ai.gen.mcp_oauth.docs`
-- `mix ash_ai.gen.usage_rules`
-- `mix ash_ai.gen.usage_rules.docs`
 - `mix ash_ai.install` - Installs `AshAi`. Call with `mix igniter.install ash_ai`. Requires igniter to run.
-- `mix ash_ai.install.docs`
 - `mix ash_authentication.add_add_on` - Adds the provided add-on to your user resource
 - `mix ash_authentication.add_strategy` - Adds the provided strategy or strategies to your user resource
 - `mix ash_authentication.install` - Installs AshAuthentication. Invoke with `mix igniter.install ash_authentication`
-- `mix ash_authentication.upgrade`
 - `mix ash_authentication.phoenix.routes` - Prints all routes generated by AshAuthentication Phoenix
 - `mix ash_authentication_phoenix.install` - Installs AshAuthenticationPhoenix. Invoke with `mix igniter.install ash_authentication_phoenix`
-- `mix ash_authentication_phoenix.upgrade`
 - `mix ash_bpmn.install` - Installs AshBpmn. Invoked by `mix igniter.install ash_bpmn`
 - `mix ash_compliance.controls.check` - Checks the control file against the SOC 2 criteria catalogue
 - `mix ash_compliance.export_oscal` - Exports a catalog or profile as an OSCAL JSON document
@@ -281,6 +328,14 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_events.install` - Installs AshEvents into a project. Should be called with `mix igniter.install ash_events`
 - `mix ash_graphql.install` - Installs AshGraphql. Should be run with `mix igniter.install ash_graphql`
 - `mix ash_greenmask.gen.config` - Generates greenmask.yml from the resource declarations
+- `mix ash_journeys.approve` - Publishes a passing run's figures and manifests, and updates the lock
+- `mix ash_journeys.drift` - Lists, or fails a build on, how a run differs from the approved lock
+- `mix ash_journeys.export` - Writes each approved journey as a documentation page per locale
+- `mix ash_journeys.export.messages` - Writes a run as a Cucumber Messages NDJSON stream
+- `mix ash_journeys.gettext.extract` - Extracts journeys' and manuals' text into a .pot file
+- `mix ash_journeys.impact` - Shows what approving a run would change, with changed figures side by side
+- `mix ash_journeys.lock` - Reports, or checks, whether every journey's approved run proves its declaration
+- `mix ash_journeys.manual` - Renders each configured manual as a PDF per locale, or checks the committed ones
 - `mix ash_json_api.install` - Installs AshJsonApi. Should be run with `mix igniter.install ash_json_api`
 - `mix ash_json_api.routes` - Prints all routes by AshJsonApiRouter
 - `mix ash_judgments.calibrate` - Computes a family's calibration metrics and records the §8.1 run
@@ -289,11 +344,11 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_money.add_to_ash_postgres` - Adds AshMoney.AshPostgresExtension to installed_extensions and installs :ex_money_sql.
 - `mix ash_money.install` - Installs AshMoney. Should be run with `mix igniter.install ash_money`
 - `mix ash_oban.install` - Installs AshOban and Oban
-- `mix ash_oban.install.docs`
 - `mix ash_oban.set_default_module_names` - Set module names to their default values for triggers and scheduled actions
-- `mix ash_oban.set_default_module_names.docs`
-- `mix ash_oban.upgrade`
+- `mix ash_ontology.overlay` - Generate docs/ontology.json from the source's declarations and semantic manifest
 - `mix ash_operations.install` - Installs AshOperations: formatter entry and a commented provider example
+- `mix paper.impact` - Prints what a layout would change in the configured sample documents
+- `mix paper.lock` - Writes or checks the lock of schemas and layouts
 - `mix ash_phoenix.gen.html` - Generates a controller and HTML views for an existing Ash resource.
 - `mix ash_phoenix.gen.live` - Generates liveviews for a given domain and resource.
 - `mix ash_phoenix.install` - Installs AshPhoenix into a project. Should be called with `mix igniter.install ash_phoenix`
@@ -306,11 +361,9 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_postgres.migrate` - Runs the repository migrations for all repositories in the provided (or configured) domains
 - `mix ash_postgres.rollback` - Rolls back the repository migrations for all repositories in the provided (or configured) domains
 - `mix ash_postgres.setup_vector` - Sets up pgvector for AshPostgres
-- `mix ash_postgres.setup_vector.docs`
 - `mix ash_postgres.squash_snapshots` - Cleans snapshots folder, leaving only one snapshot per resource
 - `mix ash_state_machine.generate_flow_charts` - Generates Mermaid Flow Charts for each resource using `AshStateMachine`
 - `mix ash_state_machine.install` - Installs AshStateMachine
-- `mix ash_state_machine.install.docs`
 - `mix ash_strangler.baseline` - Snapshots a resource through the forward mapping at watch start
 - `mix ash_strangler.check` - Runs the new model's assertions against the legacy data
 - `mix ash_strangler.estate` - Evaluates estates and exports the estate manifest

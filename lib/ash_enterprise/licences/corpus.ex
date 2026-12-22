@@ -3,7 +3,7 @@ defmodule AshEnterprise.Licences.Corpus do
   Loads the hex.pm licence corpus (S1-63's research input, public package
   metadata) as licence subjects.
 
-  Three files, in the programme repo's formats:
+  Three CSV files, in the research note's formats:
 
     * the corpus: `package, latest_stable_version, downloads,
       declared_licenses_raw, ...`, one row per release, with the hex

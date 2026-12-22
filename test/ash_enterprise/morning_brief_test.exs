@@ -13,7 +13,7 @@ defmodule AshEnterprise.MorningBriefTest do
   * a day with no events composes the explicit fallback, never silence.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Agents.MorningBrief
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}
@@ -87,6 +87,7 @@ defmodule AshEnterprise.MorningBriefTest do
 
     instance =
       AshBpmn.start_instance!(AshEnterprise.Bpmn,
+        execution_context: :live,
         process: "morning.brief",
         subject: brief,
         actor: user,
@@ -172,6 +173,45 @@ defmodule AshEnterprise.MorningBriefTest do
 
     assert %{status: :rejected} = reload_brief!(org, brief.id)
     assert %{status: :completed} = reload_instance!(org, instance.id)
+  end
+
+  test "a new day's brief supersedes the owner's undecided one instead of piling up", %{
+    org: org,
+    user: user
+  } do
+    publish_definition!(org)
+
+    today = Date.utc_today()
+    {decided, decided_instance} = start_brief!(org, user, Date.add(today, -2))
+    AshBpmn.complete_task!(open_task!(org, decided_instance.id), outcome: "approved", actor: user)
+
+    {stale, stale_instance} = start_brief!(org, user, Date.add(today, -1))
+    stale_task = open_task!(org, stale_instance.id)
+
+    {_brief, instance} = start_brief!(org, user, today)
+
+    # Yesterday's run is superseded by today's, and its approval task is gone
+    # from the owner's open list; the decided run is history and untouched.
+    assert %{status: :superseded, superseded_by_instance_id: superseded_by} =
+             reload_instance!(org, stale_instance.id)
+
+    assert superseded_by == instance.id
+
+    assert %{status: :cancelled} =
+             HumanTask
+             |> Ash.Query.filter(id == ^stale_task.id)
+             |> Ash.read_one!(authorize?: false, tenant: org.id)
+
+    assert %{status: :completed} = reload_instance!(org, decided_instance.id)
+    assert %{status: :approved} = reload_brief!(org, decided.id)
+    assert %{status: :pending_approval} = reload_brief!(org, stale.id)
+
+    assert [%{instance_id: open_instance_id}] =
+             HumanTask
+             |> Ash.Query.filter(status in [:open, :claimed])
+             |> Ash.read!(authorize?: false, tenant: org.id)
+
+    assert open_instance_id == instance.id
   end
 
   test "a day with no events composes the explicit fallback", %{org: org, user: user} do

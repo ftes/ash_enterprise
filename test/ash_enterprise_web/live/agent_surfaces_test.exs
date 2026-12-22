@@ -12,7 +12,10 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
   or through the console's direct-open buttons.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  # Async in the :legacy_estate group: these files read and write the one legacy estate
+  # (its fixed organization, its schema's rows and its PubSub topics), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :legacy_estate
 
   import Phoenix.LiveViewTest
 
@@ -56,7 +59,16 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
       # The whole reason this function exists. A hand-written topic list is a
       # second spelling of the `pub_sub` block, and the two failing to agree
       # produces a page that silently never updates.
-      assert Surfaces.topics(Surfaces.fetch("legacy_users")) == [
+      legacy = Surfaces.fetch("legacy_users")
+
+      assert Surfaces.topics(legacy, "org") == [
+               "legacy_users:org:created",
+               "legacy_users:org:updated",
+               "legacy_users:destroyed"
+             ]
+
+      # A viewer with no organization reads every organization's rows.
+      assert Surfaces.topics(legacy, nil) == [
                "legacy_users:created",
                "legacy_users:updated",
                "legacy_users:destroyed"
@@ -65,7 +77,7 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
 
     test "a surface whose resource publishes nothing is honestly not live" do
       refute Surfaces.live?(Surfaces.fetch("users"))
-      assert Surfaces.topics(Surfaces.fetch("users")) == []
+      assert Surfaces.topics(Surfaces.fetch("users"), nil) == []
     end
 
     test "the prompt catalogue is generated from the same list the app renders" do
@@ -205,7 +217,7 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
 
   describe "hosting a surface" do
     test "a declared presentation carries its topics and a dynamic one carries the title" do
-      declared = Host.declared(Surfaces.fetch("legacy_users"))
+      declared = Host.declared(Surfaces.fetch("legacy_users"), Estate.organization_id())
 
       assert declared.kind == :declared
       assert declared.topics != []
@@ -219,7 +231,8 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
             spec: %{},
             dsl_state: %{}
           },
-          "Composed table"
+          "Composed table",
+          Estate.organization_id()
         )
 
       assert dynamic.kind == :dynamic
@@ -283,6 +296,25 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
                )
     end
 
+    # The vocabulary has charts, reports and the rest, each over a source the host offers
+    # by name (ADR 0094). This application offers none.
+    test "a component that needs a source is refused, as none is offered" do
+      for kind <- ["chart", "report", "tree", "graph", "diff", "log_tail", "tape", "receipt"] do
+        assert {:error, [_ | _]} =
+                 AshA2ui.Dynamic.resolve(
+                   %{
+                     "resource" => "legacy_user",
+                     "components" => [
+                       %{"kind" => "table", "fields" => ["login"]},
+                       %{"kind" => kind, "name" => "shown", "source" => "logins"}
+                     ]
+                   },
+                   allowlist: Surfaces.dynamic_allowlist()
+                 ),
+               kind
+      end
+    end
+
     test "it builds rows under the viewer's actor", ctx do
       admin =
         ActorContext.attach(
@@ -319,8 +351,8 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
 
       # And it subscribes to the same topics, because they come off the resource
       # rather than off the surface.
-      assert Host.dynamic(composed!(), "Logins").topics ==
-               Host.declared(Surfaces.fetch("legacy_users")).topics
+      assert Host.dynamic(composed!(), "Logins", Estate.organization_id()).topics ==
+               Host.declared(Surfaces.fetch("legacy_users"), Estate.organization_id()).topics
     end
   end
 
@@ -361,10 +393,18 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
 
       # Exactly what Ash.Notifier.PubSub emits when the strangler listener
       # dispatches a write made by the legacy application.
-      AshEnterpriseWeb.Endpoint.broadcast!("legacy_users:created", "legacy_write", %{})
+      AshEnterpriseWeb.Endpoint.broadcast!(
+        "legacy_users:#{Estate.organization_id()}:created",
+        "legacy_write",
+        %{}
+      )
 
-      assert_push_event(view, "a2ui:messages", %{messages: [refresh]}, 2_000)
-      assert Map.has_key?(refresh, "updateDataModel")
+      # The rows are written path by path; nothing the person holds is written.
+      assert_push_event(view, "a2ui:messages", %{messages: [_ | _] = refresh}, 2_000)
+      paths = for %{"updateDataModel" => %{"path" => path}} <- refresh, do: path
+      assert length(paths) == length(refresh)
+      refute "/" in paths
+      refute Enum.any?(paths, &String.starts_with?(&1, ["/form", "/ui", "/prompt"]))
 
       assert render(view) =~ "Another application changed these rows"
     end
@@ -378,7 +418,11 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
       view |> element("button", "Dismiss") |> render_click()
       refute render(view) =~ ~s(data-role="surface")
 
-      AshEnterpriseWeb.Endpoint.broadcast!("legacy_users:created", "legacy_write", %{})
+      AshEnterpriseWeb.Endpoint.broadcast!(
+        "legacy_users:#{Estate.organization_id()}:created",
+        "legacy_write",
+        %{}
+      )
 
       # Without the unsubscribe, asking for three surfaces in a row leaves the
       # console listening to all three and a write to any of them rebuilds a
@@ -395,7 +439,11 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
       view |> element("#open-roles") |> render_click()
       assert_push_event(view, "a2ui:messages", %{messages: _})
 
-      AshEnterpriseWeb.Endpoint.broadcast!("legacy_users:created", "legacy_write", %{})
+      AshEnterpriseWeb.Endpoint.broadcast!(
+        "legacy_users:#{Estate.organization_id()}:created",
+        "legacy_write",
+        %{}
+      )
 
       refute_push_event(view, "a2ui:messages", %{}, 500)
       refute render(view) =~ "Another application changed these rows"
@@ -420,7 +468,8 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
          %{conn: conn} do
       greenfield =
         AshEnterprise.Platform.Seeder.seed_tenant(
-          unique_name: "greenfield-agent-#{System.unique_integer([:positive])}"
+          unique_name: "greenfield-agent-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
         )
 
       {:ok, token, _claims} = AshAuthentication.Jwt.token_for_user(greenfield.user)

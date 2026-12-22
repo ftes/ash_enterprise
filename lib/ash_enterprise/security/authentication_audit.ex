@@ -7,7 +7,8 @@ defmodule AshEnterprise.Security.AuthenticationAudit do
     * the password door, from `AshEnterprise.Accounts.Preparations.SignInLockout`;
     * the password-reset and confirmation doors, from
       `AshEnterprise.Accounts.Changes.RecordSignIn`;
-    * the API key door, from `AshEnterpriseWeb.Plugs.LoadFromBearer`.
+    * the API key door, from `AshEnterpriseWeb.Plugs.LoadFromBearer`;
+    * the session door, from `AshEnterpriseWeb.Plugs.RecordEndedSession`.
 
   An admission that cannot be recorded returns `{:error, _}` and the door grants
   nothing: access with no evidence is not granted. A refusal that cannot be recorded is
@@ -27,7 +28,7 @@ defmodule AshEnterprise.Security.AuthenticationAudit do
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
 
-  @type door :: :password | :password_reset | :confirmation | :api_key | :oidc
+  @type door :: :password | :password_reset | :confirmation | :api_key | :oidc | :session
 
   @doc "Records an admission of `user_id` at `door`."
   @spec admitted(door(), Ash.UUID.t()) :: :ok | {:error, term()}
@@ -50,6 +51,24 @@ defmodule AshEnterprise.Security.AuthenticationAudit do
         )
 
         :ok
+    end
+  end
+
+  @doc """
+  Records a browser request refused because its session ended, for the user `user_id` its
+  token names: `:inactive` when that user is deactivated, `:session_ended` otherwise (the
+  token expired or was revoked). Nothing is recorded when no such user exists. Always `:ok`.
+  """
+  @spec session_ended(Ash.UUID.t()) :: :ok
+  def session_ended(user_id) do
+    User
+    |> Ash.Query.filter(id == ^user_id)
+    |> Ash.Query.select([:id, :lifecycle_status])
+    |> Ash.read_one(actor: SystemActor.sign_in())
+    |> case do
+      {:ok, %{lifecycle_status: :active}} -> refused(:session, :session_ended, user_id)
+      {:ok, %{}} -> refused(:session, :inactive, user_id)
+      _none -> :ok
     end
   end
 

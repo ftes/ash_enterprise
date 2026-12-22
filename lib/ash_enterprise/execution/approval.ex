@@ -41,6 +41,8 @@ defmodule AshEnterprise.Execution.Approval do
       claim logic, not a policy check, so it reads.
   """
 
+  require Ash.Query
+
   alias AshEnterprise.Execution.{Identity, Invocation}
   alias AshEnterprise.Process.AssignmentResolver
   alias AshEnterprise.Security.ActorContext
@@ -107,6 +109,155 @@ defmodule AshEnterprise.Execution.Approval do
     else
       _no_authority -> false
     end
+  end
+
+  @typedoc """
+  Where one person stands on an invocation's approval task (`standing/3`):
+
+    * `decide?`: they may decide it and their decision would hold — the task
+      names them (the engine's candidacy, `AshBpmn.Candidacy`) and
+      `approver_holds?/2` is true for them now;
+    * `reason`: why not, when they may not (`nil` when they may, or the task is
+      no longer waiting):
+      * `:requester` — they asked for it, and the rule in force excludes the
+        requester (four eyes);
+      * `:posture_changed` — the rule in force names them, but the task does
+        not: it keeps the candidates it was opened with;
+      * `:would_not_hold` — the task names them, but under the rule in force
+        their decision would not hold;
+      * `:not_candidate` — the rule in force does not name them (they do not
+        hold the approver role, or the requester alone confirms);
+    * `nobody?`: the task is waiting and nobody it names may decide it now —
+      no candidate left;
+    * `invocation_id`: the invocation it decides;
+    * `requester?`: they asked for it;
+    * `posture`, `floor?`, `pool` and `role`: the posture in force, whether the
+      declaration keeps four eyes under every posture, the pool the rule names
+      (`AshAgent.Approval.Posture.rule/3`) and the role it is drawn from, for
+      the words.
+  """
+  @type standing :: %{
+          decide?: boolean(),
+          reason: :requester | :posture_changed | :would_not_hold | :not_candidate | nil,
+          nobody?: boolean(),
+          invocation_id: Ash.UUID.t(),
+          requester?: boolean(),
+          posture: AshAgent.Approval.Posture.posture(),
+          floor?: boolean(),
+          pool: :approver_role | :administrators | :requester | nil,
+          role: String.t() | nil
+        }
+
+  @doc """
+  Where `person_id` stands on `task`, `invocation`'s approval task: whether they
+  may decide it, and if not, why, and whether anyone may.
+
+  The same rule the decision uses, asked the same way: the engine's candidacy for
+  the task (who it names, who it excludes, who holds it), and `approver_holds?/2`,
+  which `ReadApproval` and every claim ask, under the rule in force (`rule/1`).
+  It explains and decides nothing: the doors (`HumanTask.approve`, `reject`) and
+  the decision's application check again. Reads as the engine, in the
+  invocation's tenant; never from a policy check.
+
+  A candidate row naming a team counts as someone who may decide: whether one of
+  its members still may is left to the claim.
+  """
+  @spec standing(Ash.Resource.record(), Ash.Resource.record(), Ash.UUID.t() | nil) ::
+          standing()
+  def standing(invocation, task, person_id) do
+    rule = rule(invocation)
+    holds? = approver_holds?(invocation, person_id)
+    named? = task_names?(task, person_id)
+    requester? = not is_nil(person_id) and person_id == invocation.owner_id
+    waiting? = task.status in [:open, :claimed]
+
+    %{
+      decide?: waiting? and named? and holds?,
+      reason: if(waiting?, do: reason(rule, requester?, named?, holds?)),
+      nobody?: waiting? and not anyone_may?(invocation, task),
+      invocation_id: invocation.id,
+      requester?: requester?,
+      posture: posture_in_force(invocation),
+      floor?: floor?(invocation.effects),
+      pool: pool(rule),
+      role: pool_role(invocation, rule)
+    }
+  end
+
+  defp reason(_rule, _requester?, true, true), do: nil
+  defp reason(%{exclude_requester?: true}, true, _named?, _holds?), do: :requester
+  defp reason(_rule, _requester?, false, true), do: :posture_changed
+  defp reason(_rule, _requester?, true, false), do: :would_not_hold
+  defp reason(_rule, _requester?, false, false), do: :not_candidate
+
+  # The rule names nobody for `:confirm` (the host picks the person who asked, or
+  # the approver role's holders); otherwise its pool.
+  defp pool(%{basis: :confirm}), do: nil
+  defp pool(%{candidates: candidates}), do: candidates
+
+  defp pool_role(_invocation, %{candidates: :administrators}),
+    do: role_name(AshEnterprise.Execution.Authority.administrator_role())
+
+  defp pool_role(_invocation, %{candidates: :requester}), do: nil
+
+  defp pool_role(invocation, _rule) do
+    case invocation.effects do
+      %{"approver_role" => role} when is_binary(role) -> role_name(role)
+      %{approver_role: role} when is_atom(role) and not is_nil(role) -> role_name(role)
+      _no_role -> nil
+    end
+  end
+
+  defp floor?(%{"posture_floor" => true}), do: true
+  defp floor?(%{posture_floor?: true}), do: true
+  defp floor?(_effects), do: false
+
+  # The posture `rule/1` read: the tenant's, made effective now.
+  defp posture_in_force(invocation) do
+    {posture, ends_at} = AshEnterprise.Execution.Authority.posture(invocation.organization_id)
+    AshAgent.Approval.Posture.effective(posture, ends_at, DateTime.utc_now())
+  end
+
+  # The engine's candidacy for the task: a candidate row names the person (or one
+  # of their teams), or they hold it, and the task does not exclude them.
+  defp task_names?(_task, nil), do: false
+
+  defp task_names?(task, person_id) do
+    scope = engine_scope(task)
+    principals = AshBpmn.Candidacy.for_actor(%{id: person_id}, scope)
+
+    AshBpmn.Candidacy.holds?(task, principals) or
+      (task.status == :open and
+         AshBpmn.Candidacy.candidate?(bpmn_resources(), task, principals, scope))
+  end
+
+  # Someone the task names may still decide it: the person holding it, or a
+  # candidate row's person, for whom `approver_holds?/2` is true; a team row
+  # counts as someone.
+  defp anyone_may?(invocation, %{status: :claimed, assignee_type: :user, assignee_id: id}),
+    do: approver_holds?(invocation, id)
+
+  defp anyone_may?(_invocation, %{status: :claimed}), do: true
+
+  defp anyone_may?(invocation, task) do
+    excluded = task.excluded_principal_ids || []
+
+    bpmn_resources().task_candidate
+    |> Ash.Query.filter(task_id == ^task.id)
+    |> Ash.read!(authorize?: false, tenant: task.organization_id)
+    |> Enum.reject(&(&1.principal_id in excluded))
+    |> Enum.any?(fn
+      %{principal_type: :user, principal_id: id} -> approver_holds?(invocation, id)
+      _team -> true
+    end)
+  end
+
+  defp engine_scope(task),
+    do: %AshBpmn.Scope{actor: nil, tenant: task.organization_id, domain: AshEnterprise.Bpmn}
+
+  defp bpmn_resources do
+    {:ok, resources} = AshBpmn.Resources.for_domain(AshEnterprise.Bpmn)
+    resources
   end
 
   @doc """

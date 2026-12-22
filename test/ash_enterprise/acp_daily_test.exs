@@ -102,10 +102,11 @@ defmodule AshEnterprise.AcpDailyTest do
           {"inbox", "inbox", true},
           {"slack", "slack", true},
           {"people", "people", true},
-          {"approvals", "approvals", true},
-          # Accounts runs Sync now over a selection, and ash_a2ui composes a
-          # table with bulk actions from the basic catalog (a selectable
-          # dataGrid is not part of the admin catalog yet).
+          # Approvals and Accounts act on a selection (bulk decide or cancel;
+          # Sync now), and ash_a2ui composes a table with bulk actions from
+          # the basic catalog (a selectable dataGrid is not part of the admin
+          # catalog yet).
+          {"approvals", "approvals", false},
           {"accounts", "accounts", false},
           {"erasure", "erasure_scopes_read_only", true}
         ] do
@@ -120,7 +121,8 @@ defmodule AshEnterprise.AcpDailyTest do
       if grid? do
         assert Enum.any?(components(turn.surface), &(&1["component"] == "dataGrid")), text
       else
-        assert Enum.any?(components(turn.surface), &(&1["id"] == "bulk_toolbar")), text
+        assert Enum.any?(components(turn.surface), &(&1["id"] =~ ~r/^bulk(_\w+)?_toolbar$/)),
+               text
       end
     end
 

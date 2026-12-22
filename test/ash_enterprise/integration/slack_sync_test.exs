@@ -34,7 +34,7 @@ defmodule AshEnterprise.Integration.SlackSyncTest do
   }
 
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.ActorContext.Grant
+  alias AshPlatform.Security.ActorContext.Grant
 
   require Ash.Query
 

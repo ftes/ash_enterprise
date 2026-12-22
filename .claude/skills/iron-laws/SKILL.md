@@ -48,10 +48,27 @@ Ranked by how often this codebase has come near them.
    person's request is a real violation, whatever the judge says.
 3. **#01 and #03: mount runs twice.** Subscribe to PubSub only inside
    `if connected?(socket)`. The dashboard was fixed for exactly this.
-4. **#10: no `String.to_atom` on input.** The two existing uses turn a
-   compile-time module attribute into a module name for a dev-only dependency,
-   the exception the law allows. Anything that comes from a request, an agent
-   or a file uses `String.to_existing_atom/1` or an allow-list.
+4. **#10: no `String.to_atom` on input, and it cannot be baselined.** Atoms
+   are never garbage-collected, and every exception that once looked safe
+   turned out to be reachable from input. Use `String.to_existing_atom/1` or
+   an allow-list. `scripts/iron-laws.sh` refuses any law-10 baseline entry
+   except one, hardcoded in the script: the telemetry reporter's
+   `instrument_name/1`, because an OpenTelemetry instrument name must be an
+   atom and those names come from the host's own fixed metric list at boot.
+   Another exception means editing the script in a reviewed pull request. The
+   laws scripts of `ash_rules`, `ash_compliance`, `ash_judgments`, `ash_mdm`
+   and `ash_evidence` refuse law-10 entries the same way.
+   The law also flags interpolated atoms (`:"x_#{y}"`, `:'#{y}'`, keys
+   like `["#{y}": 1]`, and `~w(... #{y} ...)a` with any delimiter, reported
+   on the line the sigil opens on). At runtime, fix them: explicit clauses or a map over
+   the fixed set. An atom built at compile time from the source (a
+   transformer over declared names, a module attribute over a literal list)
+   carries `# law-10: compile-time — <reason of three or more words>` alone
+   on the line directly above it (`mix format` moves a trailing comment there,
+   so that is the only place it survives), with nothing in between; it covers
+   only that next line, and the judge lists it under `marked`. Compile time only, with a real reason, and
+   never for `String.to_atom` or its relatives. Files under any `test/` path
+   are exempt from the interpolated-atom detectors. See `docs/IRON-LAWS.md`.
 5. **#07, #08, #09: Oban.** Workers declare `unique:`, match string keys in
    `perform/1`, and carry ids, not structs. AshOban triggers already follow
    this; hand-written workers need to follow it too.
@@ -67,7 +84,8 @@ The platform rules in `CLAUDE.md` come first where they overlap. For example,
 1. Check the hit really is a false positive, and why. Write that reason down.
 2. If it is new code, reshape it when you can do so honestly. Don't disguise a
    real violation just to get past the pattern.
-3. Otherwise add an entry to `scripts/iron-laws.baseline.json` with `law`,
+3. Otherwise add an entry to `scripts/iron-laws.baseline.json` (never for
+   law #10, see above) with `law`,
    `file`, the trimmed line `text`, and a `reason` a reviewer can check. The
    diff check has no baseline: a false positive on a new line gets a reason
    in the commit message, and the entry goes into the baseline in the same

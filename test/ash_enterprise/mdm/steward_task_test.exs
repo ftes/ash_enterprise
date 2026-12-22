@@ -31,7 +31,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}
   alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate}
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
   alias AshEnterpriseWeb.A2ui.{ApprovalsUI, MdmStewardUI, TaskBoardUI}
@@ -102,7 +102,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
       |> Ash.read_one!(actor: SystemActor.seed(), tenant: org)
 
     Security.UserRole
@@ -207,7 +207,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
       principal_type: :user,
       resource_name: inspect(AshEnterprise.Canonical.Person),
       record_id: candidate.golden_id,
-      rights_mask: Security.AccessRight.to_mask([:read])
+      rights_mask: AshPlatform.Security.AccessRight.to_mask([:read])
     })
     |> Ash.create!(tenant: org, authorize?: false)
   end
@@ -237,6 +237,15 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
       _none ->
         nil
     end
+  end
+
+  defp verdict_reason(candidate, org) do
+    %{"verdict_id" => id} = reload(candidate, org).human_verdict_ref
+
+    AshEnterprise.SystemOne.HumanVerdict
+    |> Ash.Query.filter(id == ^id)
+    |> Ash.read_one!(tenant: org, authorize?: false)
+    |> Map.fetch!(:reason)
   end
 
   # -- the surfaces, as the clicking person ------------------------------------
@@ -312,6 +321,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     assert reload(ctx.candidate, ctx.org).status == :confirmed
     assert verdict_value(ctx.candidate, ctx.org) == "true"
+    assert verdict_reason(ctx.candidate, ctx.org) == "Same person"
 
     task = reload(ctx.task, ctx.org)
     assert task.status == :completed
@@ -326,6 +336,8 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     assert reload(ctx.candidate, ctx.org).status == :rejected
     assert verdict_value(ctx.candidate, ctx.org) == "false"
+    # Approvals asks for no comment, so there is no reason to keep.
+    assert verdict_reason(ctx.candidate, ctx.org) == nil
 
     task = reload(ctx.task, ctx.org)
     assert task.status == :completed
@@ -347,8 +359,21 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     assert reload(ctx.candidate, ctx.org).status == :pending
     assert verdict_value(ctx.candidate, ctx.org) == "unsure"
+    assert verdict_reason(ctx.candidate, ctx.org) =~ "senior steward"
     assert %{status: :claimed, assignee_id: id} = reload(ctx.task, ctx.org)
     assert id == ctx.steward.user.id
+  end
+
+  test "an escalation keeps the steward's own reason, not the standard one", ctx do
+    assert {:ok, _} = board(ctx.steward, "claim_task", ctx.task)
+
+    assert {:ok, _} =
+             board(ctx.steward, "complete_task", ctx.task, %{
+               "outcome" => "escalate",
+               "comment" => "  Two people share this address  "
+             })
+
+    assert verdict_reason(ctx.candidate, ctx.org) == "Two people share this address"
   end
 
   for {verdict, status} <- [confirm: :confirmed, reject: :rejected] do
@@ -448,16 +473,17 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
     # The task is theirs (a role candidate), the golden is not (the importer's).
     assert ctx.task.id in ActorContext.for_actor(ctx.steward.actor).task_ids
 
+    # The candidate is not found for them, as one that does not exist.
     assert {:error, reject} = approvals(ctx.steward, "reject", ctx.task)
-    assert inspect(reject) =~ "not authorized"
+    assert inspect(reject) =~ "not found"
     assert {:error, approve} = approvals(ctx.steward, "approve", ctx.task)
-    assert inspect(approve) =~ "not authorized"
+    assert inspect(approve) =~ "not found"
     undecided!(ctx)
 
     assert {:ok, _} = board(ctx.steward, "claim_task", ctx.task)
 
     for outcome <- ["confirm", "reject", "escalate"] do
-      assert {:error, %Ash.Error.Forbidden{}} =
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{} | _]}} =
                run(ctx.steward, :complete_task, %{record_id: ctx.task.id, outcome: outcome})
     end
 

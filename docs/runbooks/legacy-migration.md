@@ -36,8 +36,10 @@ A trigger on `legacy.users` writes a durable row to `legacy_change_events` in th
 transaction and sends a `pg_notify` wake. `AshStrangler.Listener` nudges `Ledger.UserDrainWorker`, which claims a
 batch, hands each event to `Ledger.UserIngestion` (an idempotent upsert into `projected_users`, keyed on
 `legacy_id`), and marks the batch, all in one transaction. A batch that fails is rolled back and retried (ten
-attempts). The wake is only a hint: a cron entry enqueues the drain every five minutes, so a wake lost while the
-listener was down costs delay, not delivery.
+attempts). A batch is ten events, so that it commits well inside the 15-second limit on a transaction; the worker's
+moduledoc has the measurements. One job drains batch after batch until nothing is waiting. The wake is only a hint:
+a cron entry enqueues the drain every five minutes, so a wake lost while the listener was down costs delay, not
+delivery.
 
 A hard `DELETE` in the legacy table is recorded in the ledger and **not** applied: ingestion skips it, because no
 destroy action exists on the projected row at this phase.

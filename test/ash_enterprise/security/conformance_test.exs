@@ -335,9 +335,9 @@ defmodule AshEnterprise.Security.ConformanceTest do
         end
 
       assert bypass_bodies == [
-               [{:authorize_if, AshEnterprise.Security.Checks.EngineReach}],
-               [{:authorize_if, AshEnterprise.Security.Checks.EngineReach}],
-               [{:authorize_if, AshEnterprise.Security.Checks.SystemActorReach}]
+               [{:authorize_if, AshPlatform.Security.Checks.EngineReach}],
+               [{:authorize_if, AshPlatform.Security.Checks.EngineReach}],
+               [{:authorize_if, AshPlatform.Security.Checks.SystemActorReach}]
              ]
     end
   end

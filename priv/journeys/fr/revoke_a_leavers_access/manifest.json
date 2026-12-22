@@ -1,0 +1,622 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+  "declaration_hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "fr",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "revoke_a_leavers_access",
+  "locale": "fr",
+  "retries": 0,
+  "run_id": "ci-47883855654",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "leaver",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 0,
+        "to": 0
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "launcher",
+          "type": "open"
+        }
+      ],
+      "label": "01-leaver_is_signed_in",
+      "name": "leaver_is_signed_in",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "page",
+          "status": "measured",
+          "text": "- main:\n  - heading \"Interfaces clés\" [level=1]\n  - paragraph: Tout ce que vous gérez dans Ash Enterprise, à un lien près — connecté en tant que dana@example.com.\n  - text: Filtrer vos applications\n  - searchbox \"Filtrer vos applications\"\n  - paragraph: Depuis n’importe quelle page, ctrl k ouvre cette liste et ctrl p exécute une commande ou interroge l’agent. Appuyer sur Entrée sur un numéro de licence ou un identifiant d’exécution ouvre cet enregistrement.\n  - navigation \"Afficher les applications pour\":\n    - list:\n      - listitem:\n        - link \"Tout le monde\":\n          - /url: /app\n      - listitem:\n        - link \"Membres\":\n          - /url: /app?for=member\n      - listitem:\n        - link \"Réviseurs\":\n          - /url: /app?for=reviewer\n      - listitem:\n        - link \"Constructeurs\":\n          - /url: /app?for=builder\n      - listitem:\n        - link \"Opérateurs\":\n          - /url: /app?for=operator\n  - status\n  - alert\n  - link \"Aujourd’hui Pas encore de point du matin Votre synthèse du matin, l’ordre du jour d’aujourd’hui et le pouls de la journée. Approvals none waiting Action items nothing open Next up nothing in the next two weeks Syncs no linked accounts Inbox held back until zone admission (ADR 0042) Slack held back until zone admission (ADR 0042)\":\n    - /url: /app/today\n    - heading \"Aujourd’hui\" [level=2]\n    - text: Pas encore de point du matin\n    - paragraph: Votre synthèse du matin, l’ordre du jour d’aujourd’hui et le pouls de la journée.\n    - term: Approvals\n    - definition: none waiting\n    - term: Action items\n    - definition: nothing open\n    - term: Next up\n    - definition: nothing in the next two weeks\n    - term: Syncs\n    - definition: no linked accounts\n    - term: Inbox\n    - definition: held back until zone admission (ADR 0042)\n    - term: Slack\n    - definition: held back until zone admission (ADR 0042)\n  - heading \"Ma journée\" [level=2]\n  - paragraph: Votre calendrier, votre courrier, vos contacts et les approbations qui vous attendent.\n  - list:\n    - listitem:\n      - link \"Agent Posez vos questions sur votre calendrier, votre courrier, Slack, vos contacts et vos approbations. Les réponses citent les enregistrements dont elles proviennent ; le modèle s’exécute dans la zone.\":\n        - /url: /app/agent\n        - heading \"Agent\" [level=3]\n        - paragraph: Posez vos questions sur votre calendrier, votre courrier, Slack, vos contacts et vos approbations. Les réponses citent les enregistrements dont elles proviennent ; le modèle s’exécute dans la zone.\n    - listitem:\n      - link \"Calendrier nothing in the next two weeks Vos événements sur une grille mensuelle ou hebdomadaire, avec aujourd’hui, demain, cette semaine et les deux semaines suivantes en raccourcis.\":\n        - /url: /app/calendar\n        - heading \"Calendrier\" [level=3]\n        - text: nothing in the next two weeks\n        - paragraph: Vos événements sur une grille mensuelle ou hebdomadaire, avec aujourd’hui, demain, cette semaine et les deux semaines suivantes en raccourcis.\n    - listitem:\n      - link \"Boîte de réception held back until zone admission (ADR 0042) Fils Gmail, le plus récent d’abord.\":\n        - /url: /app/inbox\n        - heading \"Boîte de réception\" [level=3]\n        - text: held back until zone admission (ADR 0042)\n        - paragraph: Fils Gmail, le plus récent d’abord.\n    - listitem:\n      - link \"Slack held back until zone admission (ADR 0042) Canaux Slack, messages directs de groupe et messages directs, le plus récent d’abord.\":\n        - /url: /app/slack\n        - heading \"Slack\" [level=3]\n        - text: held back until zone admission (ADR 0042)\n        - paragraph: Canaux Slack, messages directs de groupe et messages directs, le plus récent d’abord.\n    - listitem:\n      - link \"Personnes Toutes les personnes avec qui vous échangez et que vous rencontrez, et leurs événements.\":\n        - /url: /app/people\n        - heading \"Personnes\" [level=3]\n        - paragraph: Toutes les personnes avec qui vous échangez et que vous rencontrez, et leurs événements.\n    - listitem:\n      - 'link \"Éléments d’action nothing open Tout ce que vous avez à faire : les éléments saisis dans Boîte de réception, Aujourd’hui, Plus tard et Terminé, avec à côté les tâches de processus qui vous attendent.\"':\n        - /url: /app/action-items\n        - heading \"Éléments d’action\" [level=3]\n        - text: nothing open\n        - paragraph: \"Tout ce que vous avez à faire : les éléments saisis dans Boîte de réception, Aujourd’hui, Plus tard et Terminé, avec à côté les tâches de processus qui vous attendent.\"\n    - listitem:\n      - link \"Approbations none waiting Les tâches en attente de votre décision.\":\n        - /url: /app/approvals\n        - heading \"Approbations\" [level=3]\n        - text: none waiting\n        - paragraph: Les tâches en attente de votre décision.\n  - heading \"Opérateur\" [level=2]\n  - paragraph: Comptes liés, leurs synchronisations, l’effacement, la traçabilité et la piste d’audit.\n  - list:\n    - listitem:\n      - link \"Comptes et synchronisations Vos comptes liés et l’état de leurs synchronisations.\":\n        - /url: /app/accounts\n        - heading \"Comptes et synchronisations\" [level=3]\n        - paragraph: Vos comptes liés et l’état de leurs synchronisations.\n    - listitem:\n      - link \"Récupération Résoudre un résultat incertain, simuler ou relancer une demande, ou en annuler une en indiquant pourquoi.\":\n        - /url: /app/recovery\n        - heading \"Récupération\" [level=3]\n        - paragraph: Résoudre un résultat incertain, simuler ou relancer une demande, ou en annuler une en indiquant pourquoi.\n    - listitem:\n      - link \"Points de terminaison webhook Où les événements de cette organisation sont envoyés, ce que reçoit chaque point de terminaison, et s’il fonctionne.\":\n        - /url: /app/webhook-endpoints\n        - heading \"Points de terminaison webhook\" [level=3]\n        - paragraph: Où les événements de cette organisation sont envoyés, ce que reçoit chaque point de terminaison, et s’il fonctionne.\n    - listitem:\n      - link \"Livraisons sortantes Chaque événement envoyé à un point de terminaison webhook, avec ses tentatives et la dernière réponse du destinataire.\":\n        - /url: /app/webhook-deliveries\n        - heading \"Livraisons sortantes\" [level=3]\n        - paragraph: Chaque événement envoyé à un point de terminaison webhook, avec ses tentatives et la dernière réponse du destinataire.\n  - heading \"Processus\" [level=2]\n  - paragraph: Les processus que cette organisation exécute, les décisions qu’ils consultent et ce qui les déclenche.\n  - list:\n    - listitem:\n      - 'link \"Mes tâches Chaque tâche de processus qui vous est acheminée : prenez-la en charge, terminez-la ou transmettez-la.\"':\n        - /url: /app/tasks\n        - heading \"Mes tâches\" [level=3]\n        - paragraph: \"Chaque tâche de processus qui vous est acheminée : prenez-la en charge, terminez-la ou transmettez-la.\"\n    - listitem:\n      - link \"Prises d’acte Les politiques que l’on vous a demandé de lire et dont prendre acte, et celles dont vous avez déjà pris acte.\":\n        - /url: /app/acknowledgements\n        - heading \"Prises d’acte\" [level=3]\n        - paragraph: Les politiques que l’on vous a demandé de lire et dont prendre acte, et celles dont vous avez déjà pris acte.\n    - listitem:\n      - link \"Revues bloquées Revues et autres tâches de processus visibles dont l’échéance est passée, ou qui attendent depuis plus de deux jours sans échéance.\":\n        - /url: /app/reviews/stalled\n        - heading \"Revues bloquées\" [level=3]\n        - paragraph: Revues et autres tâches de processus visibles dont l’échéance est passée, ou qui attendent depuis plus de deux jours sans échéance.\n    - listitem:\n      - link \"Vue de suivi Une exécution de processus sur son diagramme, avec un marqueur sur l’étape où elle se trouve actuellement.\":\n        - /url: /app/flights\n        - heading \"Vue de suivi\" [level=3]\n        - paragraph: Une exécution de processus sur son diagramme, avec un marqueur sur l’étape où elle se trouve actuellement.\n    - listitem:\n      - link \"Approbations de synthèses en cours Chaque synthèse du matin en cours, à l’étape où elle se trouve actuellement.\":\n        - /url: /app/flights/briefs\n        - heading \"Approbations de synthèses en cours\" [level=3]\n        - paragraph: Chaque synthèse du matin en cours, à l’étape où elle se trouve actuellement.\n    - listitem:\n      - link \"Gardiennage en cours Chaque appariement en revue par un gardien, à l’étape où il se trouve actuellement.\":\n        - /url: /app/flights/stewardship\n        - heading \"Gardiennage en cours\" [level=3]\n        - paragraph: Chaque appariement en revue par un gardien, à l’étape où il se trouve actuellement.\n    - listitem:\n      - 'link \"Processus Chaque processus BPMN que cette organisation peut exécuter : les modèles de base et ses propres personnalisations.\"':\n        - /url: /app/processes\n        - heading \"Processus\" [level=3]\n        - paragraph: \"Chaque processus BPMN que cette organisation peut exécuter : les modèles de base et ses propres personnalisations.\"\n    - listitem:\n      - link \"Décisions Les décisions DMN sur lesquelles les processus s’aiguillent, résolues au moment où on les demande.\":\n        - /url: /app/decisions\n        - heading \"Décisions\" [level=3]\n        - paragraph: Les décisions DMN sur lesquelles les processus s’aiguillent, résolues au moment où on les demande.\n    - listitem:\n      - 'link \"Déclencheurs Ce qui déclenche un processus : une écriture surveillée, une garde, et ce qu’elle déclenche.\"':\n        - /url: /app/triggers\n        - heading \"Déclencheurs\" [level=3]\n        - paragraph: \"Ce qui déclenche un processus : une écriture surveillée, une garde, et ce qu’elle déclenche.\"\n    - listitem:\n      - link \"Artefacts Chaque version de ce qui est créé ici, ce qu’elle référence, si elle est valide et ce qui a changé.\":\n        - /url: /app/artifacts\n        - heading \"Artefacts\" [level=3]\n        - paragraph: Chaque version de ce qui est créé ici, ce qu’elle référence, si elle est valide et ce qui a changé.\n    - listitem:\n      - link \"Libellé des documents Les clauses que les documents peuvent comporter, et ce que l'admission d'un brouillon changerait dans les documents déjà émis.\":\n        - /url: /app/documents/document-wording\n        - heading \"Libellé des documents\" [level=3]\n        - paragraph: Les clauses que les documents peuvent comporter, et ce que l'admission d'un brouillon changerait dans les documents déjà émis.\n    - listitem:\n      - link \"Tables de clauses Les tables qui placent des clauses dans les documents, et les documents émis auxquels un brouillon en ajouterait ou en retirerait.\":\n        - /url: /app/documents/clause-tables\n        - heading \"Tables de clauses\" [level=3]\n        - paragraph: Les tables qui placent des clauses dans les documents, et les documents émis auxquels un brouillon en ajouterait ou en retirerait.\n  - heading \"Jugements\" [level=2]\n  - paragraph: \"Ce que la boucle de jugement laisse à une personne : verdicts, tables de bandes à certifier et résultats de l’étalonnage.\"\n  - list:\n    - listitem:\n      - link \"Verdicts Jugements que la table de bandes a envoyés en revue, en attente de votre verdict.\":\n        - /url: /app/judgments\n        - heading \"Verdicts\" [level=3]\n        - paragraph: Jugements que la table de bandes a envoyés en revue, en attente de votre verdict.\n    - listitem:\n      - link \"Tables de bandes à certifier Tables de bandes issues d’une exécution d’étalonnage, en attente de la certification d’une personne.\":\n        - /url: /app/judgments/band-tables\n        - heading \"Tables de bandes à certifier\" [level=3]\n        - paragraph: Tables de bandes issues d’une exécution d’étalonnage, en attente de la certification d’une personne.\n    - listitem:\n      - link \"Tables de bandes certifiées Les tables de bandes en vigueur, avec la personne qui les a certifiées.\":\n        - /url: /app/judgments/certifications\n        - heading \"Tables de bandes certifiées\" [level=3]\n        - paragraph: Les tables de bandes en vigueur, avec la personne qui les a certifiées.\n    - listitem:\n      - 'link \"Étalonnage Chaque exécution d’étalonnage : ce qu’elle a mesuré et le seuil obtenu.\"':\n        - /url: /app/judgments/calibration\n        - heading \"Étalonnage\" [level=3]\n        - paragraph: \"Chaque exécution d’étalonnage : ce qu’elle a mesuré et le seuil obtenu.\"\n    - listitem:\n      - link \"Faits Les faits actuels, par sujet, avec l’admission qui fonde chacun.\":\n        - /url: /app/judgments/facts\n        - heading \"Faits\" [level=3]\n        - paragraph: Les faits actuels, par sujet, avec l’admission qui fonde chacun.\n    - listitem:\n      - link \"Propositions de questions Questions rédigées à partir du texte d’une politique, en attente de la confirmation d’une personne.\":\n        - /url: /app/judgments/question-proposals\n        - heading \"Propositions de questions\" [level=3]\n        - paragraph: Questions rédigées à partir du texte d’une politique, en attente de la confirmation d’une personne.\n  - heading \"Qualité de l’agent\" [level=2]\n  - paragraph: Résultats des versions d’agent sur les mêmes cas d’évaluation, avec la sécurité séparée de la qualité.\n  - list:\n    - listitem:\n      - link \"Comparer les candidats Les exécutions d’évaluation côte à côte, cas par cas, avec la sécurité dans sa propre voie.\":\n        - /url: /app/quality/compare\n        - heading \"Comparer les candidats\" [level=3]\n        - paragraph: Les exécutions d’évaluation côte à côte, cas par cas, avec la sécurité dans sa propre voie.\n    - listitem:\n      - link \"Revue de version Les réponses du modèle qu’une certification de version laisse à l’assurance qualité pour les admettre, les rejeter ou les laisser indéterminées.\":\n        - /url: /app/certification/review\n        - heading \"Revue de version\" [level=3]\n        - paragraph: Les réponses du modèle qu’une certification de version laisse à l’assurance qualité pour les admettre, les rejeter ou les laisser indéterminées.\n  - heading \"Justificatifs\" [level=2]\n  - paragraph: Une clinique synthétique qui active les justificatifs de ses cliniciens au moyen de demandes encadrées, un agent qui lit leurs documents de licence, et la visite qui l’accompagne.\n  - list:\n    - listitem:\n      - 'link \"Justificatifs Les justificatifs de la clinique : demandez-en l’activation et consultez ce que contient le registre.\"':\n        - /url: /app/credentialing\n        - heading \"Justificatifs\" [level=3]\n        - paragraph: \"Les justificatifs de la clinique : demandez-en l’activation et consultez ce que contient le registre.\"\n    - listitem:\n      - 'link \"Visite des justificatifs Une visite guidée de l’activation encadrée : demander, approuver, et ce qui se passe quand la situation change entre-temps.\"':\n        - /url: /app/showcase/credentialing\n        - heading \"Visite des justificatifs\" [level=3]\n        - paragraph: \"Une visite guidée de l’activation encadrée : demander, approuver, et ce qui se passe quand la situation change entre-temps.\"\n  - heading \"Guides\" [level=2]\n  - paragraph: Comment faire une tâche ici, étape par étape, telle qu'une exécution réussie dans le navigateur l'a montrée.\n  - list:\n    - listitem:\n      - link \"Créer une équipe et la renommer Une nouvelle équipe est créée, sous le nom qu'elle doit porter.\":\n        - /url: /app/guide/create_and_rename_a_team\n        - heading \"Créer une équipe et la renommer\" [level=3]\n        - paragraph: Une nouvelle équipe est créée, sous le nom qu'elle doit porter.\n    - listitem:\n      - link \"Révoquer l'accès d'une personne qui s'en va La personne qui s'en va ne peut plus utiliser l'application.\":\n        - /url: /app/guide/revoke_a_leavers_access\n        - heading \"Révoquer l'accès d'une personne qui s'en va\" [level=3]\n        - paragraph: La personne qui s'en va ne peut plus utiliser l'application.\n  - heading \"Organisation\" [level=2]\n  - paragraph: Qui peut se connecter, les équipes et unités auxquelles ces personnes appartiennent, et leurs rôles.\n  - list:\n    - listitem:\n      - link \"Utilisateurs Personnes ayant un compte dans cette application.\":\n        - /url: /app/users\n        - heading \"Utilisateurs\" [level=3]\n        - paragraph: Personnes ayant un compte dans cette application.\n      - paragraph:\n        - text: Comment faire…\n        - link \"Révoquer l'accès d'une personne qui s'en va\":\n          - /url: /app/guide/revoke_a_leavers_access\n    - listitem:\n      - link \"Équipes Équipes, qui possèdent des enregistrements au même titre que les utilisateurs.\":\n        - /url: /app/teams\n        - heading \"Équipes\" [level=3]\n        - paragraph: Équipes, qui possèdent des enregistrements au même titre que les utilisateurs.\n      - paragraph:\n        - text: Comment faire…\n        - link \"Créer une équipe et la renommer\":\n          - /url: /app/guide/create_and_rename_a_team\n    - listitem:\n      - link \"Rôles Ensembles nommés de privilèges qu’un utilisateur peut détenir.\":\n        - /url: /app/roles\n        - heading \"Rôles\" [level=3]\n        - paragraph: Ensembles nommés de privilèges qu’un utilisateur peut détenir.\n    - listitem:\n      - link \"Unités d’affaires La hiérarchie sur laquelle s’étend la profondeur d’autorisation.\":\n        - /url: /app/business-units\n        - heading \"Unités d’affaires\" [level=3]\n        - paragraph: La hiérarchie sur laquelle s’étend la profondeur d’autorisation.\n  - heading \"Projections\" [level=2]\n  - paragraph: Tables que cette application possède, projetées depuis ailleurs.\n  - list:\n    - listitem:\n      - link \"Annuaire Les personnes de l’ancien parc, projetées dans une table que cette application possède.\":\n        - /url: /app/directory\n        - heading \"Annuaire\" [level=3]\n        - paragraph: Les personnes de l’ancien parc, projetées dans une table que cette application possède.\n  - heading \"Données de référence\" [level=2]\n  - paragraph: Fichiers clients importés, appariés en enregistrements de référence, et appariements qu’une personne tranche.\n  - list:\n    - listitem:\n      - link \"File du gardien Appariements classés « à revoir », en attente que quelqu’un les confirme, les rejette ou se déclare incertain.\":\n        - /url: /app/mdm\n        - heading \"File du gardien\" [level=3]\n        - paragraph: Appariements classés « à revoir », en attente que quelqu’un les confirme, les rejette ou se déclare incertain.\n    - listitem:\n      - link \"Importer un CSV Téléversez un fichier client, associez ses colonnes à l’enregistrement de référence et lancez l’importation.\":\n        - /url: /app/mdm/import\n        - heading \"Importer un CSV\" [level=3]\n        - paragraph: Téléversez un fichier client, associez ses colonnes à l’enregistrement de référence et lancez l’importation.\n    - listitem:\n      - link \"Enregistrements de référence La vue fusionnée du client, avec la filiation des fusions.\":\n        - /url: /app/mdm/golden\n        - heading \"Enregistrements de référence\" [level=3]\n        - paragraph: La vue fusionnée du client, avec la filiation des fusions.\n    - listitem:\n      - link \"Voyage dans le temps À qui une personne a été rattachée, et ce qui était vrai à son sujet, à tout moment.\":\n        - /url: /app/time-travel\n        - heading \"Voyage dans le temps\" [level=3]\n        - paragraph: À qui une personne a été rattachée, et ce qui était vrai à son sujet, à tout moment.\n    - listitem:\n      - 'link \"Correspondances MDM La chaîne de versions de correspondance : intégration sans déploiement.\"':\n        - /url: /app/mdm/mappings\n        - heading \"Correspondances MDM\" [level=3]\n        - paragraph: \"La chaîne de versions de correspondance : intégration sans déploiement.\"\n    - listitem:\n      - link \"Règles d’appariement proposées Poids des règles d’appariement appris des verdicts des gardiens, rejoués sur ces verdicts, à activer par une personne.\":\n        - /url: /app/mdm/match-rules\n        - heading \"Règles d’appariement proposées\" [level=3]\n        - paragraph: Poids des règles d’appariement appris des verdicts des gardiens, rejoués sur ces verdicts, à activer par une personne.\n    - listitem:\n      - link \"Lots d’importation Chaque importation par statut, avec ses totaux et ses lignes en transit.\":\n        - /url: /app/mdm/batches\n        - heading \"Lots d’importation\" [level=3]\n        - paragraph: Chaque importation par statut, avec ses totaux et ses lignes en transit.\n  - heading \"Ancien système\" [level=2]\n  - paragraph: L’ancien système, lu en direct par des vues de compatibilité.\n  - list:\n    - listitem:\n      - link \"Utilisateurs de l’ancien système Les personnes de l’ancien système, lues en direct par une vue de compatibilité.\":\n        - /url: /app/legacy-users\n        - heading \"Utilisateurs de l’ancien système\" [level=3]\n        - paragraph: Les personnes de l’ancien système, lues en direct par une vue de compatibilité.\n  - heading \"Assistants\" [level=2]\n  - link \"Assistant\":\n    - /url: /agent\n  - link \"Assistant de l’ancien système\":\n    - /url: /legacy/agent"
+        },
+        "data_model": {
+          "detail": "the surface has no A2UI UI, so no data model",
+          "reason": "no_surface",
+          "status": "unmeasured"
+        },
+        "url": {
+          "path": "/app",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": false
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 0,
+        "to": 0
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Utilisateurs\" [level=1]\n  - paragraph: Personnes ayant un compte dans cette application.\n  - text: Au 17:58\n  - heading \"Utilisateurs\" [level=1]\n  - tabpanel \"List\":\n    - text: Rechercher\n    - textbox \"Rechercher\"\n    - button \"Appliquer\":\n      - paragraph: Appliquer\n    - table \"utilisateur\":\n      - rowgroup:\n        - row \"Courriel Statut du cycle de vie Créé Actions\":\n          - columnheader \"Courriel\":\n            - button \"Courriel\"\n          - columnheader \"Statut du cycle de vie\"\n          - columnheader \"Créé\":\n            - button \"Créé\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"dana@example.com Actif 2 mars 2026, 09:30 Sélectionner un utilisateur Désactiver\":\n          - rowheader \"dana@example.com\"\n          - cell \"Actif\"\n          - cell \"2 mars 2026, 09:30\"\n          - cell \"Sélectionner un utilisateur Désactiver\":\n            - button \"Sélectionner un utilisateur\"\n            - button \"Désactiver\"\n        - row \"admin@example.com Actif 2 mars 2026, 09:00 Sélectionner un utilisateur Désactiver\":\n          - rowheader \"admin@example.com\"\n          - cell \"Actif\"\n          - cell \"2 mars 2026, 09:00\"\n          - cell \"Sélectionner un utilisateur Désactiver\":\n            - button \"Sélectionner un utilisateur\"\n            - button \"Désactiver\"\n    - checkbox \"Courriel\" [checked]\n    - text: Courriel\n    - checkbox \"Statut du cycle de vie\" [checked]\n    - text: Statut du cycle de vie\n    - checkbox \"Créé\" [checked]\n    - text: Créé\n    - button \"Exporter en CSV\":\n      - paragraph: Exporter en CSV\n  - tabpanel \"Enregistrement\":\n    - heading \"Détail de l’utilisateur\" [level=3]\n    - term: Courriel\n    - definition: —\n    - term: Statut du cycle de vie\n    - definition: —\n    - term: Créé\n    - definition: —\n    - term: Gestionnaire\n    - definition: —\n    - term: Subordonnés directs\n    - definition: —"
+          },
+          "file": "find_the_person.people.png",
+          "file_sha256": "fd8183b4fdb0d8fb042c526ef092cc8a95855b8fdc0a369ba91c352a4ecc2c9d",
+          "height": 800,
+          "highlight": {
+            "height": 34.296875,
+            "width": 853.140625,
+            "x": 34.0,
+            "y": 430.625
+          },
+          "name": "people",
+          "raster_sha256": "ac6933952eab9bec952c3ee682afe4af0955c1b5af9596169b1552345b7ee520",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "users",
+          "type": "open"
+        }
+      ],
+      "label": "02-find_the_person",
+      "name": "find_the_person",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Utilisateurs\" [level=1]\n- tabpanel \"List\":\n  - text: Rechercher\n  - textbox \"Rechercher\"\n  - button \"Appliquer\":\n    - paragraph: Appliquer\n  - table \"utilisateur\":\n    - rowgroup:\n      - row \"Courriel Statut du cycle de vie Créé Actions\":\n        - columnheader \"Courriel\":\n          - button \"Courriel\"\n        - columnheader \"Statut du cycle de vie\"\n        - columnheader \"Créé\":\n          - button \"Créé\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"dana@example.com Actif 2 mars 2026, 09:30 Sélectionner un utilisateur Désactiver\":\n        - rowheader \"dana@example.com\"\n        - cell \"Actif\"\n        - cell \"2 mars 2026, 09:30\"\n        - cell \"Sélectionner un utilisateur Désactiver\":\n          - button \"Sélectionner un utilisateur\"\n          - button \"Désactiver\"\n      - row \"admin@example.com Actif 2 mars 2026, 09:00 Sélectionner un utilisateur Désactiver\":\n        - rowheader \"admin@example.com\"\n        - cell \"Actif\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"Sélectionner un utilisateur Désactiver\":\n          - button \"Sélectionner un utilisateur\"\n          - button \"Désactiver\"\n  - checkbox \"Courriel\" [checked]\n  - text: Courriel\n  - checkbox \"Statut du cycle de vie\" [checked]\n  - text: Statut du cycle de vie\n  - checkbox \"Créé\" [checked]\n  - text: Créé\n  - button \"Exporter en CSV\":\n    - paragraph: Exporter en CSV\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de l’utilisateur\" [level=3]\n  - term: Courriel\n  - definition: —\n  - term: Statut du cycle de vie\n  - definition: —\n  - term: Créé\n  - definition: —\n  - term: Gestionnaire\n  - definition: —\n  - term: Subordonnés directs\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "users",
+          "value": {
+            "_empty_message": "Aucun enregistrement utilisateur pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "user": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "user": {}
+            },
+            "errors": {},
+            "export": {
+              "table": {
+                "columns": {
+                  "created_on": true,
+                  "email": true,
+                  "lifecycle_status": true
+                }
+              }
+            },
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 sur 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "desc",
+                "field": "created_on"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_actions": [
+                  "deactivate"
+                ],
+                "_badge_lifecycle_status": "Actif",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "_visible_activate": [],
+                "_visible_deactivate": [
+                  {
+                    "id": "5ad64ca8-63a7-4188-b603-a9b1d611e926"
+                  }
+                ],
+                "created_on": "2026-03-02T09:30:00.000000Z",
+                "email": "dana@example.com",
+                "id": "5ad64ca8-63a7-4188-b603-a9b1d611e926",
+                "lifecycle_status": "Actif"
+              },
+              {
+                "_actions": [
+                  "deactivate"
+                ],
+                "_badge_lifecycle_status": "Actif",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "_visible_activate": [],
+                "_visible_deactivate": [
+                  {
+                    "id": "383f4eec-15a4-478a-9fec-c62ce605d15a"
+                  }
+                ],
+                "created_on": "2026-03-02T09:00:00.000000Z",
+                "email": "admin@example.com",
+                "id": "383f4eec-15a4-478a-9fec-c62ce605d15a",
+                "lifecycle_status": "Actif"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "deactivate",
+          "record": "5ad64ca8-63a7-4188-b603-a9b1d611e926",
+          "resource": "AshEnterprise.Accounts.User",
+          "rows": [
+            "01a251a8-4271-734a-8af1-7d798b279af7"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "13ecc2d3-6124-4061-bb87-8d5f0c0fbe33",
+      "cursor": {
+        "from": 0,
+        "to": 81
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 4,
+          "status": "passed",
+          "type": "task"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "dialog",
+            "status": "measured",
+            "text": "- dialog \"Désactiver cet enregistrement ?\":\n  - heading \"Désactiver cet enregistrement ?\" [level=2]\n  - button \"Annuler\"\n  - button \"Désactiver\""
+          },
+          "file": "deactivate.confirm.png",
+          "file_sha256": "3a39e3e173d3f5aa3bb68fdadb419c53b655120e89fde7985e2614cfb567ea2e",
+          "height": 114,
+          "highlight": null,
+          "name": "confirm",
+          "raster_sha256": "9bfd933e432b37ebe869bde28991a65bcfb8806f2394ddfbe75f2734337ad352",
+          "settled": true,
+          "width": 448
+        },
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "row",
+            "status": "measured",
+            "text": "- row \"dana@example.com Inactif 2 mars 2026, 09:30 Sélectionner un utilisateur Activer\":\n  - rowheader \"dana@example.com\"\n  - cell \"Inactif\"\n  - cell \"2 mars 2026, 09:30\"\n  - cell \"Sélectionner un utilisateur Activer\":\n    - button \"Sélectionner un utilisateur\"\n    - button \"Activer\""
+          },
+          "file": "deactivate.deactivated.png",
+          "file_sha256": "032f28b6370876d74980ffaa0f10d655b220177932f64dcaa47fdbb1a2a5926a",
+          "height": 35,
+          "highlight": null,
+          "name": "deactivated",
+          "raster_sha256": "2682db2a171d4638c2fde1c2760a459ae13f2bd898fb5dd0a7b60ff3470312b6",
+          "settled": true,
+          "width": 854
+        }
+      ],
+      "interactions": [
+        {
+          "id": "table.deactivate",
+          "node": 0,
+          "record": "5ad64ca8-63a7-4188-b603-a9b1d611e926",
+          "status": "performed",
+          "surface": "users",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-deactivate",
+      "name": "deactivate",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Utilisateurs\" [level=1]\n- status: Désactiver terminé.\n- tabpanel \"List\":\n  - text: Rechercher\n  - textbox \"Rechercher\"\n  - button \"Appliquer\":\n    - paragraph: Appliquer\n  - table \"utilisateur\":\n    - rowgroup:\n      - row \"Courriel Statut du cycle de vie Créé Actions\":\n        - columnheader \"Courriel\":\n          - button \"Courriel\"\n        - columnheader \"Statut du cycle de vie\"\n        - columnheader \"Créé\":\n          - button \"Créé\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"dana@example.com Inactif 2 mars 2026, 09:30 Sélectionner un utilisateur Activer\":\n        - rowheader \"dana@example.com\"\n        - cell \"Inactif\"\n        - cell \"2 mars 2026, 09:30\"\n        - cell \"Sélectionner un utilisateur Activer\":\n          - button \"Sélectionner un utilisateur\"\n          - button \"Activer\"\n      - row \"admin@example.com Actif 2 mars 2026, 09:00 Sélectionner un utilisateur Désactiver\":\n        - rowheader \"admin@example.com\"\n        - cell \"Actif\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"Sélectionner un utilisateur Désactiver\":\n          - button \"Sélectionner un utilisateur\"\n          - button \"Désactiver\"\n  - checkbox \"Courriel\" [checked]\n  - text: Courriel\n  - checkbox \"Statut du cycle de vie\" [checked]\n  - text: Statut du cycle de vie\n  - checkbox \"Créé\" [checked]\n  - text: Créé\n  - button \"Exporter en CSV\":\n    - paragraph: Exporter en CSV\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de l’utilisateur\" [level=3]\n  - term: Courriel\n  - definition: —\n  - term: Statut du cycle de vie\n  - definition: —\n  - term: Créé\n  - definition: —\n  - term: Gestionnaire\n  - definition: —\n  - term: Subordonnés directs\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "users",
+          "value": {
+            "_empty_message": "Aucun enregistrement utilisateur pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "user": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "user": {}
+            },
+            "errors": {},
+            "export": {
+              "table": {
+                "columns": {
+                  "created_on": true,
+                  "email": true,
+                  "lifecycle_status": true
+                }
+              }
+            },
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 sur 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "desc",
+                "field": "created_on"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_actions": [
+                  "activate"
+                ],
+                "_badge_lifecycle_status": "Inactif",
+                "_values": {
+                  "lifecycle_status": "inactive"
+                },
+                "_visible_activate": [
+                  {
+                    "id": "5ad64ca8-63a7-4188-b603-a9b1d611e926"
+                  }
+                ],
+                "_visible_deactivate": [],
+                "created_on": "2026-03-02T09:30:00.000000Z",
+                "email": "dana@example.com",
+                "id": "5ad64ca8-63a7-4188-b603-a9b1d611e926",
+                "lifecycle_status": "Inactif"
+              },
+              {
+                "_actions": [
+                  "deactivate"
+                ],
+                "_badge_lifecycle_status": "Actif",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "_visible_activate": [],
+                "_visible_deactivate": [
+                  {
+                    "id": "383f4eec-15a4-478a-9fec-c62ce605d15a"
+                  }
+                ],
+                "created_on": "2026-03-02T09:00:00.000000Z",
+                "email": "admin@example.com",
+                "id": "383f4eec-15a4-478a-9fec-c62ce605d15a",
+                "lifecycle_status": "Actif"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "deb728bc-dd67-4b84-8b41-1503281a661e",
+                "kind": "success",
+                "message": "Désactiver terminé.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "9001234abaa3e981",
+        "d7ead1f4459dc2db",
+        "c56d8f1379379c18",
+        "9d43643961b27004",
+        "b69e45988ad838c2",
+        "eeb95d91f2392bff",
+        "f80605691ae7d3c2",
+        "221ef409fbd4ceec",
+        "2c24e283cfac4215",
+        "e77c9b666ab8d046",
+        "58c7c65f0ca5e7ea",
+        "dfb61e15ce68a9c1",
+        "96bc16e96d23fbc1",
+        "78e4afa1e67d9b52",
+        "58b97032e1dd9798",
+        "4a99760774065136",
+        "141c789f8905d042",
+        "e97d4bba6d3a6191",
+        "1640271888d32499",
+        "f1f0faa6b43e1ab8",
+        "d4d84dc171f207b1",
+        "fe96cc12afe6ada9",
+        "03368d93d4d2b23e",
+        "b597ccf1bd3cca89",
+        "4276bc61fba397e2",
+        "b710384baff0379e",
+        "aeda2a2a208769b4",
+        "8c3e3c6b894f8938",
+        "4c3f0f6c224c1bc7",
+        "611477f606b9e655",
+        "4518fbb36c13cb65",
+        "fdcdea474840c28d",
+        "457cccdbdf38ab62",
+        "d6badae40f682c33",
+        "b779f386217bc4e1",
+        "5b4a796b3192590a",
+        "a2cfddab6eaa2d88",
+        "5fc0bae93e53c1ab",
+        "885795589ec3db45",
+        "38a081abfab9fa80",
+        "7ff5389f2a88f606",
+        "1a9ae811958a5d37",
+        "dfc0c857d44f9fb5",
+        "b4abccc1728167bc",
+        "c5af65bf12159b4c",
+        "b76f826f6025c659",
+        "9afea1f05e1114f5",
+        "3556608b6bb99137",
+        "6be151b34bb92cad",
+        "de2b5ccd7c129890",
+        "fc52eb1c4d3fb928"
+      ],
+      "status": "passed",
+      "tasks": [
+        {
+          "instance": "cd400d88-72b0-4583-9340-1ac42514c370",
+          "process": "accounts.offboard_leaver",
+          "state": "waiting",
+          "subject": "leaver",
+          "task": "Review"
+        }
+      ],
+      "tour_checked": true
+    },
+    {
+      "actor": "leaver",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 81,
+        "to": 100
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- link:\n  - /url: /\n  - img\n- link:\n  - /url: /\n- link \"Ash Enterprise\":\n  - /url: /\n- text: Adresse courriel\n- textbox \"Adresse courriel\"\n- text: Mot de passe\n- textbox \"Mot de passe\"\n- link \"Mot de passe oublié ?\":\n  - /url: /reset\n- link \"Pas encore de compte ?\":\n  - /url: /register\n- button \"Se connecter\"\n- text: ou\n- link \"Se connecter par authentification unique\":\n  - /url: /auth/user/oidc\n  - img\n  - text: Se connecter par authentification unique"
+          },
+          "file": "their_next_action_signs_them_out.sign_in.png",
+          "file_sha256": "fac4ed33041009168e064c442982cea2a0e314e2c6fedf069ad0c0b544b03bab",
+          "height": 800,
+          "highlight": null,
+          "name": "sign_in",
+          "raster_sha256": "f92f758716abfb35b1aefd4a51c362b1ccf5523b9c34a6a384a8bf1a0ca5f9cf",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "launcher",
+          "type": "open"
+        }
+      ],
+      "label": "04-their_next_action_signs_them_out",
+      "name": "their_next_action_signs_them_out",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "page",
+          "status": "measured",
+          "text": "- link:\n  - /url: /\n  - img\n- link:\n  - /url: /\n- link \"Ash Enterprise\":\n  - /url: /\n- text: Adresse courriel\n- textbox \"Adresse courriel\"\n- text: Mot de passe\n- textbox \"Mot de passe\"\n- link \"Mot de passe oublié ?\":\n  - /url: /reset\n- link \"Pas encore de compte ?\":\n  - /url: /register\n- button \"Se connecter\"\n- text: ou\n- link \"Se connecter par authentification unique\":\n  - /url: /auth/user/oidc\n  - img\n  - text: Se connecter par authentification unique"
+        },
+        "data_model": {
+          "detail": "the surface has no A2UI UI, so no data model",
+          "reason": "no_surface",
+          "status": "unmeasured"
+        },
+        "url": {
+          "path": "/sign-in",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": false
+    }
+  ],
+  "texts": {
+    "deactivate.narration.1": "Choisissez Désactiver sur sa ligne, puis confirmez.",
+    "deactivate.narration.2": "Sa prochaine action dans l'application la renvoie vers la page de connexion.",
+    "deactivate.narration.3": "Un administrateur examine ensuite ce que cette personne détenait.",
+    "deactivate.ui.action": "Désactiver",
+    "find_the_person.narration.1": "Ouvrez Utilisateurs et trouvez la personne qui s'en va.",
+    "find_the_person.ui.surface": "Utilisateurs",
+    "goal": "La personne qui s'en va ne peut plus utiliser l'application.",
+    "leaver_is_signed_in.narration.1": "La personne qui s'en va est toujours connectée, avec l'application ouverte.",
+    "outcome": "Son compte est inactif, et sa prochaine action dans l'application la renvoie vers la page de connexion.",
+    "their_next_action_signs_them_out.narration.1": "La prochaine fois que cette personne ouvre l'application, elle est renvoyée vers la page de connexion.",
+    "title": "Révoquer l'accès d'une personne qui s'en va"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8",
+    "id": "c63eca0a743e181abdee2639a859eb2a94cbf4ac"
+  },
+  "version": 2
+}

@@ -1,8 +1,8 @@
 defmodule AshEnterprise.Quality.AgentReply do
   @moduledoc """
   One assistant answer, as the subject the agent-quality judgment families
-  grade (S1-91; `research/s1-79-agent-quality-via-judgments.md` in the
-  programme repo, ADR 0058 and its 2026-10-31 amendment).
+  grade (S1-91; an internal research note, ADR 0058 and its 2026-10-31
+  amendment).
 
   ## Where a reply comes from
 

@@ -115,7 +115,8 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
   end
 
   # Free-form JSON columns a copy holds as they are, carried as they stood on 2026-11-18
-  # when the MDM landing and staging columns were found copied in plaintext. Each still needs
+  # when the MDM landing and staging columns were found copied in plaintext, and the
+  # document columns added on 2026-11-21 (a decision table's impact report among them). Each still needs
   # a decision in its resource's `greenmask` block (a transform, or a keep with its reason in
   # the generated header); until then it is listed here and in
   # docs/runbooks/production-copy.md. A JSON column added to a stored resource fails the
@@ -134,15 +135,25 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Bpmn.ProcessEvent.data
     AshEnterprise.Bpmn.Subscription.compiled
     AshEnterprise.Bpmn.Subscription.variable_mapping
+    AshEnterprise.Bpmn.TimerJob.data
     AshEnterprise.Bpmn.Token.routing
     AshEnterprise.Canonical.Task.judgment_digests
     AshEnterprise.Credentialing.DocumentEvent.data
     AshEnterprise.Decisions.Definition.errors
     AshEnterprise.Decisions.Definition.graph
+    AshEnterprise.Decisions.Definition.impact_report
     AshEnterprise.Decisions.Definition.verification
     AshEnterprise.Decisions.Evaluation.error
     AshEnterprise.Decisions.Evaluation.inputs
     AshEnterprise.Decisions.Evaluation.outputs
+    AshEnterprise.Documents.PaperAnswer.scope
+    AshEnterprise.Documents.PaperBinding.selection
+    AshEnterprise.Documents.PaperClause.runs
+    AshEnterprise.Documents.PaperDraft.issue_outcomes
+    AshEnterprise.Documents.PaperDraft.unresolved_obligations
+    AshEnterprise.Documents.PaperRun.clause_reasons
+    AshEnterprise.Documents.PaperRun.problems
+    AshEnterprise.Documents.PaperRun.snapshot
     AshEnterprise.Erasure.PersonErasure.counts
     AshEnterprise.Execution.AgentVersion.authority
     AshEnterprise.Execution.AgentVersion.limits
@@ -163,6 +174,9 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Execution.Step.tool_calls
     AshEnterprise.Ingestion.SourceObject.cursor
     AshEnterprise.Ingestion.SourceObject.source_metadata
+    AshEnterprise.Journeys.OperatedRun.bindings
+    AshEnterprise.Journeys.OperatedRun.personas
+    AshEnterprise.Journeys.OperatedRun.proof
     AshEnterprise.Lineage.Job.inputs
     AshEnterprise.Lineage.Job.outputs
     AshEnterprise.Lineage.JobRun.inputs
@@ -173,6 +187,7 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Mdm.Mapping.observed_schema
     AshEnterprise.Mdm.MatchCandidate.explanation
     AshEnterprise.Mdm.MatchCandidate.human_verdict_ref
+    AshEnterprise.Mdm.MatchCandidate.second_opinion
     AshEnterprise.Mdm.MatchRuleSet.rules
     AshEnterprise.Mdm.MatchRuleSet.survivorship
     AshEnterprise.Mdm.SourceRecord.cursor
@@ -192,6 +207,7 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Quality.SuiteRun.summary
     AshEnterprise.SystemOne.BandTableCertification.verification
     AshEnterprise.SystemOne.Banding.band_table
+    AshEnterprise.SystemOne.Banding.fact_value
     AshEnterprise.SystemOne.Banding.inputs
     AshEnterprise.SystemOne.CalibrationRun.conformal_thresholds
     AshEnterprise.SystemOne.CalibrationRun.metrics
@@ -202,6 +218,7 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.SystemOne.EvidenceAssertion.subject
     AshEnterprise.SystemOne.Fact.scope
     AshEnterprise.SystemOne.Fact.subject
+    AshEnterprise.SystemOne.Fact.value
     AshEnterprise.SystemOne.FilterExecution.document
     AshEnterprise.SystemOne.FilterExecution.plan
     AshEnterprise.SystemOne.FilterExecution.scope

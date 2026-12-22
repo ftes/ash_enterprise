@@ -33,7 +33,7 @@ defmodule AshEnterprise.Accounts.Lockout do
           lockout_seconds: pos_integer()
         }
   def limits do
-    configured = Application.get_env(:ash_enterprise, __MODULE__, [])
+    configured = ScopedEnv.get_env(:ash_enterprise, __MODULE__, [])
 
     for {name, default} <- @defaults, into: %{} do
       case Keyword.get(configured, name, default) do

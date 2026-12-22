@@ -78,6 +78,13 @@ must not.
   compliance paths. Pinned profiles carry a model digest; a `pin: :required` profile
   resolving to a floating alias raises, and one without a digest fails to resolve —
   a profile that cannot report a digest cannot feed admission.
+- A model whose runtime reports no digest (a hosted API) gets one from a computed source:
+  `digest_source: {module, opts}`, a host module implementing
+  `AshJudgments.Profile.DigestSource` (for example a hash of fixed prompts answered at
+  temperature 0). `digest` stays the pin it is checked against at `warm/1`. A source error
+  is `DigestUnavailable`, never a fallback to the model name, and ledger rows mark the
+  digest `model_digest_kind: :behavioural`. A host ledger on the fragment needs the
+  nullable `model_digest_kind` column.
 - Every profile carries its residency (`in_cluster` | `sub_processor`). Host code
   implements the residency policy; a `sub_processor` call is a disclosure — one ledger
   row and one span, with `ai.disclosure=true` — and a tenant opt-out is honoured next to
@@ -85,7 +92,7 @@ must not.
   access for tenants with no recorded setting; unknown tenants never opt in by silence.
 - `base_url` and `api_key` resolve from the environment at call time; never commit a
   literal key or endpoint to config or source.
-- Profiles are swappable data, never code. The homelab models are prototype
+- Profiles are swappable data, never code. Today's models are prototype
   instruments — models are re-chosen at launch — so no model id, endpoint or key
   literal belongs in source. Hosts that route models across hosts do it with a config
   map (`:model_routes`), whose missing entries fail loud rather than silently falling
@@ -141,6 +148,12 @@ missing dep is a structured error, never a crash:
   it, and the generator cannot add it later on its own; repair it with the
   `AshJudgments.Facts.TemporalPrimaryKey` custom statement, not a hand-written
   migration.
+- A fact's `value` (and a banding row's `fact_value`) is `AshJudgments.Facts.ScalarJson`,
+  stored in a `jsonb` column. A host whose column is still `text` (an earlier
+  ash_judgments) regenerates its migration and gives the type change the `USING` clause
+  in the type's moduledoc; the generator emits none and Postgres will not cast text to
+  jsonb on its own. Filter on `value` with the plain term (`value == ^"urgent"`), never
+  with JSON text.
 - `AshJudgments.Facts.Materialiser` is the sole writer of facts. Human verdicts win,
   an omission writes no fact, and exploratory observations are refused
   (`ExploratoryRefused`).
@@ -166,6 +179,11 @@ missing dep is a structured error, never a crash:
 - Every fact-schema entry the bridge declares carries `missing:
   :unknown` — escalate means omission, an absent fact is unknown, never
   false.
+- Predicate names are strings end to end: the question_id is the IR fact
+  name (`AshRules.Ir.Fact.new(entry.name, entry.type, missing:
+  entry.missing, one_of: entry[:one_of])`), and
+  `Bridge.Rules.facts_and_snapshot/3` returns `{subject, "question_id",
+  value}` triples. Never convert a predicate to an atom.
 - Fact values are SCALAR JSON first (`true`, `"urgent"`, `80`); wrapper
   maps only for genuinely composite values. The snapshot hash
   (`Bridge.Rules.snapshot_hash/3`) pins consumed inputs including
@@ -193,6 +211,15 @@ missing dep is a structured error, never a crash:
   only when non-nil, so a row without lineage hashes exactly as before.
 - Adding them to a host's ledger table is a nullable-columns migration; generate it with
   `mix ash.codegen`.
+- The generated judge actions record lineage from the action context first: when ash_agent
+  runs one as an agent's tool, `context.ash_agent` names the invocation (and, for a run's tool
+  call, the run, step and tool call). Then the `invocation_id` argument, then what the host put
+  in `context[:judgments]`. A malformed `ash_agent` context fails the action
+  (`AshJudgments.Lineage.InvalidContext`); no lineage is ever made up.
+- Read lineage with `AshJudgments.Lineage`, never by parsing `ash_agent` context or invocation
+  keys yourself: `from_context/1` in your own action that records a judgment
+  (`AshJudgments.Ledger.Record.record/5`), `take/1` for lineage that comes back string-keyed
+  from a job's args.
 
 ## Calibration
 
@@ -206,6 +233,23 @@ missing dep is a structured error, never a crash:
   `false`, `:omit` drops it. Pass `low_band: FamilyConfig.low_band(family)` to
   `ProposalDmn.render/2` wherever you render a proposal. A lower threshold at or above the
   upper one is refused (`:thresholds_overlap`), never rendered.
+- λ̂ budgets its errors over all n items, so a question with few yeses can meet α while
+  most of its admitted yeses are false. The trigger and the publish verifier also refuse
+  a run whose yeses are below the family's `min_n_yes` (`:n_per_class_below_min`,
+  `class: "yes"`) or whose admitted yeses have a false share above
+  `max_admitted_yes_risk` at its upper confidence bound (`:admitted_yes_risk`; defaults
+  0.1 at `admitted_yes_level` 0.05, floor 29). Record runs with the thresholds
+  `Calibration.conformal_thresholds/2` returns: they carry the admitted counts, and a run
+  without them is refused (`reason: :counts_missing`). Never loosen these keys to make a
+  family propose; record more yeses instead.
+- Every gold in the conformal pairs is a boolean. An unknown or missing label is never a
+  yes or a no: a list holding one earns no thresholds.
+- People review the middle band, so a calibration built only on their verdicts inherits
+  that selection. Send a declared share of the cases a table admitted (and of those it
+  dropped) to a person at random: `Splits.audit?(id, per_10_000, salt: ...)`, keyed by
+  the case's own id so a retried job draws the same cases. Hide the model's answer and
+  probability from that person, and record their verdict on the `:audit_sample` basis.
+  Never draw an audit from anything about the case but its id.
 - `mix ash_judgments.calibrate <family>` runs the harness. The labelled pairs come from
   the host's `:calibration_input` MFA and the run is recorded through the host's
   `:calibration_store` resource; `--dry-run` records nothing.
@@ -248,11 +292,22 @@ missing dep is a structured error, never a crash:
   that map, never an answer struct.
 - `judge_<name>`, `judge_<name>_matrix` and `judge_<name>_signals` take an optional
   `invocation_id` argument. It is recorded on the ledger row as `invocation_id` (agent-run
-  lineage), linking the row to the invocation that asked; a key a host already put in
-  `context[:judgments]` is overridden by the argument when both are given.
+  lineage), linking the row to the invocation that asked. It overrides a key a host put in
+  `context[:judgments]`, and an `ash_agent` action context overrides it (see Agent-run lineage).
 - `Bridge.Evidence.artifact_attrs/3` builds an `EvidenceArtifact` create input from a
   recorded judgment and its banding. It never writes: the host creates the artifact
   through its own domain.
+
+## Explaining a fact
+
+- `AshJudgments.Explain.fact(fact, links, base: ...)` reads nothing. Read the banding, the decision evaluation and the
+  observations as the reader, and pass each as the record, `:unreadable` (the reader may not see it) or `nil` (not
+  there). Never read them with `authorize?: false` to fill `links`.
+- Observations come back from one read, so a list of them cannot say which cited ids the reader's policy withheld: an
+  id missing from the list reads `:not_recorded`. When the rows are append-only and the banding names them, an id the
+  read did not return is one the reader may not see; pass a map from each id to its record, `:unreadable` or `nil`.
+- Pass `atoms: &AshEvidence.Explanation.provenance(&1, &2, opts)` to resolve the cited atoms and list the erased ones.
+- A fact with no `admission_id` reads `:not_recorded`. Do not invent a decision for it.
 
 ## Mix tasks
 

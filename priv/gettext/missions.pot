@@ -1,0 +1,72 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:95
+#, elixir-autogen, elixir-format
+msgid "A coordinator can follow its answer"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:106
+#, elixir-autogen, elixir-format
+msgid "Check a licence in a single look"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:110
+#, elixir-autogen, elixir-format
+msgid "Compare two register extracts"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:81
+#, elixir-autogen, elixir-format
+msgid "It asks for no activation"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:89
+#, elixir-autogen, elixir-format
+msgid "It records what it found"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:94
+#, elixir-autogen, elixir-format
+msgid "It takes at most 4 steps"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:98
+#, elixir-autogen, elixir-format
+msgid "Read a licence without changing anything"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:108
+#, elixir-autogen, elixir-format
+msgid "Read the licences due next quarter"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:100
+#, elixir-autogen, elixir-format
+msgid "Record what a licence says"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:104
+#, elixir-autogen, elixir-format
+msgid "Sum up a licence for the committee"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:102
+#, elixir-autogen, elixir-format
+msgid "Sum up a licence for the coordinator"
+msgstr ""
+
+#: lib/ash_enterprise/execution/missions/demo_data.ex:73
+#, elixir-autogen, elixir-format
+msgid "The agent reads the documents"
+msgstr ""

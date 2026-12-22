@@ -75,8 +75,15 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     end
   end
 
+  # A subject that is not loaded is read from its audit events: a review of a grant takes the
+  # people it concerns from the event that started it.
   @impl true
   def exclusions(specs, ctx) do
+    ctx =
+      if is_nil(ctx[:subject]) and Enum.any?(specs, &names_subject?/1),
+        do: Map.put(ctx, :subject, AshEnterprise.Process.RecordedSubject.load(ctx)),
+        else: ctx
+
     {:ok, specs |> Enum.flat_map(&resolve_exclusion(&1, ctx)) |> Enum.uniq()}
   end
 
@@ -119,6 +126,65 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     |> Keyword.get(:no_eligible_candidate, @default_fallback)
   end
 
+  # ── escalation ───────────────────────────────────────────────────────────
+
+  @doc """
+  Whom an escalation timer adds to a task (`ash_bpmn` DESIGN.md §11.6): the manager
+  (`User.manager_id`) of the person holding it, or, while nobody has claimed it, the managers
+  of its user candidates.
+
+  A manager the task excludes is no answer: the requester's own manager may be the
+  requester. When no manager is left, or none is found, the task falls back to the same
+  clauses as a task with nobody eligible (`fallback_specs/0`), minus the exclusions again.
+  `{:ok, []}` is an escalation that reached nobody: the engine records
+  `:escalation_reached_nobody`, and `AshEnterprise.Bpmn.Changes.RecordUnassignableFinding`
+  raises a finding from it.
+
+  Everyone returned is an active member of the task's organization
+  (`AshEnterprise.Process.TenantPeople`): a manager whose home business unit is in another
+  organization is never returned. Read as the platform's process actor in `ctx.tenant`. The
+  engine adds what this returns as candidates, and never removes a candidate or the
+  assignee: an escalation widens who may act on the task.
+  """
+  @impl true
+  def escalate(task, ctx) do
+    case AshEnterprise.Process.EngineContext.tenant(ctx) do
+      nil ->
+        {:error, :no_tenant}
+
+      tenant ->
+        excluded = MapSet.new(ctx[:exclusions] || Map.get(task, :excluded_principal_ids) || [])
+
+        task
+        |> escalation_from(ctx)
+        |> AshEnterprise.Process.TenantPeople.managers(tenant)
+        |> Enum.map(&%{type: :user, id: &1.id})
+        |> Enum.reject(&MapSet.member?(excluded, &1.id))
+        |> case do
+          [] -> escalation_fallback(excluded, Map.put(ctx, :tenant, tenant))
+          managers -> {:ok, managers}
+        end
+    end
+  end
+
+  # The person holding the task; while nobody has claimed it, its user candidates. A team
+  # has no manager.
+  defp escalation_from(%{status: :claimed, assignee_type: :user, assignee_id: id}, _ctx)
+       when is_binary(id),
+       do: [id]
+
+  defp escalation_from(%{status: :claimed}, _ctx), do: []
+
+  defp escalation_from(_task, ctx) do
+    for %{type: :user, id: id} <- ctx[:candidates] || [], do: id
+  end
+
+  defp escalation_fallback(excluded, ctx) do
+    with {:ok, fallback} <- candidates(fallback_specs(), ctx) do
+      {:ok, Enum.reject(fallback, &MapSet.member?(excluded, &1.id))}
+    end
+  end
+
   # ── who a person acts as ─────────────────────────────────────────────────
 
   @doc """
@@ -139,7 +205,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
       %{team_ids: ids} when is_list(ids) ->
         ids
 
-      %{__ash_enterprise_context__: %AshEnterprise.Security.ActorContext{team_ids: ids}} ->
+      %{__ash_platform_context__: %AshEnterprise.Security.ActorContext{team_ids: ids}} ->
         ids
 
       %{id: id} when is_binary(id) ->
@@ -196,6 +262,10 @@ defmodule AshEnterprise.Process.AssignmentResolver do
 
   # ── exclusions ───────────────────────────────────────────────────────────
 
+  defp names_subject?(%{"who" => who}), do: names_subject?(who)
+  defp names_subject?("subject." <> _field), do: true
+  defp names_subject?(who), do: who in ["team_grantees", "role_holders"]
+
   # Maker-checker. Applied by `ash_bpmn` as a subtraction from the candidate set, which is why
   # no deny rule ever reaches the policy engine.
   #
@@ -222,6 +292,30 @@ defmodule AshEnterprise.Process.AssignmentResolver do
 
       _other ->
         []
+    end
+  end
+
+  # `"changed_by"`: the people who made the change that started the instance, as its audit
+  # event records the actor (`AshEnterprise.Process.ChangedBy`): never read from the subject,
+  # so it answers for a subject that names no person, such as a team or a role's privilege.
+  # A change the platform made names nobody. When the event says nothing of who acted, the
+  # person who made the change is unknown and could be anyone, so everyone a candidate clause
+  # can resolve to in the tenant is excluded: the task has nobody eligible, and a finding
+  # says so (`AshEnterprise.Bpmn.Changes.RecordUnassignableFinding`).
+  defp resolve_exclusion(%{"who" => "changed_by"}, ctx) do
+    case AshEnterprise.Process.ChangedBy.people(ctx) do
+      {:ok, ids} ->
+        ids
+
+      :unknown ->
+        instance_id = get_in(ctx, [:instance, Access.key(:id)])
+
+        Logger.warning(
+          "assignment resolver: who made the change that started instance #{instance_id} " <>
+            "is not recorded; excluding everyone in the tenant"
+        )
+
+        everyone(ctx)
     end
   end
 
@@ -284,6 +378,39 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     AshEnterprise.Accounts.TeamMembership
     |> Ash.Query.for_read(:read)
     |> Ash.Query.filter(team_id == ^team_id)
+    |> Ash.Query.select([:user_id])
+    |> Ash.read!(read_opts(ctx))
+    |> Enum.map(& &1.user_id)
+  end
+
+  # Everyone a candidate clause can resolve to in the tenant: every person who holds a role
+  # there, every team, and every team's members. `User` is not a tenant's, so it is not read.
+  defp everyone(ctx) do
+    opts = read_opts(ctx)
+
+    holders =
+      UserRole
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.select([:user_id])
+      |> Ash.read!(opts)
+      |> Enum.map(& &1.user_id)
+
+    teams =
+      AshEnterprise.Accounts.Team
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(opts)
+      |> Enum.map(& &1.id)
+
+    Enum.uniq(holders ++ teams ++ team_members(teams, ctx))
+  end
+
+  defp team_members([], _ctx), do: []
+
+  defp team_members(team_ids, ctx) do
+    AshEnterprise.Accounts.TeamMembership
+    |> Ash.Query.for_read(:read)
+    |> Ash.Query.filter(team_id in ^team_ids)
     |> Ash.Query.select([:user_id])
     |> Ash.read!(read_opts(ctx))
     |> Enum.map(& &1.user_id)

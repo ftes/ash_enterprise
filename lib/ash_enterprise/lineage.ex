@@ -11,7 +11,10 @@ defmodule AshEnterprise.Lineage do
       resource's lineage transport and the `emit/2`/`fail/3` transport. It
       hands each RunEvent to `AshEnterprise.Lineage.Store`, and forwards it
       to an OpenLineage HTTP backend (Marquez) only when
-      `config :ash_open_lineage, :http_base_url` is set.
+      `config :ash_open_lineage, :http_base_url` is set **and** the event is
+      not known to be non-live: a scenario, evaluation or shadow event never
+      leaves the application (ADR 0080). The stored `Run` carries the context
+      its events stated.
     * **Store.** `AshEnterprise.Lineage.Store` buffers events off the
       caller's path and writes them as three resources: `Job` (one per job
       and tenant), `Run` (one per correlation id: the operation) and

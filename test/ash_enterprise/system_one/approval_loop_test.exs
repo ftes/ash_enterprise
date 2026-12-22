@@ -40,7 +40,16 @@ defmodule AshEnterprise.SystemOne.ApprovalLoopTest do
     Correlation.start_new()
 
     # The family's policy data, shrunk for tests (law 5: config, not code).
-    put_family!(@family, %{min_n: 2, min_n_per_class: nil, alpha: 0.016, max_age_days: 90})
+    # At n 2 no admitted yes can meet the default bound on the admitted
+    # yeses, so the bound and the floor on yeses shrink with min_n.
+    put_family!(@family, %{
+      min_n: 2,
+      min_n_per_class: nil,
+      alpha: 0.016,
+      max_age_days: 90,
+      max_admitted_yes_risk: 1.0,
+      min_n_yes: 1
+    })
 
     org = Ash.UUID.generate()
     %{org: org, person: person(tenant: org)}
@@ -62,7 +71,14 @@ defmodule AshEnterprise.SystemOne.ApprovalLoopTest do
         ece: "0.03",
         brier: "0.08",
         conformal_thresholds: %{
-          "0.016" => %{"threshold" => "0.98", "cost" => %{"false_admit" => "1.0"}}
+          "0.016" => %{
+            "threshold" => "0.98",
+            "cost" => %{"false_admit" => "1.0"},
+            # What the table admits from the run's items: the yes, no false one.
+            "admitted_yes" => "1",
+            "admitted_yes_false" => "0",
+            "n_yes" => "1"
+          }
         },
         source: :eval_set,
         created_by: "calibration-harness",

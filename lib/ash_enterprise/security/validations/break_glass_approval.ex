@@ -14,14 +14,13 @@ defmodule AshEnterprise.Security.Validations.BreakGlassApproval do
   use Ash.Resource.Validation
 
   alias AshEnterprise.Accounts.User
-  alias AshEnterprise.Security.Impersonation
 
   @impl true
   def validate(changeset, _opts, context) do
     session = changeset.data
     actor_id = actor_id(context.actor)
 
-    if Impersonation.impersonating?(context.actor),
+    if AshPlatform.Attribution.on_behalf?(context.actor),
       do: error("an impersonating actor cannot approve; the approver must act as themselves"),
       else: check(session, actor_id)
   end

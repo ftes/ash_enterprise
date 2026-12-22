@@ -12,6 +12,9 @@ defmodule AshEnterprise.Surfaces.LinkResolver do
       reference (`<surface>:<id>`) resolved when the link is opened
       (`AshEnterprise.Surfaces.Records`).
 
+  A type that no surface shows is linked to its record page, by the name of the type, for a
+  person who has that page (`AshEnterprise.RecordPage`).
+
   A surface whose door is closed for the actor is vetoed (`nil`): the cell
   shows its value with no link, rather than a link that bounces. Links are UX,
   not authorization — opening one re-authorizes the record as the actor.
@@ -19,16 +22,20 @@ defmodule AshEnterprise.Surfaces.LinkResolver do
 
   @behaviour AshA2ui.LinkResolver
 
-  alias AshEnterprise.Surfaces
+  alias AshEnterprise.{RecordPage, Surfaces}
 
   @impl true
   def surface_for({:resource, resource}, %{actor: actor}),
-    do: resource |> Surfaces.record_surface() |> openable(actor)
+    do: RecordPage.key_for(resource, actor)
 
   def surface_for({:surface, "record"}, %{actor: actor}) when not is_nil(actor), do: "record"
 
-  def surface_for({:surface, key}, %{actor: actor}),
-    do: key |> Surfaces.fetch() |> openable(actor)
+  def surface_for({:surface, key}, %{actor: actor}) do
+    case Surfaces.fetch(key) do
+      nil -> if RecordPage.names_type?(key, actor), do: key
+      surface -> openable(surface, actor)
+    end
+  end
 
   def surface_for(_target, _context), do: nil
 

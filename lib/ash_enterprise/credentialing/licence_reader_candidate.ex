@@ -15,8 +15,11 @@ defmodule AshEnterprise.Credentialing.LicenceReaderCandidate do
   these instructions does. Every name and sentence here is synthetic.
   """
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   use AshAgent.Agent,
     key: "credentialing.licence_reader",
+    label: dgettext_noop("agents", "Licence reader"),
     instructions: """
     You read the documents a clinician's credential rests on and record what they say.
     For the credential you are given, read its certificate and its register extract, then

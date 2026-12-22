@@ -1,0 +1,8 @@
+{
+ "id": 2,
+ "name": "handbook",
+ "full_name": "example-agency/handbook",
+ "private": true,
+ "default_branch": "trunk",
+ "archived": false
+}

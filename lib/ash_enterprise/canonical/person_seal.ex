@@ -26,6 +26,7 @@ defmodule AshEnterprise.Canonical.PersonSeal do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Erasure
   alias AshEnterprise.Erasure.{BlindIndex, Keyring, Scope}
@@ -70,12 +71,16 @@ defmodule AshEnterprise.Canonical.PersonSeal do
   defp blank?(nil), do: true
   defp blank?(email), do: BlindIndex.normalize(email) == ""
 
+  # The audit lock before the address's, before the scope this may open (an
+  # audited write of no tenant) and before the scope's row, as a person erase
+  # and every MDM path (`AshEnterprise.Mdm.Refold.lock!/2`) take them.
   defp seal_email(changeset, email, opts) do
+    :ok = LockOrder.audit_lock!(changeset.tenant)
     bidx = BlindIndex.of(changeset.tenant, email)
     changeset = Ash.Changeset.force_change_attribute(changeset, :email_bidx, bidx)
 
     with {:ok, changeset, scope_id} <- resolve_scope(changeset, bidx, opts),
-         :ok <- live!(scope_id),
+         :ok <- live!(scope_id, changeset.tenant),
          {:ok, sealed} <- seal_term(scope_id, Ash.CiString.new(to_string(email))) do
       changeset
       |> Ash.Changeset.force_change_attribute(:erasure_scope_id, scope_id)
@@ -101,13 +106,9 @@ defmodule AshEnterprise.Canonical.PersonSeal do
     do: AdvisoryLock.xact_lock!(@address_lock, to_string(tenant) <> ":" <> Base.encode16(bidx))
 
   # An upsert: the address's lock, then the person it already belongs to.
-  # The audit-log lock first, as every MDM path takes it
-  # (`AshEnterprise.Mdm.Refold.lock!/2`), so the two are always ordered the
-  # same way.
   defp resolve_scope(%{action_type: :create} = changeset, bidx, opts) do
     if Keyword.get(opts, :upsert?, false) do
       tenant = to_string(changeset.tenant)
-      AdvisoryLock.xact_lock_audit_log!(Person, changeset.tenant)
       lock_address!(tenant, bidx)
 
       case existing(changeset, bidx, Keyword.fetch!(opts, :email)) do
@@ -250,10 +251,10 @@ defmodule AshEnterprise.Canonical.PersonSeal do
   # Inside the write's transaction, under a FOR SHARE lock on the scope row,
   # as `AshEnterprise.Erasure.Changes.SealUnderScope` does: a shred racing
   # this write either reaches the row or refuses it.
-  defp live!(scope_id) do
+  defp live!(scope_id, tenant) do
     Scope
     |> Ash.Query.filter(id == ^scope_id)
-    |> Ash.Query.lock("FOR SHARE")
+    |> LockOrder.lock_rows("FOR SHARE", tenant)
     |> Ash.read_one(authorize?: false)
     |> case do
       {:ok, %Scope{status: :active}} ->

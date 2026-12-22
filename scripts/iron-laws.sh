@@ -38,6 +38,26 @@ trap 'rm -rf "$tmp"' EXIT
 
 command -v jq >/dev/null || { echo "iron-laws: jq is required" >&2; exit 2; }
 
+# Law #10 (no String.to_atom on input) cannot be baselined. Atoms are never
+# garbage-collected, and every exception that once looked safe turned out to be
+# reachable from input. The one exception is hardcoded here, matched by exact
+# file and text: the telemetry reporter's instrument_name/1, because an
+# OpenTelemetry instrument name must be an atom (otel_instrument:name() ::
+# atom()) and those names come from the host's own fixed metric list, read once
+# at boot. Adding another exception means editing this script in a reviewed
+# pull request, not adding a row to the baseline.
+law10_exception_file="telemetry/lib/ash_enterprise/telemetry/metrics/reporter.ex"
+law10_exception_text='metric.name |> Enum.map_join(".", &Atom.to_string/1) |> String.to_atom()'
+law10_entries="$(jq -c --arg f "$law10_exception_file" --arg t "$law10_exception_text" '
+  .[] | select(.law == "10") | select((.file == $f and .text == $t) | not) | {law, file, text}
+' "$baseline")"
+if [ -n "$law10_entries" ]; then
+  echo "iron-laws: $baseline baselines law #10, which cannot be baselined:" >&2
+  echo "$law10_entries" | jq -r '"  #\(.law)  \(.file)  \(.text)"' >&2
+  echo "Fix the code (String.to_existing_atom/1 or a fixed allow-list); see docs/IRON-LAWS.md." >&2
+  exit 1
+fi
+
 # Elixir sources only. priv/cdm/schemaDocuments is vendored JSON and never
 # matches these globs; deps/ is not tracked.
 pathspec=('*.ex' '*.exs' '*.heex')
@@ -148,6 +168,13 @@ run_tree() {
   if [ "$status" -eq 0 ]; then
     echo "iron-laws tree: $(wc -l < "$tmp/found") hits, all in the reviewed baseline"
   fi
+
+  # Law #10 hits excused by a reviewed `# law-10: compile-time — <reason>`
+  # marker, listed so a reviewer sees every one (docs/IRON-LAWS.md).
+  jq -r '
+    (.sources // [.]) | .[] | .source as $src
+    | (.marked // [])[] | "  marked #\(.law)  \($src):\(.line)  \(.reason)"
+  ' "$tmp/tree.json"
 
   return "$status"
 }

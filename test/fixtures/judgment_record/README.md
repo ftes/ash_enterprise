@@ -25,7 +25,8 @@ inside the JSON so every fixture stays a single self-describing file.
 These records are **fabricated**, in the RFC's own synthetic veterinary
 clinic framing (clinic-demo, RFC §0/§12). No question wording, band values,
 calibration families, labelled sets or data from any real deployment appear
-here (DEC-MOAT). There is no customer content, no document free text and no
+here: organization-specific wording and calibration data are out of scope for
+public fixtures. There is no customer content, no document free text and no
 endpoints or credentials (§9). The `state` values are numeric/boolean
 markers, never prose.
 

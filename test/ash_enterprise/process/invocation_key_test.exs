@@ -17,10 +17,15 @@ defmodule AshEnterprise.Process.InvocationKeyTest do
 
   use AshEnterprise.DataCase, async: false
 
+  @moduletag evidence: true
+
   import AshEnterprise.Test.Process.EvidenceChecks
 
+  alias AshAgent.Invocation.Executor
   alias AshBpmn.Runtime.AdvanceWorker
+  alias AshEnterprise.Execution
   alias AshEnterprise.Faults
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Process.ServiceInvocation
   alias AshEnterprise.Test.DailyFixtures
 
@@ -86,6 +91,90 @@ defmodule AshEnterprise.Process.InvocationKeyTest do
 
     # The token moved on with the recorded answer.
     assert [%{routing: %{"documents_on_file" => "1"}}] = tokens_at(clinic, instance, "End")
+  end
+
+  describe "when another worker has claimed the check's invocation first" do
+    # The step is reached with the engine's jobs real, so the test runs it when it chooses to.
+    setup %{clinic: clinic, definition: definition} do
+      Application.put_env(:ash_bpmn, :oban_testing, nil)
+      on_exit(fn -> Application.put_env(:ash_bpmn, :oban_testing, :inline) end)
+
+      start!(clinic, definition)
+      instance = instance!(clinic, definition)
+      [start] = tokens_at(clinic, instance, "Start")
+      assert {:ok, :advanced} = AdvanceWorker.perform(retry_job(clinic, instance, start, 1))
+      [token] = tokens_at(clinic, instance, "CheckDocuments")
+
+      # What the step asks for, under its key, as its own request would.
+      engine_key = {instance.id, token.id, token.node_id}
+      {:ok, key, parent} = ServiceInvocation.position(%{invocation_key: engine_key})
+
+      {:ok, row} =
+        Execution.invoke(
+          "AshEnterprise.Credentialing.Credential.check_documents",
+          %{"id" => clinic.credential.id},
+          %{key: key, parent: parent},
+          actor: clinic.admin.actor,
+          tenant: clinic.tenant
+        )
+
+      opts = [actor: SystemActor.oban(), tenant: clinic.tenant]
+      step = fn -> AdvanceWorker.perform(retry_job(clinic, instance, token, 1)) end
+      %{instance: instance, row: row, opts: opts, step: step}
+    end
+
+    test "the step waits for it, and goes on with its answer", ctx do
+      {:ok, claimed} = Executor.claim(ctx.row, ctx.opts)
+      step = Task.async(ctx.step)
+
+      # Long enough for the step to have read the row more than once.
+      assert Task.yield(step, 600) == nil
+      assert {:ok, :succeeded} = Executor.run_claimed(claimed, ctx.opts)
+
+      assert Task.await(step) == {:ok, :advanced}
+      assert_checked_once(ctx, lease_epoch: 1)
+    end
+
+    test "a worker that is gone loses it to the step when its lease runs out", ctx do
+      {:ok, _claimed} = Executor.claim(ctx.row, ctx.opts, lease_for: 300)
+
+      assert ctx.step.() == {:ok, :advanced}
+      assert_checked_once(ctx, lease_epoch: 2)
+    end
+
+    test "a row made ready again while the step waits is the step's to run", ctx do
+      {:ok, _claimed} = Executor.claim(ctx.row, ctx.opts)
+      step = Task.async(ctx.step)
+      assert Task.yield(step, 600) == nil
+
+      # What reconciliation leaves of a row whose worker is gone.
+      AshEnterprise.Repo.query!(
+        "UPDATE exec_invocations SET status = 'ready', lease_expires_at = NULL WHERE id = $1",
+        [Ecto.UUID.dump!(ctx.row.id)]
+      )
+
+      assert Task.await(step) == {:ok, :advanced}
+      assert_checked_once(ctx, lease_epoch: 2)
+    end
+
+    test "held past the wait, it costs the step an attempt, and nothing runs twice", ctx do
+      {:ok, claimed} = Executor.claim(ctx.row, ctx.opts)
+      Application.put_env(:ash_bpmn, :claim_timeout, 60)
+      on_exit(fn -> Application.delete_env(:ash_bpmn, :claim_timeout) end)
+
+      assert_raise RuntimeError, ~r/invocation_not_final/, ctx.step
+
+      assert {:ok, :succeeded} = Executor.run_claimed(claimed, ctx.opts)
+      assert [%{status: :succeeded, lease_epoch: 1}] = invocations(ctx.clinic)
+    end
+
+    defp assert_checked_once(ctx, lease_epoch: epoch) do
+      assert [%{status: :succeeded, lease_epoch: ^epoch, id: id}] = invocations(ctx.clinic)
+      assert id == ctx.row.id
+
+      assert [%{status: :consumed, attempts: 1}] =
+               tokens_at(ctx.clinic, ctx.instance, "CheckDocuments")
+    end
   end
 
   test "the check runs as the instance's starter", %{clinic: clinic, definition: definition} do

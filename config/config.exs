@@ -30,11 +30,16 @@ config :ash_enterprise, AshEnterprise.Standards.StandingWorker,
   limit: nil,
   cron: standing_cron
 
+# The evaluation tenant (`AshEnterprise.Quality.Evaluation`): the `unique_name` of the one
+# synthetic organization whose suite runs' answers the in-zone judge grades. Unset, nothing
+# is graded anywhere. `config/runtime.exs` sets it from QUALITY_EVALUATION_TENANT.
+config :ash_enterprise, AshEnterprise.Quality.Evaluation, tenant: nil
+
 config :ash_enterprise, Oban,
   engine: Oban.Engines.Basic,
   notifier: Oban.Notifiers.Postgres,
   # `:bpmn` is where the process engine runs. Every token advance, every timer and the
-  # reconciliation sweep are jobs on it, so a stuck queue is a stuck process rather than a
+  # trigger sweep are jobs on it, so a stuck queue is a stuck process rather than a
   # slow one -- which is why it is separate from `:default` and not sharing its budget with
   # whatever else the application enqueues.
   #
@@ -67,7 +72,8 @@ config :ash_enterprise, Oban,
     agent_runs: 5,
     quality: 2,
     planning: 3,
-    webhooks: 5
+    webhooks: 5,
+    induction: 2
   ],
   repo: AshEnterprise.Repo,
   plugins: [
@@ -105,6 +111,16 @@ config :ash_enterprise, Oban,
          # rather than by calling it: this file is evaluated before dependencies are compiled,
          # so a function call into a dep would break the cold `mix setup` path.
          {"* * * * *", AshBpmn.Triggers.CronSweep, queue: :bpmn, max_attempts: 1},
+         # The engine's other sweep is a safety net: it hands on a step whose job is gone
+         # (cancelled, or spent before the step was claimed), and leaves alone every step that
+         # still has one and every parked wait
+         # (test/ash_enterprise/durability/stranded_step_test.exs). Every five minutes, because
+         # that is how long a dead worker's claim lasts and how long the Lifeline above waits,
+         # so a shorter tick would mostly find work those two are about to give back. On the
+         # engine's own queue: it takes one of ten slots for well under a second, and when that
+         # queue is stopped nothing it handed on would run either. One that could not hand
+         # everything on ends as a failed job, and the next tick tries again.
+         {"*/5 * * * *", AshBpmn.Runtime.SweepWorker, queue: :bpmn, max_attempts: 1},
          # MDM-7: noncompliant findings open their stewardship tasks on the
          # drain cadence (idempotent; a golden already running an instance is
          # skipped).
@@ -123,6 +139,15 @@ config :ash_enterprise, Oban,
          # what disagrees and reporting counts and key ranges (see the worker's moduledoc).
          {"23 3 * * *", AshEnterprise.Legacy.ReconcileWorker,
           queue: :ash_strangler_ledger, max_attempts: 1},
+         # The induction sleep pass, nightly: one bounded consolidation over
+         # the recorded corpora (the hit ledger and the settled gate calls),
+         # seeded from the date, filing ADR 0079 proposals and nothing more.
+         # A tenant-less tick fans out to `:induction_sleep_tenants`.
+         {"37 3 * * *", AshEnterprise.Induction.SleepWorker, queue: :induction, max_attempts: 1},
+         # Better match rules from what stewards decided, filed as a proposal
+         # for a person (ADR 0047). One job per tenant with active rules.
+         {"52 3 * * *", AshEnterprise.Mdm.LearnMatchRulesWorker,
+          queue: :induction, max_attempts: 3},
          # One sync step per active linked account per vertical. The
          # scheduler only enqueues; each vertical's worker is unique per linked
          # account, so a tick that lands while a step is still queued, running
@@ -147,6 +172,10 @@ config :ash_enterprise, Oban,
          # then events and evidence past the ninety-day hot window move to the archive
          # store, verified before any hot row is deleted (AshEnterprise.Audit.Retention).
          {"5 3 * * *", AshEnterprise.Audit.ChainVerifyWorker},
+         # CC8.1's other half: the forge's own review-before-merge settings read daily and
+         # recorded as evidence (AshEnterprise.Compliance.RepositorySettingsWorker); a
+         # no-op until a deployment enables it and names its repositories.
+         {"35 3 * * *", AshEnterprise.Compliance.RepositorySettingsWorker},
          {"40 3 * * *", AshEnterprise.Audit.RetentionWorker},
          # Committed audit events to the deployment's OTLP log endpoint, each chain from its
          # own cursor (AshEnterprise.Audit.ExportWorker). Without an endpoint (config/runtime.exs)
@@ -159,6 +188,10 @@ config :ash_enterprise, Oban,
          # occurrence per organization with a published recipe, template and period, and the
          # soc2 pack's recipes open the review (AshEnterprise.Compliance.ScheduledReviewWorker).
          {"25 5 * * *", AshEnterprise.Compliance.ScheduledReviewWorker},
+         # ADR 0098: each organization's active forecast specs get one run a week, at Monday's
+         # cutoff, and each run its review when its window has closed. Daily, so a missed day
+         # is made up with the same cutoff (AshEnterprise.Forecast.Schedule).
+         {"50 4 * * *", AshEnterprise.Forecast.ScheduleWorker},
          # Signers a request is waiting on hear again once the host's interval passes with no
          # word (AshEnterprise.Signatures.ReminderWorker: seven days unless `interval_days` is set).
          {"45 5 * * *", AshEnterprise.Signatures.ReminderWorker},
@@ -196,6 +229,13 @@ config :ash_bpmn,
   # published, enabled subscription. Evaluated per call; see
   # `AshEnterprise.Bpmn.Subscription.trigger_tenants/0`.
   trigger_tenants: {AshEnterprise.Bpmn.Subscription, :trigger_tenants, []},
+  # How the people a task's timer names are told: a reminder, an escalation that added
+  # people, an expiry. Without it, a draft with a reminder or an escalation is refused at
+  # publish (ash_bpmn DESIGN.md §11.8). `AshEnterprise.Process.TaskNotices`.
+  task_notifier: AshEnterprise.Process.TaskNotices,
+  # A transaction of the engine's takes the tenant's audit lock before it locks a row, as every
+  # audited write does (`AshEnterprise.Audit.LockOrder`).
+  host_lock: {AshEnterprise.Audit.LockOrder, :audit_lock!, []},
   # Token movement is broadcast here after each step commits
   # (`AshBpmn.FlightView`): the flight views listen, and refresh their markers
   # by reading again as the viewer. A broadcast carries ids and statuses only.
@@ -214,7 +254,34 @@ config :ash_enterprise, AshEnterprise.Bpmn.Subscription,
 config :ash_enterprise, AshEnterprise.Process.AssignmentResolver,
   no_eligible_candidate: [%{"kind" => "role", "of" => "Platform Operator"}]
 
-config :ash_decisions, ash_domains: [AshEnterprise.Decisions]
+config :ash_decisions,
+  ash_domains: [AshEnterprise.Decisions],
+  # Discarding a draft locks its row; the audit lock comes first, as for `ash_bpmn` above.
+  host_lock: {AshEnterprise.Audit.LockOrder, :audit_lock!, []}
+
+# The paper clause tables' publish gate: a `paper.clause.*` table publishes
+# only when it is UNIQUE, answers a single boolean `include`, gives every rule
+# a reason, and verifies complete (`AshEnterprise.Documents.Paper.
+# ClauseTableVerifier`). Every other key is untouched.
+config :ash_decisions,
+  publish_verifiers: [AshEnterprise.Documents.Paper.ClauseTableVerifier]
+
+# The paper kernel's lock inputs: `mix paper.lock` hashes these and writes
+# `priv/paper.lock.json`; `mix paper.lock --check` fails when a schema or the
+# layout drifts without a version bump. The modules are the host's own — see
+# `AshEnterprise.Documents.Paper`.
+config :ash_paper,
+  schemas: [
+    AshEnterprise.Credentialing.Paper.CredentialStatusLetter.Schema,
+    AshJourneys.Manual.Paper.Schema
+  ],
+  layouts: [AshEnterprise.Documents.Paper.Letter, AshJourneys.Manual.Paper.Layout]
+
+# The document kinds this host issues (`AshEnterprise.Documents.Paper.Kind`):
+# the paper machinery names no business domain; each kind is a module the
+# host lists here. The host kinds live with the code they read.
+config :ash_enterprise, AshEnterprise.Documents.Paper,
+  kinds: [AshEnterprise.Credentialing.Paper.CredentialStatusLetter]
 
 # --- The compliance plane (ADR 0035) -------------------------------------------
 #
@@ -227,18 +294,20 @@ config :ash_decisions, ash_domains: [AshEnterprise.Decisions]
 config :ash_compliance,
   repo: AshEnterprise.Repo,
   table_prefix: "ash_compliance_",
-  # The drain-nudge worker fans out to these (the recovery net for a missed
-  # PubSub wake). The projector engine has its own list below — same module,
-  # two keys, because the two packages ask their own config for it.
-  projectors: [
-    AshEnterprise.Compliance.Projector,
-    AshEnterprise.Mdm.QualityProjector,
-    AshEnterprise.Compliance.PolicyAcknowledgementProjector
-  ],
   # Where evidence older than the hot window lives (`AshEnterprise.Audit.Retention`).
   # Every read of evidence for a period (the freshness sweep, the audit package) takes
   # the hot table and this archive together.
-  evidence_archive: AshEnterprise.Audit.ArchivedEvidence
+  evidence_archive: AshEnterprise.Audit.ArchivedEvidence,
+  # Whose rows an actor reads. The resources carry an `organization_id` and no
+  # multitenancy (a catalog or rule set may be every organization's), so without this a
+  # plain read returns every organization's rows.
+  read_scope: AshEnterprise.Compliance.ReadScope,
+  # And whose rows an actor writes: their own organization's, never another's or a shared one.
+  # Seeds, projectors and workers write with `authorize?: false`.
+  write_scope: AshEnterprise.Compliance.ReadScope,
+  # Who wrote a rule set, and that somebody else puts it into force, whoever calls
+  # `activate` and however. Seeds name their system actor.
+  authorship: AshEnterprise.Compliance.Authorship
 
 # The projector engine: one config for the repo it drains against, the PubSub
 # server wake-ups broadcast on, the event log it scans, and the projectors it
@@ -292,6 +361,20 @@ config :ash_enterprise, AshEnterprise.Lineage.Store,
 
 config :ash_enterprise, AshEnterprise.Lineage.Retention, days: 14
 
+# The agent runs' OpenLineage events (`AshAgent.OpenLineage`, off by default there
+# too): on, every agent run — delegated child runs included — reaches the lineage
+# store, the Mermaid view and the Cytoscape DAG through
+# `AshEnterprise.Lineage.AgentEmitter`.
+agent_open_lineage = Application.get_env(:ash_enterprise, :agent_open_lineage, false)
+config :ash_enterprise, :agent_open_lineage, agent_open_lineage
+
+if agent_open_lineage do
+  config :ash_agent, :open_lineage, AshEnterprise.Lineage.AgentEmitter
+  # The mission run facet: the emitter answers the criteria lock a run under a
+  # mission bound (the package merges it under `run.facets`).
+  config :ash_agent, :open_lineage_run_facets, AshEnterprise.Lineage.AgentEmitter
+end
+
 # Evidence retention (ADR 0024, `AshEnterprise.Audit.Retention`): audit events and evidence
 # artifacts stay hot for 90 days, then move to the archive tables after the copy verifies.
 # `purge_after_days: nil` keeps the archive for ever; a deployment that purges sets a number,
@@ -309,6 +392,17 @@ config :ash_enterprise, AshEnterprise.Audit.Retention,
 config :ash_enterprise, AshEnterprise.Compliance.FreshnessSweepWorker,
   controls_file: "docs/controls.json",
   categories: [:security, :availability]
+
+# CC8.1's repository-settings sweep (`AshEnterprise.Compliance.RepositorySettingsWorker`),
+# daily: a no-op until a deployment enables it and names its repositories. Evidence is
+# recorded through `AshCompliance.Evidence.Runner` over the package producer
+# (`AshCompliance.Evidence.Producers.GithubBranchProtection`);
+# `min_approvals`/`compensating_control` are the producer's config. The forge's token is
+# `EVIDENCE_GITHUB_TOKEN` (`config/runtime.exs`), never compiled in.
+config :ash_enterprise, AshEnterprise.Compliance.RepositorySettingsWorker,
+  enabled: false,
+  repositories: [],
+  min_approvals: 1
 
 # Event replay clears only the resources named here, and only where `allow?` is true
 # (`AshEnterprise.Audit.ClearRecordsForReplay`). Off here, so production refuses; dev and
@@ -504,6 +598,12 @@ config :ash_evidence, AshEvidence.Repo, priv: "priv/repo"
 # (`AshEnterprise.Mdm.Banding`), not a `judgments_band_<family>` one.
 config :ash_enterprise, :band_table_keys, %{"mdm_matches" => "mdm:match_bands"}
 
+# The model's second opinion on review-banded match pairs (S1-83,
+# `AshEnterprise.Mdm.SecondOpinion`): off until a deployment has an in-zone
+# instrument and turns it on. Until its band table is certified it only shows
+# beside the pair and decides nothing.
+config :ash_enterprise, AshEnterprise.Mdm.SecondOpinion, enabled: false
+
 # The processes an agent may start through the `start_process` tool
 # (`AshEnterprise.Process.StartableKey`). None until a deployment names one.
 config :ash_enterprise, :agent_startable_processes, []
@@ -522,7 +622,12 @@ config :ash_judgments, :families, %{
   commenting: %{low_band: :admit_no},
   house_style: %{low_band: :admit_no},
   model_call_location: %{low_band: :admit_no},
+  query_strategy: %{low_band: :admit_no},
   agent_reply_style: %{low_band: :admit_no},
+  # The pre-flight gate's System One questions (AST-79): a confident no is
+  # what lets the gate's banding table allow a deferred call.
+  agent_gate_destructive: %{low_band: :admit_no},
+  agent_gate_scope: %{low_band: :admit_no},
   mdm_matches: %{low_band: :omit}
 }
 
@@ -533,6 +638,10 @@ config :ash_judgments, :review_source, AshEnterprise.SystemOne.ReviewSource
 
 # MDM mapping targets: the host's golden-resource allowlist. A Mapping row
 # may only target what is declared here — fail closed (ADR 0054).
+# The host's actor context (ADR 0087): what the platform base's checks build a context
+# with for an actor that arrives without one.
+config :ash_platform, actor_context: AshEnterprise.Security.ActorContext
+
 config :ash_mdm, :allowed_targets, %{
   "AshEnterprise.Canonical.Person" => AshEnterprise.Canonical.Person,
   "AshEnterprise.Canonical.Account" => AshEnterprise.Canonical.Account
@@ -570,6 +679,7 @@ config :ash_enterprise,
     AshEnterprise.Audit,
     AshEnterprise.Reference,
     AshEnterprise.Bpmn,
+    AshEnterprise.Forecast,
     AshEnterprise.Decisions,
     AshEnterprise.Process,
     AshEnterprise.Compliance,
@@ -582,8 +692,11 @@ config :ash_enterprise,
     AshEnterprise.Integration,
     AshEnterprise.Agents,
     AshEnterprise.Execution,
+    AshEnterprise.Provenance,
     AshEnterprise.AI,
     AshEnterprise.Assistant,
+    AshEnterprise.Attention,
+    AshEnterprise.Explore,
     AshEnterprise.Mdm,
     AshEnterprise.Lineage,
     AshEnterprise.Licences,
@@ -591,6 +704,7 @@ config :ash_enterprise,
     AshEnterprise.Automation,
     AshEnterprise.Quality,
     AshEnterprise.Planning,
+    AshEnterprise.Documents,
     AshEnterprise.Flags,
     AshEnterprise.Exports,
     AshEnterprise.Signatures
@@ -600,7 +714,23 @@ config :ash_enterprise,
 # ADR 0072: the feature flags this build declares, key => what it turns on. A tenant
 # decides who sees each one with an `AshEnterprise.Flags.Flag` row; an undeclared key
 # is off everywhere. `FLAGS_OFF` (config/runtime.exs) kills declared keys.
-config :ash_enterprise, AshEnterprise.Flags.Catalogue, flags: %{}
+config :ash_enterprise, AshEnterprise.Flags.Catalogue,
+  flags: %{
+    "ont_model_map" =>
+      "The model map at /app/ontology: the generated overlay of the model — every type, its actions and where its rows come from (ADR 0081). Offered to the Builder recipe's holders only.",
+    "ont_why" =>
+      "Where a value came from: the Why page and the assistant's explain tool for a value's address (ADR 0078).",
+    "ont_steward_why" =>
+      "The steward's Why: a button beside a golden record's name and email, and a match's score, that opens where the value came from (ADR 0078). Needs ont_why.",
+    "ont_explore" =>
+      "Explore at /app/explore: the types a person may read, and the records of each, found by the fields they may see.",
+    "ont_record_page" =>
+      "The record page at /app/r/<type>/<id>: one page for one record of any type a person may read. Off, the address opens the record on its own surface.",
+    "ont_proposals" =>
+      "The proposals on /app/approvals: what waits for a person's decision across the places that hold proposals, as one list to read. Each is decided on its own page.",
+    "ont_missions" =>
+      "The missions at /app/missions: the agent work a person may read, where each stands, what its criteria came to and what waits for a person. To read only."
+  }
 
 # ADR 0026 as amended: a model outside the zone is a sub-processor, called only for a
 # tenant that has recorded an opt-in (`AshEnterprise.AI.Models.check/3`). A call that
@@ -656,6 +786,16 @@ config :ash_enterprise, :planning,
   backends: %{"solverl" => AshPlanning.Backend.Solverl},
   sweep_orphans_on_boot?: true
 
+# The resources with rows of a world (ADR 0080, `AshEnterprise.Worlds`), each with its path
+# of relationships to the planning run whose `scenario_ref` names it. In a world every other
+# resource is refused, never read live. Before adding one, read its calculations, aggregates and
+# read filters: they are not narrowed, and one over live rows is a live figure in a what-if.
+config :ash_enterprise, :world_resources, [
+  {AshEnterprise.Planning.Run, []},
+  {AshEnterprise.Planning.Candidate, [:run]},
+  {AshEnterprise.Planning.CheckResult, [:candidate, :run]}
+]
+
 # The adjudication orchestrator's plumbing knobs (AST-152). Two numbers, and
 # neither is a threshold in the law-4 sense: nothing here decides what is
 # admitted — bands stay versioned DMN band tables, the assertion records what
@@ -671,6 +811,13 @@ config :ash_enterprise, :planning,
 #     `requires_expansion: true` and the thinness is reported, never hidden.
 #     Retrieval economics, not admission policy — the disposition that comes
 #     out is whatever the evidence says.
+# The declared subject resources whose registry questions are queryable
+# predicates of the facts surface (S1-65): the filter vocabulary derives from
+# THESE declarations. The showcase's search beat declares its own.
+config :ash_enterprise, :system_one_subject_resources, [
+  AshEnterprise.SystemOne.ShowcaseSubject
+]
+
 config :ash_enterprise, :system_one_evidence,
   max_questions_per_call: 5,
   max_expansion_steps: 1
@@ -712,9 +859,12 @@ config :esbuild,
     # live diagram appears (`loadMermaid` in app.js), never part of app.js. Named entries
     # (`out=in`) keep both files directly under `assets/js/` even though the second lives in
     # deps/. `/assets/*` stays external so app.js's `import("/assets/js/...")` is left for the
-    # browser to resolve.
+    # browser to resolve. The chart engine (`ash_a2ui_chart`, Observable Plot, ISC) is a third:
+    # the host owns the npm dependency, and `loadChart` in app.js imports it the first time a
+    # `:chart` component appears on a surface.
     args:
       ~w(app=js/app.js ash_a2ui_mermaid=../deps/ash_a2ui/priv/js/ash_a2ui_mermaid.js
+         ash_a2ui_chart=../deps/ash_a2ui/priv/js/ash_a2ui_chart.js
          --bundle --target=es2022 --outdir=../priv/static/assets/js
          --external:/fonts/* --external:/images/* --external:/assets/* --alias:@=.) ++
         ~w(--loader:.woff=dataurl --loader:.woff2=dataurl --loader:.ttf=dataurl
@@ -773,6 +923,64 @@ config :phoenix, :json_library, Jason
 # per-surface is needed. See docs/adr/0033-experience-layer-adoption.md.
 config :ash_a2ui, catalog: :admin_v1
 
+# What a `?world=<ref>` in an address names (ADR 0080).
+config :ash_a2ui, :world_provider, AshEnterprise.Worlds
+
+# The renderer reads and writes in tasks (ADR 0058 of ash_a2ui). A task does not inherit the trace
+# context, the correlation id or the actor of the event that started it; each is bound into it here,
+# so a read behind a surface stays a child of the event that asked for it.
+config :ash_a2ui, task_wrapper: {AshEnterprise.Telemetry.TaskContext, :bind}
+
+# The modules that declare journeys (`AshJourneys`), for its tasks: `mix
+# ash_journeys.lock --check` and `mix ash_journeys.gettext.extract
+# --check-up-to-date` in `check`, `approve`, `impact` and `export`; and for
+# `journey:` references in docs/controls.json.
+config :ash_journeys,
+  journeys: [
+    AshEnterprise.Journeys.Offboarding,
+    AshEnterprise.Journeys.Teams,
+    AshEnterprise.Journeys.OffboardingAcceptance,
+    AshEnterprise.Journeys.StewardReview
+  ]
+
+# This application's own acceptance criteria (`ash_acceptance`), in the journeys'
+# vocabulary: `mix ash_acceptance.plan --check`, `mix ash_acceptance.lock --check` and
+# `mix ash_acceptance.export --sdlc --check` sit in `check` and CI, and the certify
+# workflow compiles them (`mix ash_enterprise.certify.compile`).
+config :ash_acceptance,
+  specs: [AshEnterprise.Acceptance.Offboarding, AshEnterprise.Acceptance.MdmStewardReview]
+
+# The administrators' manual (`AshEnterprise.Journeys.Manuals`): a PDF per locale
+# derived from the approved runs, never approved itself. `mix ash_journeys.manual`
+# renders it with this theme, and `mix ash_journeys.manual --check` sits in `check`
+# beside `mix ash_journeys.lock --check` (docs/adr/0086, amendment of 2026-12-01).
+# Its layout and schema are in `config :ash_paper` above, so a change to either
+# shows as `priv/paper.lock.json` drift.
+config :ash_journeys,
+  manuals: [AshEnterprise.Journeys.Manuals],
+  manual_theme: {AshEnterprise.Documents.Paper, :theme, ["carlito"]}
+
+# The CI job that walks the journeys (.github/workflows/ci.yml, `journeys`). `mix
+# ash_journeys.approve ci-<run id>` approves a run only when this job of that CI
+# run concluded success on its first attempt, and the lock records the job
+# (docs/adr/0086, amendment of 2026-11-30).
+config :ash_journeys, ci_job: "Journeys (advisory)"
+
+# ... and only when that run checked the tours a reader will be shown of it: the job
+# runs with `tours: :all` (test/e2e/journeys/journeys_test.exs).
+config :ash_journeys, tours: true
+
+# Where the guides (`AshEnterprise.Journeys.JourneyGuide`) read the lock and the
+# approved runs: `priv/journeys/` in this application's directory, as a release
+# ships it.
+config :ash_journeys, root: :ash_enterprise
+
+# `journey:<id>` in docs/controls.json resolves only while the journey's approved run
+# proves it, and as a producer proves the criteria its metadata names
+# (`mix ash_compliance.controls.check`).
+config :ash_compliance,
+  reference_schemes: %{"journey" => AshEnterprise.Journeys.ControlReference}
+
 # Calendars (`display :calendar`: /app/calendar, and calendars the assistant
 # composes) cut days in the display zone, read on every request so the
 # runtime `DISPLAY_TIME_ZONE` applies. ash_a2ui shifts through Elixir's
@@ -821,6 +1029,13 @@ config :ash_enterprise, oidc_sign_in?: System.get_env("OIDC_BASE_URL", "") != ""
 # through this client, which trusts OIDC_CA_FILE's bundle when one is set and the default
 # store otherwise, and never turns peer verification off (`AshEnterprise.Accounts.OidcHttp`).
 config :ash_authentication, :http_adapter, AshEnterprise.Accounts.OidcHttp
+
+# The ontology overlay (`docs/ontology.json`) is generated by the ash_ontology
+# package's task from this application's `AshOntology.Source`; `--check` gates
+# drift in CI (ADR 0081).
+config :ash_ontology,
+  source: AshEnterprise.Governance.OntologySource,
+  target: "docs/ontology.json"
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

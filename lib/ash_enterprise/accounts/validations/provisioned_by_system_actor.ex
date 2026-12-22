@@ -1,7 +1,7 @@
 defmodule AshEnterprise.Accounts.Validations.ProvisionedBySystemActor do
   @moduledoc """
   Refuses `AshEnterprise.Accounts.User`'s `:provision_with_password` unless a
-  system actor runs it (`AshEnterprise.Security.Checks.SystemActor`, so never
+  system actor runs it (`AshPlatform.Security.Checks.SystemActor`, so never
   the `ai` label).
 
   That action creates a user who is already confirmed and sends no
@@ -16,7 +16,7 @@ defmodule AshEnterprise.Accounts.Validations.ProvisionedBySystemActor do
 
   use Ash.Resource.Validation
 
-  alias AshEnterprise.Security.Checks.SystemActor
+  alias AshPlatform.Security.Checks.SystemActor
 
   @impl true
   def validate(_changeset, _opts, context) do

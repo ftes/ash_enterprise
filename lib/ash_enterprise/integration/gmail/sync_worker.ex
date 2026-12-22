@@ -77,8 +77,14 @@ defmodule AshEnterprise.Integration.Gmail.SyncWorker do
       # An offboarded person's syncs stop with them (SyncBlock).
       {:ok, %User{lifecycle_status: status}} when status != :active -> {:error, :user_inactive}
       {:ok, %User{} = user} -> {:ok, ActorContext.attach(user, ActorContext.build(user))}
-      _ -> {:error, :no_such_user}
+      {:error, error} -> no_such_user(error)
     end
+  end
+
+  # A user who could not be read is not one who is gone: the job fails and is retried.
+  defp no_such_user(error) do
+    ActorContext.ensure_readable!(error, User)
+    {:error, :no_such_user}
   end
 
   defp outcome({:ok, %{more?: true}}), do: {:snooze, 1}

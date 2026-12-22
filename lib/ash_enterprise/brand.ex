@@ -22,7 +22,7 @@ defmodule AshEnterprise.Brand do
   @doc "The configured product name, or `#{inspect(@default)}`."
   @spec product_name() :: String.t()
   def product_name do
-    case Application.get_env(:ash_enterprise, :product_name) do
+    case ScopedEnv.get_env(:ash_enterprise, :product_name) do
       name when is_binary(name) and name != "" -> name
       _ -> @default
     end

@@ -23,13 +23,50 @@ defmodule AshEnterprise.SystemOne do
   residency policy — host configuration, never discovery.
   """
 
-  use Ash.Domain, otp_app: :ash_enterprise
+  use Ash.Domain, otp_app: :ash_enterprise, extensions: [AshAi, AshAgent.Effects.Domain]
+
+  # Exposed to agents over `/mcp` (ADR 0061, S1-112). Each tool is a request: it records
+  # an invocation of the governed target and changes nothing. Certifying and revoking
+  # stay a person's act, a Judgment certifier's approval (or their own click on
+  # `/app/judgments`), after which the target runs as the requester.
+  #
+  # Each result is an `AshEnterprise.Execution.InvocationRequest`, so MCP clients are
+  # given its shape (ADR 0046).
+  tools do
+    tool :request_band_table_certification,
+         AshEnterprise.SystemOne.CalibrationRun,
+         :request_certification do
+      output_schema? true
+    end
+
+    tool :request_band_table_revocation,
+         AshEnterprise.SystemOne.BandTableCertification,
+         :request_revocation do
+      output_schema? true
+    end
+  end
 
   resources do
-    resource AshEnterprise.SystemOne.Judgment
+    resource AshEnterprise.SystemOne.Judgment do
+      define :list_judgments, action: :read
+    end
+
     resource AshEnterprise.SystemOne.HumanVerdict
     resource AshEnterprise.SystemOne.QuestionProposal
-    resource AshEnterprise.SystemOne.Banding
+    resource AshEnterprise.SystemOne.DmnTableProposal
+    resource AshEnterprise.SystemOne.LawDetectorOutcome
+    resource AshEnterprise.SystemOne.LawProposal
+    resource AshEnterprise.SystemOne.GateCallOutcome
+    resource AshEnterprise.SystemOne.GateProposal
+
+    resource AshEnterprise.SystemOne.InductionCheckpoint do
+      define :induction_checkpoint_for_ref, action: :for_ref, args: [:space, :run_ref]
+    end
+
+    resource AshEnterprise.SystemOne.Banding do
+      define :get_banding, action: :read, get_by: [:id], not_found_error?: false
+    end
+
     resource AshEnterprise.SystemOne.EvidenceAssertion
 
     resource AshEnterprise.SystemOne.BandTableCertification do
@@ -39,11 +76,38 @@ defmodule AshEnterprise.SystemOne do
     end
 
     resource AshEnterprise.SystemOne.Fact
+    resource AshEnterprise.SystemOne.FactLineage
     resource AshEnterprise.SystemOne.CalibrationRun
     resource AshEnterprise.SystemOne.CalibrationSample
     resource AshEnterprise.SystemOne.FilterProposal
     resource AshEnterprise.SystemOne.FilterExecution
     resource AshEnterprise.SystemOne.StandingHead
+    resource AshEnterprise.SystemOne.ShowcaseSubject
+
+    resource AshEnterprise.SystemOne.InductionRefutation do
+      define :record_induction_refutation, action: :record
+      define :induction_refutations_for_space, action: :for_space, args: [:space]
+    end
+
+    # What a person reviews a finished walk on (ADR 0096).
+    resource AshEnterprise.Induction.ReviewCase do
+      define :review_queue, action: :queue
+      define :most_informative_case, action: :most_informative
+    end
+
+    resource AshEnterprise.Induction.CandidateOutcome do
+      define :candidate_outcomes, action: :matrix
+    end
+
+    resource AshEnterprise.Induction.Verdict do
+      define :record_induction_verdict, action: :record
+      define :list_induction_verdicts, action: :read
+    end
+
+    resource AshEnterprise.Induction.Rederivation do
+      define :rederive_candidate, action: :rederive
+      define :get_induction_rederivation, action: :read, get_by: [:id]
+    end
   end
 
   @doc """
@@ -73,7 +137,8 @@ defmodule AshEnterprise.SystemOne do
   `lineage:` (a map or keyword with any of `run_id`, `step_id`,
   `tool_call_id`, `invocation_id`, `release_manifest`) is how an agent run
   hands its position to the ledger row; it is merged into `judgments`
-  and recorded on the ledger row.
+  and recorded on the ledger row. An action an agent runs as a tool reads
+  it from its action context with `AshAgent.Lineage.from_context/1`.
 
   `judged_state:` is the state the caller projected for the judge
   (`AshEnterprise.SystemOne.JudgedState.project/2`), and
@@ -116,17 +181,9 @@ defmodule AshEnterprise.SystemOne do
     end
   end
 
-  @lineage_keys [:run_id, :step_id, :tool_call_id, :invocation_id, :release_manifest]
-
   # The agent-run lineage (ADR 0055) rides the judgments map under the flat
-  # keys `AshJudgments.Ledger.Record` reads; absent keys stay absent so a
-  # call outside an agent run records no lineage and hashes as before.
-  defp lineage_keys(nil), do: %{}
-
-  defp lineage_keys(lineage) do
-    lineage
-    |> Map.new()
-    |> Map.take(@lineage_keys)
-    |> Map.reject(fn {_key, value} -> is_nil(value) end)
-  end
+  # keys `AshJudgments.Ledger.Record` reads (`AshJudgments.Lineage.keys/0`);
+  # absent keys stay absent so a call outside an agent run records no
+  # lineage and hashes as before.
+  defp lineage_keys(lineage), do: AshJudgments.Lineage.take(lineage)
 end

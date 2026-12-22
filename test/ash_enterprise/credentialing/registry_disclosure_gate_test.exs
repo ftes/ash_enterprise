@@ -68,7 +68,7 @@ defmodule AshEnterprise.Credentialing.RegistryDisclosureGateTest do
     RegistryApi.activate(arguments,
       actor: admin.actor,
       tenant: admin.tenant,
-      context: %{ash_agent: %{invocation_id: Ash.UUID.generate()}}
+      context: %{ash_agent: %{invocation_id: Ash.UUID.generate()}, execution_context: :live}
     )
   end
 

@@ -8,18 +8,32 @@ defmodule AshEnterprise.Quality.Changes.StartCases do
   latest published version in the tenant; its id and `content_hash` are recorded as
   `agent_version_id` and `candidate_digest`.
 
-  Each case then starts an `AshEnterprise.Execution.Run` as the same person, so they need
-  the agent's start grant (a refusal fails the whole start): the case's `input`, its
-  `fixtures`, `origin: :eval`, the run key `AshEnterprise.Quality.SuiteRun.run_key/3`,
-  and `mode: :eval` for an `:offline` suite run or `:shadow` for a `:shadow` one. Either
-  mode causes no effects.
+  Each case is then an eval-mode mission (ADR 0089, section 4). Its assertions are its
+  goal, as agent-run criteria (`AshEnterprise.Quality.Criteria`): the person defines an
+  `AshEnterprise.Execution.Mission` for the pinned version with those criteria and their
+  lock (`AshEnterprise.Execution.Missions.criteria_lock/1`), and approves it over its
+  digest. Starting the suite run is that person's act: the missions cause no effects, and
+  the person's act a release needs is still the suite's publication. A case with no
+  assertions has no goal, so no mission: its run starts on its own, as before.
+
+  Each case then starts an `AshEnterprise.Execution.Run` under its mission, as the same
+  person, so they need the agent's start grant (a refusal fails the whole start): the
+  case's `input`, its `fixtures`, `origin: :eval`, the run key
+  `AshEnterprise.Quality.SuiteRun.run_key/3`, and `mode: :eval` for an `:offline` suite
+  run or `:shadow` for a `:shadow` one. Either mode causes no effects. A run under a
+  mission is done when its criteria are met (`AshEnterprise.Execution.Missions.DoneCondition`):
+  one that does not meet them is given the repair turns its version allows, and one that
+  cannot be decided waits on a person, which an evaluation never is, so the suite run
+  scores it as it stands (`AshEnterprise.Quality.Changes.Finish`).
   """
 
   use Ash.Resource.Change
 
   alias AshAgent.AgentVersion.Definition
+  alias AshAgent.Mission.Approval
   alias AshEnterprise.Execution
-  alias AshEnterprise.Quality.{Case, Suite, SuiteRun}
+  alias AshEnterprise.Execution.Missions
+  alias AshEnterprise.Quality.{Case, Criteria, Suite, SuiteRun}
 
   @epoch 1
 
@@ -141,7 +155,7 @@ defmodule AshEnterprise.Quality.Changes.StartCases do
   defp variables(_mode, _suite, _version), do: :ok
 
   defp start_cases(changeset, suite_run, context) do
-    %{suite: suite} = changeset.context.quality
+    %{suite: suite, version: version} = changeset.context.quality
     opts = Ash.Context.to_opts(context, tenant: changeset.tenant)
 
     Enum.reduce_while(suite.cases, {:ok, suite_run}, fn c, ok ->
@@ -154,11 +168,41 @@ defmodule AshEnterprise.Quality.Changes.StartCases do
         }
         |> adhoc(suite_run, c)
 
-      case Execution.start_agent_run(suite_run.agent_key, c[:input], extra, opts) do
-        {:ok, _run} -> {:cont, ok}
+      with {:ok, extra} <- mission(extra, suite, c, version, opts),
+           {:ok, _run} <- Execution.start_agent_run(suite_run.agent_key, c[:input], extra, opts) do
+        {:cont, ok}
+      else
         {:error, error} -> {:halt, {:error, error}}
       end
     end)
+  end
+
+  # The case's mission: its assertions as the goal, defined and approved by the person
+  # starting the suite run, for the version the suite run pinned.
+  defp mission(extra, suite, c, version, opts) do
+    case Criteria.of_case(suite, c) do
+      [] ->
+        {:ok, extra}
+
+      criteria ->
+        with {:ok, mission} <-
+               Execution.define_mission(
+                 %{
+                   goal_item: "quality:#{suite.key}/#{c[:id]}",
+                   goal_version: suite.version,
+                   criteria: criteria,
+                   criteria_lock: Missions.criteria_lock(criteria),
+                   agent_key: version.key,
+                   agent_version_id: version.id,
+                   durable?: false
+                 },
+                 opts
+               ),
+             {:ok, mission} <-
+               Execution.approve_mission(mission, Approval.shown_digest(mission), opts) do
+          {:ok, Map.put(extra, :mission_id, mission.id)}
+        end
+    end
   end
 
   # An adhoc run pins the version it tries, and carries the case's variable values.

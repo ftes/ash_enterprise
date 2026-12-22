@@ -29,6 +29,10 @@ impersonation recorded who acted but not whether it was allowed.
 5. **Bearer keys expire and inherit their owner's lifecycle.** `Accounts.ApiKey` requires `expires_at` within a
    configurable maximum; `User.valid_api_keys` counts a key only while its owner is `:active`. `Plugs.LoadFromBearer`
    sends `aek_` keys to the API key strategy and answers an unusable one with 401.
+   Since 2026-12-13 a person, of any role, issues a key only for themselves
+   (`Accounts.Validations.IssuedToSelf`), and nobody issues one while acting as someone else. The platform's own
+   machinery (a seed, the operated tenant's preparation) still issues for the person it prepares. Reading and
+   revoking a colleague's keys follow the grants.
 6. **Role grants may carry `valid_until`** (`UserRole`, `TeamRole`). `ActorContext.build/2` counts a grant while
    `valid_until` is unset or later than now: at the instant itself it is gone.
 7. **Break-glass impersonation is a row.** `Security.BreakGlassSession` records operator, subject, reason, approver and

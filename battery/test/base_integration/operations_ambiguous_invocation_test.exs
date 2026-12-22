@@ -168,7 +168,8 @@ defmodule Battery.Integration.OperationsAmbiguousInvocationTest do
     direct =
       Registry.create_activation(
         %{client_reference: "direct", disclosure_ref: ctx.submission.id},
-        actor: ctx.member
+        actor: ctx.member,
+        context: %{execution_context: :live}
       )
 
     assert {:error, error} = direct

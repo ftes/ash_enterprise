@@ -16,7 +16,7 @@ defmodule AshEnterprise.Platform.NarrowedActionsTest do
 
   alias AshEnterprise.Conformance.Widget
   alias AshEnterprise.Legacy.User, as: LegacyUser
-  alias AshEnterprise.Platform.Verifiers.NarrowedActions
+  alias AshPlatform.Verifiers.NarrowedActions
   alias AshStrangler.Verifiers.VerifyOptimisticLock
   alias Spark.Dsl.Transformer
 

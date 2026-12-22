@@ -218,7 +218,13 @@ defmodule Battery.Integration.ProcessActivationReevaluationTest do
         effective_at: effective_at
       })
 
-    {:ok, instance} = AshBpmn.start_instance(Battery.Domain, process: @process, subject: request)
+    {:ok, instance} =
+      AshBpmn.start_instance(Battery.Domain,
+        process: @process,
+        subject: request,
+        execution_context: :live
+      )
+
     instance
   end
 

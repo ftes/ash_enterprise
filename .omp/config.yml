@@ -1,0 +1,9 @@
+# oh-my-pi: load the Elixir/Ash workbench from ~/omp-elixir-workbench (omp resolves a relative
+# entry against the working directory, so the path is under ~). Entries that do not resolve are
+# skipped. Elsewhere:
+#   omp plugin marketplace add lukegalea/omp-elixir-workbench
+#   omp plugin install omp-elixir-workbench@omp-elixir-workbench
+# Start omp inside the project environment so its shell, lsp and ex_check see devenv's toolchain:
+#   ~/omp-elixir-workbench/plugins/elixir-workbench/bin/ex-exec omp
+extensions:
+  - ~/omp-elixir-workbench

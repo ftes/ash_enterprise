@@ -174,53 +174,33 @@ The Mix tasks remain for shell-only agents; they wrap the same functions.
 
 For agents without code execution:
 
-- `mix ash_agent.describe` — JSON summary of loaded domains/resources
-- `mix ash_agent.describe MyApp.Post` — resource description
-- `mix ash_agent.describe MyApp.Post create` — action description
-- `mix ash_agent.validate MyApp.Post create '{"title": "Hi"}'` — validation
-  report
-- `mix ash_agent.can MyApp.Order approve --actor MyApp.User:8e1c-...` — the
-  actor-aware policy verdict as JSON (also `--actor none`, `--actor record`,
-  `--record ID`, optional JSON params); nothing executes
-- `mix ash_agent.search TERM [--kind KIND]...` — symbol search across loaded
-  resources; prints `{"query","kinds","count","results"}`
-- `mix ash_agent.context lib/my_app/accounts/post.ex:42` — the resource,
-  symbol, nearest symbols, and references at a file position (also accepts
-  the two-argument `PATH LINE` form)
-- `mix ash_agent.diff OLD NEW` — semantic-manifest diff report (does not
-  boot your application; pure file processing)
-- `mix ash_agent.runtime snapshot|top|tree [N|APP]` — BEAM runtime views
-  (`--trace-id`/`--correlation-id` echoed; `top` takes `--sort`; `tree`
-  takes `--depth`); runs `app.start` first so you observe *your* tree
-- `mix ash_agent.gaps` — the kaizen tool-gap digest (reads the ETS
-  aggregate of the VM where `AshAgentTools.Kaizen.attach/0` was called; a
-  fresh mix boot has none)
-- `mix ash_agent.edit OP NAME_PATH [--body ...] [--write --expected-digest D]`
-  — semantic DSL edits: `replace`, `insert-before`, `insert-after`,
-  `delete`; dry-run by default
-- `mix ash_agent.laws [FILE...] [--code SNIPPET] [-] [--diff] [--min-tier TIER]`
-  — the iron-law judge: violations of the 26 laws as JSON (`--law ID`
-  restricts; `-` reads stdin). No boot at all — pure text processing. With
-  no arguments it prints the law registry.
-- `mix ash_agent.rules [MODULE] [--facts JSON | --bundle FILE --facts JSON]`
-  — the optional `ash_rules` tooling: list loaded rule bundles, describe
-  one, or **dry-evaluate** a bundle against fact triples (see the optional
-  tooling section below)
-- `mix ash_agent.transitions RESOURCE [--no-mermaid]` — the optional
-  `ash_state_machine` tooling: states, transitions, and Mermaid diagrams
-- `mix ash_agent.processes [DOMAIN] [--key K]` — the optional `ash_bpmn`
-  tooling: definitions per key
-- `mix ash_agent.graph KEY [--version N] [--draft] [--no-elements]` — one
-  definition's compiled graph + element digests
-- `mix ash_agent.instance [--instance-id ID | --subject TYPE:ID] [--key K]`
-  — in-flight instances, tokens, and open tasks (read-only)
-- `mix ash_agent.decisions [DOMAIN] [--key K] [--graph] [--verification]`
-  — the optional `ash_decisions` catalogue
-- `mix ash_agent.evaluate KEY JSON_INPUTS [--decision NAME] [--version N]`
-  — dry evaluation; records nothing
-- `mix ash_agent.serve [--port N] [--no-watch]` — the supervised MCP
-  daemon (see the next section). Same compile-only boot contract as the
-  other introspection tasks; the application is never started.
+- `mix ash_agent.describe` — Describes Ash resources and actions as JSON. No arguments → discovery summary; `MyApp.Post` → resource description; `MyApp.Post create` → action description
+- `mix ash_agent.validate MyApp.Post create '{"title": "Hi"}'` — Validates params for an Ash action without running it
+- `mix ash_agent.can MyApp.Order approve --actor MyApp.User:8e1c-...` — Answers can <actor> perform <action>? as JSON, without executing (also `--actor none`, `--actor record`, `--record ID`, optional JSON params)
+- `mix ash_agent.search TERM [--kind KIND]...` — Searches symbols across loaded Ash resources as JSON; prints `{"query","kinds","count","results"}`
+- `mix ash_agent.context lib/my_app/accounts/post.ex:42` — Describes the Ash context at a file position as JSON (also accepts the two-argument `PATH LINE` form)
+- `mix ash_agent.references MyApp.Post title [--kind KIND]` — Prints what refers to a resource's field or action, as JSON: the accepting actions, relationships and code interfaces, and the references loaded extensions declare (A2UI columns, tables and row actions, JSON:API routes and options, GraphQL operations and options, ash_ai tools, strangler mappings and keys), each with its kind, referring module and source location. A declaration that could not be read is listed under `unreadable`, never dropped. An unknown name, or a name that is both a field and an action without `--kind`, is an error
+- `mix ash_agent.manifest [--out FILE]` — Writes the semantic manifest of the compiled application as JSON: its resources, actions, policies, A2UI surfaces and row actions, and journeys, as RFC v0 symbols with their digests, in canonical JSON (two runs over the same code write the same bytes)
+- `mix ash_agent.diff OLD NEW` — Diffs two semantic-manifest JSON files as JSON. Does not boot your application; pure file processing. A manifest of an unknown version, or one that is not JSON, is an error
+- `mix ash_agent.journeys [--surface S] [--id ID] | --touched OLD [--new NEW]` — Lists the declared journeys and their proof, or the journeys a change touches, as JSON. Per locale, `proven: {commit, run_id, locale, browser}` or `not_proven: [reasons]`; with `--touched`, the journeys a change since the manifest OLD touches, each with the changed symbols that tie it (the optional `ash_journeys` tooling for the list)
+- `mix ash_agent.runtime snapshot|top|tree [N|APP]` — BEAM runtime snapshot, top processes, or supervision tree as JSON (`--trace-id`/`--correlation-id` echoed; `top` takes `--sort`; `tree` takes `--depth`); runs `app.start` first so you observe *your* tree
+- `mix ash_agent.gaps` — Digests the kaizen tool-gap telemetry aggregate as JSON (reads the ETS aggregate of the VM where `AshAgentTools.Kaizen.attach/0` was called; a fresh mix boot has none)
+- `mix ash_agent.edit OP NAME_PATH [--body ...] [--write --expected-digest D]` — Semantic DSL-entity edits (dry-run by default) as JSON: `replace`, `insert-before`, `insert-after`, `delete`
+- `mix ash_agent.laws [FILE...] [--code SNIPPET] [-] [--diff] [--min-tier TIER]` — Judges code against the codified iron laws as JSON (`--law ID` restricts; `-` reads stdin). No boot at all — pure text processing. With no arguments it prints the law registry.
+- `mix ash_agent.rules [MODULE] [--facts JSON | --bundle FILE --facts JSON]` — Lists AshRules rule sets and dry-evaluates them as JSON (the optional `ash_rules` tooling; see the optional tooling section below)
+- `mix ash_agent.transitions RESOURCE [--no-mermaid]` — Describes an AshStateMachine resource as JSON (+ Mermaid); the optional `ash_state_machine` tooling
+- `mix ash_agent.processes [DOMAIN] [--key K]` — Lists BPMN process definitions per key as JSON; the optional `ash_bpmn` tooling
+- `mix ash_agent.graph KEY [--version N] [--draft] [--no-elements]` — Prints one BPMN definition's compiled graph as JSON, plus the element digests
+- `mix ash_agent.instance [--instance-id ID | --subject TYPE:ID] [--key K]` — Shows in-flight BPMN instances, tokens, and open tasks as JSON (read-only)
+- `mix ash_agent.decisions [DOMAIN] [--key K] [--graph] [--verification]` — Lists DMN decision definitions per key as JSON; the optional `ash_decisions` catalogue
+- `mix ash_agent.evaluate KEY JSON_INPUTS [--decision NAME] [--version N]` — Dry-evaluates a DMN decision against JSON inputs; records nothing
+- `mix ash_agent.subjects ROOT` — Extracts code units as judgment subjects, as JSON (see "Code as judgment subjects" below)
+- `mix ash_agent.seeds ROOT --standards FILE` — Seed labels for standards over code, from the laws judge and fix commits, as JSON
+- `mix ash_agent.gate --verify | --explain JSON` — Explains a pre-flight gate decision, or verifies the gate's tables, as JSON (see "The pre-flight gate" above)
+- `mix ash_agent.serve [--port N] [--no-watch]` — Serve the Ash introspection MCP daemon (read-only); see the next section. Same compile-only boot contract as the other introspection tasks; the application is never started.
+- `mix ash_agent.domain_map [--check] [--init] [--source PATH] [--target PATH] [--adr-dir PATH]` — Render the domain map regions in a markdown file from an editorial JSON + Ash introspection (see "The domain map" below)
+- `mix ash_agent.domain_map --affected BASE[..HEAD]` — The contexts an ADR change touches, as JSON (see "The domain map" below)
+- `mix ash_agent.adr [--check] [--contiguous] [--adr-dir PATH]` — Lists the ADR register as JSON, or checks it agrees with itself (status, supersedes/amends in both directions)
 
 All tasks run under the **compile-only boot contract** (except
 `ash_agent.runtime`, which is *justified* in a full boot — the running tree
@@ -243,6 +223,60 @@ compilation before the task body runs, so compile before parsing if that
 matters. Flags: `--out FILE` writes the JSON to a file instead of stdout;
 `--verbose` restores the logs (breaking pure-JSON stdout).
 
+## The domain map
+
+**Start here when you don't yet know what governs a change.** Find the
+context in `docs/DOMAIN-MAP.md` (its mission, terms and resources). Follow its
+ADR links for the design intent; each link shows the record's current status,
+read from the record. Then verify the live contract with `describe` and
+`validate`: an ADR says what was decided, the code says what exists, and a
+proposed or "accepted, not built" ADR is not evidence of either. When a
+change edits an ADR, run `mix ash_agent.domain_map --affected origin/main`
+and update the missions, terms or citations of the contexts it lists in the
+same change. Never copy a pattern from a superseded ADR. The map cites the
+successor, and `mix ash_agent.adr` shows the chain.
+
+`mix ash_agent.domain_map` renders the domain map — a host's bounded contexts,
+their planes, substrates and relationships — into the marked
+`<!-- domain-map:<name>:start/end -->` regions of a markdown file, from two
+inputs: the host's editorial JSON (default `docs/domain-map.json`) and what
+the registered domains introspect (`config :my_app, ash_domains`, each
+domain's resources, relationships, and the declared signal graph).
+
+- **Editorial content lives in the host's JSON.** Everything between region
+  markers is generated — never hand-edit a generated region; change the JSON
+  or the declarations and re-run the task. Generated cells never carry prose
+  the declarations do not themselves carry.
+- **Host policy is JSON data, not code**: `"first_party_orgs"` (which git
+  origins count as first-party, checked against `mix.lock` completeness),
+  `"vendor_tokens"` (strings whose resource rows are omitted from the
+  artifact), the in-repo substrate's `"path"`, and `"draft": true` while a
+  seed is still being written.
+- **Regeneration is manual by design** — derived output arrives through
+  review. CI gates drift with `mix ash_agent.domain_map --check`, which exits
+  non-zero when the regions disagree with the JSON or the domains.
+- **Adoption**: `mix ash_agent.domain_map --init` seeds the JSON (one plane,
+  one context per registered domain, `"draft": true` — validation holds to
+  referential integrity, lock existence and completeness until you remove the
+  flag) and a skeleton markdown, then prints the next steps. It never
+  rewrites an existing file.
+- **ADR citations are checked, and their status is derived.** A context's
+  `"adrs"` are record numbers. Rendering fails if one isn't in the register
+  or is superseded (cite what governs now), and if a mission, term or edge
+  note writes an ADR's status in prose (`"ADR 0048, proposed"`). The status
+  shown next to each link comes from the record, so it can't go stale.
+- **The register itself** is checked by `mix ash_agent.adr --check`:
+  headings, `Status`/`Date` lines, status families, `superseded by` naming an
+  existing successor, `Supersedes`/`Amends` targets existing, a superseded
+  record's own status agreeing, the `README.md` index, and dangling links
+  and mentions. An ADR reference qualified by another register's name
+  (`ash_enterprise ADR 0070`, `AE ADR 0070`) is left alone. Run both checks
+  in CI.
+- `--source`, `--target` and `--adr-dir` relocate the files when a host keeps
+  them elsewhere. The renderers are pure code (`AshAgentTools.DomainMap`):
+  `validate!/1` validates the JSON, `build_model/2` + `regions/3` render the
+  region strings — tests and CI gates call the same functions the task calls.
+
 ## The MCP daemon (`mix ash_agent.serve`)
 
 `mix ash_agent.serve` starts a supervised daemon in this VM: a loopback
@@ -258,9 +292,18 @@ stateless — no sessions, no SSE) plus a file watcher on `lib/` and
   `ash_can`, `ash_search`, `ash_context`, `ash_forbidden`, `ash_rules`,
   `ash_transitions`, `ash_processes`, `ash_process_graph`,
   `ash_process_instance`, `ash_decisions`, `ash_decision_evaluate`,
-  `ash_daemon_status`, `ash_reload`. The cards (name, description, input
-  schema) live in `AshAgentTools.Mcp.Cards`. All read-only — same
-  contract as the facade. Module names in arguments are matched against
+  `ash_laws`, `ash_journeys`, `ash_journeys_touched`, `ash_gate`,
+  `ash_daemon_status`, `ash_reload`. The cards (name,
+  description, input schema) live in `AshAgentTools.Mcp.Cards`. All
+  read-only — same contract as the facade — except that `ash_gate` (and
+  `POST /gate`) append the gate's audit line. Before proposing a diff, call
+  `ash_laws` with `diff` (or `source`, or a project-relative `file`;
+  `min_tier`, `laws` as on `mix ash_agent.laws`): it is the deterministic
+  judge, no model. Before changing UI or Ash code a journey may walk,
+  write a manifest (`mix ash_agent.manifest --out tmp/before.json`); after
+  the change, `ash_journeys_touched` with `old` names the journeys it
+  touches and why, and `ash_journeys` gives each one's proof per locale.
+  Module names in arguments are matched against
   the loaded modules, never converted to atoms. There is no
   edit tool on the daemon: write paths stay in `mix ash_agent.edit` and
   your edit tools.
@@ -286,6 +329,90 @@ stateless — no sessions, no SSE) plus a file watcher on `lib/` and
   tasks. Prefer in-VM calls (above) when you are already attached to a
   running node.
 
+## The pre-flight gate (`AshAgentTools.Gate`)
+
+A deterministic check a harness runs before each tool call: the
+repository's own rules as DMN decision tables (hit policy `FIRST`), asked
+with the tool, the command, each path and the kind of repository, and
+answered `allow`, `ask`, `deny` or `defer` with a `rule_id` and a `reason`.
+It needs the optional `ash_decisions` dep; no model is called.
+
+- **Tables, in order:** the host's `priv/decisions/agent_gate_rules.dmn`
+  (when present), then the generic seed shipped in `priv/gate/`. The first
+  answer that is not `defer` wins, so a host table can allow a narrow case
+  ahead of the seed's broader refusal. Several paths: the strictest answer
+  wins. Every table ends with a match-all rule that defers, which is what
+  makes it complete.
+- **Write rules as input columns, not cells.** Each command or path
+  pattern is an input expression of type boolean (`matches(command, "...")`,
+  an XPath regular expression), and rules are rows of `true`, `false` and
+  `-`. The `ash_decisions` verifier can then prove the table (`mix
+  ash_agent.gate --verify`: no error or warning findings, no obligations;
+  overlaps are legal under `FIRST`). A `matches(?, ...)` cell is neither
+  evaluable nor provable.
+- **Patterns:** absent `command` and `path` are `""`, so every pattern
+  sees a string. Anchor a narrow allow on the whole command (`^...$`), so a
+  compound command falls through to the refusal, and keep its arguments
+  to plain path characters (no `$`, backtick or parentheses), so a
+  substitution never rides inside an allowed command. `.` does not cross
+  a newline; avoid `.` inside a character class.
+- **What the patterns read:** the command as `Request.command_input/1`
+  writes it: `$IFS` is a space, a newline outside quotes is `;`, a
+  here-document body is dropped, and quotes around a plain word are
+  dropped (`"--force"` is `--force`). Match a command at a command
+  position (the start, `;`, `&`, `|`, `(`, a backtick) and allow the
+  prefixes that leave it the same command (assignments, `env`, `timeout
+  N`, git's global options); the seed's columns show how.
+- **Tools:** MCP tools that do what a built-in does fold into it by name:
+  a shell tool is `bash`, a file-writing tool is `edit` (its
+  `relative_path` is the path), and a code-evaluating tool is `eval`,
+  which the seed asks about. Each path is relative to its own nearest
+  repository, so a worktree nested in the checkout has its own root.
+- **Directories:** the repository a command acts in follows its `cd`s
+  (also inside a subshell) and `git -C`; one the shell would compute
+  (`$(...)`, a backtick, a variable other than `$HOME`) is unknown, so
+  its kind is `null`.
+- **Repository kind** comes from git remotes and `.agents/gate.json`
+  (`first_party`, `private`, `community_fork` lists of regular
+  expressions over the `origin` URL; a remote named `upstream` makes a
+  community fork). Unclassified is `null`, and the rules decide what it
+  may do (the seed asks before a push).
+- **Errors are asks.** A table that does not compile, or a request the
+  gate cannot read, is `ask` with `rule_id: "gate_error"`. The adapters
+  answer `ask` when the daemon is unreachable, except for read-only tools.
+  Never turn either into an allow.
+- **`allow` is not a grant.** The adapters leave `allow` and `defer` to the
+  harness's own permissions; only `deny` and `ask` change anything.
+- **Serving:** `mix ash_agent.serve` answers `POST /gate` (add
+  `?format=claude_code` for Claude Code's hook output) and the MCP tool
+  `ash_gate`; both append one line to `.agents/logs/gate.jsonl` with the
+  rule, the table's `definition_hash` and the engine's `matched_rule_ids`.
+  `mix ash_agent.gate --explain JSON` answers without writing.
+- **Adapters:** `priv/hooks/claude_pretooluse.sh` (a `PreToolUse` command
+  hook; POSIX `sh` and `curl`, `jq` only to let read-only tools through when
+  the daemon is down) and `priv/hooks/opencode-gate.ts` (a
+  `tool.execute.before` plugin, which blocks on `deny` and on `ask`).
+  `ASH_AGENT_GATE_URL` points both at the daemon.
+- **A guardrail, not a security boundary.** A pattern only sees what it
+  anticipates. Sandboxes and harness permissions stay the security
+  controls.
+- **The System One rung (optional).** `config :ash_agent_tools, :gate,
+  system_one: MyApp.Rung` puts a call every rules table deferred to the
+  host's model rung: `judge(request, opts)` returns `{:ok, %{inputs:,
+  certified:, audit:}}` or `{:error, reason}`, and the host's
+  `priv/decisions/agent_gate.dmn` bands `inputs` (plus `tool` and
+  `repo_kind`) into `allow`, `ask` or `deny`. The model call lives in the
+  rung, in the gate service: never in a read, a calculation or a policy
+  check. The gate caps the answer: an `allow` from band tables that are not
+  `certified` is an `ask`, a `deny` is an `ask` (a model never refuses on
+  its own), and an error, a timeout (`:system_one_timeout`, 4000 ms) or an
+  unreadable answer is `ask` with `rule_id: "system_one_unavailable"`. Only
+  `defer` reaches the rung. A rung that exports `child_spec/1` is started
+  by the daemon (its repo, say). The audit line carries `rung` and
+  `system_one` (the rung's `inputs`, `certified`, `capped` and `audit`).
+  Raise the adapter's `ASH_AGENT_GATE_TIMEOUT` (default 1 s) above the
+  rung's timeout.
+
 ## Optional concept tooling (the activation contract)
 
 Some capabilities are concept-specific (compliance rules, state machines).
@@ -300,6 +427,11 @@ concept pay nothing:
   state). GitHub dep: `{:ash_bpmn, github: "lukegalea/ash_bpmn"}`.
 - **`ash_decisions`** — the DMN decision engine (catalogue, dry
   evaluation). GitHub dep: `{:ash_decisions, github: "lukegalea/ash_decisions"}`.
+- **`ash_journeys`** — declared user journeys (what each walks, the
+  approved run that proves it per locale). GitHub dep:
+  `{:ash_journeys, github: "lukegalea/ash_journeys"}`. The journeys a
+  change touches (`journeys_touched/2`) reads semantic manifests and needs
+  no dep.
 
 The contract, in both directions:
 
@@ -330,8 +462,13 @@ When active:
   host state: no data layer is read, nothing is persisted. Absence
   semantics are honored — a rule probing an `:unknown` fact is `:unknown`,
   never silently compliant; read `overall` before any `compliant`.
-  String subjects/predicates from JSON are matched to the bundle's own
-  atoms (existing-atom conversion only). The DSL-level view of the same
+  Names are strings: fact and predicate names, `bindings` keys and the
+  values of `:atom` facts come back as strings, and atom inputs are
+  converted (`{:customer, :status, :active}` and
+  `{"customer", "status", "active"}` evaluate alike). A string subject from
+  JSON matches a bundle subject of the same spelling, atom or string. No
+  name or value from a fact or a bundle document becomes an atom. The
+  DSL-level view of the same
   rule sets is searchable: fact schema entities appear as kind
   `rules_fact_schema` in `semantic_search/2` and resolve via name paths
   like `MyApp.Rules/rules_fact_schema/status` — use that to find fact
@@ -467,8 +604,11 @@ underscored last component of the extension module with a trailing
 `_extension`/`_dsl` stripped (`MyApp.Rules.Dsl` → `rules`), so a
 `fact_schema do … end` block resolves as
 `Module/rules_fact_schema/<entity>` (nested sections extend the path).
-Entity names come from the entity's own `:name`/`:id`/`:tag` field, with
-a positional `<section>_<index>` fallback when an entity exposes none.
+Entity names come from the entity's own `:name`/`:id`/`:tag` field (an
+atom stays an atom, a string stays a string), with a positional
+`"<section>_<index>"` string fallback when an entity exposes none. An
+extension kind is its dsl_path string (`"rules_fact_schema"`); nothing in
+the projection makes an atom.
 The same kinds appear in `semantic_search/2` (`:kinds` filter included)
 and `context/3` output — search `AshAgentTools.Search.valid_kinds/0` for
 the live list.
@@ -536,7 +676,11 @@ mechanical, not prompt-level:
 5. **Post-edit gate.** The file is recompiled with diagnostics captured and
    the resource runs a per-action validate canary; a failed gate reverts
    the file and reports the diagnostics. `safe_delete_entity/2` refuses
-   while anything references the entity (`has_references`, with the list).
+   while anything references the entity (`has_references`, with the list),
+   extension declarations included (`references_for/3`'s `extensions`). It
+   also refuses when a declaration that could refer to it could not be read
+   (`references_unknown`, with the `unreadable` list): unknown is never
+   "nothing refers to it".
 6. **Formatter contract.** Region-correct indentation is unconditional;
    the whole file is reformatted only when it was already format-clean.
    Otherwise the report says `format_hint: "run mix format"` and nothing
@@ -579,8 +723,41 @@ that sub-rule, not this paragraph, is what to consult for what each law
 means.
 
 Read hits honestly: a hit means the *pattern* matched, and the tier is the
-pattern's certainty — judge context (the compile-time-constant
-`String.to_atom` is the documented exception to #10).
+pattern's certainty — judge context. #10 also covers atoms
+built by interpolation: `:"prefix_#{x}"` and `:'#{x}'` (`definite`), and
+quoted keyword or map keys such as `["#{x}": 1]` (`likely`), and the
+word-list sigil `~w(... #{x} ...)a` with any delimiter, on one line or
+several (`definite`, reported on the line it opens on). A #10 hit is
+never baselined: rewrite the code to keep the value a string, or use
+`String.to_existing_atom/1` or a fixed allow-list. This repository's
+`scripts/iron-laws.sh` fails when its baseline lists one.
+
+An atom that must be built at compile time (a Spark transformer naming a
+generated action, a macro, a module attribute) carries a reviewed marker,
+`# law-10: compile-time — <reason>`, where the separator is `—`, `–`, `-`
+or `:` and the reason is three words or more. Put it on its own line
+directly above the code:
+
+```elixir
+# law-10: compile-time — named after a declared question
+name = :"answer_#{question.name}"
+```
+
+`mix format` moves a trailing comment onto its own line above the code, so
+that is where the marker ends up anyway. The judge accepts it there, or on
+the hit's own line. A comment line above covers only the next line: a blank
+line, a code line or another comment between the marker and the hit breaks
+it. The hit moves from `violations` to the report's `marked` list, with its
+`reason`, and out of `counts`. The marker is read from the raw lines, so it
+works with `ignore_comments: true` and `diff?: true`; one without a reason
+stays a hit. In a diff the line above is the nearest context or added line
+in the same hunk (removed lines are skipped); a hit on the first line of a
+hunk has no line above in the diff, so only a marker on its own line counts
+there, which happens with `git diff -U0`.
+It covers the interpolated-atom detectors only: the `String.to_atom` family
+cannot be marked. Those detectors also skip files with a `test/`
+directory in their path (in a diff, the hunk's `+++` path); a snippet has no
+path and is judged in full.
 
 ## Code as judgment subjects
 

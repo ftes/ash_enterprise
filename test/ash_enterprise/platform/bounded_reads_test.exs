@@ -33,7 +33,11 @@ defmodule AshEnterprise.Platform.BoundedReadsTest do
     {AshEnterprise.Assistant.Lookup.Task, "tool my_tasks"} => "reads 30",
     {AshEnterprise.Assistant.Lookup.WorkEntry, "tool trace"} => "shows 60",
     {AshEnterprise.Assistant.Lookup.WorkEntry, "tool explain"} => "shows 60",
-    {AshEnterprise.Assistant.Compose, "tool compose_surface"} => "composes one surface"
+    {AshEnterprise.Assistant.Compose, "tool compose_surface"} => "composes one surface",
+    # One row per configured journey, then the query's limit (AshJourneys.JourneyGuide).
+    {AshEnterprise.Journeys.JourneyGuide, "tool list_journeys"} => "takes the limit",
+    {AshEnterprise.Journeys.JourneyGuide, "tool journeys_for_surface"} => "takes the limit",
+    {AshEnterprise.Journeys.JourneyGuide, "tool get_journey"} => "one guide"
   }
 
   defp pages_only_when_asked do

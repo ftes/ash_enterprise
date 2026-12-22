@@ -11,7 +11,9 @@ defmodule AshEnterprise.Quality.Assertion do
     * `limit`: the most model calls the run may make (`max_steps`);
     * `any_of`: other tools that satisfy a `tool_called` as well as `target`.
 
-  `args` values are literals or matchers (`AshEnterprise.Quality.Scorers.ArgMatch`).
+  `args` values are literals or matchers (`%{"$contains" => text}`, `%{"$starts_with" => text}`,
+  `%{"$in" => [...]}`, `%{"$present" => true}`, `%{"$or" => [...]}`:
+  `AshAcceptance.AgentRun.Observe`).
   `expected` also carries what `facts` (`"facts"`), `cites` (`"refs"`) and `proposal`
   (`"kind"`) are measured against.
 

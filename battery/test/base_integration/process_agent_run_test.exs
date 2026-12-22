@@ -259,6 +259,7 @@ defmodule Battery.Integration.ProcessAgentRunTest do
   defp start!(starter) do
     {:ok, instance} =
       AshBpmn.start_instance(Battery.Domain,
+        execution_context: :live,
         process: "battery_agent_work",
         subject: Ash.create!(Battery.Execution.Referral, %{patient: "SYNTHETIC patient"}),
         started_by_id: starter.id

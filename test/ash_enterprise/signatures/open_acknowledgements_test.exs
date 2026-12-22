@@ -13,6 +13,8 @@ defmodule AshEnterprise.Signatures.OpenAcknowledgementsTest do
   SYNTHETIC data only: every person is on `example.test` and every policy is a fixture.
   """
 
+  # Serial: a test subscribes to the global projections PubSub topic and asserts an
+  # `:event_committed` arrives, which any other test's write would also send.
   use AshEnterprise.DataCase, async: false
 
   require Ash.Query
@@ -163,6 +165,17 @@ defmodule AshEnterprise.Signatures.OpenAcknowledgementsTest do
   end
 
   describe "opened" do
+    test "asking wakes the compliance projectors once the person's events are committed", ctx do
+      publish!(ctx.admin, "acceptable-use", "v1")
+      review = review_due!(ctx.admin, @template, "2026")
+
+      Phoenix.PubSub.subscribe(AshEnterprise.PubSub, AshEvents.Projections.Config.pubsub_topic())
+
+      assert {:ok, %{"opened" => 3}} = open(ctx.admin, review.id)
+
+      assert_receive {:event_committed, AshEnterprise.Compliance.EventLog}, 2_000
+    end
+
     test "each person gets one request over every current version, sent in the app", ctx do
       use_policy = publish!(ctx.admin, "acceptable-use", "v1")
       security = publish!(ctx.admin, "information-security", "v1")

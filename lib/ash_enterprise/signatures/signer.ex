@@ -24,8 +24,11 @@ defmodule AshEnterprise.Signatures.Signer do
     * **The job runner.** `remind` is machinery-only: a reminder is the host's schedule,
       not anyone's choice. It records the `reminded` event and sends the person a message
       at their account's address (`AshEnterprise.Signatures.Changes.DeliverReminder`). So
-      are `notify` and `withdraw`, which the package writes itself when a request is sent
-      or ends.
+      are `notify`, `withdraw` and `sign_on_copy`, which the package writes itself when a
+      request is sent or ends, or a signed copy completes it
+      (`AshSignatures.consequences(:signer)`): a person holding writes on signers cannot
+      mark anyone signed. `record_send`, `record_delivery` and `record_bounce`, what the
+      host's mailer reports about a signer's link, are machinery-only too.
     * **People who manage requests** read and add signers through a grant on this
       resource, as on any other.
 
@@ -49,7 +52,16 @@ defmodule AshEnterprise.Signatures.Signer do
     lifecycle?: false,
     archival?: false,
     human_only: [:view, :consent, :sign, :decline, :request_changes],
-    machinery_only: [:add, :remind, :notify, :withdraw],
+    machinery_only: [
+      :add,
+      :remind,
+      :notify,
+      :withdraw,
+      :sign_on_copy,
+      :record_send,
+      :record_delivery,
+      :record_bounce
+    ],
     extra_grants: [
       {AshEnterprise.Signatures.Checks.SignerReach,
        via: :signer,

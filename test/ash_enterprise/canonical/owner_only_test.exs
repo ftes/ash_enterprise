@@ -1,8 +1,10 @@
 defmodule AshEnterprise.Canonical.OwnerOnlyTest do
   @moduledoc """
-  One person's projected mail and Slack — `Conversation`, `Message`, `Person`
-  — and the joins derived from them (`ConversationParticipant`,
-  `EventAttendee`: who talks with whom, who meets whom) are readable by that
+  One person's projected mail, Slack and calendar — `Conversation`,
+  `Message`, `Person`, `CalendarEvent` — the joins derived from them
+  (`ConversationParticipant`, `EventAttendee`: who talks with whom, who meets
+  whom), their action items (`Task`) and the morning brief that renders their
+  events (`MorningBrief`) are readable by that
   person and nobody else in the tenant (ADR 0042,
   `AshEnterprise.Security.Privilege.owner_only?/1`): not another
   Administrator, not a manager through hierarchy security, and no role can be
@@ -14,6 +16,7 @@ defmodule AshEnterprise.Canonical.OwnerOnlyTest do
   require Ash.Query
 
   alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Agents.MorningBrief
 
   alias AshEnterprise.Canonical.{
     CalendarEvent,
@@ -21,7 +24,8 @@ defmodule AshEnterprise.Canonical.OwnerOnlyTest do
     ConversationParticipant,
     EventAttendee,
     Message,
-    Person
+    Person,
+    Task
   }
 
   alias AshEnterprise.Integration.{Landing, LinkedAccount}
@@ -29,7 +33,16 @@ defmodule AshEnterprise.Canonical.OwnerOnlyTest do
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
 
-  @owner_only [Conversation, ConversationParticipant, EventAttendee, Message, Person]
+  @owner_only [
+    MorningBrief,
+    CalendarEvent,
+    Conversation,
+    ConversationParticipant,
+    EventAttendee,
+    Message,
+    Person,
+    Task
+  ]
 
   setup do
     unique = System.unique_integer([:positive])
@@ -107,6 +120,9 @@ defmodule AshEnterprise.Canonical.OwnerOnlyTest do
 
     assert [%{subject: "SYNTHETIC-OWNER-ONLY-SUBJECT"}] =
              read(Conversation, ctx.alice, ctx.org.id)
+
+    assert [%{title: "SYNTHETIC-OWNER-ONLY-EVENT"}] = read(CalendarEvent, ctx.alice, ctx.org.id)
+    assert [%{title: "SYNTHETIC-OWNER-ONLY-TASK"}] = read(Task, ctx.alice, ctx.org.id)
   end
 
   test "another Administrator of the tenant reads none of them", ctx do
@@ -232,18 +248,37 @@ defmodule AshEnterprise.Canonical.OwnerOnlyTest do
         opts
       )
 
-    CalendarEvent.upsert_from_source!(
-      Map.merge(owner_attrs, %{
-        external_system: "google_calendar",
-        external_id: "owner-only-event-#{unique}",
-        title: "SYNTHETIC-OWNER-ONLY-EVENT",
-        starts_at: ~U[2026-10-01 12:00:00.000000Z],
-        ends_at: ~U[2026-10-01 13:00:00.000000Z],
-        erasure_scope_id: scope_id,
-        attendees: [%{person_id: person.id, response_status: "accepted"}]
-      }),
-      opts
-    )
+    event =
+      CalendarEvent.upsert_from_source!(
+        Map.merge(owner_attrs, %{
+          external_system: "google_calendar",
+          external_id: "owner-only-event-#{unique}",
+          title: "SYNTHETIC-OWNER-ONLY-EVENT",
+          starts_at: ~U[2026-10-01 12:00:00.000000Z],
+          ends_at: ~U[2026-10-01 13:00:00.000000Z],
+          erasure_scope_id: scope_id,
+          attendees: [%{person_id: person.id, response_status: "accepted"}]
+        }),
+        opts
+      )
+
+    task =
+      Task
+      |> Ash.Changeset.for_create(:capture, %{title: "SYNTHETIC-OWNER-ONLY-TASK"},
+        actor: actor(owner, org_id),
+        tenant: org_id,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    brief =
+      MorningBrief
+      |> Ash.Changeset.for_create(:start_for_date, %{brief_date: ~D[2026-10-01]},
+        actor: actor(owner, org_id),
+        tenant: org_id,
+        authorize?: false
+      )
+      |> Ash.create!()
 
     # The derived joins, written by the parents' upserts.
     [participant] = Ash.read!(ConversationParticipant, opts)
@@ -253,6 +288,9 @@ defmodule AshEnterprise.Canonical.OwnerOnlyTest do
       Person => person,
       Conversation => conversation,
       Message => message,
+      CalendarEvent => event,
+      Task => task,
+      MorningBrief => brief,
       ConversationParticipant => participant,
       EventAttendee => attendee
     }

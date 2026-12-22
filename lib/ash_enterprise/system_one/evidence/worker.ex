@@ -6,8 +6,9 @@ defmodule AshEnterprise.SystemOne.Evidence.Worker do
   or a policy check (law 3).
 
   Job args carry the run's input set: the claim, the asserting tenant (a
-  uuid — attribution, not content), the document version, the call shape
-  and the admission handoff keys. Wiring — which declared questions
+  uuid — attribution, not content), the document version, the call shape,
+  the admission handoff keys and, when an agent run opened it, that run's
+  lineage (its run, step, tool call and invocation ids). Wiring — which declared questions
   adjudicate — is application config, never args. Args are payload-class: the host's Oban retention prunes
   completed jobs, and the durable records keep digests and ids only. The
   run creates its own evaluation row (with the loop's complete bookkeeping
@@ -46,14 +47,16 @@ defmodule AshEnterprise.SystemOne.Evidence.Worker do
   # Args carry the run's input set; the wiring — the declared questions and
   # the test fake — comes from application config, the same way a deployment
   # routes its lane.
-  defp run_args(%{
-         "tenant" => tenant,
-         "document_version_id" => version_id,
-         "call_shape" => call_shape,
-         "subject" => subject,
-         "predicate" => predicate,
-         "profile" => profile
-       }) do
+  defp run_args(
+         %{
+           "tenant" => tenant,
+           "document_version_id" => version_id,
+           "call_shape" => call_shape,
+           "subject" => subject,
+           "predicate" => predicate,
+           "profile" => profile
+         } = args
+       ) do
     {:ok,
      opts()
      |> Keyword.merge(
@@ -62,7 +65,10 @@ defmodule AshEnterprise.SystemOne.Evidence.Worker do
        call_shape: String.to_existing_atom(call_shape),
        subject: subject,
        predicate: predicate,
-       profile: profile
+       profile: profile,
+       # The agent-run lineage the job carries (`Evidence.open_adjudication/1`) comes back
+       # string-keyed; only the lineage keys are read, and no atom is made.
+       lineage: AshJudgments.Lineage.take(args["lineage"])
      )}
   end
 

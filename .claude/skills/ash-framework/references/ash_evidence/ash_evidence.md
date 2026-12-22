@@ -23,6 +23,10 @@ layer (`AshEvidence.EvalSet`, `AshEvidence.EvalItem`,
 - **Never call an instrument from this package.** No HTTP client, no Req, no
   model id, no endpoint, no key literal — in source, config or fixtures. The
   host starts a `ParseRun`, does its OCR/LLM work outside, and closes the run.
+  A deterministic check the host has already run is recorded with
+  `record_check(version_id, instrument, config, passed?)`: one run, closed on
+  insert. Pass `passed?: true` only for a check that ran and passed; an errored
+  or unmeasured check is `false`.
   The same applies to embeddings and adjudication: the host embeds and judges;
   `retrieve/3`, `record_embedding` and the aggregation only ever record, score
   and compose what the host computed.
@@ -105,7 +109,7 @@ layer (`AshEvidence.EvalSet`, `AshEvidence.EvalItem`,
   arrive with their explicit split and are honoured verbatim, never drawn.
   Eval-set membership lives on the eval set, never on `AddressedAtom`/
   `ParseRun`. The shipped corpus is synthetic and CC0-dedicated — real
-  labelled material stays in-region and private (DEC-MOAT).
+  labelled material stays in-region and is not part of this repository.
 - To write versions in your own transaction, set
   `config :ash_evidence, :repo, MyApp.Repo`. Your repo must provide the
   `vector` extension, Postgrex `types:` that include
@@ -120,7 +124,38 @@ layer (`AshEvidence.EvalSet`, `AshEvidence.EvalItem`,
   own test-host tables (`test_host_*`); never point a host at it.
 - Point `AshEvidence.Repo` at the host's own database (residency is the
   host's concern); PostgreSQL 18 is the declared floor, with the `vector`
-  extension installed. A host with its own schema sets `default_prefix:` and
+  extension installed where the server ships it (without it the migrations
+  skip `atom_representations.embedding` and retrieval is lexical-only). A host with its own schema sets `default_prefix:` and
   `migration_default_prefix:` (same repo config) to it and puts it first on
   the repo's `search_path`; a migration resolves a foreign key with
   `prefix()`, never a literal `"public"`.
+
+## Explaining cited atoms
+
+- `AshEvidence.Explanation.provenance(derived_address, atom_ids, opts)` returns steps and gaps for the atoms an
+  observation cited. Pass the reader's `:actor`/`:tenant`; the read is theirs.
+- Pass `existence_opts: [authorize?: false]` only when the host wants an atom the reader may not read reported as
+  `:unreadable`. Without it every id that does not resolve is `:erased`.
+- Pass `receipts: %{atom_id => "<type>:<id>"}` to attach the erasure receipt to an erased atom.
+- The same call walks past each resolved atom: a `:was_generated_by` step to the parse run that cut it
+  (`"parse_run:<id>"`), and per run a `:was_associated_with` step (the run's `instrument`, its id and status) and a
+  `:used` step to the document version it read (`type: "document_version"`, id and content hash in the summary). Steps
+  are one per atom for the run link and one per run for the instrument and the version, never one per atom.
+- A run or version that does not resolve is a gap, never a drop: `:unreadable` when `:existence_opts` still finds it,
+  `:erased` otherwise. A missing run is a gap `of` the atom's address; a missing version is a gap `of` the run's
+  address (`type: "parse_run"`). A version's runs and atoms cascade with it, so `:erased` here means removed between
+  the walk's reads.
+- Show the walk's steps rather than copying a document hash or parser version into another step's summary.
+
+## Storing atoms from text
+
+- **The store loop is `AshEvidence.Domain.keep_atoms/6`, never hand-rolled.** Give it the kind,
+  bytes, the sha256 the host computed (passed in, never computed here — an intake that stores a
+  prefixed digest keeps that identity), the instrument string and the atom inputs; it looks the
+  version up by digest in the tenant, ingests the version when absent, starts the run, records the
+  atoms, closes the run — and on a failure destroys the run's atoms and marks it `:failed`.
+- **Inputs come from `AshEvidence.Atomize`** (`lines/2` for text, `cells/3` for workbook sheets,
+  `sha256/1` for the digest). They are pure functions over already-decoded content; no instrument
+  call, and no new dependency. A host with a different decoder builds the same input maps itself.
+- A re-parse of a version that already has atoms is a cut: `keep_atoms/6` returns the existing
+  atoms with `run: nil, cut?: true`. Never ingest a second run for the same version content.

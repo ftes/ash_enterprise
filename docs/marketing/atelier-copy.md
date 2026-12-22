@@ -210,7 +210,6 @@ to present tense until the code lands.
 > uses to complete it.
 >
 > Each turn makes the next turn cheaper, and each turn produces evidence rather than opinion.
-> The corpus is the moat, not the code.
 
 **Where it goes.** Doctrine, the README, and any investor or hiring conversation.
 

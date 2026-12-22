@@ -39,7 +39,7 @@ use AshEnterprise.Platform.Resource,
   self_service: [:compose_today, :start_for_date, :read, :latest]
 ```
 
-A fourth grant path in the platform union, `AshEnterprise.Security.Checks.SelfService`, reads it:
+A fourth grant path in the platform union, `AshPlatform.Security.Checks.SelfService`, reads it:
 
 | Declared action | Authorizes |
 |---|---|
@@ -53,7 +53,7 @@ palette with `Ash.can?/3` and no options. That admits nothing by itself — a ge
 read and write it makes names a tenant and is checked again. A create or read with no tenant is never admitted (with
 `global? true` multitenancy a nil tenant reads across tenants).
 
-The bounds are enforced at compile time by `AshEnterprise.Platform.Verifiers.SelfServiceActions`: every listed action
+The bounds are enforced at compile time by `AshPlatform.Verifiers.SelfServiceActions`: every listed action
 must exist; a create or read may be listed only on a `:user_owned` resource (there is no owner to bound it by
 otherwise); updates and destroys cannot be listed — changing or removing an existing row is what a role is for.
 

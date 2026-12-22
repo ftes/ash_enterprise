@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | **QUEUED — NOT APPLIED.** Nothing in this file amends `judgment-record-v2.md`. The frozen v2 (Luke-approved 2026-10-08) **stays byte-frozen**: until a revision cycle is opened, v2 governs exactly as frozen and this queue has no normative force. It exists so the next revision can apply these entries deliberately, under the same change→justification discipline Appendix B used for the v1→v2 edit — not ad hoc, and not by editing a frozen document in place. |
-| **Work item** | Plane P4-S3 (the digest-ruling record), under the Phase-4 facts temporal swap. Siblings: P4-S1 (C1, merged ash_judgments `aeebd86`) and P4-S2 (C2 reference implementation, merged vpm_poc `a950a4e`) |
-| **Provenance** | The digest ruling (Luke, 2026-10-09): C1 + C2 **ACCEPTED**, no normative amended, RFC v2 byte-frozen. Design notes: `system-one-program/research/phase4-digest-vs-v2-plan.md` (the decision memo + §7 counterfactual) and `system-one-program/research/phase4-facts-swap-design.md` (§3 C1 spec, §4 C2 spec, §2 contract surface). Decision record: ADR 0053 |
+| **Status** | **QUEUED — NOT APPLIED.** Nothing in this file amends `judgment-record-v2.md`. The frozen v2 (approved 2026-10-08) **stays byte-frozen**: until a revision cycle is opened, v2 governs exactly as frozen and this queue has no normative force. It exists so the next revision can apply these entries deliberately, under the same change→justification discipline Appendix B used for the v1→v2 edit — not ad hoc, and not by editing a frozen document in place. |
+| **Work item** | Plane P4-S3 (the digest-ruling record), under the Phase-4 facts temporal swap. Siblings: P4-S1 (C1, merged ash_judgments `aeebd86`) and P4-S2 (C2 reference implementation, merged in a downstream host) |
+| **Provenance** | The digest ruling (a maintainer decision, 2026-10-09): C1 + C2 **ACCEPTED**, no normative amended, RFC v2 byte-frozen. Design notes: internal research notes (the decision memo + §7 counterfactual; §3 C1 spec, §4 C2 spec, §2 contract surface). Decision record: ADR 0053 |
 | **Gate carried** | Both entries are **mechanism notes**: §7.4 normatives 1–6 and the §7.2 rules carry verbatim; both behavioral equivalence proofs (`Set.membership ↔ Query.tri_state`, materialiser replay-equivalence) stay the acceptance line, unchanged |
 
 ## The queue
@@ -27,7 +27,7 @@
 | **Where** | §7.4 implementation notes — one permissive sentence beside the freshness machinery. §7.4 n.2 is untouched verbatim: the normative requires the host to keep each subject's current projection digest per question, updated in the same transaction as the subject's change — periodization is *shape* latitude under that requirement, and the same-transaction discipline (and the raw-SQL ban) carries to digest-period writes |
 | **Justified by** | `phase4-digest-vs-v2-plan.md` §6 (C2, commended, host-side); `phase4-facts-swap-design.md` §4 (spec: read contract unchanged, `stale.ex` untouched, same-transaction discipline); the digest ruling (2026-10-09, ACCEPTED) |
 | **Why permissive is legitimate** | The genuine v1 legacy in the staleness mechanism was never the fact's recorded digest — it is the host's **mutable current-digest pointer**: a stored "current", exactly the shape v2 deleted on facts (no stored `current?`, no collapsed boolean). MAY is the right modal: the normative fixes *that the digest is kept and when it is written*; how the host stores it (pointer vs periods) is mechanism, and hosts that do not need as-of staleness change nothing. |
-| **Landed** | vpm_poc P4-S2, merged `a950a4e` — the reference implementation (digest periods + the as-of-staleness demonstration test); package docs carry the pattern note |
+| **Landed** | P4-S2, merged in a downstream host — the reference implementation (digest periods + the as-of-staleness demonstration test); package docs carry the pattern note |
 
 ## Application discipline (for the revision opener)
 

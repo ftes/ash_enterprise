@@ -22,13 +22,21 @@ end
 
 # The audited deployment class (AshEnterprise.Security.AuditedDeployment).
 # DEPLOYMENT_CLASS=audited refuses to boot, naming every problem, unless this is the
-# production configuration and self-registration and the showcase's fault panel are off.
+# production configuration, self-registration and the showcase's fault panel are off, and
+# DEPLOYMENT_COMMIT is the full git sha of the commit it runs.
 # Unset (dev, test, CI, a demo) checks nothing. Never keyed on MIX_ENV alone: an instance
 # can run the dev configuration and hold real data, and declaring the class is what says so.
 AshEnterprise.Security.AuditedDeployment.assert!(System.get_env(), config_env())
 
 if AshEnterprise.Security.AuditedDeployment.class(System.get_env()) == :audited do
   config :ash_enterprise, :deployment_class, :audited
+end
+
+# The commit this deployment runs. An operated journey run is production evidence only
+# when it ran at this commit (AshEnterprise.Journeys.EvidenceSink); unset, none is. An
+# audited deployment must set it (checked above); any other may leave it unset.
+if commit = System.get_env("DEPLOYMENT_COMMIT") do
+  config :ash_enterprise, :deployment_commit, commit
 end
 
 # The deployment's feature-flag kill switch (ADR 0072): `FLAGS_OFF=key1,key2` turns those
@@ -102,6 +110,21 @@ if config_env() == :dev do
       do: raise("TOKEN_SIGNING_SECRET is set but shorter than 32 bytes (mix phx.gen.secret 32)")
 
     config :ash_enterprise, token_signing_secret: token_signing_secret
+  end
+end
+
+# The pre-flight gate's System One rung (AST-79; docs/system-one/pre-flight-gate-system-one.md),
+# dev only and off by default. AGENT_GATE_TENANT names the organisation whose judgment ledger
+# records the gate's questions; setting it turns the rung on in the gate daemon. A deferred
+# call is then put to the in-zone model, and answered ask until a person certifies the
+# agent_gate_* band tables. The adapter's ASH_AGENT_GATE_TIMEOUT must exceed the timeout here.
+if config_env() == :dev do
+  if gate_tenant = System.get_env("AGENT_GATE_TENANT") do
+    config :ash_enterprise, AshEnterprise.Quality.ToolCalls.Rung, tenant: gate_tenant
+
+    config :ash_agent_tools, :gate,
+      system_one: AshEnterprise.Quality.ToolCalls.Rung,
+      system_one_timeout: 8_000
   end
 end
 
@@ -379,6 +402,18 @@ config :ash_judgments,
       # A whole policy's proposals in one structured answer outlasts the
       # 30 s local default.
       receive_timeout: 300_000
+    ],
+    [
+      # The decide and verdict stages of a mission's judge
+      # (`AshEnterprise.Execution.Missions.Judge`, `AshJudgments.Acceptance`):
+      # the same in-zone Splash runtime, as its own profile so the mission
+      # judge's calls are named apart from the proposal drafts.
+      name: :mission_judge,
+      model: splash_model,
+      base_url: {:system, "S1_GEN_BASE_URL"},
+      api_key: {:system, "S1_GEN_API_KEY", "in-zone-no-key"},
+      residency: :in_cluster,
+      region: :ca
     ]
   ],
   model_routes: %{
@@ -431,6 +466,82 @@ config :ash_enterprise, AshEnterprise.SystemOne.QuestionProposal.Transport,
     ]
   }
 
+# The judge a certifying run compiles acceptance criteria with (`ash_acceptance`,
+# `mix ash_enterprise.certify.compile`, the certify workflow). Only environment variable
+# NAMES are here; the certify job's environment (`homelab-certify`) holds the values,
+# and nothing reads them until a compile loads the judge, so the app boots without them.
+#
+#   * AE_JUDGE_BASE_URL, AE_JUDGE_MODEL  the homelab judge's OpenAI-compatible base URL
+#                                    (through its gateway, ending in /v1) and model id.
+#                                    This application's evidence goes to the homelab only,
+#                                    never to another host's cloud GPUs.
+#   * AE_JUDGE_GATEWAY_TOKEN         the gateway's bearer token.
+#   * AE_JUDGE_DIGEST                optional: the model digest the endpoint must report.
+#                                    Set, a judge reporting another digest, or none, stops
+#                                    the compile (`AshAcceptance.Judge.ready/1`).
+#   * VOYAGE_API_KEY                 recall and rerank (stages 1 and 2).
+#   * AE_VOYAGE_ZERO_DAY_RETENTION   `confirmed` once the Voyage organisation has
+#                                    zero-day retention on. Anything else: Voyage is
+#                                    refused, and so is the compile.
+#
+# The ledger is chosen per compile (`AshEnterprise.Acceptance.Certify`): given a tenant,
+# on a deployment, the app's judgment ledger (`AshEnterprise.SystemOne.Judgment`, through
+# `AshJudgments.Acceptance.Ledger`) in that tenant; with none, on the certify job's hosted
+# runner, which holds no database, a file beside the candidate
+# (`AshEnterprise.Acceptance.FileLedger`). An unavailable judge stops the compile: no
+# other model is tried.
+voyage_zero_day? = System.get_env("AE_VOYAGE_ZERO_DAY_RETENTION") == "confirmed"
+
+splash =
+  [
+    base_url_env: "AE_JUDGE_BASE_URL",
+    model_env: "AE_JUDGE_MODEL",
+    api_key_env: "AE_JUDGE_GATEWAY_TOKEN"
+  ] ++
+    case System.get_env("AE_JUDGE_DIGEST", "") do
+      "" -> []
+      digest -> [digest: digest]
+    end
+
+config :ash_acceptance, :judge,
+  embedder:
+    {AshAcceptance.Adapters.Voyage,
+     model: "voyage-4", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+  reranker:
+    {AshAcceptance.Adapters.Voyage,
+     model: "rerank-2.5", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+  decider: {AshAcceptance.Adapters.Splash, splash},
+  verdicter: {AshAcceptance.Adapters.Splash, splash}
+
+# The judge of a mission's judged criteria (`AshEnterprise.Execution.Missions.Judge`,
+# ADR 0089): off unless AE_MISSION_JUDGE=1, so a judged criterion waits on a person.
+# On, it is an `ash_acceptance` judge whose decide and verdict stages are
+# `AshJudgments.Acceptance` over the in-zone `:mission_judge` profile above. Recall and
+# rerank are Voyage's, as for the certify compile, so the judge's residency is
+# `:sub_processor`: it judges only for a tenant with a recorded sub-processor opt-in, and
+# for none under REQUIRE_IN_ZONE_MODELS (`AshEnterprise.Zones.ResidencyPolicy`).
+#
+# Every decision and verdict is recorded before it is used, in the app's judgment ledger
+# (`AshEnterprise.SystemOne.Judgment`, through `AshJudgments.Acceptance.Ledger`), in the
+# mission's tenant.
+#
+# No band table is certified, so a judged criterion the model answers is `review`.
+if System.get_env("AE_MISSION_JUDGE") == "1" do
+  config :ash_enterprise, AshEnterprise.Execution.Missions.Judge,
+    residency: :sub_processor,
+    judge: [
+      embedder:
+        {AshAcceptance.Adapters.Voyage,
+         model: "voyage-4", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+      reranker:
+        {AshAcceptance.Adapters.Voyage,
+         model: "rerank-2.5", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+      decider: {AshJudgments.Acceptance, profile: :mission_judge},
+      verdicter: {AshJudgments.Acceptance, profile: :mission_judge},
+      ledger: {AshJudgments.Acceptance.Ledger, resource: AshEnterprise.SystemOne.Judgment}
+    ]
+end
+
 # The credential registry's connector (ADR 0063): the one HTTP client for the registry
 # (`AshEnterprise.Credentialing.RegistryApi.Transport`) reads this at call time.
 #
@@ -464,6 +575,16 @@ if config_env() != :test do
       |> System.get_env("")
       |> String.split(",", trim: true)
       |> Enum.map(&String.trim/1)
+end
+
+# The evaluation tenant (`AshEnterprise.Quality.Evaluation`, ADR 0058):
+#
+#   * QUALITY_EVALUATION_TENANT   the `unique_name` of the one synthetic organization whose
+#                                 suite runs' answers the in-zone judge grades. Unset, none is.
+#                                 Never a tenant whose answers a real person wrote or reads.
+if config_env() != :test do
+  config :ash_enterprise, AshEnterprise.Quality.Evaluation,
+    tenant: System.get_env("QUALITY_EVALUATION_TENANT")
 end
 
 # The inbound alert webhook (`POST /webhooks/alerts-signoz`, `/webhooks/alerts-glitchtip`,
@@ -506,6 +627,11 @@ if config_env() == :dev do
         ~r"lib/ash_enterprise_web/(controllers|live|components)/.*\.(ex|heex)$"
       ]
     ]
+
+  # A live reload can interrupt a Playwright navigation during a parallel asset build.
+  if System.get_env("E2E_PLAYWRIGHT") == "1" do
+    config :ash_enterprise, AshEnterpriseWeb.Endpoint, watchers: [], live_reload: [patterns: []]
+  end
 
   # The crypto-shredding master key (ADR 0024, AshEnterprise.Erasure.Crypto).
   # ERASURE_MASTER_KEY wins when set. Otherwise one is generated on first use
@@ -727,4 +853,20 @@ if otlp_endpoint = System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT") do
     endpoint: otlp_endpoint,
     headers: System.get_env("OTEL_EXPORTER_OTLP_HEADERS"),
     service_name: System.get_env("OTEL_SERVICE_NAME", "ash_enterprise")
+end
+
+# GitHub's transport, for CC8.1's repository-settings sweep: the one HTTP client for
+# GitHub (`AshOperationsGithub.Transport`, from the `ash_operations_github` pack) reads
+# this at call time. With no token, calls fail with `not_configured` before anything is
+# sent, and the sweep records the criterion as unknown.
+#
+#   * EVIDENCE_GITHUB_TOKEN   a fine-grained token with read-only *Administration* and
+#                             *Metadata* on the declared repositories (classic branch
+#                             protection and a ruleset's bypass actors need it). A secret
+#                             of the same class as the database password.
+#   * EVIDENCE_GITHUB_API     the API base URL. Unset: https://api.github.com.
+if config_env() != :test do
+  config :ash_operations_github, AshOperationsGithub.Transport,
+    api: System.get_env("EVIDENCE_GITHUB_API") || "https://api.github.com",
+    token: System.get_env("EVIDENCE_GITHUB_TOKEN")
 end

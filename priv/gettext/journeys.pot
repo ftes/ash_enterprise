@@ -1,0 +1,149 @@
+## This file is a PO Template file.
+##
+## `msgid`s here are the titles and narration of this application's journeys.
+##
+## Run `mix ash_journeys.gettext.extract` to refresh this file.
+## Run `mix gettext.merge priv/gettext --locale LOCALE` to merge into a .po file.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Domain: journeys\n"
+
+#: lib/ash_enterprise/journeys/offboarding_acceptance.ex
+msgid "A leaver loses access"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "A new team is set up, under the name it should have."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Administering people and teams"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Administrator"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "An administrator then reviews what they held."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "Choose %{action} on their row, and confirm."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "Create a team and rename it"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Decide a match candidate"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Each candidate has a verdict: rejected, confirmed, or marked unsure."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Each candidate in the steward queue gets a person's verdict."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Not sure? %{action} records your verdict and keeps the candidate open for a senior steward."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Note"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "Open %{surface} and find the person who is leaving."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "Open %{surface}, start a new team, and give it a %{name}, a %{description} and a %{type}."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Open %{surface}. The queue lists every candidate waiting for a verdict; choose one to read the pair beside it."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "Open the team's row, change its %{name}, and save."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "Revoke a leaver's access"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Step"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Steward"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "The next thing they do in the app sends them to sign in."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "The next time they open the app, they are sent to sign in."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "The person leaving"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+#: lib/ash_enterprise/journeys/offboarding_acceptance.ex
+msgid "The person who is leaving can no longer use the app."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+msgid "The person who is leaving is still signed in, with the app open."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "The staged record and the possible duplicate sit side by side, with the reason they matched on the right."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "The team is listed under its new name."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/offboarding.ex
+#: lib/ash_enterprise/journeys/offboarding_acceptance.ex
+msgid "Their account is inactive, and the next thing they do in the app sends them to sign in."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Tip"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Warning"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "What to do"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "When they are different people, %{action} keeps the staged record as a record of its own."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "When they are the same person, %{action} merges the staged record into the golden one."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Who"
+msgstr ""

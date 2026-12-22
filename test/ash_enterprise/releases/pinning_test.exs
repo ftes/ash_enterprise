@@ -136,10 +136,10 @@ defmodule AshEnterprise.Releases.PinningTest do
     {:ok, definition} = Resolver.resolve(:process, @process, clinic.tenant)
 
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       definition: definition,
       process: @process,
-      subject_type: "ClinicCase",
-      subject_id: Ash.UUID.generate(),
+      subject: clinic.admin.user,
       actor: clinic.admin.actor,
       tenant: clinic.tenant
     )

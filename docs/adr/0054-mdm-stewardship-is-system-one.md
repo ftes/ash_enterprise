@@ -187,9 +187,12 @@ the queue does not have. It also queried in `mount`.
   that on every click.
 - **The queue is filtered by the golden** (item 1 of "Does it consume ActorContext?", restated from 0017): `:review_queue`
   lists a candidate only when the reader may read its golden, through an unrelated `exists` on Person that Ash
-  authorizes with Person's read policy (`exists(golden, ...)` through the relationship joins past it). Since Person is
-  owner-only, most stewards see the candidates for goldens they own. Confirm match is refused, as `Forbidden`, for a
-  golden the actor may not read, even when opened by id, and `ReviewQueue`'s `:mdm_match` reads the same action.
+  authorizes with Person's read policy (`exists(golden, ...)` through the relationship joins past it). Since
+  2026-11-30 the filter is a preparation on every read of `MatchCandidate`, covering a golden pair's second golden
+  too, so a read by id or an explanation of a candidate's score (ADR 0078) hides it the same way. Since Person is
+  owner-only, most stewards see the candidates for goldens they own. Confirm match is refused for a golden the actor
+  may not read, even when opened by id (since 2026-11-30 as not found, since the read no longer finds it), and
+  `ReviewQueue`'s `:mdm_match` reads the same action.
   `NextEvent` and `LatestMessage`, the remaining calculations that named a relationship in `load/3`, now load it as the
   reader in the same way.
 - **Bulk** is reject only. A merge is a person's decision about one pair; rejecting a page of weak matches keeps every
@@ -300,3 +303,93 @@ it), not a wider grant on an owner-only resource.
 too — `:update` (band and pipeline status) and `:record_verdict_ref` — through the role-grant union. A positive
 policy now admits only a system actor to those two (the platform's callers already run as one, or with
 authorization off), the same shape as the person gate on the verdicts; a person's write grant covers the verdicts.
+
+## Addendum, 2026-12-14 — match rules learn from stewards, and their bands are earned per rule set
+
+**Context.** S1-84 built proposals of new match-rule weights from steward verdicts (ADR 0047), and nothing in
+production ever asked for one. Five things also stood between a decision and a better rule: a proposal could only move
+weights, never add a rule; the replay read only simple rules; an undone merge taught nothing; a pair was scored once,
+so new rules never reached the pairs already waiting; and an activated rule set inherited the old band table's
+thresholds, though this record and the proposal's own text said bands are earned again.
+
+**Decision.**
+
+- **The learning is the package's.** `AshMdm.Learning` and its `:match_rule_proposal` resource macro replace this
+  host's replay, its two change modules and `AshEnterprise.Induction.MatchRuleSearch`. The search
+  (`AshMdm.Induction`) also drops rules, adds rules and adds conflicts. Here stays what only a host knows
+  (`AshEnterprise.Mdm.MatchLearning`): which pairs people decided, and how the tenant's table reads a score.
+- **A candidate stores what was compared**, as outcomes over a fixed set of fields, with the hash of the rules that
+  scored it, so a rule nobody had written can be tried on it later. It never stores a value.
+- **An undone merge counts as "not a match"**, for learning only. It is here because something was wrong, so
+  measuring on it would understate every version of the rules.
+- **It asks by itself.** `AshEnterprise.Mdm.LearnMatchRulesWorker` runs nightly per tenant with active rules, as the
+  machine, and files a proposal only for a change the verdicts clearly support, one at a time, never one a person
+  declined. A person activates it, or nothing happens.
+- **The bands belong to the rules.** The instrument a steward's observation names is now the rule set's content hash;
+  it was a digest of each pair, so no certification could ever be about a set of rules. Rules that came from an
+  activated proposal merge nothing until a table is certified for that hash: what the table would admit goes to a
+  steward (`AshEnterprise.Mdm.LearnedRules`). Their calibration run is recorded from decided pairs scored again under
+  them, leaving out every pair they learned from. Rules a person wrote band as before.
+- **New rules reach the queue.** `AshEnterprise.Mdm.RescoreWorker` scores the waiting pairs again from what was stored,
+  after an activation and nightly while learned rules are in force. It never touches a pair somebody decided.
+- **People read sentences.** What a rule set does, what a proposal would change and why a pair scored what it did are
+  computed from the rules (`AshMdm.Match.Describe`), so what a person approves is what runs. No model writes them.
+
+**Rejected.** Letting a well-measured proposal activate itself: ADR 0047 stands, and a person's one act per rule set is
+the price of knowing who changed how records are joined. Holding every uncertified rule set to review: no tenant has a
+certified table today, so every existing import would stop merging at once.
+
+**Costs.** A held-out measure this small is noisy. On labels drawn at random, the package's own check let about one
+proposal in forty through its gate, so a person reading the proposal is still the safeguard. Pairs decided before
+comparisons were stored can only teach about the rules that scored them. Pairs the admit band merges are still
+checked by nobody unless someone undoes them; sampling them at random is separate work.
+
+## Addendum, 2026-12-16 — a random share of what the band table decides goes to a steward
+
+**Context.** People only see the pairs the band table sends to review, so nobody measured how often its admit band
+merges two different records, or its omit band keeps one record apart. [ADR 0041](0041-thresholds-are-dmn-earned-by-calibration.md)
+makes a random audit mandatory for exactly this reason, and the previous addendum left it as separate work.
+
+**Decision.**
+
+- **A drawn pair waits for a steward instead.** When the table would admit a pair, or omit it, a draw by the
+  candidate's id alone decides whether a steward checks it first (`AshEnterprise.Mdm.Audit`, over
+  `AshJudgments.Calibration.Splits.audit?/3`). The pair goes to the queue like a review pair, with `audit_of` naming
+  the band the table gave. Nothing merges, and no record is created, until the steward decides. The share is declared
+  per band: 5% of the pairs it would merge, 1% of the many more it would keep apart.
+- **The steward decides it blind.** The queue hides the pair's score and its receipt, says the pair was picked at
+  random, and asks no model for a second opinion on it.
+- **The verdict is an audit sample.** It is recorded on the `:audit_sample` basis, which feeds calibration like a
+  review verdict, and the learning source counts it like any decided pair (ADR 0047: what is fit on verdicts includes
+  the random audit). Rescoring after an activation leaves a drawn pair alone, so the steward decides what was drawn.
+- **The rules in force say what the checks found**: per rule set, how many checked pairs the table had wrong, with a
+  95% interval, so three checks are not read as a rate.
+
+**Rejected.** Checking a pair after it merged: an error would then need an unmerge, and the merge would have reached
+every reader in between. Drawing by score or by record: the sample would no longer measure the band as a whole.
+
+**Costs.** A drawn pair waits for a person, where it would have merged at once. The rate is a deployment setting, not
+yet a tenant's: a tenant that wants more checks cannot ask for them, and there is no minimum count per month.
+
+## Addendum, 2026-12-17 — blocking keys are measured before they are used (AST-207)
+
+A pair blocking never shortlists can never match, and nobody sees it, so the missed matches were unknown.
+
+- **Keys on trial** (`AshEnterprise.Mdm.ShadowKeys`) look wider than blocking does, on a random 5% of the imported
+  rows about to become a new golden record. Those found go to a steward exactly as a pair drawn for a random check
+  does, and `shadow_keys` names the keys. A confirm merges; the confirms are matches blocking would have missed.
+- **Up to five pairs per row** (amended 2026-12-18). A key is broad: on public voter data, ranking by name put the
+  true match first in a falling share of cases as the table grew (52% of covered matches at 5,000 people, 15% at
+  645,000), and in the first five more often (84% and 24%). So a steward is offered the five most similar names that
+  the trigram shortlist cannot reach. A confirm supersedes the others; the row stands alone once all are rejected.
+  The findings count rows, and are a floor: a key that finds nothing has not been shown to be useless.
+- **Those verdicts measure blocking only.** Rule learning and calibration are fit on pairs blocking produces, so
+  these are left out of both and out of the band audit's findings.
+- **Turning a key on is a person's act in code**, once the findings show it finds real matches. A screen and a
+  switch are not built.
+
+**Rejected.** Widening blocking first: nothing would say whether a key helps, and the queue would grow. Reporting
+likely duplicates without asking a steward: the counts would be guesses.
+
+**Costs.** A held row waits for a person. The keys read names only, because an address is encrypted and found by
+exact match alone, and they scan the tenant's people for each drawn row. The people sweep is not checked.

@@ -1,0 +1,9 @@
+# serena (oraios/serena), started by the elixir-workbench plugin (Claude Code) or the
+# omp-elixir-workbench package (omp) through its ex-exec launcher. Everything not set here
+# uses serena's defaults. The repository has JS, TS and Nix too; symbol tools are for Elixir.
+project_name: "ash_enterprise"
+language_servers: ["elixir"]
+encoding: "utf-8"
+ignore_all_files_in_gitignore: true
+activation_command_timeout: 180
+read_only: false

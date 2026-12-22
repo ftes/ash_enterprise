@@ -79,18 +79,41 @@ defmodule AshEnterprise.Audit.ArchivedEvent do
 
       filter expr(occurred_at >= ^arg(:from) and occurred_at < ^arg(:to))
     end
+
+    read :for_record do
+      description """
+      The archived half of `AshEnterprise.Audit.EventLog.for_record`: the newest
+      archived event that changed one attribute of one record, under the same
+      grants as the hot log (ADR 0078).
+      """
+
+      get? true
+
+      argument :resource, :string, allow_nil?: false
+      argument :record_id, :uuid, allow_nil?: false
+      argument :attribute, :string, allow_nil?: false
+
+      prepare build(sort: [sequence: :desc], limit: 1)
+
+      filter expr(
+               resource == ^arg(:resource) and
+                 record_id == ^arg(:record_id) and
+                 (fragment("jsonb_exists(?, ?)", changed_attributes, ^arg(:attribute)) or
+                    fragment("jsonb_exists(?, ?)", data, ^arg(:attribute)))
+             )
+    end
   end
 
   # Reading the archive is reading the audit log, so the grant that reaches it is the one on
   # `AshEnterprise.Audit.EventLog`: an auditor who may read the log reads all of it, and a
   # second privilege would let an export silently stop at ninety days.
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy action_type(:read) do
-      authorize_if {AshEnterprise.Security.Checks.RoleGrant, as: AshEnterprise.Audit.EventLog}
+      authorize_if {AshPlatform.Security.Checks.RoleGrant, as: AshEnterprise.Audit.EventLog}
     end
   end
 

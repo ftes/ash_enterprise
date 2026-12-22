@@ -5,7 +5,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
   mappings, golden records (never merged losers) and import batches.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Mdm.TestSupport
@@ -19,7 +19,8 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Mdm Surface #{System.unique_integer([:positive])}",
-        unique_name: "mdm-surface-#{System.unique_integer([:positive])}"
+        unique_name: "mdm-surface-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{conn: sign_in(conn, admin), org: organization.id, admin: admin}
@@ -126,6 +127,12 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
     refute encoded =~ "Loser McAbsorbed"
   end
 
+  test "the proposed-match-rules surface mounts at its route", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/app/mdm/match-rules")
+
+    assert pushed_json(view) =~ "mdm_match_rules"
+  end
+
   test "the steward queue shows a review candidate with its verdicts", %{
     conn: conn,
     org: org,
@@ -139,10 +146,13 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
     assert encoded =~ "mdm_steward"
     assert encoded =~ candidate.id
     assert encoded =~ "Ann Dup Existing"
-    # The three verdicts, labelled, and bulk reject.
+    # The three verdicts, labelled, through the table contract's dataGrid:
+    # Select beside More actions, and no bulk composition.
     assert encoded =~ "Confirm match"
+    assert encoded =~ "Reject match"
     assert encoded =~ "Mark unsure"
-    assert encoded =~ "bulk_invoke"
+    assert encoded =~ "context_select"
+    refute encoded =~ "bulk_invoke"
   end
 
   test "the import-batch board shows a batch in its lane", %{conn: conn, org: org, admin: admin} do

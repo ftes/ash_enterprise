@@ -58,10 +58,6 @@ config :ash_judgments, :banding, Battery.SystemOne.Banding
 # The runtime's Oban shim executes advance jobs inline instead of enqueueing.
 config :ash_bpmn, oban_testing: :inline
 
-# ── ash_discrete_business_events ────────────────────────────────────────────
-# No trigger handler: the battery exercises the ledger → projector seam, not
-# the BPMN trigger bridge.
-
 config :logger, level: :warning
 
 # ── ash_open_lineage: events are captured in memory, never sent ─────────────

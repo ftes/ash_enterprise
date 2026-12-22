@@ -259,7 +259,7 @@ which for a resource is:
 
 The modules that actually add entities are separate BEAMs —
 `Ash.Resource.Transformers.*`, and in `ash_enterprise`,
-`AshEnterprise.Platform.Transformers.AddSystemAttributes`. Editing a transformer changes the
+`AshPlatform.Transformers.AddSystemAttributes`. Editing a transformer changes the
 manifest's contents and leaves `hashes.inputs` identical. A language server keyed on
 `hashes.inputs` will serve stale symbols after exactly the edit that changes them most.
 

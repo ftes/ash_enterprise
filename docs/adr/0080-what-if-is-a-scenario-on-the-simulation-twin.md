@@ -1,6 +1,6 @@
 # ADR 0080 — What-if is a scenario on the simulation twin, and every act carries its execution context
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted (2026-12-06), built in part; see the 2026-12-06 and the two 2026-12-13 amendments
 - **Date:** 2026-11-19
 - **Related:** [ADR 0058](0058-agent-quality-and-releases.md) (effect-free evaluation runs, and why they do not use a
   rolled-back transaction), [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (a consequential act is a
@@ -192,3 +192,122 @@ would happen, and it only ever refuses.
 - **R2 on a shadow projection** could instead replay the log in memory with `TimeTravel` and `Verify`, which is cheaper
   to build and costs O(events) per read. Switching is a change to the rung's engine; nothing else here depends on which
   one it is.
+
+## Amendment, 2026-12-06 — what is built
+
+Phase 2a built the parts of this decision that sit on the effect path. Each line says where it is proved.
+
+- **Decision 3, the stamp.** `Platform.Changes.StampCorrelation` stamps `execution_context` on the audit metadata of every
+  write: `live` for the platform's own actions, the instance's context for a write a process step makes, and nothing for
+  a process step whose context is missing or not one of the four. The audit explainer reads a missing or unrecognised
+  stamp as "not recorded", never as live. An audit event written before the stamp keeps reading as not recorded.
+- **Decision 5, the two library paths.** A process instance records its context, a service or send task reaches its
+  callee only in `:live` (otherwise a stub the process declares, or a typed refusal), and a declared operation call sends
+  only in `:live` (otherwise the section's stub, or a typed refusal). A missing, unknown or unreadable context is refused
+  in both, with a stub declared or not. This host states `:live` where its own live work starts: every process start in
+  `lib`, and every declared operation call through `Integration.Operations.Live`. A call refused for its context
+  classifies as denied for a governed invocation, and an outbound delivery refused for it is not retried. The battery
+  proves the seam end to end (`effects_outside_live_test.exs`): no `:scenario`, `:eval` or `:shadow` process run or
+  operation call reaches the provider's transport or the disclosure gate.
+- **Decision 6, the apply guard**, in `ash_planning`: a `:scenario` candidate is refused with `scenario_world`.
+- **Decisions 8 and 9, per-run projection rows and common random numbers**, in `ash_discrete_business_events` and
+  exercised by the battery (`simulation_per_run_rows_test.exs`, `crn_identity_test.exs`, `planning_plan_dependent_compare_test.exs`).
+- **Decision 3, a row's own mode, and the lineage transport** (2026-12-08). An agent run, each of its tool calls and a
+  quality suite run stamp `execution_context` from their own `mode`; a planning run stamps its `world` on every write of
+  its machinery, and a check result from its candidate's run. `StampCorrelation` reads a supplied context ahead of its
+  `live` fallback, and an unreadable one stamps nothing. The lineage transport carries the context in its host metadata
+  and a run facet, refuses to post a non-live event to an OpenLineage backend, and stores the run tagged with it, so
+  `/app/lineage` tells a scenario, evaluation or shadow run from live. Outbound fan-out delivers only an event stamped
+  `live`; an unlabelled one is not proof of live work.
+
+**Not built:** the `:shadow` banding still records its band and materialises a fact, so decision 5's banding line is
+open, and the scenario ladder beyond what is listed above. A context the host did not state is refused where the effect
+would happen, so a path that has not adopted the stamp finds out at its first effect rather than by one that should not
+have happened.
+
+## Amendment, 2026-12-13 — a world is part of the address
+
+Which world a page shows is part of its address: `?world=<ref>`, beside `?as_of=` and `?ctx[...]`. A ref names records that
+already exist. It is not a store, and no list of worlds is kept. No ref is live, and nothing else is.
+`AshEnterprise.Worlds` says what a ref means; `ash_a2ui` (admin catalog 3.55.0 or later) reads and acts through it.
+
+| Ref | Names | State |
+|---|---|---|
+| `plan:<scenario_ref>` | the planning runs asked for under that `scenario_ref`, with their candidates and check results | built, at `/app/planning` |
+| `sim:<simulation_run>` | a run of the simulation twin | not available: no resource of this application has rows of one |
+| `mission:<id>` | a workspace | never a world |
+
+The last two are refused with the same words whatever id follows. `sim:` becomes readable when a projection keyed on its run
+(decision 8) exists here.
+
+**Reading.**
+
+- `config :ash_enterprise, :world_resources` lists the resources with rows of a world, each with its path to the run that
+  names it. A read of any other resource in a world refuses the page, with no records and a line that says so. The same
+  holds when a relationship, a filter or a count reaches one. Refusing was chosen over an empty table because an empty
+  table reads as "this plan has none".
+- What a resource declares itself (calculations, aggregates, the filters of its read actions) is not narrowed by a query.
+  `preview_status` read the live tasks for a scenario's candidate too. It now answers `scenario` and reads nothing. A test
+  holds the list of what the three resources declare, so the next one is read before it is added.
+- A ref that is malformed, unknown, another organization's or not the person's to read shows nothing. The last three are one
+  answer: before any read, the person must be able to read a run of the scenario in their tenant. That is a read, not a
+  policy check, so no check queries. The label is made from the ref alone.
+- A page that does not read worlds shows no records when its address names one. `AshA2ui.World.Plug` answers for every
+  address of the browser pipeline and for every live navigation, with the page of `AshEnterpriseWeb.WorldAddress`,
+  because the launcher, the designers, the assistant and the hand-written pages would each have ignored the parameter
+  and shown live records.
+
+**Acting.**
+
+- The provider sets `execution_context: :scenario` and the ref on every action (decision 2). No input names either.
+- What may be done is a closed list, `AshEnterprise.Worlds.actions/0`: a candidate's `approve`, `reject` and `fork_world`.
+  Every other action is refused before it runs. So is one whose world cannot be read.
+- `StampCorrelation` still stamps a write that states no context as `live`; it labels and does not refuse. So the list is
+  closed, and `AshEnterprise.Worlds.Changes.KeepToWorld` refuses, on every audited resource, a write that carries a world and
+  is not of it, or whose context is missing, unreadable or live.
+- **How far the context reaches.** It is under `shared:`, so it reaches an action called with the caller's context
+  (`Ash.Context.to_opts/1`, `scope:`). It does not reach an action called with only `actor:` and `tenant:`, an Oban job (its
+  arguments hold ids), or a process start (`StartProcess` and the others state `:live`). An action that does any of these is
+  not on the list. Putting one there needs the context carried by that path first. The amendment below does that for one job.
+- A subscription that starts a process from a scenario's act starts it in `:scenario`, from the stamp. Its service tasks are
+  then refused or answered by a stub (decision 5), but its human tasks are tasks in a person's list. No such subscription
+  is shipped.
+
+**Making one.** `fork_world` is a generic action of `Candidate`. It asks for a run with the model version and binding of one of
+the person's own runs, under a `scenario_ref` the server makes, and answers with the ref. The amendment below has the run
+solved. No action changes the world of a run or a candidate, and none promotes
+one (decision 6).
+
+**What still reads live on a page in a world:** the shell around it (the menus, the attention badge, the command palette and
+its search), and a page that a link opens. An exported file does not name its world. The line at the top of the page offers
+the live records and a fork; it does not list the worlds there are.
+
+**Not built:** worlds on any other page. `lineage/diagram.ex`, `process/flight_diagram.ex` and `AshEnterprise.Agents.BriefDecision`
+do not say that they know worlds, so the library does not call them in one.
+
+## Amendment, 2026-12-13 — a copied plan is solved
+
+`fork_world` asked for a run and nothing solved it, so a copied plan stayed empty. A run now enqueues
+`AshEnterprise.Planning.RunWorker` when it is asked for, in the transaction that writes it. There is one solver: the
+worker, the one-at-a-time session and the check pipeline of [ADR 0062](0062-planning-proposes-declarations-and-people-commit.md)
+are used as they are.
+
+**How the job stays in its scenario.** Its arguments are the run's id. The run's `world` and `scenario_ref` are set when it is
+asked for and no action changes them. Every later write takes its context from a row: preparing, starting and ending the run
+from the run, a candidate from its run, a check result from its candidate. The lineage event states the run's world.
+
+**What the job reads and writes.** It prepares the run from the asker's own tasks and calendar, as of a cutoff of its own, and
+solves the week that cutoff is in. So a copy has the same model, binding and person as its source, and the same inputs only as
+far as nothing changed since. It writes the run, its candidates and their check results, sealed under the run's existing erasure
+scope; it opens none. Evaluating the weekly requirements writes no `Decisions.Evaluation` row for a scenario, because that row is
+evidence of a live decision and has no world. The definition is pinned in the run's snapshot either way. Nothing is approved or
+applied, and `apply` still refuses a scenario.
+
+**What the page says.** The run names the run it is a copy of (`forked_from_run_id`) and that run's scenario, both written by the
+server. `standing` says how far it has got, and the detail says it in a sentence, with the reason when it was not solved: no
+model file, no `prlimit`, out of time or memory. The page does not follow a solve; it says to reload.
+
+**What a deployment needs** is in [the deploy runbook](../runbooks/deploy-and-rollback.md#what-the-planning-solver-needs).
+
+**An operational run** asked for with `Run.request` is solved the same way: see the amendment of
+[ADR 0062](0062-planning-proposes-declarations-and-people-commit.md).

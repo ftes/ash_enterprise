@@ -22,11 +22,11 @@ defmodule AshEnterprise.Test.DailyFixtures do
     Person
   }
 
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
 
-  @doc "A seeded tenant: `%{actor:, user:, tenant:, organization:}`. `operator?: true` grants the Platform Operator role; `organization_id:` picks its id."
+  @doc "A seeded tenant: `%{actor:, user:, tenant:, organization:}`. `operator?: true` grants the Platform Operator role; `builder?: true` the Builder recipe; `organization_id:` picks its id."
   def tenant!(opts \\ []) do
     n = System.unique_integer([:positive])
     email = Keyword.get(opts, :email, "daily-#{n}@example.test")
@@ -41,9 +41,14 @@ defmodule AshEnterprise.Test.DailyFixtures do
 
     if Keyword.get(opts, :operator?, false), do: Seeder.grant_platform_operator(seeded.user)
 
+    user =
+      if Keyword.get(opts, :builder?, false),
+        do: make_builder!(seeded.user, seeded.organization.id, seeded.business_unit),
+        else: seeded.user
+
     %{
-      actor: actor(seeded.user),
-      user: seeded.user,
+      actor: actor(user),
+      user: user,
       tenant: seeded.organization.id,
       organization: seeded.organization,
       email: email
@@ -169,6 +174,36 @@ defmodule AshEnterprise.Test.DailyFixtures do
     }
     |> Definition.create!(opts)
     |> Definition.publish!(opts)
+  end
+
+  @doc """
+  Gives `user` the seeded Builder role in `tenant`, scoped to `unit` (the tenant's
+  root business unit by default). Requires the tenant to have been seeded.
+  """
+  def make_builder!(user, tenant, unit \\ nil) do
+    actor = SystemActor.seed()
+
+    role =
+      Security.Role
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:builder).name)
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    unit =
+      unit ||
+        AshEnterprise.Accounts.BusinessUnit
+        |> Ash.Query.filter(is_nil(parent_business_unit_id))
+        |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    Security.UserRole
+    |> Ash.Changeset.for_create(
+      :assign,
+      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit.id},
+      actor: actor,
+      tenant: tenant
+    )
+    |> Ash.create!()
+
+    user
   end
 
   @doc "A user with their authorization context attached, as a request carries it."
@@ -419,6 +454,7 @@ defmodule AshEnterprise.Test.DailyFixtures do
       |> Ash.create!()
 
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       process: "morning.brief",
       subject: brief,
       actor: actor,

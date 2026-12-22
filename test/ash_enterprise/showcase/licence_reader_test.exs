@@ -101,6 +101,8 @@ defmodule AshEnterprise.Showcase.LicenceReaderTest do
     judgment = found["licence_number"].judgment
     assert judgment.run_id == to_string(run.id)
     assert judgment.invocation_id
+    assert judgment.step_id
+    assert judgment.tool_call_id
     assert judgment.model_spec_requested == "recorded:credentialing.licence_reader"
 
     # On the case: the credential's detail says what was found and where.
@@ -160,6 +162,261 @@ defmodule AshEnterprise.Showcase.LicenceReaderTest do
     # The coordinator holds the column, and reads it in the findings too.
     assert loaded_with_findings(credential, rosa, tenant).document_findings =~
              "Licence number: DEMO-PT-0001"
+  end
+
+  test "a finding's lineage is what AshAgent.Lineage reads from its own invocation", %{
+    clinic: clinic,
+    tenant: tenant
+  } do
+    rosa = actor(clinic.coordinator, tenant)
+    credential = credential(clinic, "DEMO-PT-0001")
+
+    assert {:ok, run} = Tour.start_reading(credential.id, rosa)
+    assert drive!(run, tenant).status == :completed
+
+    judgments = reading(run, rosa).findings |> Enum.map(& &1.judgment)
+    assert judgments != []
+
+    for judgment <- judgments do
+      invocation =
+        Execution.get_invocation!(judgment.invocation_id, authorize?: false, tenant: tenant)
+
+      # The context the executor hands the target, read the way the action reads it.
+      expected =
+        AshAgent.Lineage.from_context(%{
+          ash_agent: AshAgent.Invocation.Executor.context(invocation)
+        })
+
+      assert expected == %{
+               run_id: to_string(run.id),
+               step_id: to_string(invocation.step_seq),
+               tool_call_id: invocation.tool_call_id,
+               invocation_id: invocation.id
+             }
+
+      assert %{
+               run_id: judgment.run_id,
+               step_id: judgment.step_id,
+               tool_call_id: judgment.tool_call_id,
+               invocation_id: judgment.invocation_id
+             } == expected
+    end
+  end
+
+  describe "a finding's agent context" do
+    alias AshEnterprise.Credentialing.Actions.FindingContext
+    alias AshEnterprise.SystemOne.Judgment
+
+    @no_lineage %{run_id: nil, step_id: nil, tool_call_id: nil, invocation_id: nil}
+    @sentinel "raw-context-sentinel-8841"
+
+    # A driven reading, so the tenant stores a run and its invocations.
+    setup %{clinic: clinic, tenant: tenant} do
+      rosa = actor(clinic.coordinator, tenant)
+      credential = credential(clinic, "DEMO-PT-0001")
+      assert {:ok, run} = Tour.start_reading(credential.id, rosa)
+      assert drive!(run, tenant).status == :completed
+
+      [own, other | _rest] = stored_contexts(run, tenant)
+      %{rosa: rosa, run: run, own: own, other_invocation: other, elsewhere: tenant!().tenant}
+    end
+
+    # The contexts the executor hands a target, from the rows the tenant stores for the run.
+    defp stored_contexts(run, tenant) do
+      [authorize?: false, tenant: tenant]
+      |> Execution.list_invocations!()
+      |> Enum.filter(&(&1.run_id == run.id))
+      |> Enum.map(&AshAgent.Invocation.Executor.context/1)
+    end
+
+    # Another tenant's row, as a test fabricates one: the same row under another tenant.
+    defp move_to(table, id, tenant) do
+      {1, _} =
+        AshEnterprise.Repo.update_all(
+          from(r in table, where: r.id == type(^id, Ecto.UUID)),
+          set: [organization_id: tenant]
+        )
+    end
+
+    test "no agent data records no lineage", %{rosa: rosa, tenant: tenant} do
+      for context <- [%{}, %{ash_agent: nil}, %{ash_agent: %{}}, %{other: 1}] do
+        assert record_with!(context, rosa, tenant) == @no_lineage
+      end
+
+      assert FindingContext.classify(nil, tenant) == :absent
+    end
+
+    test "a context the tenant stores records the stored run's lineage", %{
+      rosa: rosa,
+      tenant: tenant,
+      run: run,
+      own: own
+    } do
+      assert %{run_id: run_id, invocation_id: invocation_id} =
+               recorded = record_with!(%{ash_agent: own}, rosa, tenant)
+
+      assert run_id == to_string(run.id)
+      assert invocation_id == own.invocation_id
+      assert recorded.step_id == to_string(own.step_seq)
+      assert recorded.tool_call_id == own.tool_call_id
+      assert {:valid, %{run_id: ^run_id}} = FindingContext.classify(%{ash_agent: own}, tenant)
+    end
+
+    test "a governed read's run alone is a context when the run is stored", %{
+      rosa: rosa,
+      tenant: tenant,
+      run: run
+    } do
+      assert %{run_id: run_id, invocation_id: nil} =
+               record_with!(%{ash_agent: %{run_id: to_string(run.id)}}, rosa, tenant)
+
+      assert run_id == to_string(run.id)
+    end
+
+    test "a stored run wins over a key that names another", %{
+      rosa: rosa,
+      tenant: tenant,
+      run: run,
+      own: own
+    } do
+      conflicting = %{own | invocation_key: "run:#{Ash.UUID.generate()}:9:call_key"}
+
+      assert %{run_id: run_id, step_id: step_id, tool_call_id: call} =
+               record_with!(%{ash_agent: conflicting}, rosa, tenant)
+
+      assert run_id == to_string(run.id)
+      assert step_id == to_string(own.step_seq)
+      assert call == own.tool_call_id
+    end
+
+    test "a malformed context is refused, and nothing is recorded", %{
+      rosa: rosa,
+      tenant: tenant,
+      own: own
+    } do
+      for ash_agent <- [
+            %{invocation_id: %{}},
+            %{invocation_id: nil},
+            %{invocation_id: @sentinel},
+            %{run_id: :not_an_id},
+            %{run_id: [@sentinel]},
+            %{run_id: @sentinel},
+            %{unrelated: @sentinel},
+            %{own | run_id: @sentinel},
+            @sentinel,
+            "run:r1:1:call_1",
+            [invocation_id: @sentinel]
+          ] do
+        assert {:error, error} = refuse_with(%{ash_agent: ash_agent}, rosa, tenant)
+        assert Exception.message(error) =~ "agent context of this call is malformed"
+        refute Exception.message(error) =~ @sentinel
+      end
+    end
+
+    test "a key that only looks like a run's, with no stored run, is refused", %{
+      rosa: rosa,
+      tenant: tenant
+    } do
+      for invocation_id <- [Ash.UUID.generate(), "inv-foreign"] do
+        looks_like = %{
+          invocation_id: invocation_id,
+          invocation_key: "run:someone-elses-run:3:call_9",
+          run_id: nil,
+          step_seq: nil,
+          tool_call_id: nil
+        }
+
+        assert {:error, _error} = refuse_with(%{ash_agent: looks_like}, rosa, tenant)
+      end
+    end
+
+    test "a run the invocation does not hold is refused", %{
+      rosa: rosa,
+      tenant: tenant,
+      own: own
+    } do
+      # A real invocation, with a run it is not stored with.
+      swapped = %{own | run_id: Ash.UUID.generate()}
+      assert {:error, _error} = refuse_with(%{ash_agent: swapped}, rosa, tenant)
+
+      # A real invocation with its run columns dropped.
+      assert {:error, _error} =
+               refuse_with(
+                 %{ash_agent: %{own | run_id: nil, step_seq: nil, tool_call_id: nil}},
+                 rosa,
+                 tenant
+               )
+    end
+
+    test "another tenant's invocation is refused", %{
+      rosa: rosa,
+      tenant: tenant,
+      other_invocation: other,
+      elsewhere: elsewhere
+    } do
+      assert {:ok, _} = run_finding(%{ash_agent: other}, rosa, tenant)
+
+      move_to("exec_invocations", other.invocation_id, Ecto.UUID.dump!(elsewhere))
+
+      assert {:error, error} = refuse_with(%{ash_agent: other}, rosa, tenant)
+      assert Exception.message(error) =~ "malformed"
+    end
+
+    test "another tenant's run is refused", %{
+      rosa: rosa,
+      tenant: tenant,
+      run: run,
+      own: own,
+      elsewhere: elsewhere
+    } do
+      assert {:ok, _} = run_finding(%{ash_agent: %{run_id: to_string(run.id)}}, rosa, tenant)
+
+      move_to("exec_agent_runs", to_string(run.id), Ecto.UUID.dump!(elsewhere))
+
+      assert {:error, _error} =
+               refuse_with(%{ash_agent: %{run_id: to_string(run.id)}}, rosa, tenant)
+
+      # The invocation is this tenant's, its run is not.
+      assert {:error, _error} = refuse_with(%{ash_agent: own}, rosa, tenant)
+    end
+
+    defp finding_args do
+      %{
+        number: "DEMO-PT-0001",
+        kind: :certificate,
+        question: :licence_number,
+        status: :found,
+        value: "DEMO-PT-0001",
+        lines: [5]
+      }
+    end
+
+    defp run_finding(context, rosa, tenant) do
+      AshEnterprise.Credentialing.LicenceDocument
+      |> Ash.ActionInput.for_action(:record_finding, finding_args(),
+        actor: rosa,
+        tenant: tenant,
+        context: context
+      )
+      |> Ash.run_action()
+    end
+
+    defp judgments(rosa, tenant), do: Ash.count!(Judgment, actor: rosa, tenant: tenant)
+
+    defp record_with!(context, rosa, tenant) do
+      assert {:ok, %{"judgment" => id}} = run_finding(context, rosa, tenant)
+
+      Judgment
+      |> Ash.get!(id, actor: rosa, tenant: tenant)
+      |> Map.take([:run_id, :step_id, :tool_call_id, :invocation_id])
+    end
+
+    defp refuse_with(context, rosa, tenant) do
+      before = judgments(rosa, tenant)
+      result = run_finding(context, rosa, tenant)
+      assert judgments(rosa, tenant) == before
+      result
+    end
   end
 
   defp loaded_with_findings(credential, viewer, tenant) do

@@ -21,7 +21,8 @@ defmodule AshEnterprise.Execution.Actions.ConfirmInvocation do
        the same door anyone approving it uses. `confirm` lets the requester be the
        approver: the click is the confirmation. A person who is not a candidate leaves
        the request waiting, and gets its approval link.
-    3. The `apply_decision` step the trigger would run, as the job runner.
+    3. The `apply_decision` step the trigger would run, as the job runner
+       (`AshEnterprise.Execution.Decision`).
     4. The `execute` step the trigger would run, as the job runner: the row is claimed,
        the person is rebuilt from their grants, and the target runs as them.
 
@@ -39,7 +40,8 @@ defmodule AshEnterprise.Execution.Actions.ConfirmInvocation do
   built afresh, so a task opened since their request began is one they may decide.
 
   It returns the request as `AshEnterprise.Execution.Actions.RequestInvocation` does:
-  `invocation_id`, `target`, `status`, `failure_class`, `error_code`, `approval_url`.
+  `invocation_id`, `target`, `status`, `failure_class`, `error_code`, `reason`,
+  `approval_url`.
   """
 
   use Ash.Resource.Actions.Implementation
@@ -48,7 +50,7 @@ defmodule AshEnterprise.Execution.Actions.ConfirmInvocation do
   alias AshAgent.Invocation.{Executor, Target}
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{Identity, Invocation}
+  alias AshEnterprise.Execution.{Decision, Identity, Invocation}
   alias AshEnterprise.Platform.SystemActor
 
   @impl true
@@ -79,7 +81,7 @@ defmodule AshEnterprise.Execution.Actions.ConfirmInvocation do
 
     case decide(row, :approve, actor, tenant) do
       :ok ->
-        with {:ok, row} <- Execution.apply_invocation_decision(row, runner),
+        with {:ok, row} <- Decision.apply_now(row, runner),
              {:ok, _outcome} <- run_ready(row, runner) do
           Execution.get_invocation(row.id, runner)
         end
@@ -102,7 +104,7 @@ defmodule AshEnterprise.Execution.Actions.ConfirmInvocation do
           {:ok, Ash.Resource.record()} | {:error, term()}
   def decline(%{status: :awaiting_approval} = row, actor, tenant) do
     case decide(row, :reject, actor, tenant) do
-      :ok -> Execution.apply_invocation_decision(row, actor: SystemActor.oban(), tenant: tenant)
+      :ok -> Decision.apply_now(row, actor: SystemActor.oban(), tenant: tenant)
       :not_a_candidate -> {:ok, row}
       {:error, error} -> {:error, error}
     end
@@ -159,6 +161,7 @@ defmodule AshEnterprise.Execution.Actions.ConfirmInvocation do
        "status" => Atom.to_string(row.status),
        "failure_class" => row.failure_class && Atom.to_string(row.failure_class),
        "error_code" => row.error_code,
+       "reason" => row.reason,
        "approval_url" => approval_url(row)
      }}
   end

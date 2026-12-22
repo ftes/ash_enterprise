@@ -252,7 +252,10 @@ defmodule AshEnterprise.Canonical.Projections.Calendar do
               system,
               external_id,
               payload,
-              Map.put(context, :erasure_scope_id, scope_id)
+              Map.merge(context, %{
+                erasure_scope_id: scope_id,
+                statement_source_object_id: Map.get(source, :id)
+              })
             )
         end
     end
@@ -338,7 +341,7 @@ defmodule AshEnterprise.Canonical.Projections.Calendar do
   defp write_complete(system, external_id, attrs, context) do
     scope_id = context.erasure_scope_id
 
-    LiveScope.run([scope_id], fn live ->
+    LiveScope.run([scope_id], context.tenant_id, fn live ->
       if MapSet.member?(live, scope_id),
         do: write_live(system, external_id, attrs, context),
         else: {:ok, %{outcome: :shredded, people: []}}
@@ -574,8 +577,15 @@ defmodule AshEnterprise.Canonical.Projections.Calendar do
 
   # No modified time on the payload, no statement: the read time would make
   # every replay a new one.
-  defp statement(%{statement_observed_at: %DateTime{} = observed_at, statement_source: source}) do
-    %{statement_source: source, statement_observed_at: observed_at}
+  defp statement(
+         %{statement_observed_at: %DateTime{} = observed_at, statement_source: source} = context
+       ) do
+    %{
+      statement_source: source,
+      statement_observed_at: observed_at,
+      statement_source_object_id: context[:statement_source_object_id],
+      statement_projector: inspect(__MODULE__)
+    }
   end
 
   defp statement(_context), do: %{}

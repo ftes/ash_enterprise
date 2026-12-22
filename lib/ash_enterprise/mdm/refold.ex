@@ -36,7 +36,7 @@ defmodule AshEnterprise.Mdm.Refold do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Erasure.BlindIndex
+  alias AshEnterprise.Erasure.{BlindIndex, PersonErasure, Shredded}
   alias AshEnterprise.Mdm.{AttributeAssertion, MatchRuleSet, People}
   alias AshEnterprise.Repo.AdvisoryLock
   alias AshMdm.Assertions
@@ -56,15 +56,32 @@ defmodule AshEnterprise.Mdm.Refold do
   """
   @spec governing(term()) :: %{rule_set: struct() | nil, policy: map()}
   def governing(tenant) do
-    rule_set = plain_rule_set(tenant) || People.rule_set(tenant)
-    %{rule_set: rule_set, policy: (rule_set && rule_set.survivorship) || @default_policy}
+    {:ok, rule_set} = governing_rule_set(tenant: tenant, authorize?: false)
+    %{rule_set: rule_set, policy: policy(rule_set)}
   end
 
-  defp plain_rule_set(tenant) do
-    MatchRuleSet
-    |> Ash.Query.filter(golden_resource == ^@golden_resource and status == :active)
-    |> Ash.read_one!(tenant: tenant, authorize?: false)
+  @doc """
+  The rule set governing every person in the tenant, read with `opts` (the
+  fold's machinery reads it with `authorize?: false`; an explanation reads it as
+  the reader): the active rule set for the plain Person key, else the people
+  flow's, else nil.
+  """
+  @spec governing_rule_set(keyword()) :: {:ok, struct() | nil} | {:error, term()}
+  def governing_rule_set(opts) do
+    with {:ok, nil} <- active_rule_set(@golden_resource, opts) do
+      active_rule_set(People.rule_set_key(), opts)
+    end
   end
+
+  defp active_rule_set(key, opts) do
+    MatchRuleSet
+    |> Ash.Query.filter(golden_resource == ^key and status == :active)
+    |> Ash.read_one(opts)
+  end
+
+  @doc "The survivorship policy a rule set (or none) gives the fold."
+  @spec policy(struct() | nil) :: map()
+  def policy(rule_set), do: (rule_set && rule_set.survivorship) || @default_policy
 
   @doc """
   Records what an origin says about a person. `values` maps attribute to value;
@@ -84,9 +101,15 @@ defmodule AshEnterprise.Mdm.Refold do
   What a projector just wrote, under its own source name, then a refold.
   Nothing is written when this source has already said it, so a replay and a
   person seen in many threads cost one read.
+
+  `origin` names what said it, in the `AshMdm.OriginRef` keys an explanation
+  reads: `:source_object_id`, the landed source object the projector read, and
+  `:projector`, the projector's name. The write's correlation id is recorded
+  beside them, so the statement joins the audit events of the write that made
+  it. A replay writes nothing, so the first write's origin stands.
   """
-  @spec assert_from_source!(term(), Ash.UUID.t(), map(), String.t(), DateTime.t()) :: :ok
-  def assert_from_source!(tenant, golden_id, values, source, observed_at) do
+  @spec assert_from_source!(term(), Ash.UUID.t(), map(), String.t(), DateTime.t(), map()) :: :ok
+  def assert_from_source!(tenant, golden_id, values, source, observed_at, origin \\ %{}) do
     existing = source_statements(tenant, golden_id, source)
 
     new =
@@ -98,7 +121,7 @@ defmodule AshEnterprise.Mdm.Refold do
       assert!(tenant, golden_id, Map.new(new), %{
         origin_kind: :import,
         source: source,
-        origin_ref: %{"source" => source},
+        origin_ref: source_origin_ref(source, origin),
         observed_at: observed_at
       })
 
@@ -120,6 +143,7 @@ defmodule AshEnterprise.Mdm.Refold do
     {:ok, result} =
       Ash.transaction([Person, AttributeAssertion], fn ->
         golden = locked_root!(tenant, golden_id, MapSet.new())
+        refuse_erased!(tenant, golden)
         fold_and_write!(tenant, golden, opts)
       end)
 
@@ -141,6 +165,15 @@ defmodule AshEnterprise.Mdm.Refold do
       incumbent: &held?/1
     )
     |> Map.put(:loser_ids, loser.id |> Assertions.chain_depths(edges) |> Map.keys())
+  end
+
+  @doc """
+  Every person merged into `golden_id`, through the chain, read with
+  authorization off: what the fold reads, whoever may read it.
+  """
+  @spec absorbed_ids(term(), Ash.UUID.t()) :: [Ash.UUID.t()]
+  def absorbed_ids(tenant, golden_id) do
+    tenant |> chain_edges([golden_id]) |> Enum.map(fn {id, _master_id} -> id end)
   end
 
   @doc "Takes the locks a change to these goldens needs, for the rest of the transaction."
@@ -169,6 +202,20 @@ defmodule AshEnterprise.Mdm.Refold do
     end
   end
 
+  # An erased person is never folded again: a fold would write statements and
+  # values back onto the row the erase blanked (`AshEnterprise.Erasure.PersonErasure`).
+  # Erased is the scope a person erase shredded, so a merged-away row whose
+  # address the merge released is caught too.
+  defp refuse_erased!(tenant, golden) do
+    if PersonErasure.erased_person?(golden, tenant) do
+      raise Ash.Error.Changes.InvalidChanges.exception(
+              message: "an erased person is not folded again"
+            )
+    end
+
+    :ok
+  end
+
   defp fold_and_write!(tenant, golden, opts) do
     depths = Assertions.chain_depths(golden.id, chain_edges(tenant, [golden.id]))
     existing = statements(tenant, Map.keys(depths))
@@ -192,11 +239,14 @@ defmodule AshEnterprise.Mdm.Refold do
     Map.put(standing, :golden, written)
   end
 
-  # The materialized held value, and only that: it ranks after a person and
-  # before the oldest-first order, so history dated before the column's value
-  # cannot replace it, while a steward still can.
-  defp held?(%{source: @held_source, origin_ref: %{"held" => true}}), do: true
-  defp held?(_statement), do: false
+  @doc """
+  Whether a statement is the materialized held value: the fold's `incumbent`. It
+  ranks after a person and before the oldest-first order, so history dated
+  before the column's value cannot replace it, while a steward still can.
+  """
+  @spec held?(map()) :: boolean()
+  def held?(%{source: @held_source, origin_ref: %{"held" => true}}), do: true
+  def held?(_statement), do: false
 
   defp materialize_held!(tenant, golden, statements) do
     for attribute <- @attributes,
@@ -323,6 +373,16 @@ defmodule AshEnterprise.Mdm.Refold do
     normal(attribute, Assertions.unwrap_value(newest.value)) == normal(attribute, value)
   end
 
+  defp source_origin_ref(source, origin) do
+    %{
+      "source" => source,
+      "source_object_id" => origin[:source_object_id],
+      "projector" => origin[:projector],
+      "correlation_id" => AshEnterprise.Platform.Correlation.id()
+    }
+    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+  end
+
   defp present(values) do
     values
     |> Enum.map(fn {attribute, value} -> {attribute, value && to_string(value)} end)
@@ -330,6 +390,8 @@ defmodule AshEnterprise.Mdm.Refold do
   end
 
   defp column(golden, "name"), do: golden.name
+  # A shredded address is no value: it is never stated, held or written back.
+  defp column(%{email: %Shredded{}}, "email"), do: nil
   defp column(golden, "email"), do: golden.email && to_string(golden.email)
 
   # Two spellings of one address are one value: `email` is case-insensitive.

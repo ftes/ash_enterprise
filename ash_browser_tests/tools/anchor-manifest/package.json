@@ -1,0 +1,22 @@
+{
+  "name": "anchor-manifest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scans a React app's JSX and writes the DOM anchor manifest that AshJourneys.Anchors.Dom reads, plus a report of weak anchors and gaps.",
+  "license": "MIT",
+  "engines": {"node": ">=22"},
+  "bin": {"anchor-manifest": "bin/anchor-manifest.mjs"},
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "generate": "node bin/anchor-manifest.mjs"
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.0",
+    "@babel/traverse": "7.29.0",
+    "tinyglobby": "0.2.16"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

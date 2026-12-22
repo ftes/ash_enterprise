@@ -75,6 +75,7 @@ defmodule AshEnterpriseWeb.A2ui.TaskBoardUI do
 
     component :detail, :task_detail do
       context(:task)
+      no_record_text("Choose a task to see it here.")
 
       fields([
         :name,

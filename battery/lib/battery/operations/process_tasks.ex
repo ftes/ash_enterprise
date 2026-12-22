@@ -12,12 +12,32 @@ defmodule Battery.Operations.ProcessTasks do
 
   require Ash.Query
 
-  alias Battery.Operations.{ActivationSettled, Submission}
+  alias Battery.Operations.{ActivationSettled, Registry, Submission}
 
   def submission_activation(ctx) do
     case Ash.get(Submission, ctx[:subject].id) do
       {:ok, %{activation_id: id}} when is_binary(id) -> {:ok, %{"activation_id" => id}}
       {:ok, _no_activation} -> {:error, :no_activation}
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  @doc """
+  Asks the provider to create the activation for the process's subject, the way a host's service
+  task does outbound work: through the declared operation, and with the execution context the
+  engine handed this task passed on as it is. Nothing is defaulted: a context the engine did not
+  hand over reaches the operation as `nil`, which the operation refuses.
+  """
+  def register_activation(ctx) do
+    subject = ctx[:subject]
+
+    arguments = %{client_reference: "process:" <> subject.id, disclosure_ref: subject.id}
+
+    case Registry.create_activation(arguments,
+           context: %{execution_context: ctx[:execution_context]}
+         ) do
+      {:ok, %{"id" => id}} when is_binary(id) -> {:ok, %{"activation_id" => id}}
+      {:ok, _unrecognised} -> {:error, :unrecognised_answer}
       {:error, error} -> {:error, error}
     end
   end

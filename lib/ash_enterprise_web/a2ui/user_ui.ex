@@ -49,6 +49,9 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       # Only PUBLIC attributes may appear here -- the DSL verifies this at
       # compile time and lists the valid alternatives, which is how
       # `confirmed_at` (private) was caught rather than shipping as a blank
@@ -64,6 +67,12 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
       read_action :read
       query :default
       select_context :user
+
+      # Offboarding: the lifecycle's own transitions, each offered only on the rows
+      # it applies to. Deactivating revokes the person's tokens, so an open session
+      # of theirs is sent to sign in on its next event or navigation
+      # (`AshEnterpriseWeb.LiveUserAuth`); nobody is disconnected at once.
+      row_actions [:deactivate, :activate]
 
       # A CSV of the users the reader can read (ash_a2ui's export), the columns the
       # table shows and nothing else.
@@ -83,9 +92,36 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
       end
     end
 
+    # Asked first: deactivating a person ends their access. `activate` undoes it, so
+    # the dialog does not say it cannot be undone. Deactivating oneself is refused
+    # (`AshEnterprise.Accounts.Validations.NotSelf`).
+    action :deactivate do
+      confirm :destructive
+      visible_when lifecycle_status: :active
+    end
+
+    action :activate do
+      visible_when lifecycle_status: :inactive
+    end
+
     component :detail, :user_detail do
       context :user
+      no_record_text "Choose a user to see them here."
       fields [:email, :lifecycle_status, :created_on, :manager, :reports]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list, not below
+    # it. Selecting a row puts the person in the address; at phone width the
+    # selection activates the record tab, and the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:user]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:user_detail],
+        label: "Record"
     end
 
     field :manager do

@@ -1,18 +1,33 @@
 #!/usr/bin/env bash
 #
-# Run CI's static checks locally, in the order and with the commands of
-# .github/workflows/ci.yml, before pushing to a ci/** branch. It runs what
-# needs no test suite: formatting, the compile gate, Credo, the generated-code
-# and catalog checks, Sobelow, the migration replay, the agent docs, the laws
-# judge, the usage rules and the battery pins. The suite, the durability tier,
-# the browser specs, the battery itself and the asset build stay with CI (see
-# the ship-a-change skill for which of those to run by file).
+# The static checks: the one list. CI runs it (.github/workflows/ci.yml: the
+# `static` job runs `--only push`, the `test` job runs it all), the pre-push
+# hook runs `--only push` (scripts/pre-push-gate.sh), and `devenv shell --
+# check` runs it all before the tests. A check added here runs in all three;
+# a check added to one of them alone drifts.
 #
-# Usage: scripts/pre-ci [--keep-going]
+# It runs what needs no test suite: formatting, the compile gate, Credo, the
+# generated-code and catalog checks, the ADR set, Sobelow, the migration
+# replay, the agent docs, the laws judge, the usage rules, the shard plans,
+# the battery pins and the packages.json refs. The suite, the durability tier,
+# the browser specs, the battery itself, the migration round trip and the
+# asset build stay with CI (see the ship-a-change skill for which of those to
+# run by file).
+#
+# Usage: scripts/pre-ci [--keep-going] [--only push]
 #
 # Prints one line per step and stops at the first failure, showing the end of
 # that step's output; --keep-going runs every step and fails at the end if any
-# did. Full output of each step is kept in the log directory it prints.
+# did. Full output of each step is kept in the log directory it prints. Under
+# GitHub Actions each step's output is a collapsible group of the job's log.
+#
+# --only push runs the named subset below: the checks that have each cost a CI
+# round trip after a push and need no database. It is what CI runs before it
+# starts the suites, and what the pre-push hook runs. It runs its steps side by
+# side (the plan is below the steps), and, outside CI, skips a step when no file
+# it reads has changed since the merge base with origin/main (PRE_CI_BASE
+# overrides the base; PRE_CI_NO_SKIP=1 runs every step). It prints a skip line
+# for each. CI never skips.
 #
 # Outside the project environment it re-runs itself under `devenv shell`,
 # from the main checkout when called in a worktree (devenv lives there, and so
@@ -21,25 +36,121 @@
 #
 # The migration replay needs the database. It uses a partition of its own,
 # derived from MIX_TEST_PARTITION, so it never drops the suite's database.
+# "Changed" (the laws judge, the API contract's announcement rule) means since
+# origin/main unless IRON_LAWS_BASE and API_CONTRACT_BASE say otherwise.
+#
+# PRE_CI_AUDIT=advisory makes the hex.audit step report an advisory or a
+# retired package without failing: the pre-push hook and CI on a pull request
+# set it, since an advisory published upstream is news about the lock on main,
+# not about the change being pushed. Unset (or blocking), as on main and
+# everywhere else, it fails. PRE_CI_AUDIT_REPORT names a file that receives
+# the audit output when it found something in advisory mode, for CI to report.
 
 set -euo pipefail
 
+usage() {
+  echo "usage: scripts/pre-ci [--keep-going] [--only push]" >&2
+  exit 2
+}
+
 keep_going=false
-case "${1:-}" in
-  "") ;;
-  --keep-going) keep_going=true ;;
+only=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --keep-going) keep_going=true ;;
+    --only)
+      [ "${2:-}" = push ] || usage
+      only="$2"
+      shift
+      ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+case "${PRE_CI_AUDIT:-blocking}" in
+  advisory | blocking) ;;
   *)
-    echo "usage: scripts/pre-ci [--keep-going]" >&2
+    echo "pre-ci: PRE_CI_AUDIT must be advisory or blocking, not '$PRE_CI_AUDIT'" >&2
     exit 2
     ;;
 esac
+
+# The push subset. Each has failed a CI run after the push (40 red runs before
+# 2026-12-20): domain-map 15, battery-pins 8, credo 3, usage-rules 2, format 2,
+# ash.codegen 2, compile 1. hex.audit: a new advisory turns every branch red at
+# once (2026-12-10). package-refs: a pin bump that left docs/packages.json
+# behind is red only after the whole suite ran. The rest are what they need.
+#
+# The subset runs deps.get and deps.compile first, then these lanes side by
+# side. A lane runs its words in order; a word naming several steps (a,b) runs
+# them side by side.
+#   - The test build: the compile gate, then the steps that read the compiled
+#     app. Credo and the formatter are among them: Spark's formatter plugin and
+#     AshCredo may load the app's own extensions.
+#   - Steps that read mix.lock, the battery's lock or the advisories, and
+#     compile nothing.
+#   - The dev build (_build/dev), for the usage-rules sync.
+push_lanes=(
+  "compile credo,format,ash.codegen,domain-map,package-refs"
+  "unused-deps"
+  "hex.audit"
+  "battery-pins"
+  "usage-rules"
+)
+push_steps=" deps.get deps.compile $(echo "${push_lanes[@]}" | tr ',' ' ') "
+
+# What each push step reads, as git pathspecs. Outside CI, a push step is
+# skipped when none of these changed (committed, staged, unstaged or untracked)
+# since the base. Sound because the base is a commit on main, which passed
+# these same steps in CI, and the step's result depends only on these files:
+# the same files give the same result. deps.get and hex.audit never skip. A
+# change to this script or to the toolchain skips nothing. deps.compile is the
+# costly one warm: it rebuilds the rebar dependencies every time, and the
+# compile gate after it then recompiles the whole app.
+app="lib test/support config priv mix.exs mix.lock"
+# Every file the compiler reads: the app's sources plus the files modules read
+# at compile time (@external_resource) outside them. The steps that compile or
+# load the app read these too, so a change to one alone is not skipped.
+# test/ash_enterprise/ci/pre_ci_reads_test.exs fails when the compiler's
+# manifest names a tracked file these pathspecs miss.
+compiled="$app docs/controls.json docs/ontology.json"
+declare -A reads=(
+  [deps.compile]="mix.exs mix.lock"
+  [format]="$app *.ex *.exs *.heex"
+  [credo]="$compiled *.ex *.exs"
+  [compile]="$compiled"
+  [ash.codegen]="$compiled"
+  [domain-map]="$compiled docs/domain-map.json docs/DOMAIN-MAP.md docs/adr"
+  [package-refs]="$compiled docs/packages.json"
+  [unused-deps]="mix.exs mix.lock"
+  [battery-pins]="mix.lock battery scripts/battery-pins-check.exs"
+  [usage-rules]="mix.exs mix.lock AGENTS.md .claude/skills scripts/usage-rules-check.sh"
+)
+always_reads="scripts/pre-ci devenv.nix devenv.lock devenv.yaml"
+
+# The fix for a failed push-subset step, printed under its FAIL line.
+declare -A hint=(
+  [format]="mix format, then commit the result"
+  [unused-deps]="mix deps.unlock --unused, then commit mix.lock"
+  [credo]="fix what the log names; mix credo --strict shows it"
+  [ash.codegen]="MIX_ENV=test mix ash.codegen <name>, then commit the migrations and snapshots"
+  [domain-map]="mix ash_agent.domain_map, then commit docs/DOMAIN-MAP.md"
+  [hex.audit]="bump the named packages (mix deps.update <pkg>) and commit mix.lock"
+  [usage-rules]="mix usage_rules.sync --yes, then commit AGENTS.md and .claude/skills"
+  [battery-pins]="MIX_ENV=test elixir scripts/battery-pins-check.exs --sync, then (cd battery && MIX_ENV=test mix deps.get) and commit battery/mix.lock"
+  [package-refs]="mix ash_enterprise.package_refs, then commit docs/packages.json"
+)
 
 root="$(git rev-parse --show-toplevel)"
 
 if [ -z "${DEVENV_ROOT:-}" ] && command -v devenv >/dev/null; then
   main="$(dirname "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)")"
   cd "$main"
-  exec devenv shell -- bash -c 'cd "$1" && shift && exec scripts/pre-ci "$@"' pre-ci "$root" "$@"
+  args=()
+  $keep_going && args+=(--keep-going)
+  [ -n "$only" ] && args+=(--only "$only")
+  exec devenv shell -- bash -c 'cd "$1" && shift && exec scripts/pre-ci "$@"' pre-ci "$root" "${args[@]}"
 fi
 
 cd "$root"
@@ -48,16 +159,63 @@ export MIX_ENV=test
 logs="$(mktemp -d -t pre-ci.XXXXXX)"
 failed=()
 
-step() {
+# The base a push step's files are compared with, or empty to skip nothing.
+skip_base=""
+if [ "$only" = push ] && [ -z "${GITHUB_ACTIONS:-}" ] && [ "${PRE_CI_NO_SKIP:-}" != 1 ]; then
+  skip_base="$(git rev-parse --verify -q "${PRE_CI_BASE:-$(git merge-base HEAD origin/main 2>/dev/null || true)}^{commit}" || true)"
+fi
+
+# True when none of the pathspecs changed since $skip_base.
+unchanged() {
+  local -a paths
+  read -ra paths <<<"$1"
+  [ -n "$skip_base" ] &&
+    git diff --quiet "$skip_base" -- "${paths[@]}" &&
+    [ -z "$(git ls-files --others --exclude-standard -- "${paths[@]}")" ]
+}
+
+# Runs one step: a line with its result, its output in the log directory, and
+# a $name.ok, .skipped or .failed marker there (lanes run in subshells). Side by
+# side (--only push), the output waits for the end, so groups do not interleave.
+run() {
   local name="$1"
   shift
-  local log="$logs/$name.log" start=$SECONDS
+  local log="$logs/$name.log" start=$SECONDS status=0
 
-  if "$@" >"$log" 2>&1; then
-    printf 'pre-ci: %-16s ok    %4ss\n' "$name" $((SECONDS - start))
+  if [ -n "${reads[$name]:-}" ] && unchanged "${reads[$name]}"; then
+    printf 'pre-ci: %-18s skip        (nothing it reads changed since %s)\n' "$name" "${skip_base:0:12}"
+    touch "$logs/$name.skipped"
+    return 0
+  fi
+
+  if [ -n "${GITHUB_ACTIONS:-}" ] && [ "$only" != push ]; then
+    echo "::group::pre-ci: $name"
+    "$@" 2>&1 | tee "$log" || status=$?
+    echo "::endgroup::"
   else
-    printf 'pre-ci: %-16s FAIL  %4ss  (%s)\n' "$name" $((SECONDS - start)) "$log"
+    "$@" >"$log" 2>&1 || status=$?
+  fi
+
+  # PRE_CI_AUDIT=advisory: a hex.audit finding is reported, not failed.
+  if [ "$status" -ne 0 ] && [ "$name" = hex.audit ] && [ "${PRE_CI_AUDIT:-blocking}" = advisory ]; then
+    printf 'pre-ci: %-18s ADVISORY %ss  (PRE_CI_AUDIT=advisory; main fails on it. fix: %s)\n' \
+      "$name" $((SECONDS - start)) "${hint[$name]}"
+    [ -z "${GITHUB_ACTIONS:-}" ] && { grep -E '^  [a-z][a-z0-9_]* [0-9][^ ]* - ' "$log" | sort -u >&2 || true; }
+    if [ -n "${PRE_CI_AUDIT_REPORT:-}" ]; then cp "$log" "$PRE_CI_AUDIT_REPORT"; fi
+    touch "$logs/$name.ok"
+    return 0
+  fi
+
+  if [ "$status" -eq 0 ]; then
+    printf 'pre-ci: %-18s ok    %4ss\n' "$name" $((SECONDS - start))
+    touch "$logs/$name.ok"
+  else
+    printf 'pre-ci: %-18s FAIL  %4ss  (%s)\n' "$name" $((SECONDS - start)) "$log"
+    touch "$logs/$name.failed"
     failed+=("$name")
+    [ -n "${hint[$name]:-}" ] && printf 'pre-ci:   fix: %s\n' "${hint[$name]}"
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=pre-ci: $name failed::${hint[$name]:-see its group in this log}"
+    [ "$only" = push ] && return 1
 
     if ! $keep_going; then
       echo "---- last 40 lines of $name ----" >&2
@@ -67,37 +225,156 @@ step() {
   fi
 }
 
+# The full run runs each step where it is declared. --only push records the
+# command instead, and the plan below the steps runs it.
+declare -A cmd=()
+step() {
+  local name="$1"
+  shift
+  if [ "$only" = push ]; then
+    [[ "$push_steps" == *" $name "* ]] && cmd[$name]="$(printf '%q ' "$@")"
+    return 0
+  fi
+  run "$name" "$@"
+}
+
+push_step() { run "$1" eval "${cmd[$1]}"; }
+
+# True when every named step passed (or was skipped) so far.
+passed() {
+  local name
+  for name in "$@"; do
+    [ ! -e "$logs/$name.failed" ] || return 1
+  done
+}
+
+# One lane of push_lanes: words in order, a,b side by side. Without
+# --keep-going a lane stops at its first failure.
+lane() {
+  local word group pids
+  for word in $1; do
+    if [[ "$word" == *,* ]]; then
+      pids=()
+      for group in ${word//,/ }; do
+        push_step "$group" &
+        pids+=($!)
+      done
+      wait "${pids[@]}" || true
+      passed ${word//,/ } || $keep_going || return 1
+    else
+      push_step "$word" || $keep_going || return 1
+    fi
+  done
+}
+
 # The main job, in order. The durability and e2e jobs are test runs, not static steps.
 step deps.get mix deps.get
+# Dependencies compile on their own, before the compile gate: a dependency's own warning (oban's
+# dead clause, toml's charlists) stays visible here instead of failing the gate for our code.
 step deps.compile mix deps.compile
 step format mix format --check-formatted
 step unused-deps mix deps.unlock --check-unused
+# The real static-analysis gate: Elixir's type checker catches more than Dialyzer manages
+# against Spark-generated code (docs/manifesto/07-what-we-do-not-have.md).
 step compile mix compile --warnings-as-errors
 step credo mix credo --strict
+# Generated files that must match their sources, or the drift surfaces somewhere worse: the
+# migrations and snapshots (at deploy), greenmask.yml (ADR 0032), the Gettext templates (ADR 0060),
+# the A2UI and Explore labels, the journeys' catalog, lock and manual (ADR 0086: re-run the journey
+# and approve it from the Journeys job's artifact, re-run `mix ash_journeys.manual`), the acceptance
+# criteria's plan, lock and export, the roadmap tables, the API pin (priv/api/, judged against the
+# base: docs/runbooks/changing-the-api.md), the data inventory, the ontology overlay, the ADR index
+# and the domain map.
 step ash.codegen mix ash.codegen --check
 step greenmask mix ash_greenmask.gen.config --check
 step gettext mix gettext.extract --check-up-to-date
 step a2ui-gettext mix ash_a2ui.gettext.extract_metadata --check-up-to-date
+step explore-labels mix ash_enterprise.explore.labels --check
+step journeys-gettext mix ash_journeys.gettext.extract --check-up-to-date
+step journeys-translated mix ash_journeys.gettext.extract --check-translated
+step journeys-lock mix ash_journeys.lock --check
+step journeys-manual mix ash_journeys.manual --check
+step acceptance-plan mix ash_acceptance.plan --check
+step acceptance-lock mix ash_acceptance.lock --check
+step acceptance-sdlc mix ash_acceptance.export --sdlc --check
 step roadmap mix ash_enterprise.roadmap --check
-step api-contract mix ash_enterprise.api.contract --check --base origin/main
+step api-contract mix ash_enterprise.api.contract --check --base "${API_CONTRACT_BASE:-origin/main}"
 step data-inventory mix ash_enterprise.data_inventory --check
-step domain-map mix ash_enterprise.domain_map --check
+step ontology mix ash_ontology.overlay --check
+step adr mix ash_agent.adr --check --contiguous
+step domain-map mix ash_agent.domain_map --check
+# `--skip` honours the one `@sobelow_skip`, on AshEnterprise.Audit.Export, which says why.
 step sobelow mix sobelow --config --skip --exit
 step hex.audit mix hex.audit
+# The private workspace hosts this app in a schema of its own (ASH_SCHEMA): a migration that bakes
+# in `prefix: "public"` fails there, so replay into `canonical` here first.
 step schema-replay env MIX_TEST_PARTITION="${MIX_TEST_PARTITION:-}_schema_portable" \
   scripts/schema-portable-migrations.sh
+# Every relative link in the composed AGENTS.md resolves and the semantic manifests parse
+# (docs/AST-CHECK.md).
 step ast.check mix ast.check
 step dev-deps env MIX_ENV=dev mix deps.compile
-# CI judges the lines added since the push's base; locally that is origin/main.
+# The laws judge reads only the lines added since the base (docs/IRON-LAWS.md, its baseline).
 step iron-laws env IRON_LAWS_BASE="${IRON_LAWS_BASE:-origin/main}" scripts/iron-laws.sh
+# AGENTS.md, CLAUDE.md and the skills through ex_doc's extras pipeline, so a dead reference fails;
+# and AGENTS.md and .claude/skills against the locked deps' usage rules.
 step extra-docs scripts/extra-docs.sh
 step usage-rules scripts/usage-rules-check.sh
 
 # The test-shards job: every test file lands in exactly one shard.
 step shards elixir scripts/ci-shard.exs check 10
+# The durability-shards job: every durability file is in one shard or has its own job.
+step durability-shards elixir scripts/ci-shard.exs durability check 3
 
-# The battery job's first step; the battery itself is `mix platform_battery`.
+# The battery check's first step (ci.yml's `quick` job); the battery itself is `mix platform_battery`.
 step battery-pins elixir scripts/battery-pins-check.exs
+
+# The packages.json refs against mix.lock. CI's counterpart is a test (site_data_test.exs), which
+# reports only after the suite runs; this shows a pin bump that left the file behind before the push.
+step package-refs mix ash_enterprise.package_refs --check
+
+if [ "$only" = push ]; then
+  for name in $push_steps; do
+    [ -n "${cmd[$name]:-}" ] || { echo "pre-ci: the push plan names $name, which no step declares" >&2; exit 2; }
+  done
+  # A change to this script or to the toolchain skips nothing.
+  if [ -n "$skip_base" ] && ! unchanged "$always_reads"; then
+    skip_base=""
+  fi
+
+  # Every lane reads deps/ and the compiled dependencies, so these go first.
+  for name in deps.get deps.compile; do
+    push_step "$name" || $keep_going || exit 1
+  done
+  lanes=()
+  for l in "${push_lanes[@]}"; do
+    lane "$l" &
+    lanes+=($!)
+  done
+  wait "${lanes[@]}" || true
+
+  for name in $push_steps; do
+    # A step passed only if it said so: one a lane never reached, or one
+    # whose lane died under it, is a failure.
+    if [ ! -e "$logs/$name.ok" ] && [ ! -e "$logs/$name.skipped" ]; then
+      [ -e "$logs/$name.log" ] || echo "pre-ci: $name did not run" >"$logs/$name.log"
+      touch "$logs/$name.failed"
+    fi
+    [ -e "$logs/$name.skipped" ] && continue
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+      echo "::group::pre-ci: $name"
+      cat "$logs/$name.log"
+      echo "::endgroup::"
+    fi
+    if [ -e "$logs/$name.failed" ]; then
+      [[ " ${failed[*]} " == *" $name "* ]] || failed+=("$name")
+      if [ -z "${GITHUB_ACTIONS:-}" ]; then
+        echo "---- last 40 lines of $name ----" >&2
+        tail -n 40 "$logs/$name.log" >&2
+      fi
+    fi
+  done
+fi
 
 if [ ${#failed[@]} -gt 0 ]; then
   echo "pre-ci: failed: ${failed[*]} (logs in $logs)" >&2

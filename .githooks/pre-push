@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# The push hook: scripts/pre-push-gate.sh, given git's ref lines on stdin so it
+# checks each pushed commit. Installed by bin/install-hooks; see .githooks/README.md.
+exec "$(git rev-parse --show-toplevel)/scripts/pre-push-gate.sh" --stdin

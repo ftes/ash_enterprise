@@ -52,7 +52,11 @@ defmodule AshEnterprise.Credentialing.Actions.ReadLicenceText do
     end
   end
 
-  @doc "The document's lines (its version's atoms), in order."
+  @doc "The document's lines (its version's atoms, in the document's tenant), in order."
   @spec atoms(struct()) :: [struct()]
-  def atoms(document), do: AshEvidence.Domain.atoms_for_version!(document.document_version_id)
+  def atoms(document) do
+    AshEvidence.Domain.atoms_for_version!(document.document_version_id,
+      tenant: document.organization_id
+    )
+  end
 end

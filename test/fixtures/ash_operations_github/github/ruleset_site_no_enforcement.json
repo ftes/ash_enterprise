@@ -1,0 +1,17 @@
+{
+ "id": 101,
+ "name": "protect main",
+ "target": "branch",
+ "source_type": "Repository",
+ "source": "example-agency/site",
+ "bypass_actors": [],
+ "conditions": {
+  "ref_name": {
+   "include": [
+    "~DEFAULT_BRANCH"
+   ],
+   "exclude": []
+  }
+ },
+ "current_user_can_bypass": "never"
+}

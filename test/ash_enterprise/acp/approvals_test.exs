@@ -8,7 +8,7 @@ defmodule AshEnterprise.Acp.ApprovalsTest do
   only in its own session.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 

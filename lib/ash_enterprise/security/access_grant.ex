@@ -19,7 +19,7 @@ defmodule AshEnterprise.Security.AccessGrant do
   was given the account", so undoing the second silently revokes the first.
 
   Bit values are Microsoft's, preserved exactly — see
-  `AshEnterprise.Security.AccessRight`.
+  `AshPlatform.Security.AccessRight`.
 
   ## Polymorphic on purpose
 
@@ -76,7 +76,7 @@ defmodule AshEnterprise.Security.AccessGrant do
       description "The user or team granted access."
     end
 
-    attribute :principal_type, AshEnterprise.Platform.Types.OwnerType do
+    attribute :principal_type, AshPlatform.Types.OwnerType do
       allow_nil? false
       public? true
       description "Discriminates principal_id between a user and a team."
@@ -98,7 +98,7 @@ defmodule AshEnterprise.Security.AccessGrant do
       allow_nil? false
       default 0
       public? true
-      description "Directly granted rights. See AshEnterprise.Security.AccessRight."
+      description "Directly granted rights. See AshPlatform.Security.AccessRight."
     end
 
     attribute :inherited_rights_mask, :integer do
@@ -117,7 +117,7 @@ defmodule AshEnterprise.Security.AccessGrant do
               # express a bitwise OR portably in an expression, and the sum is
               # NOT equivalent when both masks share a bit -- so this is computed
               # in Elixir rather than pushed into SQL.
-              {AshEnterprise.Security.Calculations.EffectiveRightsMask, []} do
+              {AshPlatform.Security.Calculations.EffectiveRightsMask, []} do
       public? true
     end
   end

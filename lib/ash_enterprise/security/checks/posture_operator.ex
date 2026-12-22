@@ -18,7 +18,7 @@ defmodule AshEnterprise.Security.Checks.PostureOperator do
 
   Contributed nothing to any other action: the check reads the action it is
   asked about and answers for `set_approval_posture` alone, the way
-  `AshEnterprise.Security.Checks.SelfService` answers for the actions its
+  `AshPlatform.Security.Checks.SelfService` answers for the actions its
   resource declares. It is one more `authorize_if` in the grant union on
   `Organization` (`extra_grants:`) — a way in, never a way out — and one of
   the disjuncts of the action's own policy beside

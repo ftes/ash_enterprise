@@ -26,6 +26,7 @@ defmodule AshEnterprise.Integration.Operations.Changes.FollowUp do
   alias AshAgent.Invocation.Executor
   alias AshEnterprise.Credentialing.RegistryApi
   alias AshEnterprise.Execution.Invocation
+  alias AshEnterprise.Integration.Operations.Live
   alias AshEnterprise.Platform.SystemActor
 
   require Ash.Query
@@ -42,7 +43,10 @@ defmodule AshEnterprise.Integration.Operations.Changes.FollowUp do
   defp read_provider(changeset) do
     subject_id = Ash.Changeset.get_attribute(changeset, :subject_id)
 
-    case RegistryApi.get_activation(%{activation_id: subject_id}, actor: SystemActor.oban()) do
+    case RegistryApi.get_activation(
+           %{activation_id: subject_id},
+           Live.opts(actor: SystemActor.oban())
+         ) do
       {:ok, %{"subjectReference" => reference}} ->
         rows = waiting(reference)
         state = if rows == [], do: :ignored, else: :followed_up

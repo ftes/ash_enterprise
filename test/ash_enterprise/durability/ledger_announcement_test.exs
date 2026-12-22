@@ -112,6 +112,29 @@ defmodule AshEnterprise.Durability.LedgerAnnouncementTest do
     assert {:ok, 1} = Task.await(drain, 10_000)
   end
 
+  test "the compliance projectors are woken only after the batch is visible as processed elsewhere" do
+    login = unique_login()
+    legacy_id = insert_legacy_user!(login)
+    on_exit(fn -> clean_up!(login) end)
+
+    Phoenix.PubSub.subscribe(AshEnterprise.PubSub, AshEvents.Projections.Config.pubsub_topic())
+
+    drain = Task.async(&UserDrainWorker.drain/0)
+
+    assert_receive {:event_committed, AshEnterprise.Compliance.EventLog}, 10_000
+
+    # The wake is sent from `Ash.transact/3`'s own commit. Sent from inside the transaction, or
+    # from a transaction Ash does not know about, it would arrive before this row is visible, or
+    # not at all.
+    assert [[true]] =
+             rows(
+               "SELECT processed_at IS NOT NULL FROM legacy_change_events WHERE primary_key = $1",
+               [%{"id" => legacy_id}]
+             )
+
+    assert {:ok, 1} = Task.await(drain, 10_000)
+  end
+
   test "a batch refused at commit announces nothing and leaves nothing behind", %{refuse: refuse} do
     login = unique_login()
     legacy_id = insert_legacy_user!(login)
@@ -160,7 +183,9 @@ defmodule AshEnterprise.Durability.LedgerAnnouncementTest do
 
     on_exit(fn -> Repo.query!("DELETE FROM legacy_change_events WHERE id = $1", [poison_id]) end)
 
-    assert {:error, {:ingest_failed, ^poison_id, :no_row_image}} = UserDrainWorker.drain()
+    # Ash wraps a rollback reason in an error; the message still names the event and the cause.
+    assert {:error, error} = UserDrainWorker.drain()
+    assert Exception.message(error) =~ "{:ingest_failed, #{poison_id}, :no_row_image}"
 
     refute_receive %Phoenix.Socket.Broadcast{}, 1_000
 

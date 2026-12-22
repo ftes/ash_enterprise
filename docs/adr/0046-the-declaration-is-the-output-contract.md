@@ -4,6 +4,8 @@
 - **Date:** 2026-09-28
 - **Amended 2026-09-28 (operator answers):** related work cited neutrally; the generative instruments are in-zone
   runtimes only
+- **Status 2026-12-04:** item 4 built for the helper console's classifier, and item 1's MCP `outputSchema` published
+  for the first typed tool, on `ash_ai` 1.5.6 (S1-110). See [Status notes](#status-notes); the rest is not built
 
 ## Context
 
@@ -121,3 +123,25 @@ The re-cast is upstream behaviour and stays whatever happens to this record. Rev
 narrowing hook, the platform's return guard and the advisory contracts task; output shapes then revert to whatever the
 upstream mapping produces, with constraints enforced after the fact rather than during decoding. ADR 0007 is untouched
 either way.
+
+## Status notes
+
+**2026-12-04 (S1-110).** `ash_ai` 1.5.3 and 1.5.4 added the per-call hook this record said was missing
+(`response_schema:` and `cast_response:` on a prompt action), and 1.5.0 added opt-in MCP `outputSchema`
+(`output_schema?`). Built on them:
+
+- **Item 4, the live catalogue.** `AshEnterprise.AI.RequestClassifier.interpret_request` builds its result schema per
+  call: the schema `ash_ai` derives from `AshEnterprise.AI.Intent`, with `surface` narrowed to the catalogue as it is at
+  call time (`AshEnterprise.Surfaces.names/0`, narrowed to the surfaces whose door is open for the person asking), and
+  `kind` without `show_surface` when that catalogue is empty. The constraint is on the wire and no longer only in the
+  prompt's prose. `cast_response` checks the decoded answer against the same catalogue: a surface outside it, or
+  `show_surface` with none, fails the cast (`AshEnterprise.AI.OutsideCatalogue`) and the request reads as not
+  understood; no surface is chosen on the model's behalf.
+- **Item 1, MCP `outputSchema`.** The `/mcp` `assign_role` tool sets `output_schema?`, its action now returning the
+  declared `AshEnterprise.Execution.InvocationRequest` instead of a bare map. The other `/mcp` and `/legacy/mcp` tools
+  are reads that return lists (or, for `get_journey`, one guide or none through a read with no `get_by`), which
+  `ash_ai` does not describe with an output schema, so they publish none.
+- **Not built:** the packet atom-id narrowing for citations (no generative action cites atoms yet), the shared
+  string-keyed mapping of item 2 (the classifier reuses `ash_ai`'s own mapping), the wire-schema hash of item 6 and the
+  checks of item 8. The model call record still records a call whose answer then fails the cast as answered; item 3's
+  observation of the failed cast is not built either.

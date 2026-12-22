@@ -87,12 +87,12 @@ defmodule AshEnterprise.SystemOne.Banding do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
     end
 
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 end

@@ -6,7 +6,11 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
   is claimable stewardship work, and completing it finishes the instance.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :platform_tenant
+  use Oban.Testing, repo: AshEnterprise.Repo
 
   alias AshEnterprise.Bpmn.Definition
   alias AshEnterprise.Canonical.Person
@@ -34,7 +38,8 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Qual Steward #{System.unique_integer([:positive])}",
-        unique_name: "qual-steward-#{System.unique_integer([:positive])}"
+        unique_name: "qual-steward-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{org: organization.id, admin: admin}
@@ -46,6 +51,34 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
     org: org,
     admin: admin
   } do
+    golden = noncompliant_golden!(org, admin)
+
+    :ok =
+      AshEnterprise.Mdm.QualityReview.start_stewardship!(org, "mdm.contact", to_string(golden.id))
+
+    assert [task] = open_tasks(org), "the noncompliant finding is claimable stewardship work"
+
+    AshBpmn.complete_task!(task, outcome: "resolved", actor: admin)
+
+    assert %{status: :completed} = Ash.reload!(task, tenant: org, authorize?: false)
+  end
+
+  test "the scheduled sweep opens one task for a noncompliant golden, however often it runs", %{
+    org: org,
+    admin: admin
+  } do
+    noncompliant_golden!(org, admin)
+
+    assert :ok = perform_job(AshEnterprise.Mdm.QualityStewardshipWorker, %{})
+    assert [task] = open_tasks(org)
+
+    assert :ok = perform_job(AshEnterprise.Mdm.QualityStewardshipWorker, %{})
+    assert [%{id: id}] = open_tasks(org)
+    assert id == task.id
+  end
+
+  # A golden record with no email, reviewed, and the finding that review files.
+  defp noncompliant_golden!(org, admin) do
     golden =
       Person
       |> Ash.Changeset.for_create(:upsert_from_source, %{
@@ -90,19 +123,12 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
         end)
       )
 
-    :ok =
-      AshEnterprise.Mdm.QualityReview.start_stewardship!(org, "mdm.contact", to_string(golden.id))
+    golden
+  end
 
-    task =
-      AshEnterprise.Bpmn.HumanTask
-      |> Ash.Query.filter(status == ^:open)
-      |> Ash.Query.sort(inserted_at: :desc)
-      |> Ash.read_one!(tenant: org, authorize?: false)
-
-    assert task != nil, "the noncompliant finding is claimable stewardship work"
-
-    AshBpmn.complete_task!(task, outcome: "resolved", actor: admin)
-
-    assert %{status: :completed} = Ash.reload!(task, tenant: org, authorize?: false)
+  defp open_tasks(org) do
+    AshEnterprise.Bpmn.HumanTask
+    |> Ash.Query.filter(status == ^:open)
+    |> Ash.read!(tenant: org, authorize?: false)
   end
 end

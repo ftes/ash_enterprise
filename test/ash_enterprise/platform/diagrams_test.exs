@@ -46,7 +46,7 @@ defmodule AshEnterprise.Platform.DiagramsTest do
         |> compose()
 
       # None of these are declared in business_unit.ex -- they arrive from
-      # AshEnterprise.Platform.SystemAttributes. Their presence here is the
+      # AshPlatform.SystemAttributes. Their presence here is the
       # difference between an extension and a macro that obscures its output.
       for inherited <- [
             "organization_id",

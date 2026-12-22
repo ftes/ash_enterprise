@@ -5,7 +5,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOnCall do
   Makes sure each tenant has the starter **On-call** role: the candidates of
   the `incident_triage` pack's triage task, holding read on incidents.
   Administrators do not hold it implicitly. See
-  `AshEnterprise.Platform.Seeder.ensure_on_call_role/2`.
+  `AshEnterprise.Platform.Seeder.ensure_role/3` (`AshEnterprise.Platform.StarterRoles`).
 
       mix ash_enterprise.platform.grant_on_call                  # every tenant, dry run
       mix ash_enterprise.platform.grant_on_call --tenant acme    # one tenant (unique_name or id)
@@ -37,7 +37,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOnCall do
 
     dry_run? = not Keyword.get(opts, :apply, false)
 
-    reports = Seeder.regrant_on_call(tenant: opts[:tenant], dry_run?: dry_run?)
+    reports = Seeder.regrant(:on_call, tenant: opts[:tenant], dry_run?: dry_run?)
 
     Enum.each(reports, &Mix.shell().info(describe(&1)))
 

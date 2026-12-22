@@ -1,6 +1,6 @@
 # ADR 0078 — Values explain themselves
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted (2026-11-30), built in part; see the 2026-11-30 amendments
 - **Date:** 2026-11-19
 - **Related:** [ADR 0012](0012-openlineage-and-marquez.md) (OpenLineage carries jobs and datasets, never values),
   [ADR 0023](0023-impersonation-is-attribution.md) (provenance columns and impersonation),
@@ -265,6 +265,257 @@ fragment, where an RFC 3986 parser sees no query; the address would need its own
 (identifiers for unreadable antecedents, audit-sourced secured columns) cannot be undone for what was shown: it is a
 disclosure, and it needs its own record. Keyed digests already issued become unverifiable with their scopes whatever
 this record later says, which is their purpose.
+
+## Amendment, 2026-11-26 — the Why page and the tool's value form
+
+The first two surfaces over `explain` are in place, both behind the `ont_why` flag ([ADR 0072](0072-ash-native-tenant-flags.md)),
+which offers them and authorizes nothing:
+
+- **The Why page** (`/app/why`) is a report over `Explanation.why`, which answers through `explain` and projects the
+  answer into rows (`AshEnterprise.Provenance.Why`): steps first, then gaps, then a row saying so when the walk cut
+  the answer short. A value the reader may not see is the masked text, and a step that shows no value has no value
+  column. A person pastes the address; a record page that links to it comes later.
+- **The assistant's `explain` tool** takes an `address` in place of a `ref`, and `/mcp` serves the tool. The rows are the
+  page's, and carry structure only: who, when, in what context, the chain status and where the answer stops, with a
+  value shown as the masked text when it was hidden and never otherwise. That is why this form is not behind the
+  zone gate (ADR 0042): the gate keeps content from a model outside the zone, and there is none in these rows. The
+  `ref` form is unchanged, and an MCP client still gets the gate's refusal for it.
+- An unreadable subject and a missing one get one answer, as decision 6 requires.
+
+## Amendment, 2026-11-27 — an answer the evidence does not support says so
+
+A review of the first explainers found five places where an answer read as explained, or dropped what it had found.
+Each is now a typed gap or a shown field:
+
+- **An empty answer is a pass.** An explainer answer with no steps, no antecedents and no gaps does not end the
+  dispatch, so a value nothing can explain ends in `:not_recorded` (or the record columns), never in an answer with
+  nothing in it. A function calculation names no inputs and passes. A module calculation whose `load/3` names a
+  relationship or an aggregate is one `:record` step over it, as an expression ref through a relationship already was.
+- **An audit step must have written the value.** The audit explainer restores the value the event recorded
+  (`changed_attributes`, else `data`) and compares it with the value the reader reads now. When they differ (a write
+  outside the recorded actions left today's value), the step is at `:record` granularity with no value, and a
+  `:not_recorded` gap says the newest recorded write does not show the current value. A value hidden from the reader is
+  not compared.
+- **No recorded write is a gap.** On an audited resource, an attribute with no event in the hot log or the archive is a
+  `:not_recorded` gap (its history was purged, or it was written outside the recorded actions), and the record columns
+  still answer after it. A reader whose grants do not reach the log gets no such gap: for them, no event is no
+  evidence.
+- **A blanked field reads as erased.** A person erasure blanks the plaintext `sensitive?` fields it cannot shred. On a
+  row whose erasure scope a person erasure shredded, such a `nil` is `:erased` with the receipt, for a reader who may
+  read the receipt. A reader who may not is told nothing about an erase, because only the receipt says one happened.
+- **The surfaces show whom an act was for, and what a step used.** The Why page and the tool's rows carry
+  `on_behalf_of` and `from`, so a recipe-written value names its accountable publisher and the standing grant
+  (`agent_start_grant:<id>`), and an impersonated write names both the operator and the person whose authority it ran
+  on.
+
+## Amendment, 2026-11-30 — the tool's value form names no person outside the zone
+
+The 2026-11-26 amendment said the tool's value rows carry structure only. They did not: `by` and `on_behalf_of` are
+person labels (decision 6), a person's email when the reader may read their user record, and the zone gate (ADR 0042)
+counts names as content. A caller with no in-zone agent run, such as an MCP client, got writers' emails from the
+address form while the `ref` form refused it.
+
+- **The address form stays outside the zone gate, and names nobody to a caller the gate would refuse.** The
+  assistant's value lookup asks the gate whether its caller is an agent run on the in-zone model and passes the answer
+  to `explain` in the action context (`provenance: %{names?: boolean}`). With `names?: false` every person label in the
+  answer, in `by` and in `on_behalf_of` alike, is "a person", whatever the reader may read. A system actor and an
+  automation principal are still named: they are not people.
+- **An agent run on the in-zone model is told who**, as far as the reader may read them, as before.
+- **The Why page is unchanged.** It is no model, so it names people as decision 6 allows.
+
+With this, the address form's rows carry structure only, as the 2026-11-26 amendment said.
+
+## Amendment, 2026-11-30 — what is built
+
+Accepted, and built in part. Built: the address and its parser, the `ash_provenance` contract with its PROV-O export,
+the dispatch and its bounds, the five gap kinds, the judged-fact package explainer, the ontology-façade explainer
+(ADR 0083), the derived-value, audit and record-column explainers, the agent mapping for impersonation and recipe
+steps, decision 6's disclosure rules, the `:audit_chain` integrity anchor, the Why page and the assistant's value form.
+
+Not built yet: package explainers for MDM statements and matches, planning, ledger events and strangler observations;
+the `:ledger_chain` and `:signature_record` integrity anchors; a keyed `content_digest` (no explainer emits one, which
+the decision allows); and a record page that links to the Why page. Execution context reads "not recorded" on every
+step written before it is stamped, as the Consequences say.
+
+## Amendment, 2026-11-30 — a person's folded values explain themselves
+
+Built: the MDM package explainer for `Canonical.Person`'s `name` and `email`
+(`Provenance.Explainers.GoldenValue`), on `ash_mdm`'s `AshMdm.Explain.statement/4`. It answers with the survivorship
+step under the governing rule set, the statement that stands and what its origin names, the competing statements by
+source and date only, each merge as the merge's `merge_provenance` recorded it, and the correlation id of the write that
+made the standing statement. A projector's statements now name the source object it read, the projector and the write's
+correlation id in their `origin_ref`.
+
+- **The fold is the reader's.** The absorbed people, the statements and the rule set are read as the reader, and the
+  fold is checked against the value the person holds before anything is said. The sealed address is compared through
+  the person's blind index (`email_bidx`), never unsealed. A fold that does not reach the held value, because a
+  statement or a merged record the reader may not read stands, is one `:unreadable` gap; so is a reader whose grants do
+  not reach the rule sets. The dispatch then goes on to the audit explainer, as before.
+- **The pinned order changes.** Section 4's test for `Canonical.Person.email` now lists this explainer first. For a
+  person no fold has recorded a statement about, and for an erased person, it passes, so the audit explainer still
+  answers at `:record` granularity and the erased answer still carries the receipt. A merged record that was erased is
+  an `:erased` gap with the erase's receipt, for a reader who may read one.
+
+The match-candidate explainer (`AshMdm.Explain.match/3`) followed the same day; see the amendment below.
+
+## Amendment, 2026-11-30 — why two records matched, and the steward's way in
+
+Built: the MDM package explainer for `Mdm.MatchCandidate`'s `score` (`Provenance.Explainers.MatchScore`), on
+`ash_mdm`'s `AshMdm.Explain.match/3`, under the type token `match_candidate`. It answers with the scoring the candidate
+records and each value a rule compared, on either side of the pair, named by a keyed digest and never shown.
+
+- **The rule set is the batch's.** A candidate does not name the rule set it was scored under; its staged record's
+  import batch pinned one when it opened (`rule_set_id`, `rule_set_content_hash`). That rule set is the plan while its
+  content hash is still the pinned one. A rule set that changed since, and a pair of goldens (no batch scored it), are a
+  `:not_recorded` gap, and the compared values are not listed. No column was added.
+- **Digests are keyed under the golden person's erasure scope**, as section 2 requires: an HMAC under a subkey of the
+  scope's data key (`Erasure.Crypto.derive_key/2`, its own label), on both sides of the pair, so equal compared values
+  show equal digests. Once the scope is shredded the digests cannot be recomputed, and every compared value is
+  `:erased`, with the receipt for a reader who may read it. A golden the reader may not read lends no key.
+- **Every record is read as the reader**: the staged record, its batch, the rule set and each golden. One the reader
+  may not read, hidden or gone, is `:unreadable` and names nothing; an erased golden is `:erased`.
+- **The steward's way in.** The golden-record detail links the name and the email, and the steward queue's detail links
+  the score, to the Why page opened on that value's answer. The link uses `ash_a2ui`'s report deep link
+  (`/app/why?report[why][address]=<address>`). It is offered only behind a second flag, `ont_steward_why`, and only
+  while `ont_why` opens the page. Like `ont_why`, it offers and authorizes nothing.
+- **Competitors stay sources and dates.** The golden-value answer already lists competing statements by source
+  and date only; the match answer shows no compared value at all.
+
+## Amendment, 2026-11-30 — hidden, erased and pending, after review
+
+A review of the two MDM explainers against unreadable and erased records changed four things.
+
+- **A candidate whose golden the reader may not read is not found.** The existence rule of ADR 0017 held only on the
+  steward queue. Every read of `Mdm.MatchCandidate` now keeps only candidates whose goldens (both, on a golden pair) the
+  reader may read, so the walk, which reads the subject through the primary read, answers such a candidate as it
+  answers no candidate. Before, the score, each rule's contribution and the staged side were answered, which told the
+  reader which of a person's values matched someone they could not see.
+- **A blanked field reads as erased for every reader.** This replaces the 2026-11-27 bullet of the same name.
+  On a row whose erasure scope a person erase shredded, a blanked `nil` is `:erased` whoever reads it, as the shredded
+  address beside it already was; only the receipt is kept to a reader who may read one. Telling the other readers
+  nothing left the name `:not_recorded` beside an `:erased` address, while the audit step named the erase anyway.
+- **Erased is the shredded scope.** A person is erased when a person erase shredded their scope, not only when their
+  address reads as shredded: a merged record whose address the merge released holds none, and its merge is now an
+  `:erased` gap with the receipt, not a merge that "did not record which value stood".
+- **A merged record the reader may not read is never dropped.** When the reader's fold reaches the held value but the
+  merge chain holds a record the reader may not read, the answer is given with one `:unreadable` gap that names
+  nothing. Before, a hidden record whose statement lost left no trace, and the answer read as complete.
+
+The person erase itself now supersedes the pending match candidates that name an erased person or a staged row it
+deleted (and counts them on the receipt), and the fold refuses an erased person, so a verdict cannot write values back
+onto the erased row.
+
+## Amendment, 2026-12-02 — minor findings from review
+
+- **Only a reader who may read the finding is told where a break is.** Section 7 keeps the verifier's vocabulary, but
+  that vocabulary places a break: rows after a finding read `:broken_link`, rows before it `:verified`. A reader who may
+  read the compliance finding (a read grant on `AshCompliance.Resources.Finding`, the `:compliance` door) still gets it.
+  To any other reader every row of a chain whose verification found something reads alike: no integrity ("not
+  checked") and a step summary saying the audit chain could not be verified. `:unchained`, and a row the verification
+  never covered, read the same for every reader.
+- **A hidden value claims only its event.** A value the reader may not see (`Ash.ForbiddenField`) cannot be compared
+  with the event's recorded value, so its audit step is at `:record` granularity, the value masked, and the summary says
+  it was not checked against the event.
+- **"No event is evidence" follows the log's policy.** The audit explainer asks `Ash.can/3` over the `:for_record`
+  read of the hot log and the archive, as the reader and without reading, instead of mirroring the log's grant. Only a
+  read the policy authorizes outright counts; one it would narrow with a filter does not.
+- **A value nobody set says so.** A nil value no event wrote reads one `:not_recorded` gap, "No value has been recorded
+  for this attribute.", not the purged-history wording, which stays for a value that is there with no recorded write.
+  A row no update has touched has no modifier to record: the record columns give no modifier gap when `modified_on` is
+  still `created_on` and nothing stamped a modifier.
+- **A hidden observation is unreadable.** An observation behind a banding that the reader's read of the ledger did not
+  return is an `:unreadable` gap, not `:not_recorded` (`AshJudgments.Explain` takes each observation's link).
+
+## Amendment, 2026-12-02 — the MDM explainers' minor findings
+
+The review's minor findings on the two MDM explainers changed these. None widens what a reader learns.
+
+- **A keyed digest is shown by its prefix.** A compared value's row, on the Why page and through `/mcp`, carries the
+  first eight hex characters of its keyed digest, labelled as one, so a reader can see two compared values are equal.
+  Never the value and never the whole digest.
+- **A key gone is not a value erased.** This replaces the 2026-11-30 sentence that every compared value is `:erased`
+  once the golden's scope is shredded. The erased golden is one `:erased` gap; a compared value on a staged row that
+  is still there is named without a digest, and says it cannot be named because its key went with the erased golden.
+- **Hidden is told from deleted.** A staged row beside an erased golden that the reader may not read, and that is still
+  there, stays `:unreadable`, as it was before the erase. Whether it exists is the one thing read with authorization
+  off; one the erase deleted is the golden's `:erased` gap.
+- **An errored read is `:failed`.** An origin's source the reader's read errored on is a `:failed` gap, not
+  `:unreadable`.
+- **A merge step names a source only if the reader read its statement.** The merge records the winning statement's
+  source over the merged record's whole chain; when that statement is on a record the reader may not read, the step
+  says the merged record's value stood without a source.
+- **A verdict on a candidate an older erase left pending is refused as not found**, never raised: the staged row it
+  acts on is gone, or the golden was erased. Such a candidate stays pending until someone supersedes it.
+- The steward's link texts are translated.
+
+## Amendment, 2026-12-12 — what an address can reach
+
+Section 1 gives every resource a token, and 17 had one. The registry now covers the whole model: each resource in the
+inventory has a token or is left out with a reason, and a test fails for one that has neither. 141 have a token.
+
+A token gives nobody a right. It means an address can be asked about, and then the record is read as the reader, through
+the resource's public primary read. That is only safe where the row policies decide who reads a row, so these are left
+out (`AshEnterprise.Provenance.Registry.left_out/0`):
+
+- **No grant on the row.** The compliance records say whose they are, and the grant to look at them is checked at the door
+  ([ADR 0035](0035-compliance-is-projected-from-events.md), amended 2026-12-13); an address has no door of its own. The
+  legacy twins and the event projections' bookkeeping have no policies at all.
+- **In no tenant.** A grant on a table with no organization reaches every tenant's rows. (Since 2026-12-13 accounts and
+  organizations are kept to the reader's tenant by a policy beside the grant; they have no explainer.) Accounts,
+  organizations, model calls, outbound deliveries, erasure scopes and the rest of the untenanted tables are left out for
+  that. A trace can still name a model call as `model_call:<id>`; that reference is not an address.
+- **A credential.** API keys, tokens and linked identities.
+- **No stored row.** What is computed for one request, or only runs actions.
+
+Seven registered resources are in no tenant, and the registry says why each is safe (`tenancy/1`). Four hold the same
+rows for every tenant. Two are the raw landings, whose grants only the platform operator and the machinery can hold.
+The seventh is the judged fact. A fact is now found only when what admitted it, or the organization its scope names, is
+in the reader's tenant. A fact with neither cannot be shown to be the reader's, and is not found; before, anyone with a
+grant on facts could ask about it. A resource nobody gave a rule to is not found.
+
+The walk does not rely on the declaration alone:
+
+- **It asks the door.** When a surface shows the resource, the door of one of its surfaces must be open to the reader,
+  from the reader's precomputed context and before any read. A closed door is "not found", in the words of every other
+  refusal.
+- **An explainer that breaks is a `:failed` gap.** One that raises, throws, returns an error or answers in the wrong
+  shape used to end the walk. Now the answer says it is not complete and the next explainer is asked. The log names the
+  explainer and not the message, which may hold a value.
+- **A value computed from a sensitive one is not shown.** Section 6 keeps a `sensitive?` field out of a step. A public
+  calculation over one carried its value under another name. An expression is followed to what it reads. A module or a
+  function is given the whole record, so it counts as reading every sensitive attribute the record has. The step still
+  names what the value was derived from.
+- **An aggregate answers.** Asking about a count or a list used to end the walk: the derived explainer returned its step
+  bare. It is an answer of one step over the relationship.
+
+## Amendment, 2026-12-12 — a value opens its receipt on the page
+
+The steward's links to the Why page are gone. `ash_a2ui` (admin catalog 3.53) draws an explanation as a receipt beside
+the value, and the name, the email and a match's score each have a button that opens theirs. The flags are the same two.
+
+- **One source.** `AshEnterprise.Provenance.ReceiptSource` implements `AshA2ui.Receipt.Source` over
+  `Provenance.explain/2`, not over the walk: the tenant rule is applied there. Its rows are the ones the Why page and
+  the assistant's `explain` tool give, so a value has one explanation wherever it is asked for. Each surface names the
+  source on its `:receipt` component; the package has no setting for it.
+- **The address gives no right to read.** It is in the URL (`?ctx[receipt]=<address>`), so it holds ids and no personal
+  value, and anyone can write one. The source reads as the page's reader and asks the Why page's door itself. A malformed
+  address, an unknown type, no record, another tenant's, one the reader may not read and a closed door all get one answer,
+  the same to the last word.
+- **`mark` is decided here.** `AshProvenance.Step` has no such field. A step is a recorded act, so it is `:admitted`. A
+  step whose audit record is altered, whose chain is broken or could not be verified is `:unknown`. A gap is `:unknown`
+  and says which of the five kinds it is. No explainer names an act that waits for a decision, so nothing is `:proposed`
+  yet.
+- **What was not read is said.** The walk puts its bounds on the explanation (`bounds`: the two limits, the depth and the
+  number of steps reached, and `cut?`), and the receipt carries them as they are. A `:failed` gap makes the whole answer
+  an error, which the page draws as one that could not be read in full.
+- **The address is a calculation.** `AshEnterprise.Provenance.Calculations.Receipt` gives a record the address of one of
+  its fields, and nothing when a flag is off. No address, no button. A surface turns it on with `receipt true` on the
+  field.
+- **The Why page stays.** It keeps its address, its form and `?report[why][address]=`, for an address held from
+  elsewhere, and opens the same receipt from `?ctx[receipt]=`.
+
+A receipt opens over the page. The steward queue has a column it could sit in, but a column is there for everyone, and
+without the flag it would ask for a choice that nothing offers.
 
 ## Manifesto amendment
 

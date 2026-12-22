@@ -133,6 +133,7 @@ defmodule AshEnterprise.Bpmn.Subscription do
       validate AshBpmn.Resources.Subscription.MatchAudited
       validate AshBpmn.Resources.Subscription.NotCyclic
       validate AshBpmn.Resources.Subscription.DecisionExists
+      validate AshBpmn.Resources.Subscription.SubjectFieldsExist
 
       change set_attribute(:authority, :standing_grant)
       validate {Validations.StandingGrantSteps, []}

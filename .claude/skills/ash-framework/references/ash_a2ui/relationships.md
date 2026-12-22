@@ -190,11 +190,12 @@ end
   `AshA2ui.LiveRenderer` then navigates like `"a2ui:open_surface"`. Only
   fields the resolver resolves in this render get a Button; `links`
   (to-many) stay plain text. Row data is unchanged. Rows without a link
-  for the field still get the Button (it sits in the row template); it is
-  acknowledged and opens nothing. The merged catalog
-  (`createAshA2uiCatalog`) draws these Buttons as links (inherited font,
-  `--a2ui-link-color`, underline, focus ring); stock renderers show the
-  upstream borderless Button.
+  for the field still get the Button (it sits in the row template). The
+  merged catalog (`createAshA2uiCatalog`) draws these Buttons as links
+  (inherited font, `--a2ui-link-color`, underline, focus ring), and the
+  value alone in a row without a link. Stock renderers show the upstream
+  borderless Button in every row; without a link it is acknowledged and
+  opens nothing.
 - **Plain links** (`link_url :field`, admin catalog 1.13): a value that
   links to a page or address rather than to a surface's record — a request's
   own page, a file. `link_url` names a public attribute or calculation of the

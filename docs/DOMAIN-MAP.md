@@ -44,7 +44,7 @@ flowchart LR
 
   subgraph platform["Platform"]
     ctx_platform["Platform"]
-    ctx_accounts["Accounts<br/>12 resources"]
+    ctx_accounts["Accounts<br/>13 resources"]
     ctx_security["Security<br/>11 resources"]
     ctx_flags["Flags<br/>1 resources"]
     ctx_audit["Audit<br/>6 resources"]
@@ -61,44 +61,49 @@ flowchart LR
     ctx_ledger["Change ledger"]
     ctx_canonical["Canonical store<br/>10 resources"]
     ctx_business-events["Business events<br/>2 resources"]
-    ctx_mdm["Master data<br/>11 resources"]
+    ctx_mdm["Master data<br/>12 resources"]
     ctx_lineage["Lineage<br/>4 resources"]
     ctx_exports["Exports<br/>1 resources"]
   end
   subgraph knowledge["Evidence & judgment"]
-    ctx_system-one["System One<br/>12 resources"]
-    ctx_credentialing["Credentialing<br/>6 resources"]
+    ctx_provenance["Provenance<br/>1 resources"]
+    ctx_system-one["System One<br/>25 resources"]
+    ctx_credentialing["Credentialing<br/>7 resources"]
     ctx_licences["Licences<br/>1 resources"]
     ctx_signatures["Signatures<br/>5 resources"]
   end
   subgraph decision["Deterministic authority"]
-    ctx_compliance["Compliance<br/>19 resources"]
+    ctx_compliance["Compliance<br/>24 resources"]
     ctx_decisions["Decisions<br/>2 resources"]
     ctx_planning["Planning<br/>5 resources"]
   end
   subgraph process["Orchestration"]
-    ctx_bpmn["Processes<br/>10 resources"]
-    ctx_process["Process instances<br/>1 resources"]
+    ctx_bpmn["Processes<br/>11 resources"]
+    ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>10 resources"]
+    ctx_execution["Execution<br/>22 resources"]
     ctx_execution-sources["Execution sources"]
+    ctx_forecast["Forecast<br/>5 resources"]
   end
   subgraph agency["Agents & models"]
     ctx_agents["Agents<br/>6 resources"]
     ctx_ai["AI<br/>3 resources"]
     ctx_zones["Residency zones"]
-    ctx_assistant["Assistant<br/>18 resources"]
+    ctx_assistant["Assistant<br/>19 resources"]
     ctx_legacy-agent["Legacy agent"]
-    ctx_quality["Quality<br/>4 resources"]
+    ctx_quality["Quality<br/>10 resources"]
     ctx_acp["Agent protocol"]
   end
   subgraph experience["Surfaces"]
+    ctx_attention["Attention<br/>2 resources"]
+    ctx_explore["Explore<br/>2 resources"]
     ctx_surfaces["Surfaces"]
     ctx_canvas["Canvas"]
     ctx_showcase["Showcase"]
     ctx_l10n["Localization"]
     ctx_telemetry["Telemetry"]
     ctx_artifacts["Artifacts"]
+    ctx_documents["Documents<br/>6 resources"]
   end
 
   ctx_agents -->|"conformist"| ctx_platform
@@ -113,34 +118,12 @@ flowchart LR
   ctx_lineage -->|"open host service"| ctx_canonical
   ctx_mdm -->|"conformist"| ctx_system-one
   ctx_planning -->|"customer–supplier"| ctx_canonical
+  ctx_provenance -->|"customer–supplier"| ctx_audit
+  ctx_provenance -->|"open host service"| ctx_canonical
   ctx_quality -->|"customer–supplier"| ctx_agents
   ctx_surfaces -->|"conformist"| ctx_platform
   ctx_system-one -->|"conformist"| ctx_canonical
   ctx_system-one -->|"partnership"| ctx_compliance
-  ctx_agents -->|"2 rels"| ctx_bpmn
-  ctx_agents -->|"1 rel"| ctx_canonical
-  ctx_assistant -->|"1 rel"| ctx_canonical
-  ctx_assistant -->|"3 rels"| ctx_erasure
-  ctx_audit -->|"1 rel"| ctx_lineage
-  ctx_bpmn -->|"1 rel"| ctx_accounts
-  ctx_canonical -->|"5 rels"| ctx_erasure
-  ctx_credentialing -->|"1 rel"| ctx_erasure
-  ctx_erasure -->|"3 rels"| ctx_canonical
-  ctx_erasure -->|"1 rel"| ctx_integration
-  ctx_execution -->|"5 rels"| ctx_bpmn
-  ctx_execution -->|"3 rels"| ctx_erasure
-  ctx_ingestion -->|"1 rel"| ctx_erasure
-  ctx_integration -->|"1 rel"| ctx_canonical
-  ctx_integration -->|"2 rels"| ctx_erasure
-  ctx_integration -->|"1 rel"| ctx_lineage
-  ctx_lineage -->|"1 rel"| ctx_audit
-  ctx_lineage -->|"1 rel"| ctx_integration
-  ctx_mdm -->|"1 rel"| ctx_bpmn
-  ctx_mdm -->|"1 rel"| ctx_canonical
-  ctx_planning -->|"3 rels"| ctx_erasure
-  ctx_security -->|"9 rels"| ctx_accounts
-  ctx_signatures -->|"1 rel"| ctx_accounts
-  ctx_signatures -->|"2 rels"| ctx_erasure
 ```
 
 <!-- domain-map:graph:end -->
@@ -167,6 +150,7 @@ flowchart LR
 | [Business events](#business-events) | Canonical record | `AshEnterprise.BusinessEvents` | The chained, commit-ordered discrete event ledger derived from canonical writes. |
 | [Master data](#mdm) | Canonical record | `AshEnterprise.Mdm` | Versioned mappings, deterministic entity resolution, survivorship, non-destructive merges over golden records. |
 | [Lineage](#lineage) | Canonical record | `AshEnterprise.Lineage` | Run-event lineage emitted from action notifications. |
+| [Provenance](#provenance) | Evidence & judgment | `AshEnterprise.Provenance` | Where a value came from (ADR 0078): one explain question over any readable value, answered as the reader through one dispatch, with steps and typed gaps and nothing the reader could not read one record at a time. |
 | [Exports](#exports) | Canonical record | `AshEnterprise.Exports` | Bulk export out: a tenant's data as CSV, under the same policies as every other read. |
 | [System One](#system-one) | Evidence & judgment | `AshEnterprise.SystemOne` | Declared questions, the append-only judgment ledger, banding, admitted facts, human verdicts; evidence adjudication as assertions. |
 | [Credentialing](#credentialing) | Evidence & judgment | `AshEnterprise.Credentialing` | The credentialing vertical slice composing evidence, judgment and process end to end. |
@@ -187,12 +171,16 @@ flowchart LR
 | [Legacy agent](#legacy-agent) | Agents & models | `AshEnterprise.LegacyAgent` | The agent console over the legacy estate. |
 | [Quality](#quality) | Agents & models | `AshEnterprise.Quality` | Agent-quality suites and gated, attested releases. |
 | [Agent protocol](#acp) | Agents & models | — | The agent-client wire adapter: sessions and permission requests over host behaviours. |
+| [Attention](#attention) | Surfaces | `AshEnterprise.Attention` | What needs someone, and what waits for a decision, read as them from the records that have the state; what cannot be read is said to be unknown. |
+| [Explore](#explore) | Surfaces | `AshEnterprise.Explore` | Finding records of any type a person may read, asking only about the fields they may see. |
 | [Surfaces](#surfaces) | Surfaces | — | The agent-renderable experience layer bound to host resources. |
 | [Canvas](#canvas) | Surfaces | — | The dev-only object graph inspector. |
 | [Showcase](#showcase) | Surfaces | — | The guided demonstration estate. |
 | [Localization](#l10n) | Surfaces | — | Gettext catalogs and library-shipped translations. |
 | [Telemetry](#telemetry) | Surfaces | — | Tracer → OpenTelemetry → OTLP wiring. |
 | [Artifacts](#artifacts) | Surfaces | — | The artifact registry: every versioned thing a person authors, reviews or releases, declared once. |
+| [Documents](#documents) | Surfaces | `AshEnterprise.Documents` | The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`). |
+| [Forecast](#forecast) | Orchestration | `AshEnterprise.Forecast` | Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed — never a fact, never a scenario, never an action. |
 
 <!-- domain-map:contexts:end -->
 
@@ -202,7 +190,7 @@ flowchart LR
 
 <!-- domain-map:context:platform:start -->
 
-Plane: **Platform** · Packages: `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md), [ADR 52](adr/0052-self-service-actions.md), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md)
+Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md) (accepted), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md) (accepted, not built)
 
 The base resource and its inherited concerns; the cross-substrate battery proving the seams.
 
@@ -210,7 +198,7 @@ The base resource and its inherited concerns; the cross-substrate battery provin
 
 | Term | Meaning |
 |---|---|
-| **base resource** | Every resource uses AshEnterprise.Platform.Resource; opting out is explicit and greppable, never silent. |
+| **base resource** | Every resource uses AshEnterprise.Platform.Resource, this application's declaration of the ash_platform base; opting out is explicit and greppable, never silent. |
 | **ActorContext** | Everything a policy check needs is precomputed once per request into ActorContext; a check that queries is a bug, not a slow path. |
 | **battery** | The cross-substrate integration battery, run over its own reference instantiation on dependency bumps. |
 
@@ -221,7 +209,7 @@ The base resource and its inherited concerns; the cross-substrate battery provin
 
 <!-- domain-map:context:accounts:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Accounts` · ADRs: [ADR 2](adr/0002-ash-events-over-paper-trail.md), [ADR 3](adr/0003-attribute-multitenancy.md)
+Plane: **Platform** · Domain: `AshEnterprise.Accounts` · ADRs: [ADR 2](adr/0002-ash-events-over-paper-trail.md) (accepted), [ADR 3](adr/0003-attribute-multitenancy.md) (accepted)
 
 Identity: users, teams, from the published schema commons.
 
@@ -234,7 +222,7 @@ Identity: users, teams, from the published schema commons.
 | **business unit** | A node in the organizational hierarchy, and the unit of the Local and Deep access levels. |
 | **team** | A group of users; by type either a principal that can own records and hold roles, or a lightweight bucket for sharing. |
 
-**Resources** — 12 introspected
+**Resources** — 13 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -242,13 +230,14 @@ Identity: users, teams, from the published schema commons.
 | `AshEnterprise.Accounts.BusinessUnit` | — | 1 | 5 |
 | `AshEnterprise.Accounts.Offboarding` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Organization` | — | 0 | 2 |
+| `AshEnterprise.Accounts.PlacementUnit` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Position` | — | 0 | 2 |
 | `AshEnterprise.Accounts.ProjectedUser` | — | 0 | 5 |
 | `AshEnterprise.Accounts.SignInLockout` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Team` | — | 0 | 4 |
 | `AshEnterprise.Accounts.TeamMembership` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Token` | — | 0 | 0 |
-| `AshEnterprise.Accounts.User` | — | 0 | 2 |
+| `AshEnterprise.Accounts.User` | — | 0 | 3 |
 | `AshEnterprise.Accounts.UserIdentity` | — | 0 | 0 |
 
 
@@ -258,7 +247,7 @@ Identity: users, teams, from the published schema commons.
 
 <!-- domain-map:context:security:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Security` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md), [ADR 23](adr/0023-impersonation-is-attribution.md), [ADR 43](adr/0043-automation-authority-is-a-grant.md), [ADR 52](adr/0052-self-service-actions.md)
+Plane: **Platform** · Domain: `AshEnterprise.Security` · Packages: `ash_platform` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md) (accepted), [ADR 23](adr/0023-impersonation-is-attribution.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted)
 
 Authorization as data: (role, privilege, depth) grants as a pure union; the automation principal and its grants.
 
@@ -295,7 +284,7 @@ Authorization as data: (role, privilege, depth) grants as a pure union; the auto
 
 <!-- domain-map:context:flags:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Flags` · ADRs: [ADR 72](adr/0072-ash-native-tenant-flags.md)
+Plane: **Platform** · Domain: `AshEnterprise.Flags` · ADRs: [ADR 72](adr/0072-ash-native-tenant-flags.md) (accepted)
 
 Feature flags, tenant by tenant, resolved once per request into the actor's context.
 
@@ -320,7 +309,7 @@ Feature flags, tenant by tenant, resolved once per request into the actor's cont
 
 <!-- domain-map:context:audit:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Audit` · Packages: `ash_events`, `ash_events_projections`, `ash_events_chain` · ADRs: [ADR 2](adr/0002-ash-events-over-paper-trail.md), [ADR 20](adr/0020-tamper-evident-audit-log.md), [ADR 22](adr/0022-audit-log-is-tenant-scoped.md), [ADR 24](adr/0024-audit-retention-and-erasure.md)
+Plane: **Platform** · Domain: `AshEnterprise.Audit` · Packages: `ash_events`, `ash_events_projections`, `ash_events_chain` · ADRs: [ADR 2](adr/0002-ash-events-over-paper-trail.md) (accepted), [ADR 20](adr/0020-tamper-evident-audit-log.md) (accepted), [ADR 22](adr/0022-audit-log-is-tenant-scoped.md) (accepted), [ADR 24](adr/0024-audit-retention-and-erasure.md) (accepted)
 
 The tamper-evident, tenant-scoped event ledger every projection reads from.
 
@@ -330,6 +319,7 @@ The tamper-evident, tenant-scoped event ledger every projection reads from.
 |---|---|
 | **event log** | The central audit trail. |
 | **hash chain** | Each chain's rows link by hash; the verifier walks every chain and reports where, if anywhere, it stops adding up. |
+| **known-at cutoff** | The last event of a tenant's chain recorded by a given moment; a record read at it shows what had been recorded by then, and nothing dated earlier but recorded later. |
 | **projection** | A read model built from the event log; how far each projector has processed is its checkpoint. |
 
 **Resources** — 6 introspected
@@ -339,7 +329,7 @@ The tamper-evident, tenant-scoped event ledger every projection reads from.
 | `AshEnterprise.Audit.ArchiveRun` | — | 0 | 0 |
 | `AshEnterprise.Audit.ArchivedEvent` | — | 0 | 0 |
 | `AshEnterprise.Audit.ArchivedEvidence` | — | 0 | 0 |
-| `AshEnterprise.Audit.EventLog` | — | 0 | 0 |
+| `AshEnterprise.Audit.EventLog` | — | 0 | 4 |
 | `AshEnterprise.Audit.ExportCursor` | — | 0 | 0 |
 | `AshEnterprise.Audit.Package` | — | 0 | 0 |
 
@@ -350,7 +340,7 @@ The tamper-evident, tenant-scoped event ledger every projection reads from.
 
 <!-- domain-map:context:erasure:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Erasure` · Packages: `ash_greenmask` · ADRs: [ADR 24](adr/0024-audit-retention-and-erasure.md), [ADR 32](adr/0032-anonymization-config-is-generated.md)
+Plane: **Platform** · Domain: `AshEnterprise.Erasure` · Packages: `ash_greenmask` · ADRs: [ADR 24](adr/0024-audit-retention-and-erasure.md) (accepted), [ADR 32](adr/0032-anonymization-config-is-generated.md) (accepted)
 
 Crypto-shredding and retention: the right to be forgotten over an append-only ledger.
 
@@ -377,7 +367,7 @@ Crypto-shredding and retention: the right to be forgotten over an append-only le
 
 <!-- domain-map:context:standards:start -->
 
-Plane: **Platform** · Packages: `ash_agent_tools` · ADRs: [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md)
+Plane: **Platform** · Packages: `ash_agent_tools` · ADRs: [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built)
 
 The advisory standards review over this repository's own code; never fails a build.
 
@@ -415,7 +405,7 @@ Named fault points: places in production code where a test can make the process 
 
 <!-- domain-map:context:reference:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Reference` · ADRs: [ADR 2](adr/0002-ash-events-over-paper-trail.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Reference` · ADRs: [ADR 2](adr/0002-ash-events-over-paper-trail.md) (accepted)
 
 Published-model reference data; do not invent your nouns.
 
@@ -442,7 +432,7 @@ Published-model reference data; do not invent your nouns.
 
 <!-- domain-map:context:ingestion:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Ingestion` · ADRs: [ADR 10](adr/0010-meltano-for-ingestion.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Ingestion` · ADRs: [ADR 10](adr/0010-meltano-for-ingestion.md) (accepted)
 
 External corpora land as Ash resources, not staging schemas.
 
@@ -467,7 +457,7 @@ External corpora land as Ash resources, not staging schemas.
 
 <!-- domain-map:context:integration:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md), [ADR 63](adr/0063-declared-operations-are-a-package.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations`, `ash_operations_github` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (proposed)
 
 The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.
 
@@ -503,7 +493,7 @@ The provider edge: declared operations, webhook ingress, scoped landing under er
 
 <!-- domain-map:context:legacy:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Legacy` · Packages: `ash_strangler` · ADRs: [ADR 8](adr/0008-typed-invertible-legacy-mappings.md), [ADR 9](adr/0009-strangler-and-bpmn-are-first-party.md), [ADR 31](adr/0031-the-legacy-estate-is-projected-not-cut-over.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Legacy` · Packages: `ash_strangler` · ADRs: [ADR 8](adr/0008-typed-invertible-legacy-mappings.md) (accepted), [ADR 9](adr/0009-strangler-and-bpmn-are-first-party.md) (accepted), [ADR 31](adr/0031-the-legacy-estate-is-projected-not-cut-over.md) (accepted)
 
 The projected read model over the strangler'd legacy schema.
 
@@ -528,7 +518,7 @@ The projected read model over the strangler'd legacy schema.
 
 <!-- domain-map:context:legacy-twins:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Legacy.Twins` · Packages: `ash_strangler` · ADRs: [ADR 31](adr/0031-the-legacy-estate-is-projected-not-cut-over.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Legacy.Twins` · Packages: `ash_strangler` · ADRs: [ADR 31](adr/0031-the-legacy-estate-is-projected-not-cut-over.md) (accepted)
 
 Twin/shadow resources proving projection parity before cutover.
 
@@ -556,7 +546,7 @@ Twin/shadow resources proving projection parity before cutover.
 
 <!-- domain-map:context:ledger:start -->
 
-Plane: **Canonical record** · Packages: `ash_strangler` · ADRs: [ADR 30](adr/0030-events-trigger-processes.md), [ADR 35](adr/0035-compliance-is-projected-from-events.md)
+Plane: **Canonical record** · Packages: `ash_strangler` · ADRs: [ADR 30](adr/0030-events-trigger-processes.md) (accepted), [ADR 35](adr/0035-compliance-is-projected-from-events.md) (accepted)
 
 The change ledger a legacy trigger writes; the drain turns a row into a canonical action in one transaction.
 
@@ -577,7 +567,7 @@ The change ledger a legacy trigger writes; the drain turns a row into a canonica
 
 <!-- domain-map:context:canonical:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Canonical` · ADRs: [ADR 1](adr/0001-cdm-as-frozen-hybrid-corpus.md), [ADR 2](adr/0002-ash-events-over-paper-trail.md), [ADR 49](adr/0049-temporal-resources-are-the-validity-substrate.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Canonical` · ADRs: [ADR 1](adr/0001-cdm-as-frozen-hybrid-corpus.md) (accepted), [ADR 2](adr/0002-ash-events-over-paper-trail.md) (accepted), [ADR 49](adr/0049-temporal-resources-are-the-validity-substrate.md) (accepted)
 
 The CDM-derived operational store on the temporal validity substrate.
 
@@ -602,7 +592,7 @@ The CDM-derived operational store on the temporal validity substrate.
 | `AshEnterprise.Canonical.ConversationParticipant` | — | 0 | 0 |
 | `AshEnterprise.Canonical.EventAttendee` | — | 0 | 1 |
 | `AshEnterprise.Canonical.Message` | — | 0 | 4 |
-| `AshEnterprise.Canonical.Person` | — | 3 | 4 |
+| `AshEnterprise.Canonical.Person` | — | 3 | 6 |
 | `AshEnterprise.Canonical.Project` | — | 0 | 0 |
 | `AshEnterprise.Canonical.Task` | — | 0 | 10 |
 
@@ -613,7 +603,7 @@ The CDM-derived operational store on the temporal validity substrate.
 
 <!-- domain-map:context:business-events:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.BusinessEvents` · Packages: `ash_discrete_business_events` · ADRs: [ADR 51](adr/0051-business-events-are-derived-from-the-canonical-store.md), [ADR 30](adr/0030-events-trigger-processes.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.BusinessEvents` · Packages: `ash_discrete_business_events` · ADRs: [ADR 51](adr/0051-business-events-are-derived-from-the-canonical-store.md) (accepted), [ADR 30](adr/0030-events-trigger-processes.md) (accepted)
 
 The chained, commit-ordered discrete event ledger derived from canonical writes.
 
@@ -641,7 +631,7 @@ The chained, commit-ordered discrete event ledger derived from canonical writes.
 
 <!-- domain-map:context:mdm:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Mdm` · Packages: `ash_mdm` · ADRs: [ADR 17](adr/0017-entity-resolution-in-ash.md), [ADR 54](adr/0054-mdm-stewardship-is-system-one.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Mdm` · Packages: `ash_mdm` · ADRs: [ADR 17](adr/0017-entity-resolution-in-ash.md) (proposed), [ADR 54](adr/0054-mdm-stewardship-is-system-one.md) (accepted)
 
 Versioned mappings, deterministic entity resolution, survivorship, non-destructive merges over golden records.
 
@@ -654,8 +644,11 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | **match candidate** | One (staged record, golden record) candidate pair with its score and per-rule explanation. |
 | **source identity** | The cross-reference registry: which external source identity points at which golden record, right now — temporal, one open period per identity. |
 | **golden record** | The survived, merged record the operational store reads; merges are non-destructive. |
+| **match rule set** | A tenant's versioned matching rules, as data. A person activates each version; a learned one merges on its own only once a band table is certified for its content hash. |
+| **match rule proposal** | Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject. |
+| **audited pair** | A pair the band table would have merged or kept apart, drawn at random for a steward to decide without its score, so the bands' error is measured. A blocking key on trial draws pairs the same way, to measure what blocking misses. |
 
-**Resources** — 11 introspected
+**Resources** — 12 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -663,10 +656,11 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | `AshEnterprise.Mdm.Egress` | — | 0 | 0 |
 | `AshEnterprise.Mdm.ImportBatch` | — | 0 | 2 |
 | `AshEnterprise.Mdm.ImportRowRefusal` | — | 0 | 0 |
-| `AshEnterprise.Mdm.Mapping` | — | 0 | 2 |
+| `AshEnterprise.Mdm.Mapping` | — | 0 | 3 |
 | `AshEnterprise.Mdm.MappingProposal` | — | 0 | 0 |
-| `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 12 |
-| `AshEnterprise.Mdm.MatchRuleSet` | — | 0 | 0 |
+| `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 17 |
+| `AshEnterprise.Mdm.MatchRuleProposal` | — | 0 | 4 |
+| `AshEnterprise.Mdm.MatchRuleSet` | — | 0 | 2 |
 | `AshEnterprise.Mdm.SourceIdentity` | — | 0 | 0 |
 | `AshEnterprise.Mdm.SourceRecord` | — | 0 | 0 |
 | `AshEnterprise.Mdm.StagedRecord` | — | 0 | 3 |
@@ -678,7 +672,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 
 <!-- domain-map:context:lineage:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Lineage` · Packages: `ash_open_lineage` · ADRs: [ADR 12](adr/0012-openlineage-and-marquez.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Lineage` · Packages: `ash_open_lineage` · ADRs: [ADR 12](adr/0012-openlineage-and-marquez.md) (proposed)
 
 Run-event lineage emitted from action notifications.
 
@@ -702,11 +696,38 @@ Run-event lineage emitted from action notifications.
 
 <!-- domain-map:context:lineage:end -->
 
+### Provenance
+
+<!-- domain-map:context:provenance:start -->
+
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Provenance` · Packages: `ash_provenance` · ADRs: [ADR 78](adr/0078-values-explain-themselves.md) (accepted), [ADR 23](adr/0023-impersonation-is-attribution.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
+
+Where a value came from (ADR 0078): one explain question over any readable value, answered as the reader through one dispatch, with steps and typed gaps and nothing the reader could not read one record at a time.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **address** | Where a value lives: <base>/<type>/<id>#<attribute>; the type token is declared in the explainer registry, never derived from a module name. The registry gives every resource a token or a reason to have none, and a token gives nobody a right to read. |
+| **explainer** | One answerer in the dispatch (package explainers, derived values, the audit log, the record columns); the first that does not pass answers, and each antecedent it names is asked again. |
+| **gap** | Where an answer stops, and why: unreadable, failed, erased, not recorded, or archived — never read as empty or as a clean answer. |
+| **masked** | What a step shows of a value the reader may not see; never empty, which would read as a known, empty value. |
+| **receipt** | An explanation as a page draws it beside the value: opened by an address, read as the reader, every step admitted or unknown, and the same answer for every address that opens nothing. |
+
+**Resources** — 1 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Provenance.Explanation` | — | 0 | 0 |
+
+
+<!-- domain-map:context:provenance:end -->
+
 ### Exports
 
 <!-- domain-map:context:exports:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Exports` · ADRs: [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Exports` · ADRs: [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md) (accepted)
 
 Bulk export out: a tenant's data as CSV, under the same policies as every other read.
 
@@ -731,7 +752,7 @@ Bulk export out: a tenant's data as CSV, under the same policies as every other 
 
 <!-- domain-map:context:system-one:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md), [ADR 39](adr/0039-judgments-are-declared-questions.md), [ADR 40](adr/0040-record-dont-recompute.md), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md), [ADR 43](adr/0043-automation-authority-is-a-grant.md), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md), [ADR 47](adr/0047-learning-produces-proposals.md), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md), [ADR 53](adr/0053-subject-state-digest-third-axis.md)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted, not built), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built), [ADR 40](adr/0040-record-dont-recompute.md) (accepted, not built), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted, not built), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted, not built), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted, not built), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted)
 
 Declared questions, the append-only judgment ledger, banding, admitted facts, human verdicts; evidence adjudication as assertions.
 
@@ -745,22 +766,37 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | **calibration run** | One calibration record per (family, question hashes, model digest, runtime version, eval-set hash, region), whose metrics earn a band-table proposal. |
 | **fact** | The materialised-facts table: what the set evaluator, the filters and the standing queries read. |
 | **evidence assertion** | The aggregate evidence verdict one packet's adjudication produced — the admission's provenance. |
+| **candidate verdict** | A person's opinion of a candidate on a case: confirm, reject or unsure, with a reason. Nothing that decides reads it. |
+| **rederivation** | A person's recorded request to search again for one refuted candidate; its refutations stay as they are. |
 
-**Resources** — 12 introspected
+**Resources** — 25 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
+| `AshEnterprise.Induction.CandidateOutcome` | — | 0 | 0 |
+| `AshEnterprise.Induction.Rederivation` | — | 0 | 1 |
+| `AshEnterprise.Induction.ReviewCase` | — | 0 | 0 |
+| `AshEnterprise.Induction.Verdict` | — | 0 | 2 |
 | `AshEnterprise.SystemOne.BandTableCertification` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Banding` | — | 0 | 8 |
 | `AshEnterprise.SystemOne.CalibrationRun` | — | 0 | 3 |
 | `AshEnterprise.SystemOne.CalibrationSample` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.DmnTableProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.EvidenceAssertion` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Fact` | — | 0 | 3 |
+| `AshEnterprise.SystemOne.FactLineage` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterExecution` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterProposal` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.GateCallOutcome` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.GateProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.HumanVerdict` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.InductionCheckpoint` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.InductionRefutation` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Judgment` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.LawDetectorOutcome` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.LawProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.QuestionProposal` | — | 0 | 2 |
+| `AshEnterprise.SystemOne.ShowcaseSubject` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.StandingHead` | — | 0 | 0 |
 
 
@@ -770,7 +806,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 
 <!-- domain-map:context:credentialing:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Credentialing`
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Credentialing` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (proposed), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
 
 The credentialing vertical slice composing evidence, judgment and process end to end.
 
@@ -782,16 +818,17 @@ The credentialing vertical slice composing evidence, judgment and process end to
 | **clinician** | A clinician a clinic is onboarding. |
 | **credential** | A clinician's licence or certification, recorded at the clinic and activated with the registry before the clinician may practise there. |
 
-**Resources** — 6 introspected
+**Resources** — 7 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Credentialing.Clinic` | — | 0 | 2 |
-| `AshEnterprise.Credentialing.Clinician` | — | 0 | 2 |
-| `AshEnterprise.Credentialing.Credential` | — | 0 | 1 |
+| `AshEnterprise.Credentialing.Clinician` | — | 0 | 3 |
+| `AshEnterprise.Credentialing.Credential` | — | 0 | 3 |
 | `AshEnterprise.Credentialing.DocumentEvent` | — | 0 | 0 |
 | `AshEnterprise.Credentialing.LicenceDocument` | — | 0 | 0 |
 | `AshEnterprise.Credentialing.RegistryApi` | — | 0 | 0 |
+| `AshEnterprise.Credentialing.VerifiableCredential` | — | 0 | 0 |
 
 
 <!-- domain-map:context:credentialing:end -->
@@ -800,7 +837,7 @@ The credentialing vertical slice composing evidence, judgment and process end to
 
 <!-- domain-map:context:licences:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Licences`
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Licences` · ADRs: [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built)
 
 Dependency licence adjudication; judgments declared on dependency resources.
 
@@ -826,7 +863,7 @@ Dependency licence adjudication; judgments declared on dependency resources.
 
 <!-- domain-map:context:signatures:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Signatures` · Packages: `ash_signatures` · ADRs: [ADR 74](adr/0074-signatures-are-a-package.md), [ADR 32](adr/0032-anonymization-config-is-generated.md)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Signatures` · Packages: `ash_signatures` · ADRs: [ADR 74](adr/0074-signatures-are-a-package.md) (accepted), [ADR 32](adr/0032-anonymization-config-is-generated.md) (accepted)
 
 Signature and acknowledgement requests: the five fragments on the platform base.
 
@@ -847,7 +884,7 @@ Signature and acknowledgement requests: the five fragments on the platform base.
 | `AshEnterprise.Signatures.Request` | — | 0 | 0 |
 | `AshEnterprise.Signatures.RequestDocument` | — | 0 | 0 |
 | `AshEnterprise.Signatures.Signer` | — | 0 | 7 |
-| `AshEnterprise.Signatures.SignerEvent` | — | 0 | 5 |
+| `AshEnterprise.Signatures.SignerEvent` | — | 0 | 8 |
 
 
 <!-- domain-map:context:signatures:end -->
@@ -856,7 +893,7 @@ Signature and acknowledgement requests: the five fragments on the platform base.
 
 <!-- domain-map:context:compliance:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Compliance` · Packages: `ash_rules`, `ash_compliance` · ADRs: [ADR 21](adr/0021-control-mapping-is-generated.md), [ADR 35](adr/0035-compliance-is-projected-from-events.md)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Compliance` · Packages: `ash_rules`, `ash_compliance` · ADRs: [ADR 21](adr/0021-control-mapping-is-generated.md) (accepted), [ADR 35](adr/0035-compliance-is-projected-from-events.md) (accepted), [ADR 77](adr/0077-a-candidate-is-judged-against-recorded-history.md) (accepted)
 
 Findings projected from the event log under immutable, content-hashed rule bundles; missing evidence is unknown, never compliant.
 
@@ -869,8 +906,9 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | **finding** | The current compliance state of one subject against one control. |
 | **policy override** | An approval-bearing exception: a replacement of a rule, or a waiver of one, with the accountability the framework requires. |
 | **evaluation** | The append-only record of one evaluation: what the engine decided and why. |
+| **rule trial** | What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it, put there by somebody who did not write it. |
 
-**Resources** — 19 introspected
+**Resources** — 24 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -882,14 +920,19 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | `AshCompliance.Resources.ControlRevision` | — | 0 | 1 |
 | `AshCompliance.Resources.EvidenceArtifact` | — | 0 | 0 |
 | `AshCompliance.Resources.Finding` | — | 0 | 0 |
-| `AshCompliance.Resources.PolicyBundle` | — | 0 | 1 |
+| `AshCompliance.Resources.PolicyBundle` | — | 0 | 2 |
 | `AshCompliance.Resources.PolicyOverride` | — | 0 | 2 |
 | `AshCompliance.Resources.Profile` | — | 0 | 0 |
 | `AshCompliance.Resources.ProfileRevision` | — | 0 | 1 |
 | `AshCompliance.Resources.RuleSetRevision` | — | 0 | 0 |
 | `AshCompliance.Resources.TenantPolicySet` | — | 0 | 0 |
 | `AshEnterprise.Compliance.EventLog` | — | 0 | 0 |
+| `AshEnterprise.Compliance.GithubApi` | — | 0 | 0 |
 | `AshEnterprise.Compliance.Policy` | — | 0 | 0 |
+| `AshEnterprise.Compliance.RuleTrial` | — | 3 | 1 |
+| `AshEnterprise.Compliance.RuleTrialAcknowledgement` | — | 0 | 0 |
+| `AshEnterprise.Compliance.RuleTrialFlip` | — | 0 | 2 |
+| `AshEnterprise.Journeys.OperatedRun` | — | 0 | 0 |
 | `AshEvents.Projections.Checkpoint` | — | 0 | 0 |
 | `AshEvents.Projections.DeadLetter` | — | 0 | 0 |
 | `AshEvents.Projections.Registry` | — | 0 | 0 |
@@ -901,7 +944,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 
 <!-- domain-map:context:decisions:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Decisions` · Packages: `ash_decisions`, `boxic_dmn`, `boxic_feel` · ADRs: [ADR 27](adr/0027-feel-is-the-expression-language.md), [ADR 28](adr/0028-decisions-are-dmn.md), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Decisions` · Packages: `ash_decisions`, `boxic_dmn`, `boxic_feel` · ADRs: [ADR 27](adr/0027-feel-is-the-expression-language.md) (accepted), [ADR 28](adr/0028-decisions-are-dmn.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built)
 
 DMN decisions as versioned resources over a native expression engine; band tables live here.
 
@@ -917,7 +960,7 @@ DMN decisions as versioned resources over a native expression engine; band table
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
-| `AshEnterprise.Decisions.Definition` | — | 0 | 0 |
+| `AshEnterprise.Decisions.Definition` | — | 0 | 2 |
 | `AshEnterprise.Decisions.Evaluation` | — | 0 | 0 |
 
 
@@ -927,7 +970,7 @@ DMN decisions as versioned resources over a native expression engine; band table
 
 <!-- domain-map:context:planning:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Planning` · Packages: `ash_planning`, `solverl` · ADRs: [ADR 62](adr/0062-planning-proposes-declarations-and-people-commit.md)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Planning` · Packages: `ash_planning`, `solverl` · ADRs: [ADR 62](adr/0062-planning-proposes-declarations-and-people-commit.md) (accepted), [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted)
 
 Constraint models propose; declarations and people commit.
 
@@ -940,16 +983,17 @@ Constraint models propose; declarations and people commit.
 | **run** | One planning run. |
 | **candidate** | One candidate plan a run proposed. |
 | **check result** | One check of one candidate. |
+| **scenario** | The planning runs asked for under one `scenario_ref`, with their candidates and checks: a world a page opens at `?world=plan:<scenario_ref>`, never applied. |
 
 **Resources** — 5 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Planning.Binding` | — | 0 | 0 |
-| `AshEnterprise.Planning.Candidate` | — | 0 | 1 |
+| `AshEnterprise.Planning.Candidate` | — | 0 | 4 |
 | `AshEnterprise.Planning.CheckResult` | — | 0 | 1 |
 | `AshEnterprise.Planning.ModelVersion` | — | 0 | 0 |
-| `AshEnterprise.Planning.Run` | — | 0 | 2 |
+| `AshEnterprise.Planning.Run` | — | 0 | 3 |
 
 
 <!-- domain-map:context:planning:end -->
@@ -960,7 +1004,7 @@ Constraint models propose; declarations and people commit.
 
 <!-- domain-map:context:bpmn:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Bpmn` · Packages: `ash_bpmn` · ADRs: [ADR 9](adr/0009-strangler-and-bpmn-are-first-party.md), [ADR 29](adr/0029-process-configuration-is-tenant-data.md), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md)
+Plane: **Orchestration** · Domain: `AshEnterprise.Bpmn` · Packages: `ash_bpmn` · ADRs: [ADR 9](adr/0009-strangler-and-bpmn-are-first-party.md) (accepted), [ADR 29](adr/0029-process-configuration-is-tenant-data.md) (accepted), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md) (accepted)
 
 BPMN documents compiled to immutable graphs, executed by a token interpreter.
 
@@ -975,19 +1019,20 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 | **subscription** | A declaration that something happening in the audit log should start a process. |
 | **cursor** | How far the trigger sweep has read into one tenant's audit chain. |
 
-**Resources** — 10 introspected
+**Resources** — 11 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Bpmn.Cursor` | — | 0 | 1 |
-| `AshEnterprise.Bpmn.Definition` | — | 0 | 0 |
+| `AshEnterprise.Bpmn.Definition` | — | 0 | 1 |
 | `AshEnterprise.Bpmn.Dispatch` | — | 0 | 0 |
-| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 21 |
+| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 30 |
 | `AshEnterprise.Bpmn.Instance` | — | 0 | 4 |
 | `AshEnterprise.Bpmn.ProcessEvent` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Redrive` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Subscription` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.TaskCandidate` | — | 0 | 0 |
+| `AshEnterprise.Bpmn.TimerJob` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Token` | — | 0 | 0 |
 
 
@@ -999,7 +1044,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 
 <!-- domain-map:context:process:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Process` · ADRs: [ADR 15](adr/0015-approvals-stay-in-ash.md), [ADR 30](adr/0030-events-trigger-processes.md), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md)
+Plane: **Orchestration** · Domain: `AshEnterprise.Process` · ADRs: [ADR 15](adr/0015-approvals-stay-in-ash.md) (proposed), [ADR 30](adr/0030-events-trigger-processes.md) (accepted), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md) (accepted)
 
 Host process instances and the dispatched-cursor event triggers.
 
@@ -1011,20 +1056,57 @@ Host process instances and the dispatched-cursor event triggers.
 | **dispatched cursor** | Events trigger processes through a dispatched cursor, not a handler. |
 | **approval** | Approvals and process modelling stay inside Ash. |
 
-**Resources** — 1 introspected
+**Resources** — 2 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Process.Binding` | — | 0 | 0 |
+| `AshEnterprise.Process.TaskNotice` | — | 0 | 0 |
 
 
 <!-- domain-map:context:process:end -->
+
+<a name="forecast"></a>
+
+### Forecast
+
+<!-- domain-map:context:forecast:start -->
+
+Plane: **Orchestration** · Domain: `AshEnterprise.Forecast` · ADRs: [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted), [ADR 98](adr/0098-a-forecast-is-an-issued-projection.md) (accepted)
+
+Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed — never a fact, never a scenario, never an action.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **spec** | The declared question: subject type, horizon and the minimum evidence below which the runner abstains. |
+| **case** | What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start. |
+| **comparable case** | A past case that was still open at the age an open case has now, and whose following horizon has closed: the only history that speaks to that case's odds. |
+| **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. The weekly schedule issues one per organization, question and Monday. |
+| **abstention** | A typed reason a run has no result — never zero, never a missing row. |
+| **review** | What was later observed, attached to a run once its window closed; it never rewrites the run. |
+| **case forecast** | What a run says about one open case, for a reader who may read that case; a run with others says only that there are some. |
+| **track record** | How one model's runs for a question turned out, from its reviews, beside the baseline's at the same cutoffs; a run that cannot be scored is counted as such, never as right, wrong or zero. |
+
+**Resources** — 5 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Forecast.CaseForecast` | — | 0 | 0 |
+| `AshEnterprise.Forecast.ForecastReview` | — | 0 | 0 |
+| `AshEnterprise.Forecast.ForecastRun` | — | 0 | 1 |
+| `AshEnterprise.Forecast.ForecastSpec` | — | 0 | 0 |
+| `AshEnterprise.Forecast.TrackRecord` | — | 0 | 0 |
+
+
+<!-- domain-map:context:forecast:end -->
 
 ### Automation
 
 <!-- domain-map:context:automation:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Automation` · ADRs: [ADR 71](adr/0071-one-oidc-identity-provider-per-deployment.md)
+Plane: **Orchestration** · Domain: `AshEnterprise.Automation` · ADRs: [ADR 71](adr/0071-one-oidc-identity-provider-per-deployment.md) (accepted)
 
 What a tenant's recipes react to when the thing that happened is not an audited tenant write.
 
@@ -1050,7 +1132,7 @@ What a tenant's recipes react to when the thing that happened is not an audited 
 
 <!-- domain-map:context:execution:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Execution` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md)
+Plane: **Orchestration** · Domain: `AshEnterprise.Execution` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 89](adr/0089-missions-goal-bound-agent-work.md) (accepted), [ADR 99](adr/0099-a-person-reviews-a-criterion-and-never-their-own-approval.md) (accepted)
 
 Identity resolution and the governed-invocation lease/job handoff every consequential act runs through.
 
@@ -1062,21 +1144,37 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **agent version** | One version of an agent. |
 | **release manifest** | A release: an immutable set of the things that were tested together, named by digest, and the one pointer that says which set is live. |
 | **intervention** | A person's act on one invocation from the recovery surface, with who did it and why; an act that is refused leaves no row. |
+| **paused run** | An agent run a person is holding: it claims no step until a person resumes it, and its deadline goes on. |
+| **comment** | What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs. |
+| **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
+| **pin** | What an approved mission is held to besides its goal and limits: the code commit the deployment runs, the active policy bundle and the evaluator suites run against its agent. Recorded at approval; one that moved needs a new approval; one nothing records is shown as not known. |
 
-**Resources** — 10 introspected
+**Resources** — 22 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
-| `AshEnterprise.Execution.AgentVersion` | — | 0 | 0 |
+| `AshEnterprise.Execution.AgentVersion` | — | 0 | 1 |
+| `AshEnterprise.Execution.Checkpoint` | — | 0 | 7 |
+| `AshEnterprise.Execution.Comment` | — | 0 | 2 |
+| `AshEnterprise.Execution.CriterionReview` | — | 0 | 0 |
 | `AshEnterprise.Execution.Entry` | — | 0 | 0 |
+| `AshEnterprise.Execution.FilePatch` | — | 0 | 1 |
 | `AshEnterprise.Execution.HumanInput` | — | 0 | 0 |
 | `AshEnterprise.Execution.Intervention` | — | 0 | 0 |
 | `AshEnterprise.Execution.Invocation` | — | 0 | 4 |
-| `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 0 |
+| `AshEnterprise.Execution.Mission` | — | 0 | 0 |
+| `AshEnterprise.Execution.MissionCriterion` | — | 0 | 0 |
+| `AshEnterprise.Execution.MissionEvent` | — | 0 | 0 |
+| `AshEnterprise.Execution.MissionReading` | — | 0 | 0 |
+| `AshEnterprise.Execution.Objection` | — | 0 | 0 |
+| `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 1 |
 | `AshEnterprise.Execution.Run` | — | 0 | 3 |
 | `AshEnterprise.Execution.RunFinished` | — | 0 | 0 |
 | `AshEnterprise.Execution.StartProcess` | — | 0 | 0 |
 | `AshEnterprise.Execution.Step` | — | 0 | 2 |
+| `AshEnterprise.Execution.ToolCall` | — | 0 | 2 |
+| `AshEnterprise.Execution.Workspace` | — | 0 | 0 |
+| `AshEnterprise.Execution.WorkspaceTools` | — | 0 | 0 |
 
 
 <!-- domain-map:context:execution:end -->
@@ -1085,7 +1183,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 
 <!-- domain-map:context:execution-sources:start -->
 
-Plane: **Orchestration** · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md)
+Plane: **Orchestration** · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted)
 
 Provenance sources for executions.
 
@@ -1104,7 +1202,7 @@ Provenance sources for executions.
 
 <!-- domain-map:context:agents:start -->
 
-Plane: **Agents & models** · Domain: `AshEnterprise.Agents` · Packages: `ash_agent` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md), [ADR 56](adr/0056-the-ash-agent-package.md), [ADR 57](adr/0057-actions-declare-their-effects.md)
+Plane: **Agents & models** · Domain: `AshEnterprise.Agents` · Packages: `ash_agent` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 56](adr/0056-the-ash-agent-package.md) (accepted), [ADR 57](adr/0057-actions-declare-their-effects.md) (accepted)
 
 Governed invocations, durable runs, the coding-agent bridge; effects declared per action.
 
@@ -1115,6 +1213,7 @@ Governed invocations, durable runs, the coding-agent bridge; effects declared pe
 | **agent session** | A persistent coding-agent session identity and lifecycle. |
 | **agent run** | One requested unit of coding-agent work: a prompt handed to the process of a session, the messages it streamed back, and the tool invocations it asked for. |
 | **tool call** | A coding agent's tool call, asked of the person its run belongs to. |
+| **delegation** | An agent's run gives a part of its task to a run of another agent, which works for the same person with no tool its parent lacks and a share of its budget, and reports back. |
 | **console** | The terminal's prompts, each answering from ordinary reads as the calling actor — the same read actions, under the same policies, the matching web surface uses. |
 
 **Resources** — 6 introspected
@@ -1135,7 +1234,7 @@ Governed invocations, durable runs, the coding-agent bridge; effects declared pe
 
 <!-- domain-map:context:ai:start -->
 
-Plane: **Agents & models** · Domain: `AshEnterprise.AI` · ADRs: [ADR 26](adr/0026-ai-governance-is-disclosure.md), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md)
+Plane: **Agents & models** · Domain: `AshEnterprise.AI` · ADRs: [ADR 26](adr/0026-ai-governance-is-disclosure.md) (accepted), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted)
 
 Model wiring and residency: in-zone inference; leaving the zone is a disclosure.
 
@@ -1164,7 +1263,7 @@ Model wiring and residency: in-zone inference; leaving the zone is a disclosure.
 
 <!-- domain-map:context:zones:start -->
 
-Plane: **Agents & models** · ADRs: [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md)
+Plane: **Agents & models** · ADRs: [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted)
 
 The residency policy deciding which zones instruments may run in; configuration, never code.
 
@@ -1183,7 +1282,7 @@ The residency policy deciding which zones instruments may run in; configuration,
 
 <!-- domain-map:context:assistant:start -->
 
-Plane: **Agents & models** · Domain: `AshEnterprise.Assistant`
+Plane: **Agents & models** · Domain: `AshEnterprise.Assistant` · ADRs: [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 56](adr/0056-the-ash-agent-package.md) (accepted), [ADR 58](adr/0058-agent-quality-and-releases.md) (accepted)
 
 The host assistant and its evaluation harness.
 
@@ -1195,7 +1294,7 @@ The host assistant and its evaluation harness.
 | **turn** | One question or one answer in a thread. |
 | **pinned app** | A surface the person composed in the agent chat and pinned: a personal app on their launcher. |
 
-**Resources** — 18 introspected
+**Resources** — 19 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1217,6 +1316,7 @@ The host assistant and its evaluation harness.
 | `AshEnterprise.Assistant.ReplyDraft` | — | 0 | 2 |
 | `AshEnterprise.Assistant.Thread` | — | 2 | 1 |
 | `AshEnterprise.Assistant.Turn` | — | 0 | 2 |
+| `AshEnterprise.Journeys.JourneyGuide` | — | 0 | 0 |
 
 
 <!-- domain-map:context:assistant:end -->
@@ -1225,7 +1325,7 @@ The host assistant and its evaluation harness.
 
 <!-- domain-map:context:legacy-agent:start -->
 
-Plane: **Agents & models** · Domain: `AshEnterprise.LegacyAgent` · ADRs: [ADR 5](adr/0005-admin-and-a2ui-division-of-labour.md)
+Plane: **Agents & models** · Domain: `AshEnterprise.LegacyAgent` · ADRs: [ADR 5](adr/0005-admin-and-a2ui-division-of-labour.md) (accepted)
 
 The agent console over the legacy estate.
 
@@ -1250,7 +1350,7 @@ The agent console over the legacy estate.
 
 <!-- domain-map:context:quality:start -->
 
-Plane: **Agents & models** · Domain: `AshEnterprise.Quality` · ADRs: [ADR 58](adr/0058-agent-quality-and-releases.md)
+Plane: **Agents & models** · Domain: `AshEnterprise.Quality` · ADRs: [ADR 58](adr/0058-agent-quality-and-releases.md) (accepted)
 
 Agent-quality suites and gated, attested releases.
 
@@ -1262,14 +1362,20 @@ Agent-quality suites and gated, attested releases.
 | **suite run** | One run of a published suite against a candidate agent: running, then finished. |
 | **case result** | What one case of a suite run scored, at one epoch; written once, never changed. |
 
-**Resources** — 4 introspected
+**Resources** — 10 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Quality.AgentReply` | — | 0 | 0 |
 | `AshEnterprise.Quality.CaseResult` | — | 0 | 0 |
-| `AshEnterprise.Quality.Suite` | — | 0 | 1 |
+| `AshEnterprise.Quality.CertificationCandidate` | — | 0 | 0 |
+| `AshEnterprise.Quality.CertificationReviewItem` | — | 0 | 3 |
+| `AshEnterprise.Quality.CertificationSignature` | — | 0 | 0 |
+| `AshEnterprise.Quality.CertificationWaiver` | — | 0 | 0 |
+| `AshEnterprise.Quality.JourneyRun` | — | 0 | 0 |
+| `AshEnterprise.Quality.Suite` | — | 0 | 2 |
 | `AshEnterprise.Quality.SuiteRun` | — | 0 | 2 |
+| `AshEnterprise.Quality.ToolCall` | — | 0 | 0 |
 
 
 <!-- domain-map:context:quality:end -->
@@ -1280,7 +1386,7 @@ Agent-quality suites and gated, attested releases.
 
 <!-- domain-map:context:acp:start -->
 
-Plane: **Agents & models** · Packages: `ash_acp`
+Plane: **Agents & models** · Packages: `ash_acp` · ADRs: [ADR 57](adr/0057-actions-declare-their-effects.md) (accepted)
 
 The agent-client wire adapter: sessions and permission requests over host behaviours.
 
@@ -1295,11 +1401,66 @@ The agent-client wire adapter: sessions and permission requests over host behavi
 
 <!-- domain-map:context:acp:end -->
 
+### Attention
+
+<!-- domain-map:context:attention:start -->
+
+Plane: **Surfaces** · Domain: `AshEnterprise.Attention` · ADRs: [ADR 92](adr/0092-attention-is-state-and-advice-is-not-command.md) (accepted)
+
+What needs someone, and what waits for a decision, read as them from the records that have the state; what cannot be read is said to be unknown.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **attention item** | One thing that needs someone, with a severity and a state, computed from its record and never stored. |
+| **severity** | How soon someone should look: critical, warning or caution. Not a statement about evidence. |
+| **blocked** | The state of an item whose answer is not known, so that it never reads as a pass. |
+| **proposal** | What somebody or something proposed that waits for a person's decision. Nothing is wrong while it waits, so it is listed apart from the items and has no part in the badge. |
+
+**Resources** — 2 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Attention.Item` | — | 0 | 1 |
+| `AshEnterprise.Attention.Proposal` | — | 0 | 0 |
+
+
+<!-- domain-map:context:attention:end -->
+
+### Explore
+
+<!-- domain-map:context:explore:start -->
+
+Plane: **Surfaces** · Domain: `AshEnterprise.Explore` · ADRs: [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted), [ADR 81](adr/0081-the-ontology-view-is-derived.md) (proposed)
+
+Finding records of any type a person may read, asking only about the fields they may see.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **explorable type** | A platform resource with a table and a primary read that Ash keeps to one tenant and that asks its caller for nothing. A person is offered the ones their grants leave them any row of. |
+| **open column** | A column the reader may filter, range, sort and search by: not secured, or granted to them on every row, and under no field policy of its own. |
+| **exploration** | A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed. |
+| **saved set** | An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found. |
+| **record page** | One page for one record of any type, composed for its reader (AshEnterprise.RecordPage): its values, the records it belongs to and those that belong to it, and what the reader may do to it. |
+
+**Resources** — 2 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Explore.SavedSet` | — | 0 | 2 |
+| `AshEnterprise.Explore.Type` | — | 0 | 0 |
+
+
+<!-- domain-map:context:explore:end -->
+
 ### Surfaces
 
 <!-- domain-map:context:surfaces:start -->
 
-Plane: **Surfaces** · Packages: `ash_a2ui` · ADRs: [ADR 5](adr/0005-admin-and-a2ui-division-of-labour.md), [ADR 33](adr/0033-experience-layer-adoption.md), [ADR 61](adr/0061-judgment-surfaces-ship-with-the-package.md)
+Plane: **Surfaces** · Packages: `ash_a2ui` · ADRs: [ADR 5](adr/0005-admin-and-a2ui-division-of-labour.md) (accepted), [ADR 33](adr/0033-experience-layer-adoption.md) (accepted), [ADR 61](adr/0061-judgment-surfaces-ship-with-the-package.md) (accepted), [ADR 88](adr/0088-host-applications-extend-the-platform-through-declared-extension-points.md) (accepted)
 
 The agent-renderable experience layer bound to host resources.
 
@@ -1310,6 +1471,8 @@ The agent-renderable experience layer bound to host resources.
 | **surface** | A surface renders from a payload the experience library encodes; it renders declared actions and adds no authorization of its own. |
 | **payload** | The agent-renderable payload generated from the resource declarations. |
 | **client catalog** | A client-side catalog renders the payload. |
+| **door** | Who may open a surface: one predicate over the actor's precomputed grants, asked by the web and by ACP before either opens it, and closed unless it is certainly open. |
+| **surface extension** | A module that an application built on this one names in configuration to add surfaces, groups, menus, doors and a skin to the registry; it adds, and never changes what is there (ADR 0088). |
 
 
 <!-- domain-map:context:surfaces:end -->
@@ -1318,7 +1481,7 @@ The agent-renderable experience layer bound to host resources.
 
 <!-- domain-map:context:canvas:start -->
 
-Plane: **Surfaces** · ADRs: [ADR 34](adr/0034-canvas-dev-surface.md)
+Plane: **Surfaces** · ADRs: [ADR 34](adr/0034-canvas-dev-surface.md) (accepted)
 
 The dev-only object graph inspector.
 
@@ -1358,7 +1521,7 @@ The guided demonstration estate.
 
 <!-- domain-map:context:l10n:start -->
 
-Plane: **Surfaces** · ADRs: [ADR 60](adr/0060-localization-through-gettext-and-library-catalogs.md)
+Plane: **Surfaces** · ADRs: [ADR 60](adr/0060-localization-through-gettext-and-library-catalogs.md) (accepted)
 
 Gettext catalogs and library-shipped translations.
 
@@ -1377,7 +1540,7 @@ Gettext catalogs and library-shipped translations.
 
 <!-- domain-map:context:telemetry:start -->
 
-Plane: **Surfaces** · ADRs: [ADR 18](adr/0018-grafana-lgtm-observability-backend.md)
+Plane: **Surfaces** · ADRs: [ADR 65](adr/0065-signoz-and-glitchtip-observability-backends.md) (accepted)
 
 Tracer → OpenTelemetry → OTLP wiring.
 
@@ -1396,7 +1559,7 @@ Tracer → OpenTelemetry → OTLP wiring.
 
 <!-- domain-map:context:artifacts:start -->
 
-Plane: **Surfaces**
+Plane: **Surfaces** · Packages: `ash_versions`
 
 The artifact registry: every versioned thing a person authors, reviews or releases, declared once.
 
@@ -1412,36 +1575,82 @@ The artifact registry: every versioned thing a person authors, reviews or releas
 
 <!-- domain-map:context:artifacts:end -->
 
+### Documents
+
+<a name="documents"></a>
+
+<!-- domain-map:context:documents:start -->
+
+Plane: **Surfaces** · Domain: `AshEnterprise.Documents` · ADRs: [ADR 67](adr/0067-a-document-is-a-pure-function-of-recorded-inputs.md) (accepted), [ADR 68](adr/0068-paper-separates-schema-layout-theme-and-wording.md) (accepted)
+
+The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`).
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **Paper binding** | What a document kind is rendered with (ADR 0062's binding, on the paper kernel's vocabulary): `AshPlanning.Fragment.Binding` on the platform base, in table `paper_bindings`, one temporal row per (organization, kind). |
+| **Paper run** | One attempt to produce a document: `AshPaper.Fragment.Run` on the platform base, in table `paper_runs`, tenant-scoped in the `AshEnterprise.Documents` domain. |
+| **Paper draft** | A rendered document waiting for a person (R10): `AshPlanning.Fragment.Candidate` on the platform base, in table `paper_drafts`. |
+| **Paper clause** | One wording clause a document may carry, per locale: tenant data, drafted and admitted by people, in the table `paper_clauses`. |
+| **Paper question** | The questions a requirement is still asking the signed-in person, one row per fact one of their blocked runs is missing (R1). |
+| **Paper answer** | A person's answer to a question a requirement asked (R1, R8): the record of who answered what, on which blocked run, and the fact it admitted. |
+
+**Resources** — 6 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Documents.PaperAnswer` | — | 0 | 0 |
+| `AshEnterprise.Documents.PaperBinding` | — | 0 | 0 |
+| `AshEnterprise.Documents.PaperClause` | — | 0 | 2 |
+| `AshEnterprise.Documents.PaperDraft` | — | 0 | 1 |
+| `AshEnterprise.Documents.PaperQuestion` | — | 0 | 0 |
+| `AshEnterprise.Documents.PaperRun` | — | 0 | 4 |
+
+
+<!-- domain-map:context:documents:end -->
+
 ## Substrate packages
 
 <!-- domain-map:substrates:start -->
 
 | Package | Kind | Locked as | Context | Role |
 |---|---|---|---|
-| `ash_events` | fork | git @ bd5f4970 | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
-| `ash_events_projections` | transitive | git @ 826aff25 | [Compliance](#compliance) | The projector engine behind compliance findings. |
-| `ash_strangler` | first-party | git @ e9835fec | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
-| `ash_operations` | first-party | git @ 84f2b221 | [Integration](#integration) | Declared provider operations + webhook ingress. |
-| `ash_discrete_business_events` | first-party | git @ 23ea5336 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
-| `ash_mdm` | first-party | git @ f8db5fb3 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
-| `ash_open_lineage` | first-party | git @ c35de0bc | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ c495c022 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
-| `ash_evidence` | first-party | git @ 3e2ce790 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
-| `ash_rules` | first-party | git @ ab97fdc8 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ b1ddecde | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
-| `ash_decisions` | first-party | git @ 1a01808e | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
+| `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
+| `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
+| `ash_events_projections` | transitive | git @ 61dc02c1 | [Compliance](#compliance) | The projector engine behind compliance findings. |
+| `ash_strangler` | first-party | git @ 636bd27d | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
+| `ash_operations` | first-party | git @ 11e18d70 | [Integration](#integration) | Declared provider operations + webhook ingress. |
+| `ash_operations_github` | first-party | git @ 8f9430ac | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
+| `ash_discrete_business_events` | first-party | git @ e753b562 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
+| `ash_platform` | first-party | git @ eb197b7d | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
+| `ash_mdm` | first-party | git @ 2a92e6ab | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
+| `ash_open_lineage` | first-party | git @ d96ea73e | [Lineage](#lineage) | Run events from action notifications. |
+| `ash_judgments` | first-party | git @ 295b4fee | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
+| `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
+| `ash_rules` | first-party | git @ d9b16483 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
+| `ash_compliance` | first-party | git @ b8a19e9f | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ 0daf09f9 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
-| `ash_planning` | first-party | git @ 4d7b3c12 | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ c3bd9892 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
-| `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
-| `ash_a2ui` | first-party | git @ 9b1957cd | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
-| `ash_agent_tools` | first-party dev | git @ 0171a910 | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
+| `ash_bpmn` | first-party | git @ d99d57a8 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_planning` | first-party | git @ 1238dfce | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
+| `ash_agent` | first-party | git @ 4c079592 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_acp` | first-party | git @ d9aea393 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
+| `ash_a2ui` | first-party | git @ 7d5e13d6 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
+| `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
-| `ash_events_chain` | first-party | git @ cd122991 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
-| `ash_greenmask` | first-party | git @ 24b0c882 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
-| `ash_signatures` | first-party | git @ cb192d44 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
+| `ash_events_chain` | first-party | git @ 8ec4b1d8 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
+| `ash_greenmask` | first-party | git @ 7638a227 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
+| `ash_signatures` | first-party | git @ 5b36977f | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
+| `ash_versions` | first-party | git @ 15342776 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
+| `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
+| `ash_journeys` | first-party | git @ 4a82769e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
+| `ash_acceptance` | first-party | git @ 723f7fbe | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
+| `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
+| `scoped_env` | first-party | git @ 3c827704 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |
+| `ash_induction` | first-party | git @ badf5ce2 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
 
 <!-- domain-map:substrates:end -->
 
@@ -1493,14 +1702,69 @@ table the day one does.
 | [Business events](#business-events) | customer–supplier | [Master data](#mdm) | Temporal SourceRecord landing feeds resolution. |
 | [Master data](#mdm) | conformist | [System One](#system-one) | Stewardship is System One machinery (ADR 0054). |
 | [Lineage](#lineage) | open host service | [Canonical store](#canonical) | Observes action notifications, emits run events. |
+| [Provenance](#provenance) | customer–supplier | [Audit](#audit) | Reads the newest event that changed the attribute, as the reader, hot log then archive. |
+| [Provenance](#provenance) | open host service | [Canonical store](#canonical) | Explains canonical values through their own registry tokens. |
 | [System One](#system-one) | conformist | [Canonical store](#canonical) | Questions declared on canonical subjects; observations recorded, never authoritative. |
-| [System One](#system-one) | partnership | [Compliance](#compliance) | Judgments as predicates over sets (ADR 0048, proposed). |
+| [System One](#system-one) | partnership | [Compliance](#compliance) | Judgments as predicates over sets (ADR 0048). |
 | [Planning](#planning) | customer–supplier | [Canonical store](#canonical) | Planning proposes; people commit (ADR 0062). |
 | [Processes](#bpmn) | customer–supplier | [Decisions](#decisions) | Via the configured DecisionResolver; no package dependency. |
 | [Processes](#bpmn) | partnership | [Execution](#execution) | Service tasks run as governed invocations (ADR 0055). |
 | [Agents](#agents) | conformist | [Platform](#platform) | Same action layer and policies as every other actor (thesis 5). |
 | [Quality](#quality) | customer–supplier | [Agents](#agents) | Suites gate attested releases (ADR 0058). |
 | [Surfaces](#surfaces) | conformist | [Platform](#platform) | Renders declared actions; no parallel authorization (ADR 0033). |
+**Relationship counts**
+
+| From \ To | Platform | Accounts | Security | Flags | Audit | Erasure | Standards | Faults | Reference | Ingestion | Integration | Legacy estate | Legacy twins | Change ledger | Canonical store | Business events | Master data | Lineage | Provenance | Exports | System One | Credentialing | Licences | Signatures | Compliance | Decisions | Planning | Processes | Process instances | Automation | Execution | Execution sources | Agents | AI | Residency zones | Assistant | Legacy agent | Quality | Agent protocol | Attention | Explore | Surfaces | Canvas | Showcase | Localization | Telemetry | Artifacts | Documents | Forecast |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [Platform](#platform) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Accounts](#accounts) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Security](#security) |   | 9 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Flags](#flags) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Audit](#audit) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Erasure](#erasure) |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   | 3 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Standards](#standards) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Faults](#faults) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Reference](#reference) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Ingestion](#ingestion) |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Integration](#integration) |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   | 1 |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Legacy estate](#legacy) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Legacy twins](#legacy-twins) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Change ledger](#ledger) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Canonical store](#canonical) |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Business events](#business-events) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Master data](#mdm) |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Lineage](#lineage) |   |   |   |   | 1 |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Provenance](#provenance) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Exports](#exports) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [System One](#system-one) |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Credentialing](#credentialing) |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Licences](#licences) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Signatures](#signatures) |   | 1 |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Compliance](#compliance) |   | 3 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Decisions](#decisions) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Planning](#planning) |   |   |   |   |   | 3 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Processes](#bpmn) |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Process instances](#process) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Automation](#automation) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Execution](#execution) |   |   |   |   |   | 7 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 5 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Execution sources](#execution-sources) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Agents](#agents) |   |   |   |   |   |   |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [AI](#ai) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Residency zones](#zones) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Assistant](#assistant) |   |   |   |   |   | 3 |   |   |   |   |   |   |   |   | 1 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Legacy agent](#legacy-agent) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Quality](#quality) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Agent protocol](#acp) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Attention](#attention) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Explore](#explore) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Surfaces](#surfaces) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Canvas](#canvas) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Showcase](#showcase) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Localization](#l10n) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Telemetry](#telemetry) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Artifacts](#artifacts) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Documents](#documents) |   |   |   |   |   | 2 |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
+| [Forecast](#forecast) |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
 
 <!-- domain-map:signals:end -->
 
@@ -1516,7 +1780,6 @@ table the day one does.
 | `ash_authentication` | Sign-in, tokens, confirmation and password reset. |
 | `ash_authentication_phoenix` | The sign-in routes and plugs for the authentication package. |
 | `ash_admin` | The operator-facing admin surface over the resources. |
-| `ash_oban` | Triggers and scheduled actions on the resources. |
 | `ash_state_machine` | Lifecycle state machines on resources that have one. |
 | `ash_archival` | Soft archival where deletion must not mean loss. |
 | `ash_cloak` | Encrypted attributes (the erasure scopes' payloads). |

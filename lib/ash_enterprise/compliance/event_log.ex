@@ -93,12 +93,18 @@ defmodule AshEnterprise.Compliance.EventLog do
   # system actor, which bypasses by role attribution exactly as it does for
   # the audit log), and reads are granted like any other resource's.
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy always() do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+    end
+
+    # The log has an `organization_id` and no multitenancy, so a `:global` grant alone
+    # reads every tenant's events. Beside the grant: the event is the reader's tenant's.
+    policy action_type(:read) do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
     end
   end
 

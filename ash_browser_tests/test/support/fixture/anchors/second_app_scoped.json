@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "source": {"generator": "hand-written", "app": "the suite's second app (AshBrowserTests.Fixture.SecondApp), whose item page repeats test ids in two sections"},
+  "anchors": [],
+  "surfaces": {
+    "item": {
+      "anchors": [
+        {"id": "item.title", "testid": "item-title", "steps": ["fill", "text"]},
+        {"id": "section.text", "testid": "section-text", "steps": ["fill", "text"], "scope": "item-notes"},
+        {"id": "section.text", "testid": "section-text", "steps": ["fill", "text"], "scope": "item-tags"},
+        {"id": "section.clear", "testid": "section-clear", "steps": ["click"], "scope": "item-notes"},
+        {"id": "section.clear", "testid": "section-clear", "steps": ["click"], "scope": "item-tags"},
+        {"id": "section.clear", "testid": "section-clear", "steps": ["click"], "scope": "item-history", "description": "Its scope is never drawn: the anchor preflight's failure."},
+        {"id": "any.text", "testid": "section-text", "steps": ["text"], "description": "Unscoped, so it finds both sections' fields: a text expectation's failure."},
+        {"id": "any.clear", "testid": "section-clear", "steps": ["click"], "description": "Unscoped, so it finds both sections' buttons: the anchor preflight's failure."}
+      ]
+    }
+  }
+}

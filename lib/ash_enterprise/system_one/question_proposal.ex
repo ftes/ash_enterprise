@@ -230,12 +230,12 @@ defmodule AshEnterprise.SystemOne.QuestionProposal do
     end
 
     policy action_type(:update) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
     # Proposing is requesting an instrument call; persons do it directly,
     # and system actors (tooling, ADR 0045 advisory posture) may too.
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
@@ -244,7 +244,7 @@ defmodule AshEnterprise.SystemOne.QuestionProposal do
     end
 
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 

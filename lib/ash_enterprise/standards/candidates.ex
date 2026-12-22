@@ -7,9 +7,9 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     question is asked about.
 
     The rules are syntactic and cheap, and they decide where to ask, never
-    the answer. They are the AST-138 research rules
-    (`research/ast-138/candidates.py` in the programme repository) carried
-    over unchanged, so the candidate counts there describe this code. A
+    the answer. They are the AST-138 research rules (an internal research
+    script) carried over unchanged, so the candidate counts there describe
+    this code. A
     question with no rule of its own (HS-2 to HS-5, HS-7 and HS-8) is asked
     about every doc paragraph.
 
@@ -138,8 +138,11 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
         (comment_block(s.text) >= 3 or s.text =~ @narrative)
     end
 
-    defp rule(:association_query_strategy, s),
-      do: function?(s) and s.text =~ @loop and s.text =~ @query
+    # Both iron law 06 questions are asked about the same units: a loop
+    # beside a query.
+    defp rule(question, s)
+         when question in [:association_query_strategy, :association_queries_follow_law_06],
+         do: function?(s) and s.text =~ @loop and s.text =~ @query
 
     defp rule(question, s) when question in [:oban_args_string_keyed, :stores_ids_not_structs] do
       function?(s) and s.text =~ @enqueue and String.contains?(s.text <> header(s), "Oban")

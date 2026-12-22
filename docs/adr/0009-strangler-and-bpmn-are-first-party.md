@@ -137,7 +137,7 @@ anything `ash_bpmn` adds, which means the engine's bypass lands second and does 
 rather than here:
 
   * add `bypass AshBpmn.Checks.AshBpmnInteraction` at the top of
-    [`AshEnterprise.Security.Policies`](../../lib/ash_enterprise/security/policies.ex), where the
+    [`AshPlatform.Security.Policies`](https://github.com/lukegalea/ash_platform/blob/main/lib/ash_platform/security/policies.ex), where the
     `SystemActor` bypass already sits — the engine then keeps the human actor, so ownership,
     provenance and the audit entry still name the person who approved; or
   * set `config :ash_bpmn, engine_actor: {AshEnterprise.Platform.SystemActor, :system, []}`, which
@@ -168,8 +168,9 @@ ordinary Ash action or parks on a human approval whose candidates exclude the re
 
 **The bypass choice was made, and it was the first of the two options above.** `AshBpmn.Checks.AshBpmnInteraction`
 and `AshDecisions.Checks.AshDecisionsInteraction` are declared at the top of
-[`AshEnterprise.Security.Policies`](../../lib/ash_enterprise/security/policies.ex), ahead of the
-`SystemActor` bypass — following the precedent the `authentication?:` option already set for
+[`AshPlatform.Security.Policies`](https://github.com/lukegalea/ash_platform/blob/main/lib/ash_platform/security/policies.ex), ahead of the
+`SystemActor` bypass (the host lists them as `engines:` on its base,
+[`AshEnterprise.Platform.Resource`](../../lib/ash_enterprise/platform/resource.ex)) — following the precedent the `authentication?:` option already set for
 prepending. So the engines keep the human actor, and ownership, provenance and the audit entry still
 name the person who acted. `config :ash_bpmn, engine_actor:` was rejected for exactly the reason the
 audit log exists. A test asserts both bypasses precede every other policy, on a generated *and* on a

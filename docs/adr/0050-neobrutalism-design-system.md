@@ -5,6 +5,11 @@
 - **Supersedes:** [ADR 0006](0006-design-system.md) (daisyUI 5 + Phoenix core_components)
 - **Note 2026-10-17:** the "legacy parties" surface in the contrast sweep below was removed from this
   repository with the rest of the contracting proof of concept. The sweep result stands as recorded.
+- **Amendment 2026-12-06 (ADR 0090):** the "no component library" clause no longer holds; the token sheet, the two
+  bridges and dark-by-default stand.
+- **Amendment 2026-12-12 (ADR 0088):** the pages a surface extension adds may name a skin, `data-skin` on `<html>`,
+  under which a stylesheet re-declares these tokens, and a default theme of their own. Every other page is still dark
+  by default, and a default is still never stored.
 
 ## Context
 
@@ -135,7 +140,7 @@ clean in both themes.
 - A Cinder table, if one is ever added, needs a theme written in the tokens: a `use Cinder.Theme` module (Cinder's
   shipped themes are literal Tailwind palettes).
 - The A2UI and admin bridges map many roles. When ash_a2ui adds a role with a light-only fallback, dark shows it
-  first. The axe tests in `assets/e2e` are the guard.
+  first. The axe tests in `test/playwright` are the guard.
 - The documentation screenshots under `docs/screenshots/` predate this and show the daisy look until they are recaptured.
 
 ## Reversal

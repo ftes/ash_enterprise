@@ -13,6 +13,9 @@ config :ash_enterprise_battery,
 # ash_compliance binds its repo (and table prefix) at COMPILE time — this
 # must live in config.exs so the dep compiles against the battery's repo.
 # See the ash_compliance host-wiring checklist.
+# The battery's actor context, for the platform base's checks (ash_platform).
+config :ash_platform, actor_context: Battery.Platform.ActorContext
+
 config :ash_compliance, :repo, Battery.Repo
 config :ash_compliance, :table_prefix, "ash_compliance_"
 # Where evidence goes after the hot window; every read of evidence takes it too.

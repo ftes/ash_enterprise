@@ -50,7 +50,7 @@ defmodule AshEnterprise.Agents.MorningBrief do
   ## Anyone may compose their own
 
   Composing, and opening and reading one's own briefs, are **self-service**
-  (ADR 0052, `AshEnterprise.Security.Checks.SelfService`): any active member
+  (ADR 0052, `AshPlatform.Security.Checks.SelfService`): any active member
   of the tenant may do them with no MorningBrief grant at all. `compose_today`
   is the actor's own by construction — it takes no owner, and the brief it
   opens is owned by the actor — and `start_for_date`, `read` and `latest`
@@ -64,7 +64,10 @@ defmodule AshEnterprise.Agents.MorningBrief do
     domain: AshEnterprise.Agents,
     lifecycle?: false,
     archival?: false,
-    self_service: [:compose_today, :start_for_date, :read, :latest],
+    # `agenda` and `pulse` read as the caller (calendar, approvals, inbox), so being a member
+    # is enough: the brief is owner-only, and a generic action has no row a `:basic` grant
+    # could match.
+    self_service: [:compose_today, :start_for_date, :read, :latest, :agenda, :pulse],
     notifiers: [Ash.Notifier.PubSub],
     extra_extensions: [AshAgent.Effects]
 
@@ -75,14 +78,14 @@ defmodule AshEnterprise.Agents.MorningBrief do
 
   # What keeps Today live: a brief composed by the scheduler, the compose step
   # landing its events, and the decision landing its status each refresh the
-  # open page (`AshEnterprise.Surfaces.topics/1` reads these). The
+  # open page (`AshEnterprise.Surfaces.topics/2` reads these). The
   # broadcast carries no row; every page re-reads as its own actor.
   pub_sub do
     module AshEnterpriseWeb.Endpoint
     prefix "morning_briefs"
 
-    publish_all :create, ["created"]
-    publish_all :update, ["updated"]
+    publish_all :create, [[nil, :organization_id], "created"]
+    publish_all :update, [[nil, :organization_id], "updated"]
   end
 
   attributes do
@@ -262,7 +265,8 @@ defmodule AshEnterprise.Agents.MorningBrief do
       destructive?: false,
       idempotent?: true,
       approval: :confirm,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Agents.MorningBrief, [:create, :update]}]
   end
 
   calculations do

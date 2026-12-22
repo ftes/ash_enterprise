@@ -81,10 +81,13 @@ defmodule AshEnterprise.Platform.OptimisticLockTest do
   end
 
   test "every platform resource with update actions carries the lock, except declared exemptions" do
+    # An ontology facade (ADR 0083) stores nothing: its writes are its source's own updates,
+    # which carry the source's lock.
     resources =
       for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
           resource <- Ash.Domain.Info.resources(domain),
-          AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+          AshPlatform.SystemAttributes in Spark.extensions(resource),
+          not Spark.Dsl.Extension.get_opt(resource, [:platform], :facade?, false),
           do: resource
 
     unlocked =

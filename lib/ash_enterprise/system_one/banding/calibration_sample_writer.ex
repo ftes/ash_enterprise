@@ -52,8 +52,10 @@ defmodule AshEnterprise.SystemOne.Banding.CalibrationSampleWriter do
   defp append_sample!(verdict, changeset) do
     # The verdict cites the judgment it corrects; reading it (digests and
     # slot fields only) is provenance for the label the person just gave,
-    # not a widening — the row id was already the person's input.
-    judgment = Ash.get!(Judgment, verdict.judgment_id, authorize?: false)
+    # not a widening — the row id was already the person's input, and only
+    # this tenant's judgment answers to it.
+    judgment =
+      Ash.get!(Judgment, verdict.judgment_id, authorize?: false, tenant: changeset.tenant)
 
     if keyed?(judgment) do
       write_sample!(judgment, verdict, changeset)

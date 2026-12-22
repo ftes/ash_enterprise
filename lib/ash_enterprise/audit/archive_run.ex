@@ -18,7 +18,7 @@ defmodule AshEnterprise.Audit.ArchiveRun do
   moved rows out of, `audit_events` or `evidence_artifacts`.
 
   Append-only and machinery-only: `record` is run by the `oban` system actor
-  (`AshEnterprise.Security.ActionReach`), there is no update or destroy, and reading follows
+  (`AshPlatform.Security.ActionReach`), there is no update or destroy, and reading follows
   the grant union. Audited like any platform write, so the log holds its own retention
   history.
   """

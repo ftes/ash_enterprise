@@ -6,6 +6,10 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
   cancelled, an event of a kind this source does not know uncertain, and every other
   event, which records that something happened, succeeded. Its data is never in its
   entry.
+
+  The engine's recovery sweep writes one kind, `:sweep_recovered`, for a step it handed on
+  and for one it could only report, and says which in the event's data. `label/1` reads that
+  much and no more: a step that was not recovered is named `:sweep_not_recovered`, and failed.
   """
 
   @behaviour AshAgent.Execution.Source
@@ -19,6 +23,7 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
     :instance_failed,
     :instance_errored,
     :signal_not_delivered,
+    :sweep_not_recovered,
     :task_expired
   ]
   @cancelled [:task_cancelled, :timer_cancelled, :instance_cancelled, :instance_terminated]
@@ -47,6 +52,10 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
     :activity_interrupted
   ]
 
+  # The problems the sweep writes for a step it handed on; a step with no job used to have none
+  # written. Any other is a step it left for a person, as is one this list does not know yet.
+  @recovered ["lost_job", "stale_claim"]
+
   @impl true
   def read(scope, opts) do
     ExecutionSources.read(
@@ -60,15 +69,25 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
   def to_entries(rows), do: Enum.map(rows, &entry/1)
 
   defp entry(event) do
+    label = label(event)
+
     Source.entry(
       at: event.created_on,
       kind: :process_event,
-      status: status(event.kind),
+      status: status(label),
       source_ref: Source.ref(:process_event, event.id),
       parent_ref: Source.ref(:process_instance, event.instance_id),
-      summary: Enum.join(Enum.reject([event.kind, event.node_id], &is_nil/1), " ")
+      summary: Enum.join(Enum.reject([label, event.node_id], &is_nil/1), " ")
     )
   end
+
+  @doc "The event's kind, except for a step the recovery sweep could not recover."
+  @spec label(Ash.Resource.record()) :: atom()
+  def label(%{kind: :sweep_recovered, data: %{"problem" => problem}})
+      when problem not in @recovered,
+      do: :sweep_not_recovered
+
+  def label(%{kind: kind}), do: kind
 
   @doc false
   def status(kind) when kind in @failed, do: :failed

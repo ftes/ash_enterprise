@@ -430,7 +430,8 @@ defmodule AshEnterprise.Integration.LinkedAccount do
       destructive?: false,
       idempotent?: true,
       approval: :confirm,
-      intent: :execute
+      intent: :execute,
+      edits: [{AshEnterprise.Integration.Gmail.SyncState, [:create]}]
   end
 
   # The assistant's name for a sync (`AshEnterprise.Assistant.Agent`): a request the

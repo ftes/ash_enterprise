@@ -244,7 +244,7 @@ defmodule AshEnterprise.Compliance.PolicyAcknowledgement do
 
   # The lock above needs a transaction; inside one already, this joins it.
   defp transaction(fun) do
-    case AshEnterprise.Repo.transaction(fn -> fun.() |> ok_or_rollback() end) do
+    case Ash.transact(EventLog, fn -> fun.() |> ok_or_rollback() end) do
       {:ok, :ok} -> :ok
       {:error, error} -> {:error, error}
     end

@@ -3,7 +3,7 @@ defmodule AshEnterprise.Platform.Calculations.UserLabel do
   The email of the user a uuid column names (`field:`), for display: the
   provenance and decision columns (`created_by_id`, `modified_by_id`,
   `decided_by_id`, ...) are plain uuids by design
-  (`AshEnterprise.Platform.Transformers.AddSystemAttributes`), and a person
+  (`AshPlatform.Transformers.AddSystemAttributes`), and a person
   reading a row wants a name, not an id.
 
   One read for the whole batch, **as the reader** (their actor and tenant from

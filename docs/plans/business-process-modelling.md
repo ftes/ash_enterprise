@@ -231,7 +231,7 @@ Mermaid state diagram.
   There is no second machine, no parallel region, no hierarchical/nested state.
 - **This matters more here than elsewhere, because ours is already spent.**
   `AshEnterprise.Platform.Resource` adds `AshStateMachine` to every resource with `lifecycle?: true` (the default), and
-  `AshEnterprise.Platform.Transformers.AddSystemAttributes` binds it to `lifecycle_status` — the CDM
+  `AshPlatform.Transformers.AddSystemAttributes` binds it to `lifecycle_status` — the CDM
   `statecode`/`statuscode` pair. A business process's state therefore **cannot** live in a second `state_machine` block
   on the same resource. This alone forces the process instance to be a separate resource, which turns out to be the right
   answer anyway (§5.2).
@@ -606,14 +606,14 @@ it removes rows before they are written. The policy that guards claiming a task 
 
 ```elixir
 policies do
-  bypass AshEnterprise.Security.Checks.SystemActor do
+  bypass AshPlatform.Security.Checks.SystemActor do
     authorize_if always()
   end
 
   policy always() do
-    authorize_if AshEnterprise.Security.Checks.RoleGrant
+    authorize_if AshPlatform.Security.Checks.RoleGrant
     authorize_if AshEnterprise.Process.Checks.IsTaskCandidate   # one MapSet.member?/2
-    authorize_if AshEnterprise.Security.Checks.SharedWithActor
+    authorize_if AshPlatform.Security.Checks.SharedWithActor
   end
 end
 ```

@@ -141,3 +141,32 @@ export function describe<T>(descriptions: Record<string, T>): { job: CiJob; abou
   }
   return ciJobs.map((job) => ({ job, about: descriptions[job.id] }));
 }
+
+/**
+ * The static checks are one list, `scripts/pre-ci`, which CI's `static` and
+ * `test` jobs run. Each check is a `step <name> <command...>` line there; a
+ * continuation line (ending in `\`) is joined. Prose about a check names it by
+ * its step name and shows its command.
+ */
+const preCiFiles = import.meta.glob('../../../scripts/pre-ci', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+/** The script's repo-relative path, for links. */
+export const preCiPath = 'scripts/pre-ci';
+
+const preCiSteps: readonly CiStep[] = (Object.values(preCiFiles)[0] ?? '')
+  .replace(/\\\n\s*/g, '')
+  .split('\n')
+  .map((l) => /^step (\S+) (.+)$/.exec(l))
+  .filter((m): m is RegExpExecArray => m !== null)
+  .map((m) => ({ name: m[1], run: m[2] }));
+
+/** A check of scripts/pre-ci by step name; throws when it is gone. */
+export function preCiStep(name: string): CiStep {
+  const found = preCiSteps.find((s) => s.name === name);
+  if (!found) throw new Error(`${preCiPath} has no step "${name}"`);
+  return found;
+}

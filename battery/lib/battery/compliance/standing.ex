@@ -88,9 +88,9 @@ defmodule Battery.Compliance.Standing do
   # compliance plane, so the subject is the string "applicant".
   defp facts(applicant) do
     [
-      {"applicant", :submitted, true},
-      {"applicant", :identified, applicant.identified},
-      {"applicant", :within_ceiling, applicant.amount < 1000}
+      {"applicant", "submitted", true},
+      {"applicant", "identified", applicant.identified},
+      {"applicant", "within_ceiling", applicant.amount < 1000}
     ]
   end
 

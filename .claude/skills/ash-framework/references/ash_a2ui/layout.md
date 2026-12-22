@@ -27,8 +27,9 @@ topics for the full contracts.
   at the position of its first member in the form's field order. Order the
   form's `fields` list (or `field ... order`) accordingly — don't expect
   groups to render in group-declaration order.
-- Don't reach for `columns 3+` casually: the basic catalog cannot wrap, so
-  wide grids stay wide on narrow clients.
+- Don't reach for `columns 3+` casually: a Row of the basic catalog cannot
+  say that it wraps. The catalogs shipped here go on in another line only
+  where a Row does not fit; another renderer may stay wide.
 
 ## Wizard steps
 
@@ -70,10 +71,230 @@ topics for the full contracts.
 - The panel's primary label reads "Next" until the last step, then the
   usual "Create X" / "Save changes"; the submit button appears only on the
   last step.
-- Use steps for linear, server-validated flows. Branching flows, uploads,
-  and steps that wait on background jobs belong in a LiveView. Agent-composed
+- Use steps for linear, server-validated flows. A step may hold a field
+  that takes files (see "Form fields that take files"): Next never checks
+  the files, which go with the submit. Branching flows and steps that wait
+  on background jobs belong in a LiveView. Agent-composed
   (`AshA2ui.Dynamic`) specs have no step vocabulary; the importer rejects
   them visibly.
+
+## Form fields that take files
+
+- A `:form` field whose name is an `Ash.Type.File` argument of the form's
+  action takes files: `:file` for one, `{:array, :file}` for several. Its
+  `argument` entity declares the limits:
+
+  ```elixir
+  component :form do
+    create_action :submit
+    fields [:title, :attachments]
+  end
+
+  argument :attachments do
+    label "Supporting documents"
+    help "PDF, DOC or DOCX, up to 100 MB each"   # the line under the drop zone
+    placeholder "Click to upload files"          # the call to choose
+    accept [".pdf", ".doc", ".docx"]             # extensions or MIME types
+    max_file_size 100_000_000                    # bytes, default 8_000_000
+    max_files 10                                 # a list only, default 10
+  end
+  ```
+
+- The action receives each file as a `Plug.Upload` (`Ash.Type.File` casts
+  it): read it with `Ash.Type.File.path/1`, `filename/1` and
+  `content_type/1` inside the action. The file is removed after the action
+  runs, so copy what you keep.
+- Admin catalog only, through `AshA2ui.LiveRenderer` (it calls
+  `allow_upload/3` and draws the hidden inputs). A page with its own
+  `render/1` adds
+  `<AshA2ui.LiveRenderer.upload_inputs uploads={@uploads} names={@ash_a2ui_upload_names} />`.
+  The basic catalog draws no upload field, and the `:surfaces` take none.
+- Each file is checked when it is chosen, on its own; a refused one shows
+  its own error and the others stay. LiveView checks them again when they
+  arrive, and a refused one refuses the submit at the field.
+- The browser keeps the chosen files until the submit, by surface and
+  field. A flow whose pages are separate LiveViews keeps them across a
+  live navigation (`push_navigate`, a live link, within one
+  `live_session`) away and back, not across a full page load. A
+  successful submit forgets them.
+- A flow's later page whose `carried_document` runs the action takes
+  files the same way, without a form: `fields [:attachments]` on the
+  `carried_document` (admin catalog 3.43, see the documents rules).
+- Don't read `/form/<field>` as files: it holds descriptions
+  (`[%{"id", "name", "type", "size"}]`) for drawing, and the server never
+  passes it to the action.
+
+## A line under the page's title (`description`)
+
+- `description` puts one short line under the surface's title (admin
+  catalog 3.34), and under the "Step N of M" eyebrow when there is one. The
+  plain heading and a declared `page_header` draw it alike:
+
+  ```elixir
+  description "Only records in %{group}'s library.", bind: [group: {:page, :group_name}]
+  description "Records of %{owner}.", bind: [owner: {:context, :account, :name}]
+  ```
+
+- The text is translated in the metadata domain with its placeholders kept.
+  Each `%{name}` needs a source in `bind`, and each source a placeholder:
+  `{:page, key}` (a host page value at `/page/<key>`) or `{:context,
+  context, field}` (a public field of the record selected into a declared
+  context, read with it into `/detail/<context>`). All compile-verified;
+  one `description` per surface.
+- On the wire it is the entityPage's `description`: the text, or a
+  `formatString` call (`"Records of ${/detail/account/name}."`) that
+  follows the values as they change. An empty value reads as nothing. A
+  host swap reads it as `props.description`, or `headerModel().description`
+  under a declared header. The basic catalog draws none.
+- A host page value can pick the text (3.45), as `secondary_action`'s
+  `label_page`/`labels` pick its words. `text` stays the one for a missing
+  value or one without an entry; every text is translated and may use
+  `bind`'s placeholders:
+
+  ```elixir
+  description "Check the details, then continue.",
+    text_page: :start,
+    texts: [blank: "Fill in the details yourself, then continue."]
+  ```
+
+  On the wire: `descriptionPagePath` (`/page/start`) and `descriptions`
+  (`[{value, text}]`). The stock element follows the page value; a swap
+  reads the text in force from `pageDescription(props)` (or
+  `headerModel().description`).
+- Not a table's `description`: that is the table card's caption.
+
+## A page's place in a flow of pages (`flow_progress`)
+
+- A flow whose steps are whole pages (each its own surface, with its own
+  tables, documents and actions) shows where a page sits with
+  `flow_progress` (admin catalog 3.23). Every page declares the same steps
+  and names itself as `current`:
+
+  ```elixir
+  flow_progress do
+    current :details
+    label "Steps"                  # the list's accessible name; default "Progress"
+
+    flow_step :template, label: "Choose a template"
+    flow_step :source, label: "Choose a source", skip_when_page: :from_source
+    flow_step :details, label: "Check details"
+  end
+  ```
+
+- Steps before `current` are done, steps after it are todo. A step with
+  `skip_when_page` is skipped while that host page value is set (present,
+  and neither empty nor `false`): pass it with `build_surface(..., page:
+  %{from_source: id})` or `page_fn` on `AshA2ui.LiveRenderer`. A change of
+  the page values re-sends `/flow` with `/page`.
+- The surface carries a `flowProgress` component (`flow_progress`), first
+  in the entityPage body, its `steps` bound to `/flow/steps`: each
+  `{name, label, state, stateLabel, number?}`, `state` one of `done`,
+  `current`, `todo`, `skipped`. `number` counts the steps not skipped; a
+  skipped step has none. `stateLabel` is the state in the reader's words.
+  A host catalog redraws `flowProgress` as its own stepper (an ADR 0001
+  swap); the stock element draws a nav over an ordered list, the current
+  step marked `aria-current="step"`.
+- Labels are translated in the metadata domain; the state words are the
+  library's. The basic catalog draws none.
+- `current` must name a step, step names are unique, and the current step
+  takes no `skip_when_page` (all compile-verified).
+- A flow can frame the page instead (admin catalog 3.29): `placement
+  :top_bar` draws the flow progress in a bar above the header, after an
+  optional `back_link`; `step_eyebrow true` draws "Step N of M" over the
+  title, counting only the steps not skipped on this visit:
+
+  ```elixir
+  flow_progress do
+    current :details
+    placement :top_bar
+    step_eyebrow true
+    back_link "Back to records", href: "/records", page: :back
+
+    flow_step :template, label: "Choose a template"
+    flow_step :source, label: "Choose a source", skip_when_page: :from_source
+    flow_step :details, label: "Check details"
+  end
+  ```
+
+  The entityPage then carries `topBar` (`{progress: "flow_progress",
+  back: {label, href?, pagePath?, live?}}`, the progress no longer among
+  its children) and `eyebrow` bound to `/flow/eyebrow`. `back_link` takes
+  `href`, `page` (a host page value that replaces `href` when set) and
+  `live`, like a breadcrumb `crumb`; it needs `placement :top_bar` and an
+  address. A host whose layout owns the top bar swaps the entityPage and
+  draws `topBarModel()` there (the account controls stay the host's).
+- Not a wizard: `step` entities on a `:form` split one form over one action
+  on one surface. Use `flow_progress` when a step is a page of its own.
+  Moving between pages is the host's (links, buttons, `push_navigate`); the
+  flow progress only shows the place.
+
+## A step's bar (`step_bar`, `select_row`)
+
+- A page that is one step of a flow can pin its way back and its ways on
+  to the bottom of the page (admin catalog 3.37): `previous` at the start,
+  the `step_action`s at the end, the secondary ones first, then
+  `separator` (when both kinds are there), then the primary ones:
+
+  ```elixir
+  component :table do
+    fields [:name, :owner]
+    row_actions [:archive]
+    select_row true          # one row at a time, at /ui/selected/table
+  end
+
+  step_bar do
+    separator "or"
+    previous "Previous: Choose a template", href: "/records/new", live: :navigate
+    step_action :blank, label: "Start blank", href: "/records/new/details"
+
+    step_action :proceed do
+      label "Proceed with selected"
+      variant :primary
+      selection :table        # disabled until a row is selected there
+      href_field :continue_href
+    end
+  end
+  ```
+
+- A step action is a navigation (`href`, `page` and `live`, like a
+  breadcrumb `crumb`, or `href_field`, a field of the selected row) or an
+  action (`run`, one of the selection table's `row_actions`, sent as that
+  row's own `"invoke"`: the server re-reads the record as the actor). Both
+  `href_field` and `run` need `selection`, a `:table` declared `select_row
+  true`. All compile-verified.
+- An action's emphasis can follow the selection (3.44): `when_selected
+  variant: :secondary, selection: :table` is the variant while that table
+  has a selected row (`selection:` defaults to the action's own), and
+  `until_selected :hidden` leaves a waiting action out of the bar instead
+  of drawing it disabled. Only primary actions while nothing is picked
+  means no separator until a row is:
+
+  ```elixir
+  step_action :blank do
+    label "Start blank"
+    href "/records/new/details"
+    variant :primary
+    when_selected variant: :secondary, selection: :table
+  end
+
+  step_action :proceed do
+    label "Proceed with selected"
+    variant :primary
+    selection :table
+    href_field :continue_href
+    until_selected :hidden
+  end
+  ```
+- `select_row` draws a "Select" button per row ("Selected" on the chosen
+  one) and lets the row itself select; choosing it again clears it. The
+  client keeps the whole row at `/ui/selected/<table>`. Not with
+  `select_context` or `primary_action`, not on a board. A row carries
+  `_step_<action>` for each `href_field` that reads it.
+- On the wire: the entityPage's last child `step_bar`, a `stepBar`
+  (`{label, previous?, separator?, actions}`), and the dataGrid's
+  `selectRow` (`{path, label, selectedLabel}`). A host swap draws its own
+  bar from `barModel()` and calls `onAction(action)`. The basic catalog
+  draws neither.
 
 ## Card-style table rows
 
@@ -115,6 +336,14 @@ topics for the full contracts.
   byte-identical to the pre-layout encoder when undeclared, so adding one
   never breaks existing renderers.
 
+- Admin catalog 3.87: a field that most records leave empty is left out of
+  the row where it is empty, with its caption, when the table lists it in
+  `hide_empty`: `hide_empty [:cancelled_by]`. A card or a list row then has
+  no "Cancelled by: —"; a table's cell stays blank. A reason the row gives
+  (`empty_text {:calc, name}`) is still drawn, and so is a field with a
+  mark. Not the layout's `title`, and not with `display :board`,
+  `:calendar`, `:timeline` or `:matrix`.
+
 ## List rows (`display :rows`)
 
 - A record page's related lines (an order's items and prices, its
@@ -143,8 +372,9 @@ topics for the full contracts.
   and drop out of the default `meta`. `display :rows` without a
   `row_layout` does not compile.
 - Admin catalog 1.12: the dataGrid carries `"layout": "rows"` and those
-  columns `"placement": "trailing" | "expand"`. A renderer that draws list
-  rows uses them; one that ignores them draws the grid with every column.
+  columns `"placement": "trailing" | "expand"`. The stock renderer draws the
+  rows, the columns that sort as buttons above them, since there is no header;
+  a host's own that ignores the layout draws the grid with every column.
   The basic card has no trailing slot or disclosure: both join its
   metadata grid.
 - Lines that belong to something (an order's items per warehouse) group
@@ -172,11 +402,14 @@ topics for the full contracts.
   `footer_note :field` on the table (a field of its context record, read
   like a `section_note`), with an optional `footer_link href: "#history",
   label: "All versions"`. Admin catalog only: the dataGrid's `footerNote`
-  and `footerLink`.
+  and `footerLink`, or a Row of Texts under a table that is no dataGrid (one
+  with `bulk_actions`).
 - `group_subtitle` and `group_icon` need a `group_by`; both fields must be
   the table's and drop out of the default `meta`. Admin catalog 1.14: their
   columns carry `"placement": "group" | "groupSubtitle"` and the dataGrid
-  `groupIcon`; the basic card shows them in its metadata grid.
+  `groupIcon`; the basic card shows them in its metadata grid. The stock
+  renderer knows `"home"` and the column icons (`AshA2ui.Column.icons/0`);
+  another name draws no icon there.
 
 ## Cards (`display :cards`)
 
@@ -371,6 +604,209 @@ topics for the full contracts.
   in a table whose resource lacks the named field. Whether a person may
   mark a value reviewed is the host's action and policy, not this option.
 
+## Whether a value is a fact: `mark`
+
+```elixir
+field :score do
+  mark {:calc, :score_mark}      # each record's own, a public field of it
+end
+
+field :suggested_owner do
+  mark :proposed                 # the same for every record
+end
+
+component :table do
+  fields [:name, :score]
+  row_layout do
+    title :name
+    mark {:calc, :name_mark}     # the title's
+  end
+end
+```
+
+- The marks are `:proposed` (a suggestion), `:observed` (a source recorded it,
+  nobody has accepted it), `:admitted` (accepted), `:authorized` (a grant, or
+  an effect that may run), `:unknown`, `:conflicting` (its sources disagree,
+  and nobody has settled it) and `:stale` (was accepted, and something it
+  rests on has changed). A calculation returns one as an atom or
+  as text. See `AshA2ui.Mark`.
+- It **fails towards `:unknown`**, and nothing needs to be written for that: a
+  record with no mark or another word, a mark or a value the reader may not
+  see, a mark computed from a field they may not see, an empty value under a
+  mark declared for every record, a change that is not saved.
+- A module calculation that returns a mark names the fields it reads in
+  `load/3`. Without that the library cannot tell that it reads a hidden one.
+- It is drawn in tables, on `:detail` cards and in the record panel (admin
+  catalog 3.62: an outline or a pattern and a word; basic: the word beside
+  the value), and in a `:matrix` through `cell_mark` and the others. Not in an
+  alert, a cell edited in its row, a value
+  folded by a `column`, or a group's header: that does not compile.
+- `mark :authorized` compiles only on a resource that declares `effects`.
+- A calculation returns `:none` (3.77) for a value that needs no mark, such as
+  the rows of a list that are not stale. It is drawn without one. `nil` is not
+  `:none`.
+
+Do not:
+
+- ❌ Return `:none` because nothing is known, or for an error. That is `nil`.
+- ❌ Return `:admitted` from a calculation as its default, or for an error.
+  Return `nil`.
+- ❌ Use `:observed` for "probably right", or count observed values with the
+  admitted ones. A source recorded them, and that is all.
+- ❌ Compute a mark from a related record's hidden field. Give the mark a field
+  policy of its own if its readers may know it.
+- ❌ Return `:unknown` for a value whose sources disagree, or `:conflicting` for
+  one nobody checked. The first needs a decision, the second a look.
+- ❌ Say a mark in a badge or a tone instead. Those carry the domain's words.
+
+### What the evidence for it comes to: `evidence`
+
+```elixir
+field :income do
+  evidence {:calc, :income_evidence}
+end
+```
+
+- In place of `mark`, on a `field` or a `row_layout`, where the value rests on
+  evidence. Both on one value do not compile. Admin catalog 3.63.
+- The state decides the mark: `:observed` is observed, `:inferred` and
+  `:submitted` proposed, `:accepted` and `:established` admitted, `:unverified`
+  unknown, `:conflicting` conflicting, `:stale` stale. See `AshA2ui.Evidence`.
+- It fails towards `:unknown` exactly as a mark does. `:unverified` is a
+  finding ("we looked, and it does not establish the claim"), so return `nil`,
+  not `:unverified`, when nothing is known.
+- `:none` draws the record's value without a mark, as the calculation of a `mark` does,
+  for the rows of a list that need none. It has to be said: `nil` is unknown.
+- ❌ Return `:none` because there is no evidence. That is `nil`.
+- ❌ Return `:accepted` because an item exists. An item nobody reviewed is
+  `:submitted`.
+
+### A yes or a no, and a word of your own: `sign` and `mark_words`
+
+```elixir
+field :dated do
+  sign :yes_no                        # a boolean: a tick or a cross, with its word
+end
+
+field :decided_by do
+  sign {:calc, :confirmed}            # a value that tells of a yes or a no
+  mark {:calc, :decided_by_mark}
+  mark_words admitted: [yes: "Confirmed", no: "Rejected"], proposed: "Rule"
+end
+```
+
+- `name` in `{:calc, name}` is a public boolean of the same record. `nil`, and one
+  the reader may not see, is "Not known" and never a no. Admin catalog 3.76. See
+  `AshA2ui.Sign`.
+- `mark_words` are by mark, or by state where the field has `evidence`. A pair
+  needs a `sign`. Literal text, translated in the metadata domain.
+- A word stands alone over an admitted or authorized value only. Elsewhere it
+  follows the mark's: "Proposed: Rule". So write what is left to say ("Rule"), and
+  not "Proposed by rule".
+- A title of a `row_layout` that needs either declares its `mark` on the `field`.
+- `mark_place :beside` in a `row_layout` (admin catalog 3.81) draws the title's mark
+  beside it, as its sign, with the word as its name and its tooltip. Use it where a
+  mark is the exception in a list. Where most rows have one, keep the words.
+- A field with a `sign` is not edited in its place.
+- ❌ Turn a yes or a no into text to show it in words. Keep the boolean, and give
+  it a `sign`.
+- ❌ Give a mark the word of another one. What the library recognises does not
+  compile, and the rest misleads your readers.
+
+### A value that does not apply: `empty_text {:calc, name}`
+
+```elixir
+field :visited_at do
+  empty_text {:calc, :why_no_visit}   # "Does not apply", or nil where it is missing
+end
+```
+
+- `empty_text "Not stated"` says the same of every record. With `{:calc, name}` each
+  record says it, through a public text of its own. Admin catalog 3.82: on cards, in
+  rows and in table cells; basic: a blank.
+- Return `nil` where you do not know why there is no value. It is then drawn as
+  missing: a dash in a table, a blank on a card.
+- The words are not translated by the library. Return them in the reader's language.
+- ❌ Write "Does not apply" into the field itself. A filter, a sort and an export
+  would take it for a value.
+
+### How much: `assurance` and `disagreement`
+
+```elixir
+field :income do
+  mark {:calc, :income_mark}
+  assurance {:calc, :income_assurance}          # 0 to 5, the steps it passed
+  disagreement {:calc, :income_disagreement}    # 0.0 to 1.0
+end
+```
+
+- Each reads a public field of the record, and goes where `mark` goes, with one
+  or without. Admin catalog 3.64: five ticks and a split bar, each with its
+  words; basic: the words. See `AshA2ui.Gauge`.
+- Return `nil` for "not measured". That, a number out of its range and one the
+  reader may not see are drawn as not known. `0` says "none of the five" and
+  `0.0` "the sources agree".
+- They do not change the mark.
+- `gauges :foot` in a `row_layout` (3.77) draws those of the title at the foot of
+  the row or card, as wide as it is, so that rows can be compared.
+- `assurance_steps ["Read", "Parsed", "Property", "Proved", "Signed"]` on the field
+  names the five steps, in order: "3 of 5: Property". Exactly five, or none. The
+  `assurance` is then the field's, also where it is the title of a `row_layout`.
+- `disagreement_empty_text {:calc, :why_no_split}` and `assurance_empty_text` say why a
+  record has no number, through a public text of its own: "Disagreement: not known. No
+  candidates yet". "Not known" stays, so write only the reason, in the reader's language.
+  `nil` for no reason. On the `field` that declares the number, also where it is the title
+  of a `row_layout`. It is not given for a number that is there, or may not be seen.
+- ❌ Scale a percentage or a count of your own into `assurance`. It is five
+  steps that the value passes in order.
+
+### What each source says: `claims`
+
+```elixir
+field :rent do
+  evidence {:calc, :rent_evidence}    # or mark {:calc, :name}
+  claims {:calc, :rent_claims}        # [%{value:, source:, at:} | :withheld]
+end
+```
+
+- Drawn in the place of the value while its evidence, or its mark, is `:conflicting`,
+  and not at all in any other state. The record's own value is not sent then, in
+  either catalog. Admin catalog 3.71: the count inside the mark, and each claim under
+  it; a table has the count; basic: the words. See `AshA2ui.Claims`.
+- Return `:withheld` for each claim that the reader may not read. A policy that filters
+  it away leaves nothing to count, so the calculation compares with how many there are
+  (`authorize?: false`, ids only). The moduledoc has one that does.
+- The list is in the order to show. No claim is drawn as the likely one.
+- Not on a field that is edited in its place, has a badge, a link, `steps`, `pairs` or a
+  `meter`, nor as the title or the badge of a `row_layout` or the cell of a `:matrix`:
+  it does not compile. Settle a conflict with an action.
+- A form edits the stored value, and a CSV export has it, as without `claims`.
+- ❌ Leave a claim out because the reader may not read it. They would take the rest for
+  all there is.
+- ❌ Put the claim you trust first, or write "likely" in its source. Settle the value
+  with an action, and return another state.
+
+### A number against its limit: `meter`
+
+```elixir
+field :spent do
+  meter maximum: {:calc, :budget},       # a public field of the record
+        unlimited: {:calc, :uncapped},   # optional: true where there is no limit
+        tone: {:calc, :budget_tone}      # optional: a badge tone, or the field that names one
+end
+```
+
+- For a budget, a quota or an allowance: how much of a limit a value is. Admin
+  catalog 3.67: a bar under the value, with words; basic: the words.
+- Both are numbers: integers, floats or decimals. Give an amount with a currency a
+  calculation that returns its number.
+- A `nil` limit is "not known". Only `unlimited` says that there is none, and a record
+  that says so and has a limit is not known either.
+- Over the limit is said in words and by the bar, whatever the `tone`.
+- Not in a `:matrix`, an alert, a `column` that folds the field or a cell that is edited.
+- ❌ Compute the share yourself and declare it as the value. Declare what was spent.
+- ❌ `tone: :danger` to say that it is over. The meter says it.
+
 ## Field actions (`field_action`)
 
 - A button beside one detail value, running an update action on the
@@ -517,6 +953,31 @@ topics for the full contracts.
   sends `save_changes`; with a `confirm` and fields still waiting it asks
   first (Cancel / `save_label` / `then_label`). `then_when_clear` runs the
   `then_action` without asking once nothing waits.
+- `show_while_waiting` (admin catalog 3.14) keeps the bar up for the whole
+  review: it also shows while fields under review wait, before anything
+  changed, with `message_waiting`, the `status` tag and Save (Discard only
+  once a change waits). `true` shows it on every record; a field of the
+  bar's record (`show_while_waiting :correctable`) shows it where that is
+  `true`, so a reader who cannot save never sees it. Save with no change
+  opens the `confirm`; its `save_label` then sends nothing (there is
+  nothing to write) and its `then_label` runs the `then_action` alone. The
+  bar goes once nothing waits and nothing changed.
+- The rows of the context's tables count with its fields (admin catalog
+  3.16), the ones a `review_summary` counts: a table filtered by the
+  context alone, each row waiting once. The server carries them on the
+  bar's record at `_review_rows` (`%{"waiting" => n}`), refreshed with the
+  record, so a row's ✓ counts down and the bar stays until the last line
+  is checked.
+- `status_reviewed` / `status_reviewed_one` (admin catalog 3.17) add a
+  second tag after `status`, counting the fields reviewed so far: review
+  state `reviewed` (a checked value, a saved correction) and, with
+  `edit_reviews`, a waiting field with an unsaved change, and the table
+  rows reviewed (`_review_rows`' `"reviewed"`). It shows while the review
+  is open (a field on the record is still pending or missing, or a row
+  waits) and at least one is reviewed: hidden at zero, and hidden once
+  every review is saved, so a later correction shows no tag. The stock bar
+  draws it in the success tone; a swap reads `saveBarState(props)
+  .statusReviewed` (and `.reviewed`, the count).
 - The server re-reads each card's record through its context as the actor,
   refuses it unless `visible` holds, and runs each card's `update_action`
   with only the changed fields, cast to their attributes, in one
@@ -524,10 +985,82 @@ topics for the full contracts.
   on the bar's record. A refusal saves nothing, keeps the changes, puts
   each field's error at its input (`/ui/edit_errors/<card>/<field>`) and
   says the rest as the outcome. Authorization is the actions' own policies.
+- `update_action_when` (detail cards only) saves some records through
+  another update action: `update_action_when imported_editable: :edit`
+  pairs a boolean field of the record with an update action. On a record
+  where a pair's field is `true` (the first that is wins) the card offers
+  editing whatever `visible` says, and the save runs that pair's action
+  instead of `update_action`, with the values cast against it and its own
+  validations, changes and policies. Only the editable fields that action
+  accepts open as inputs there: each other field gets its own flag
+  (`_editable_<card>_<field>`), and a save naming it is refused. A record
+  on which no pair holds and `visible` does not is read-only. Use it when
+  one card shows records two different writes own, such as records
+  imported from another system that are edited through the action that
+  writes back to it, beside records corrected in place.
+
+  ```elixir
+  editable do
+    fields [:name, :value, :summary]
+    update_action :correct
+    visible :correctable
+    update_action_when imported_editable: :edit   # :edit takes :name and :value
+  end
+  ```
+
+- A value kept on a related record is edited through its relationship:
+  `edit [:term, :ends_on]` names an attribute of the record a `belongs_to`
+  or `has_one` leads to. The input starts from, and is typed by, that
+  attribute (empty while there is no related record). A save sends it as
+  the relationship's argument, the map `manage_relationship` takes, with
+  the related record's primary key; the card's update action passes it on
+  to an action of the related record, which keeps its own validations,
+  changes and policies:
+
+  ```elixir
+  # the card's resource
+  update :correct do
+    argument :term, :map
+    change manage_relationship(:term, on_match: {:update, :correct},
+             on_no_match: :error, on_missing: :ignore, on_lookup: :ignore)
+  end
+
+  # the surface
+  field :term_ends_text do
+    label "Ends"
+    edit [:term, :ends_on]   # sent as %{"term" => %{"id" => ..., "ends_on" => ...}}
+  end
+  ```
+
+  The related record's errors land at the field's input too.
+- A value worked out from editable ones follows the unsaved changes with
+  `recalculate true` on its field (admin catalog 3.15): a notice date from
+  an end date and a notice period, a yearly amount from a monthly one.
+  Whenever the changes change, the bar sends `preview_changes`; the server
+  runs each card's `update_action` with them as a save would (its changes,
+  validations and the related records' actions), reads the recalculated
+  fields with the record, and rolls the transaction back. The cards draw
+  the result from `/ui/preview/<context>/<field>`; Discard and a save clear
+  it. Nothing is written and nothing is notified, and the browser never
+  computes a value. An update the action refuses shows the stored values
+  (Save reports why).
+
+  ```elixir
+  field :notice_by_text do
+    label "Notice by"
+    note "Calculated"
+    recalculate true   # on any :detail card of a context with an editable card
+  end
+  ```
+
+  The context's resource needs a data layer with transactions (Postgres,
+  Mnesia; not ETS), and a recalculated field may not be an editable one.
 - The `editable` fields (through their `edit` attribute) must be accepted
-  by the update action, `visible` and `then_visible` must be fields of the
-  record and `then_action` an update action of it, or the surface does not
-  compile. The basic catalog draws the card read-only and no bar.
+  by the update action (for `[relationship, attribute]`: a to-one
+  relationship, an attribute of its destination, and an argument named
+  after the relationship), `visible` and `then_visible` must be fields of
+  the record and `then_action` an update action of it, or the surface does
+  not compile. The basic catalog draws the card read-only and no bar.
 
 ## Record pages (`page_header`, `section_nav`, `lead`, `alert`)
 
@@ -540,6 +1073,7 @@ topics for the full contracts.
   page_header do
     context :order
     title :name
+    eyebrow "Order"              # the kind of record, small, over the title
     crumb "Orders", href: "/orders", page: :back, live: :navigate   # /page/back replaces href
 
     tag :status_text do
@@ -585,13 +1119,67 @@ topics for the full contracts.
   value, translated by the host); the tag's `tone` is a field holding one
   of the tone names. An empty value hides its item.
 - A `header_action` with `run` is offered while its `visible` field is
-  `true` and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
-  record carries the result at `_header_action_<name>`. Choosing it sends
+  `true`, the `visible_when` of the `action` it runs holds on the record,
+  and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
+  record carries the result at `_header_action_<name>`. `visible_when` is
+  the way to say it in a composed surface, whose spec names no field of
+  the host's: the host's `action` entity says it once for the row, the
+  header and the pinned acts. Choosing it sends
   the `page_action` ashAction, which re-reads the record through the
   context, re-checks both and runs the action as the person, then re-sends
   `/detail/<context>`. A host that reloads its page afterwards catches that
   message in its own `handle_event("a2ui:message", ...)`. A pinned (`as_of`)
   surface offers none.
+- A `header_action` whose `run` action needs input asks for it first
+  (admin catalog 3.91): declare `prompt_fields` on that action's `action`
+  entity, as for a row action. The button opens the grid's prompt dialog,
+  pre-filled from the header's record (`prompt` with `"place" =>
+  "page_header"`), and Confirm sends the button's `prompt.confirm`: its
+  `page_action` with the values, which are filtered to the prompt fields and
+  cast as an `invoke`'s. The same checks run first, and a value the action
+  refuses stays in the dialog under its field. The button's own `action`
+  carries no values. See "Prompts" in [actions](actions.md).
+
+  ```elixir
+  header_action :dismiss do
+    run :dismiss                 # takes a `reason` argument
+    visible :planned?
+  end
+
+  action :dismiss do
+    prompt_fields [:reason]
+  end
+  ```
+- `inputs digest: :shown_digest` sends arguments of the `run` action, each
+  from a public field of the record as the page shows it, when the button is
+  pressed. Use it where an action must refuse a record that changed since the
+  person saw it: an approval that binds what it approves, a signature, a
+  version check. The page reads the field with the record and redraws it with
+  everything else, so the value sent is the one beside the words the person
+  read. The action compares it with the record as it is, and its refusal is
+  shown in its own words. A value the client does not send is not sent, and
+  the client cannot send an argument the button does not declare.
+
+  ```elixir
+  act :approve do
+    run :approve
+    inputs digest: :shown_digest   # an argument of :approve, a public field of the record
+    variant :primary
+  end
+  ```
+
+  - ❌ Compute the value in the action instead. It would bind what the record
+    is when the action runs, not what was shown.
+  - ❌ Treat the value as proof. The client sends it: the action checks it
+    against the record, and its policies decide who may run it.
+- A button with both `inputs` and a prompt reads its `inputs` when it is
+  pressed, as one without does, and keeps them while its dialog is open:
+  Confirm sends what the person saw when they opened it. A value of the prompt
+  never replaces one of its `inputs`.
+- A button that refuses, removes or stops is drawn red with `tone :danger`,
+  declared on the `action` it runs. A link, which runs none, declares it on the
+  `header_action` or `step_action` itself. See "Tone" in
+  [actions](actions.md).
 - `live: :navigate` (or `:patch`) on a `crumb` makes it a live link
   (catalog 3.7): the `AshA2ui` hook follows a plain click inside the
   LiveView (`push_navigate` / `push_patch` semantics), which a link drawn
@@ -610,6 +1198,11 @@ topics for the full contracts.
 - `lead` is for `:detail` components outside any `section`; `visible` gates
   lead components only. `alert` draws a `:detail` as an `alertBanner`; the
   basic catalog draws it as a card with its title and message.
+- `variant` is `:info` (default), `:success`, `:warning`, `:danger`,
+  `:neutral` or `:ai` (catalog 3.32): content filled in for the person,
+  values they should check. The stock admin catalog draws `:ai` as `:info`
+  (`data-variant="ai"` on the alert, for a host stylesheet); a host that
+  swaps `alertBanner` draws its own icon and colour.
 - A review banner sums up a record's `review` fields with `review_summary`
   on an alert (catalog 3.6): the count still waiting (`pending` or
   `missing`) and a link to the first in declaration order, to its card's
@@ -640,9 +1233,34 @@ topics for the full contracts.
   end
   ```
 
+- A link inside the alert's sentence (catalog 3.42): declare `message` as
+  the text, with a `%{link}` placeholder, and a `message_link` whose `label`
+  and `href` are fields of the record. The text translates as one pattern,
+  the placeholder kept. The stock alert draws the link inline (`new_tab`
+  opens a new tab); a record with no address leaves the words plain, and a
+  `javascript:`/`vbscript:`/`data:` address is never followed. A host that
+  swaps `alertBanner` gets `messageLink` `{before, label, href, newTab?,
+  after}`. The alert's own `link_href`/`link_label` button is separate.
+
+  ```elixir
+  alert do
+    variant :ai
+    title "These values were filled in for you"
+    message "Filled in from the %{link} request."
+
+    message_link do
+      label :request_title
+      href :request_url
+      new_tab true
+    end
+  end
+  ```
+
 - A header field, a nav entry that does not start a section, a `run` that is
   not an update action, a button with both or neither of `run` and `href`,
-  or a lead component with a `section` does not compile.
+  a lead component with a `section`, or a `message_link` without a message
+  text naming `%{link}` exactly once (or such a text without one) does not
+  compile.
 
 ## Table card headers (`heading`, `description`)
 
@@ -685,12 +1303,43 @@ topics for the full contracts.
 - Tables only, and not on a board (a lane has no card): elsewhere they do
   not compile.
 
+## Optional tables (`hide_when_empty`)
+
+- A table that is one optional part of a page (a record's attachments, its
+  notes) can leave the page while it has no rows, instead of showing its
+  empty state:
+
+  ```elixir
+  component :table, :attachments do
+    heading "Attachments"
+    hide_when_empty true
+    resource MyApp.Attachment
+    fields [:file_name, :size]
+    context_filter record_id: :record
+  end
+  ```
+
+- Everything the table puts on the page leaves with it: its `heading` and
+  `description`, the basic catalog's heading from `label`, its empty state,
+  pagination and create button. It comes back when a re-read (a context
+  selection, a refresh after an action) returns rows. A `section` heading
+  the table shares with other components stays.
+- On the wire the table's root children sit in a zero-or-one `List`
+  (`table_gate<suffix>`) over the `_rows_visible<suffix>` sentinel
+  (`[{"id": "on"}]` while there are rows, `[]` while there are none),
+  written with every records rewrite beside `_empty_visible`. Only basic
+  components, so every catalog and swap draws it; no catalog change.
+- Tables only, and not with `display :board` or `:calendar`, a `sections`
+  block, or a `query` with search, filters or presets: a search with no
+  results would hide its own box. Those do not compile.
+
 ## Table columns
 
 - A `column` entity on a `:table` says how the admin data grid draws one
   field's cell beyond its value: `subtitle` (a second line), `icon` (a
   leading icon picked per row through `icon_names`, with `icon_tones` and
-  `icon_labels`), `more` (a count field; 2 or more adds "+N more") and
+  `icon_labels`), `tag` (a status tag after the value, 3.38, below), `more`
+  (a count field; 2 or more adds "+N more") and
   `detail` (a line under the value, its text per value in `detail_text`,
   `{date}` filled from `detail_date`, after an optional icon per value in
   `detail_icon_names` / `detail_icon_tones`):
@@ -717,9 +1366,24 @@ topics for the full contracts.
   field a column reads from cannot be a column itself.
 - Icons come from a small generic vocabulary (`AshA2ui.Column.icons/0`:
   `:check`, `:x`, `:user_check`, `:user_x`, `:alert`, `:clock`, `:info`,
-  `:refresh`, `:extend`);
+  `:refresh`, `:extend`, the file icons `:file`, `:file_pdf`,
+  `:file_doc`, `:file_image`, `:chevron_right`, and `:eye`);
   each renderer maps the names onto its own icons. Give every meaningful
   icon an `icon_labels` entry — it is the icon's accessible name.
+- The icon is chosen per row from the `icon` field's value, so a list of
+  files marks each one by its kind: map every kind the field can hold
+  (a value without an entry gets no icon, so give the catch-all kind
+  `:file`). Values are matched by name, atoms or strings alike:
+
+  ```elixir
+  column :file_name do
+    icon :file_kind
+    icon_names pdf: :file_pdf, doc: :file_doc, docx: :file_doc,
+               png: :file_image, jpg: :file_image, other: :file
+    icon_labels pdf: "PDF", doc: "Word document", docx: "Word document",
+                png: "Image", jpg: "Image", other: "File"
+  end
+  ```
 - Rows carry the computed parts at reserved keys: `_icon_<column>`,
   `_icon_tone_<column>`, `_icon_label_<column>`, `_detail_<column>`, and
   with detail icons `_detail_icon_<column>` and `_detail_icon_tone_<column>`
@@ -754,6 +1418,26 @@ topics for the full contracts.
   - `sort_first :desc` — the header's first click sorts descending (a date
     read newest first). The column carries `"sortFirst": "desc"`.
   - On the badge column, `badge_help` (on the `row_layout`, see above).
+- Catalog 3.38 adds `tag :field` — another field's value drawn as a status
+  tag after the column's text, so a title column carries its record's
+  status ("Snow clearing · Awarded") instead of a column of its own:
+
+  ```elixir
+  column :title do
+    tag :status
+    tag_labels awarded: "Awarded", open: "Open"
+    tag_tones awarded: :success, open: :info
+  end
+  ```
+
+  `tag_labels` gives the words per value (translated in the metadata
+  domain; default the humanized value), `tag_tones` the colour per value
+  from the badge tones (default `:neutral`). A `nil` or `""` value draws no
+  tag. The field is folded into the column like `subtitle`; rows carry
+  `_tag_<column>` and `_tag_tone_<column>`, and the column
+  `"tag": {"path", "tonePath"}` (`tonePath` only with `tag_tones`).
+  `tag_labels`/`tag_tones` need `tag`. Admin-only, like the other column
+  hints.
 - `column_order :fields` on a table with a `row_layout` orders the admin
   grid's columns as the component's `fields` (default `:layout`: title,
   badge, meta). The badge column keeps its `badge_text`/`badge_tones`
@@ -789,6 +1473,79 @@ topics for the full contracts.
   `visible_when` instead).
 - The table needs a row click: a `select_context`, or a `:form` on the
   surface with the table over the surface's own resource (verified).
+- `icon` (catalog 3.35) draws an icon from the column icon vocabulary in
+  the button beside its label, `icon_position :leading` (default) or
+  `:trailing`: a trailing `:chevron_right` on a "Select" that moves on to
+  the next step. It is decorative; the label stays the button's name.
+  `rowClick` gains `icon` and `iconPosition`.
+
+  ```elixir
+  primary_action do
+    label "Select"
+    icon :chevron_right
+    icon_position :trailing
+  end
+  ```
+
+- `icons` (catalog 3.46) picks the icon per `label_from` value, matched
+  like `labels` and `variants`: a name, or `nil` for no icon on those rows.
+  `icon` stays the one for values without an entry; `icon_position`
+  places it on every row. Rows carry `_primary_icon` (`""` for none) and
+  `rowClick` gains `iconPath`.
+
+  ```elixir
+  primary_action do
+    label_from :choice
+    labels current: "Selected"
+    variants current: :primary
+    icon :chevron_right
+    icons current: :check
+    icon_position :trailing
+  end
+  ```
+
+- A list where every row says "Open" reads as a column of buttons. Catalog 3.77
+  has two quieter forms, and a press on the row does the same in each:
+
+  ```elixir
+  primary_action do
+    label "Show its history"    # the button's name in every form
+    icon :chevron_right
+    icon_position :only         # the icon alone
+    shown :on_focus             # or: seen only while it has the focus
+  end
+  ```
+
+- ❌ Give an icon alone to an act that is not "open this row". Nobody can tell
+  from an arrow that something is approved.
+
+## Row link (admin dataGrid)
+
+- `row_link` on a `:table` draws a quiet secondary link in each row, before
+  the primary action ("Preview" beside "Select"). Its address comes from the
+  row, so each row links to its own page:
+
+  ```elixir
+  row_link do
+    label "Preview"
+    icon :eye
+    href :preview_url    # a public attribute, calculation or aggregate
+    new_tab true
+  end
+  ```
+
+- `href` names a field whose value is the address (a path or an absolute
+  address); it is loaded for the table without becoming a column. A row
+  whose value is `nil` or `""` has no link. `icon` is from the cell icon
+  vocabulary (`AshA2ui.Column.icons/0`), drawn after the words and
+  decorative. `new_tab` opens it in a new tab (`rel="noopener
+  noreferrer"`). The label translates in the metadata domain.
+- Rows carry `_row_link_href`; the grid carries `"rowLink": {"label",
+  "hrefPath", "icon", "newTab"}` (admin catalog 3.39). It is a plain link,
+  not an action: no envelope reaches the server, and clicking it never
+  clicks the row. The stock grid draws no address with a `javascript:`,
+  `vbscript:` or `data:` scheme. The basic catalog leaves it out, as it
+  does the primary action.
 
 ## Boards
 
@@ -884,12 +1641,41 @@ topics for the full contracts.
   of the board: 3 stages x 5 swimlanes is 30 reads per transition. `limit`
   caps the cells (default 50); narrow `values` / `swimlane_values` before
   raising it.
+- On a large board, count every cell in one call with `counts_source
+  MyApp.TaskCounts` in `sections` (`AshA2ui.Board.Counts`; the table needs a
+  `query`). The module must count as the `:actor` and `:tenant` it is given,
+  through `:read_action`: a count reveals rows. Leave a cell out, or raise,
+  when its count is not known: it reads "Not known", never 0. Do not return 0
+  for it.
+- Name the lanes an action touches: `refreshes board: [:open, :claimed]` reads
+  those lanes only and keeps the row and column totals true. For changes made
+  elsewhere, `pubsub: [cell_topics: ...]` (liveview rules) re-reads one cell.
 - `swimlanes_by` needs `display :board` and no `source`; its values, labels
   and tones keys must be enumerated values, tones must be from the
   vocabulary, `swimlane_values` may not be empty, no two swimlanes (or
   cells) may share a runtime name, no runtime name may extend another at
   an underscore (`:high` with `:high_total`), and no cell may take another
   table's key (compile-verified).
+
+## Grouped lists
+
+- Group a list by a value with no enumeration of its own with a source-less
+  `sections` block and `from_rows? true`: the groups are the distinct
+  values of `scope_by` (a public attribute) the table's read returns as the
+  actor, ascending, each headed by its value and its total
+  (`/_lane_total_<group>`).
+
+  ```elixir
+  sections do
+    scope_by :name
+    from_rows? true
+  end
+  ```
+
+- It takes `select_context` and `bulk_actions` (per group), but no
+  `context_filter`/`require_context`, `display :board`, `values`, `labels`
+  or swimlanes (compile-verified). Prefer it to a `source` resource built
+  only to list the groups.
 
 ## Calendars
 
@@ -951,7 +1737,10 @@ topics for the full contracts.
   `date_field` (a public date or datetime attribute). Without a declared or
   requested sort it reads oldest first. Rows carry `_timeline_at` and
   `_timeline_when` (both `""` with no value) and each basic row leads with a
-  caption bound to `_timeline_when`. No `sections`.
+  caption bound to `_timeline_when`. On an admin surface the caption is
+  bound to `_timeline_at` and, like the row's datetime fields, says
+  `format: "datetime"` in its `ash_a2ui` metadata, so the renderer writes
+  it in the reader's language and time zone. No `sections`.
 - A matrix is a `:table` laid out as a grid: `display :matrix` with
   distinct `row_field`, `column_field` and `cell_field` attributes. The
   server serves the grid at `/_matrix_<table>`; a cell with no value is
@@ -962,10 +1751,55 @@ topics for the full contracts.
 - Both render basic-catalog compositions under every catalog, so a client
   that only advertises the basic catalog shows them in full.
 
+### Marks and receipts in a matrix's cells
+
+```elixir
+display :matrix
+row_field :case_name
+column_field :candidate
+cell_field :outcome
+cell_mark {:calc, :outcome_mark}          # or cell_evidence, not both
+cell_assurance {:calc, :outcome_assurance}
+cell_disagreement {:calc, :outcome_disagreement}
+cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
+```
+
+- Each means for a cell what it means for a field, and reads a public field of
+  the cell's record. Admin catalog 3.65: a `matrixGrid`; basic: the words under
+  the cell.
+- Declare one wherever a missing cell could be read as "nothing happened". The
+  cells then fail towards `:unknown`: no record ("Not known", also for one the
+  reader may not see or on another page), two records ("More than one record"),
+  a hidden value ("Hidden").
+- Read all the records in one page: give the query a `page_size` that holds them
+  and a `max_page_size` that allows it. While there are more, a second record for
+  any cell may be among them, and every mark is `:unknown`.
+- A matrix without them still says "Not recorded" for every missing cell and
+  shows the first of two records.
+- A boolean cell: `cell_sign :yes_no` draws a tick or a cross, with "Yes" or "No"
+  as its name and tooltip (admin catalog 3.68; basic: the word). It is what the
+  value is, and goes with a `cell_mark`, a `cell_evidence` or neither. A missing
+  value is `:unknown`, never a no. `cell_sign_words yes: "Holds", no: "Does not hold"`
+  gives both words of your own, with the same meaning in every cell.
+- `hide_label true` on the `field` that is the `row_field` leaves the heading in the
+  corner undrawn, where it is plain what the rows are. A screen reader still reads it.
+  Admin catalog 3.83; basic, and a matrix with nothing beside its cells: drawn.
+- ❌ Return evidence `:accepted` for a "yes" to get a tick, or any mark for a
+  "no". They say how the value is known. Declare `cell_sign`.
+- ❌ Put two things in one cell and expect the matrix to choose. Filter the
+  query, or name a third field in the row's value.
+- ❌ Return `:unknown` marks for cells you have no record of. There is nothing
+  to return them from, and the library does it.
+
 ## Avoid
 
 - ❌ Expecting a real grid/wrap — "columns" is server-side chunking into
   Rows of equal-weight Columns.
+- ❌ Writing CSS that wraps `ash-a2ui-row`, for the buttons of a card that run
+  off a phone. A Row that does not fit on its line with its words and the
+  labels of its buttons whole goes on in another by itself, also in a column of
+  a split view, and one that fits keeps its line. `flex-wrap: wrap` on every Row
+  also breaks the ones that fit because a text in them takes two lines.
 - ❌ Styling through the DSL — spacing, colors, and card chrome belong to
   the renderer/theme, not the payload.
 - ❌ Duplicating a field across `title`/`badge`/`meta` or across groups.
@@ -976,3 +1810,126 @@ topics for the full contracts.
 - ❌ Treating steps as a security boundary. They decide what is shown and
   when it is checked; the final submit validates every field, and
   authorization runs on that write.
+
+## Work surfaces (`layout`)
+
+- Place the surface's sections side by side with a `layout` (admin catalog
+  3.13) instead of a hand-written page:
+
+  ```elixir
+  layout :review do
+    column :queue, weight: 1, min: 280, components: [:table], contexts: [:candidate]
+    column :record, weight: 2, expanded: true, components: [:pair]
+    column :evidence, weight: 1, min: 280, collapse: true, components: [:evidence]
+  end
+  ```
+
+- Columns hold existing `:table` / `:detail` / `:report` / `:chart` /
+  `:tape` / `:receipt` / `:log_tail` / `:tree` / `:diff` / `:graph` components by name and contexts by name; nothing new renders inside them. Exactly one
+  column is `expanded`; columns are never equal (`weight` / `min` are the
+  track). Two or three columns; a component in two columns, an unknown
+  component or context, an expanded collapsing column, or a layout beside
+  a `document_pane` does not compile.
+- More than three columns go in a second row: `column :history, row: 2,
+  components: [:events]` (catalog 3.50). At most two rows of at most three
+  columns; a row of one column is allowed only beside another row. There is
+  still one `expanded` column in the whole layout. Put what the person works
+  on in the first row: below 64rem of container the rows become one tab
+  strip, in declared order, so declare the columns in reading order.
+- A context a column places (its picker moves into the column) leaves the
+  top-of-page context row; a context with `picker false` contributes no
+  picker but still feeds the split view's `activateOn` (the first named
+  context).
+- Selection stays in the address; do not persist layout state. The
+  manifest's `l.tab.<column>` anchors name the columns for journeys and
+  tours; the row's "More actions" button is `t.reveal.actions`.
+- Row actions beyond the first two sit in the row's More actions menu;
+  keep `row_actions` minimal; an action the actor cannot run is not drawn,
+  and a row with none says why.
+- A list that sits in a work-surface column declares `display :compact`:
+  it stays a grid at every container width (cards only under 48rem of
+  window) and, narrower than 48rem of container, keeps one-line rows, the
+  leading columns that fit and the first row action alone beside More
+  actions. A full-width list gains nothing from it.
+- A `select_context` table marks the row whose record is open
+  (`aria-current="true"` and the row-active background) — never mark it
+  yourself.
+- An `AshA2ui.Dynamic` spec takes `"layout": {"name", "columns": [...]}`
+  under the same rules.
+
+## The shape of a page (`page_flow`, `purpose`)
+
+- Decide which of two pages it is. One that is **read and decided on** scrolls; one that is **watched** fits its
+  window (admin catalog 3.72):
+
+  ```elixir
+  a2ui do
+    page_flow :page   # or :fit
+
+    layout :review do
+      column :record, weight: 2, expanded: true, purpose: :evidence, components: [:pair]
+      column :decision, weight: 1, purpose: :act, components: [:verdict]
+    end
+  end
+  ```
+
+- `:page`: nothing in the page has a scrollbar of its own from top to bottom, so do not give a component a height
+  in it. `:fit`: the columns scroll. In a window too small to be divided it scrolls as `:page` does, so do not
+  declare a second surface for a phone.
+- Without `page_flow` the page scrolls and each component keeps its own height. Not with a `document_pane`; no
+  `section_nav` with `:fit`. It is not `flow_progress`, which is the place of the surface in a flow of pages.
+- `purpose` on a column says what it is for: `:act` (where the reader decides), `:evidence` (what they decide it
+  by) or `:watch` (what they keep an eye on). It changes nothing until a theme sets
+  `--ash-admin-pane-<purpose>-ground`, `-padding`, `-edge` or `-edge-color`. Never say by it what the words do
+  not.
+- The acts of a long page stay in view with `pinned_acts` (admin catalog 3.73):
+
+  ```elixir
+  pinned_acts do
+    context :invoice
+    label :number                 # names the record for the reader: never an id
+    none "No invoice is chosen."
+
+    act :send_back do
+      run :send_back
+    end
+
+    act :approve do
+      run :approve
+      visible :awaiting_approval?
+      variant :primary
+    end
+  end
+  ```
+
+  An `act` takes what a `header_action` takes: `run` (an update action) or `href` (a field), with `visible`, `label`,
+  `variant`, `title` and `inputs`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
+  page: this one covers neither the last row nor the control that has the focus.
+
+  An act whose action declares `prompt_fields` (on its `action` entity) asks for them first, in the dialog a row's
+  prompt opens, filled from the record of its context (admin catalog 3.91). Confirm runs it on that record with the
+  values; a record chosen while the dialog is open does not change which one. The prompt is the act's confirmation, so
+  its action has no `effects`. Only an act on a context of the surface's resource asks. The basic catalog draws no bar.
+
+  ```elixir
+  pinned_acts do
+    context :visit
+    label :name
+
+    act :dismiss do
+      run :dismiss                 # asks for its reason first
+      visible :planned?
+    end
+  end
+
+  action :dismiss do
+    prompt_fields [:reason]
+  end
+  ```
+- One job for each control. Two buttons that do the same are one too many, and a button that does two things is
+  two.
+- Say a fact once. A title does not repeat the navigation, and a line under it does not repeat the title.
+- A label is the reader's word for the thing. No line of small words over a title, no numbers for panels, no
+  names of components, and nothing about how the page was built.
+- A banner is for an exception. What is always true of a page belongs in its `description`.
+- A figure shows what the text does not. Leave out one that repeats a number beside it.

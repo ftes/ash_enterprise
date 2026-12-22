@@ -1,0 +1,30 @@
+{
+ "url": "x",
+ "required_status_checks": {
+  "contexts": [
+   "gate"
+  ],
+  "checks": []
+ },
+ "required_pull_request_reviews": {
+  "required_approving_review_count": 1,
+  "bypass_pull_request_allowances": {
+   "users": [
+    {
+     "login": "example-maintainer"
+    }
+   ],
+   "teams": [],
+   "apps": []
+  }
+ },
+ "allow_force_pushes": {
+  "enabled": false
+ },
+ "allow_deletions": {
+  "enabled": false
+ },
+ "enforce_admins": {
+  "enabled": true
+ }
+}

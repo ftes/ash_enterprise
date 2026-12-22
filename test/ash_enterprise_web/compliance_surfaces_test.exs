@@ -4,14 +4,14 @@ defmodule AshEnterpriseWeb.ComplianceSurfacesTest do
   the rows the actor's grants reach, and the door in front of them admits
   exactly the actors it should.
 
-  The door matters more than the rendering. The compliance resources carry no
-  row policies of their own (ADR 0035), so the `:compliance` door
-  (`AshEnterprise.Surfaces.Doors`) is the only thing
-  between a signed-in user and the findings ledger — a test that only asserted
+  The door matters more than the rendering. The compliance resources' own policy says
+  whose a row is (`compliance_tenancy_test.exs`) and not who may look (ADR 0035), so
+  within a tenant the `:compliance` door (`AshEnterprise.Surfaces.Doors`) is the only
+  thing between a signed-in user and the findings ledger — a test that only asserted
   "the surface renders" would pass with the door wired open.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces.Doors
@@ -25,7 +25,8 @@ defmodule AshEnterpriseWeb.ComplianceSurfacesTest do
   setup do
     seeded =
       AshEnterprise.Platform.Seeder.seed_tenant(
-        unique_name: "comp-a2ui-#{System.unique_integer([:positive])}"
+        unique_name: "comp-a2ui-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     admin =

@@ -14,7 +14,7 @@ defmodule Battery.Operations.Submit do
 
   use Ash.Resource.Change
 
-  alias Battery.Operations.Registry
+  alias Battery.Operations.{Live, Registry}
 
   @impl true
   def change(changeset, _opts, context) do
@@ -26,7 +26,7 @@ defmodule Battery.Operations.Submit do
 
     arguments = %{client_reference: key, disclosure_ref: changeset.data.id}
 
-    case Registry.create_activation(arguments, Ash.Context.to_opts(context)) do
+    case Registry.create_activation(arguments, Live.opts(Ash.Context.to_opts(context))) do
       {:ok, %{"id" => activation_id}} when is_binary(activation_id) ->
         Ash.Changeset.force_change_attributes(changeset, %{
           client_reference: key,

@@ -133,10 +133,8 @@ defmodule Mix.Tasks.AshEnterprise.Trace do
   @trace_explain_module "Elixir.AshAgentTools.Trace"
 
   defp explain(trace) do
-    module = String.to_atom(@trace_explain_module)
-
-    case Code.ensure_loaded(module) do
-      {:module, ^module} ->
+    case explain_module() do
+      {:module, module} ->
         try do
           # Dot-call on a variable module rather than apply/3: same dynamic
           # dispatch (no compile-time warning where the dep is absent), and
@@ -150,9 +148,23 @@ defmodule Mix.Tasks.AshEnterprise.Trace do
             degrade(trace, e)
         end
 
-      _ ->
+      :not_loaded ->
         degrade(trace, :module_not_loaded)
     end
+  end
+
+  # Never creates an atom (Iron Law #10): when the dep is absent the module's
+  # atom does not exist, `String.to_existing_atom/1` raises, and that is the
+  # same "not loaded" the degrade branch already handles.
+  defp explain_module do
+    module = String.to_existing_atom(@trace_explain_module)
+
+    case Code.ensure_loaded(module) do
+      {:module, ^module} -> {:module, module}
+      _ -> :not_loaded
+    end
+  rescue
+    ArgumentError -> :not_loaded
   end
 
   # SigNoz/Tempo deep-link, when the host configures one (design §5).

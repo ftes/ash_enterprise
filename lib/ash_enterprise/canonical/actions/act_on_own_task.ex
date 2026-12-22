@@ -20,6 +20,9 @@ defmodule AshEnterprise.Canonical.Actions.ActOnOwnTask do
   other than `record_id` are forwarded as the update's input (`set_estimate`
   and `schedule` take their values this way); an update that accepts nothing
   is given nothing.
+
+  A planning apply's stamp (`:planning_apply` in the generic action's context) is passed on
+  to the update, where `AshEnterprise.Canonical.Changes.StampPlan` records it.
   """
 
   use Ash.Resource.Actions.Implementation
@@ -48,6 +51,7 @@ defmodule AshEnterprise.Canonical.Actions.ActOnOwnTask do
     ash_opts = context |> Ash.Context.to_opts() |> Keyword.take([:actor, :tenant, :tracer])
     task_id = input.arguments.record_id
     update_input = Map.delete(input.arguments, :record_id)
+    update_context = Map.take(input.context, [:planning_apply])
 
     Task
     |> Ash.Query.for_read(:mine, %{}, ash_opts)
@@ -56,7 +60,11 @@ defmodule AshEnterprise.Canonical.Actions.ActOnOwnTask do
     |> case do
       {:ok, %Task{} = task} ->
         task
-        |> Ash.Changeset.for_update(update, update_input, ash_opts)
+        |> Ash.Changeset.for_update(
+          update,
+          update_input,
+          Keyword.put(ash_opts, :context, update_context)
+        )
         |> Ash.update(Keyword.put(ash_opts, :authorize?, false))
 
       {:ok, nil} ->

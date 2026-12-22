@@ -15,7 +15,7 @@ defmodule AshEnterprise.SystemOne.FactHistoryTest do
   @t0 ~U[2026-06-01 12:00:00.000000Z]
   @t1 ~U[2026-06-08 12:00:00.000000Z]
 
-  defp admit!(subject_id, value, effective_at) do
+  defp admit!(tenant, subject_id, value, effective_at) do
     assert {:ok, :materialised} =
              Materialiser.materialise(%{
                result: :admitted,
@@ -24,6 +24,7 @@ defmodule AshEnterprise.SystemOne.FactHistoryTest do
                value: value,
                holds: value == "yes",
                grade: :grant,
+               scope: %{"organization" => tenant},
                admission_id: Ash.UUID.generate(),
                effective_at: effective_at
              })
@@ -34,8 +35,8 @@ defmodule AshEnterprise.SystemOne.FactHistoryTest do
     analyst = member!(ctx, "Analyst", [{Fact, :read, :global}])
     subject_id = Ash.UUID.generate()
 
-    admit!(subject_id, "yes", @t0)
-    admit!(subject_id, "no", @t1)
+    admit!(ctx.tenant, subject_id, "yes", @t0)
+    admit!(ctx.tenant, subject_id, "no", @t1)
 
     %{ctx: ctx, analyst: analyst, subject: %{type: "person", id: subject_id}}
   end
@@ -68,6 +69,14 @@ defmodule AshEnterprise.SystemOne.FactHistoryTest do
   test "a type-less subject matches every type", %{analyst: analyst, subject: subject} do
     assert [_fact] = FactHistory.at(%{subject | type: nil}, nil, opts(analyst))
     assert [] = FactHistory.at(%{subject | type: "commit"}, nil, opts(analyst))
+  end
+
+  test "another tenant's reader sees nothing, then or now", %{subject: subject} do
+    other = member!(tenant!(), "Analyst", [{Fact, :read, :global}])
+
+    assert [] = FactHistory.at(subject, nil, opts(other))
+    assert [] = FactHistory.at(subject, DateTime.add(@t0, 1, :day), opts(other))
+    assert %{marks: []} = FactHistory.history(subject, opts(other))
   end
 
   test "without a Fact grant, the past is as closed as the present", %{ctx: ctx, subject: subject} do

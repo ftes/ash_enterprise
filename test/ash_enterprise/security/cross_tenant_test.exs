@@ -91,8 +91,63 @@ defmodule AshEnterprise.Security.CrossTenantTest do
       actor = actor_for(ctx.b)
 
       # A nil tenant is a separate concern (`global?` multitenancy accepts it);
-      # this check does not apply to it and changes nothing there.
+      # this check does not apply to it. How far a grant reaches on such a call is
+      # the grant's own business: see "a call with no tenant" below.
       assert Ash.can?({Widget, :read}, actor)
+    end
+  end
+
+  describe "a call with no tenant" do
+    # `global? true` lets a tenant-scoped resource be read without a tenant, and then
+    # the data layer adds no tenant filter. A `:global` grant means every record in
+    # the tenant the context was built for, so the grant itself bounds the read to
+    # that organisation.
+
+    test "a :global grant reaches its own organisation's rows and no others", ctx do
+      actor = actor_for(ctx.a)
+
+      assert visible(actor, nil) == [ctx.widget_a.id]
+    end
+
+    test "a :global grant does not reach another organisation's row for a write", ctx do
+      actor = actor_for(ctx.a)
+
+      refute Ash.can?({ctx.widget_b, :update}, actor)
+      refute Ash.can?({ctx.widget_b, :destroy}, actor)
+      assert Ash.can?({ctx.widget_a, :update}, actor)
+
+      assert {:error, %Ash.Error.Forbidden{}} =
+               ctx.widget_b
+               |> Ash.Changeset.for_update(:update, %{name: "renamed"}, actor: actor)
+               |> Ash.update()
+    end
+
+    test "an actor with no grant reads nothing", ctx do
+      user =
+        register()
+        |> Ash.Changeset.for_update(
+          :assign_to_business_unit,
+          %{owning_business_unit_id: ctx.a.root.id},
+          authorize?: false
+        )
+        |> Ash.update!()
+
+      actor = actor_for(%{user: user, org: ctx.a.org})
+
+      assert ActorContext.for_actor(actor).organization_id == ctx.a.org
+      assert ActorContext.for_actor(actor).grants == %{}
+      assert visible(actor, nil) == []
+      assert visible(actor, ctx.a.org) == []
+    end
+
+    test "a read in the actor's own tenant is unchanged", ctx do
+      assert visible(actor_for(ctx.a), ctx.a.org) == [ctx.widget_a.id]
+      assert visible(actor_for(ctx.b), ctx.b.org) == [ctx.widget_b.id]
+    end
+
+    test "a system actor still reads across organisations", ctx do
+      assert Enum.sort(visible(ActorContext.system(), nil)) ==
+               Enum.sort([ctx.widget_a.id, ctx.widget_b.id])
     end
   end
 
@@ -151,7 +206,8 @@ defmodule AshEnterprise.Security.CrossTenantTest do
     test "a caller that names the tenant vouches for it: the roles are read there", ctx do
       context = ActorContext.build(ctx.user, tenant: ctx.b.org)
 
-      assert %ActorContext.Grant{global?: true} = ActorContext.grant(context, Widget, :read)
+      assert %AshPlatform.Security.ActorContext.Grant{global?: true} =
+               ActorContext.grant(context, Widget, :read)
     end
   end
 
@@ -183,11 +239,20 @@ defmodule AshEnterprise.Security.CrossTenantTest do
 
   describe "the boundary is on every platform resource" do
     test "first, including resources that declare their own policy set" do
-      resources =
+      all =
         for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
             resource <- Ash.Domain.Info.resources(domain),
-            AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+            AshPlatform.SystemAttributes in Spark.extensions(resource),
             do: resource
+
+      # An ontology facade (ADR 0083) has no policy of its own: every read and write is its
+      # source's action, run as the viewer, so the boundary is its source's.
+      {facades, resources} =
+        Enum.split_with(all, &Spark.Dsl.Extension.get_opt(&1, [:platform], :facade?, false))
+
+      for facade <- facades do
+        assert AshStrangler.Facade.Info.source(facade) in resources, inspect(facade)
+      end
 
       # The hand-copied sets are the reason it is injected rather than inherited.
       assert AshEnterprise.Mdm.MatchRuleSet in resources
@@ -195,7 +260,7 @@ defmodule AshEnterprise.Security.CrossTenantTest do
       missing =
         Enum.reject(resources, fn resource ->
           match?(
-            [%{condition: [{AshEnterprise.Security.Checks.ForeignTenant, _}]} | _],
+            [%{condition: [{AshPlatform.Security.Checks.ForeignTenant, _}]} | _],
             Ash.Policy.Info.policies(resource)
           )
         end)
