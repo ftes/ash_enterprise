@@ -15,7 +15,7 @@ defmodule AshEnterprise.SystemOne.FilterRunTest do
   translation-observation digest link).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.SystemOne.Support
 

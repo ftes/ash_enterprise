@@ -4,7 +4,7 @@ defmodule AshEnterprise.Execution.RolesTest do
   variables, and each registers as a version a tenant can fork.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.AssistantFixtures, only: [tenant!: 0]
 

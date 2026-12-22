@@ -9,7 +9,7 @@ defmodule AshEnterprise.Audit.ExportTest do
   the chain columns is a list of assertions rather than evidence.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.BusinessUnit
   alias AshEnterprise.Audit.Export

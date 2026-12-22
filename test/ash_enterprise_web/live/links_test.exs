@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.LinksTest do
   writes itself into the URL. SYNTHETIC data only.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures

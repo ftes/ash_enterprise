@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.HealthTest do
   application reports.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import AshEnterprise.Test.AssistantFixtures, only: [tenant!: 0]
 

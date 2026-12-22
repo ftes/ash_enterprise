@@ -10,7 +10,7 @@ defmodule AshEnterprise.Zones.ResidencyPolicyTest do
   `sub_processor_opt_in` on its organization row.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.Organization
   alias AshEnterprise.Platform.SystemActor

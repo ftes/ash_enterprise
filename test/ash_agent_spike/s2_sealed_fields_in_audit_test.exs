@@ -20,7 +20,7 @@ defmodule AshEnterprise.AgentSpike.S2SealedFieldsInAuditTest do
   therefore HMACs under the scope's key, never plain hashes of content.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, scope!: 0, person!: 3]
 

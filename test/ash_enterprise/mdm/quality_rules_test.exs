@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.QualityRulesTest do
   mix with MDM's).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 
@@ -20,7 +20,8 @@ defmodule AshEnterprise.Mdm.QualityRulesTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Quality #{System.unique_integer([:positive])}",
-        unique_name: "quality-#{System.unique_integer([:positive])}"
+        unique_name: "quality-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     org = organization.id

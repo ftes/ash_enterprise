@@ -27,7 +27,7 @@ defmodule AshEnterprise.Bpmn.AdoptionTest do
   to a system actor would leave the person who approved visible only in `decided_by_id`.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

@@ -323,6 +323,14 @@ config :ash_enterprise, AshEnterprise.Faults, enabled?: true
 # to see it go.
 config :ash_enterprise, AshEnterprise.Showcase, fault_controls?: true
 
+# Each test's audit-chain lock is its own (`AshEvents.Chain.LockKeyGenerator`, "Tests in a
+# database sandbox"). A sandboxed test holds the lock it takes until it ends, and every tenant a
+# test seeds writes to the one chain with no tenant, so without this async tests wait on each
+# other, one at a time. The durability tier commits for real and turns it off below. The
+# browser tier keeps the shared lock too: its trace assertions lose spans when every
+# browser test really runs at once.
+config :ash_events_chain, scope_locks_to_test_case?: System.get_env("E2E") != "1"
+
 # The durability tier (`mix test.durability`, see docs/DURABILITY-TESTS.md). Its tests need
 # what the SQL sandbox takes away: commits other connections can see, and a real Oban
 # instance running jobs in its own processes. So the whole run switches over: no sandbox pool,
@@ -332,6 +340,9 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
   durability_database = "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}_durability"
 
   config :ash_enterprise, :durability?, true
+
+  # Its races and lock-order tests need the real chain lock, shared between processes.
+  config :ash_events_chain, scope_locks_to_test_case?: false
 
   # Small pools: enough for a race to really overlap, few enough that a durability run beside
   # other checkouts' suites does not exhaust a shared cluster.

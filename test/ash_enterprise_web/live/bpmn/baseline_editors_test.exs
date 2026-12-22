@@ -10,7 +10,10 @@ defmodule AshEnterpriseWeb.Bpmn.BaselineEditorsTest do
   `Resolver.fork/4`, exactly as on the catalogue.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :platform_tenant
 
   import Phoenix.LiveViewTest
 

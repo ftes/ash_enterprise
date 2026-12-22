@@ -8,7 +8,7 @@ defmodule AshEnterprise.Platform.CorrelationTest do
   several unrelated edits that occurred close in time.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

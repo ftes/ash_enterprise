@@ -6,7 +6,10 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
   is claimable stewardship work, and completing it finishes the instance.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :platform_tenant
   use Oban.Testing, repo: AshEnterprise.Repo
 
   alias AshEnterprise.Bpmn.Definition
@@ -35,7 +38,8 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Qual Steward #{System.unique_integer([:positive])}",
-        unique_name: "qual-steward-#{System.unique_integer([:positive])}"
+        unique_name: "qual-steward-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{org: organization.id, admin: admin}

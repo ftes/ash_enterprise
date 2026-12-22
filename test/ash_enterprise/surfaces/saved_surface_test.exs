@@ -8,7 +8,7 @@ defmodule AshEnterprise.Surfaces.SavedSurfaceTest do
   operation a composed view does not declare (DS-01). Clinic data, SYNTHETIC.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

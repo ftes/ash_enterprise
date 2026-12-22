@@ -13,7 +13,10 @@ defmodule AshEnterprise.Ledger.UserLifecycleTest do
   beside it keeps the comparison from passing because both paths are wrong the same way.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :legacy_estate group: these files read and write the one legacy estate
+  # (its fixed organization, its schema's rows and its PubSub topics), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :legacy_estate
 
   alias AshEnterprise.Accounts.ProjectedUser
   alias AshEnterprise.Ledger.UserDrainWorker

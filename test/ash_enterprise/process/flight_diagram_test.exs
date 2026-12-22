@@ -16,7 +16,10 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :platform_tenant group: these files write fixed rows (baselines, catalogues,
+  # agents registered from code) into the one platform organization, so they run one after
+  # another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :platform_tenant
 
   import AshEnterprise.Mdm.TestSupport
 

@@ -7,7 +7,7 @@ defmodule AshEnterprise.Execution.ApprovalPostureTest do
   floor keeps four eyes under every posture.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

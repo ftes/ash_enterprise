@@ -7,7 +7,7 @@ defmodule AshEnterprise.Quality.AgentReplyTest do
   called.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Assistant.{Thread, Turn}
   alias AshEnterprise.Erasure

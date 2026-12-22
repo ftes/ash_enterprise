@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.A2uiSurfacesTest do
   failure this file exists to catch.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Security.ActorContext
   alias AshEnterpriseWeb.A2ui.BusinessUnitUI
@@ -20,7 +20,8 @@ defmodule AshEnterpriseWeb.A2uiSurfacesTest do
   setup do
     seeded =
       AshEnterprise.Platform.Seeder.seed_tenant(
-        unique_name: "a2ui-#{System.unique_integer([:positive])}"
+        unique_name: "a2ui-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     admin =

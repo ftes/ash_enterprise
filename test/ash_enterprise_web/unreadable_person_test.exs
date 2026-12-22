@@ -5,7 +5,8 @@ defmodule AshEnterpriseWeb.UnreadablePersonTest do
   nothing they may not see, they do not lose what they hold, and they stay signed in.
   """
 
-  # Not async: `break!/1` holds an exclusive lock on the table until the test ends.
+  # Serial: `AttentionFixtures.break!/1` renames a shared table (ALTER TABLE) inside the
+  # test's transaction, which locks it against every other test until this one ends.
   use AshEnterpriseWeb.ConnCase, async: false
 
   import AshEnterprise.Test.AttentionFixtures, only: [break!: 1, repair!: 1]

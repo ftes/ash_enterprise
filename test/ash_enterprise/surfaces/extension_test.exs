@@ -9,6 +9,8 @@ defmodule AshEnterprise.Surfaces.ExtensionTest do
   the router call while they compile, against what the registry holds.
   """
 
+  # Serial: a test asserts the captured log is empty, and the Logger is global, so
+  # another test's log line would fail it.
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Test.DailyFixtures

@@ -11,7 +11,7 @@ defmodule AshEnterprise.Platform.LifecycleTest do
       pair is reconstructed on read from a single source.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.BusinessUnit
   alias AshPlatform.Lifecycle

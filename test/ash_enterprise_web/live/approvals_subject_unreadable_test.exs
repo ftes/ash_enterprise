@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.ApprovalsSubjectUnreadableTest do
   the record can be read again.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import Ecto.Query, only: [from: 2]

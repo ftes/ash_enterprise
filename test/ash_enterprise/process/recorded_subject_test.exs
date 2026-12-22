@@ -4,7 +4,7 @@ defmodule AshEnterprise.Process.RecordedSubjectTest do
   the hot log, the archive and the untenanted chain, and nothing the log does not say.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import ExUnit.CaptureLog
 

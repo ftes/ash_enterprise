@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.ActionItemsLiveTest do
   item is neither shown nor movable.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures

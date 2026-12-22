@@ -14,6 +14,12 @@ else
   ExUnit.start()
 end
 
+# A LiveView's patch or a process's reply reaches the test as a message, and with async files
+# sharing the cores it can take longer than ExUnit's default 100 ms to arrive. Waiting up to a
+# second changes no outcome: `assert_receive`/`assert_patch` still fail if it never comes, and
+# `refute_receive` keeps its own timeout. Not the browser tier: its waits are its own.
+unless e2e?, do: ExUnit.configure(assert_receive_timeout: 1_000)
+
 # `AshEnterprise.TestTimings` records the files a run ran and their seconds, for CI's balanced
 # shards (scripts/ci-shard.exs). Only when TEST_TIMINGS_OUT names the file to write.
 if System.get_env("TEST_TIMINGS_OUT") do
@@ -66,20 +72,20 @@ else
   # sandbox follows the host's.
   Ecto.Adapters.SQL.Sandbox.mode(AshEvidence.Repo, :manual)
 
+  # The privilege catalogue is global, and every tenant a test seeds upserts it
+  # (`Seeder.seed_tenant/1` -> `seed_privileges/0`). Inside a sandbox each test's
+  # upsert stays uncommitted until that test ends, so the next test to seed waits on
+  # its row locks for as long as the first one runs: an async test, or a browser
+  # test holding a page open, past the 15-second checkout deadline, which cancels
+  # the statement (57014, #241). Committed once here, the catalogue is already whole
+  # when a test seeds, and its `seed_privileges/0` only reads.
+  Ecto.Adapters.SQL.Sandbox.unboxed_run(AshEnterprise.Repo, fn ->
+    AshEnterprise.Platform.Seeder.seed_privileges()
+  end)
+
   # Starts the Playwright supervisor, points PhoenixTest at the endpoint and
   # attaches the sandbox hook. Only for the tier that needs a browser.
   if e2e? do
-    # The privilege catalogue is global, and every tenant a test seeds upserts it
-    # (`Seeder.seed_tenant/1` -> `seed_privileges/0`). Inside a sandbox each test's
-    # upsert stays uncommitted until that test ends, so the next test to seed waits on
-    # its row locks for as long as the first one keeps a browser open: past the
-    # 15-second checkout deadline, which cancels the statement (57014, #241).
-    # Committed once here, the catalogue is already whole when a test seeds, and its
-    # `seed_privileges/0` only reads.
-    Ecto.Adapters.SQL.Sandbox.unboxed_run(AshEnterprise.Repo, fn ->
-      AshEnterprise.Platform.Seeder.seed_privileges()
-    end)
-
     AshBrowserTests.start!(endpoint: AshEnterpriseWeb.Endpoint)
   end
 end

@@ -13,7 +13,7 @@ defmodule AshEnterprise.Compliance.Soc2PackTest do
   recipe is published, and the recipe's process starts). SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.AssistantFixtures, only: [tenant!: 0]
 

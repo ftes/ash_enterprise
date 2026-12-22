@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
   look at compliance at all; this says at whose.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshCompliance.Resources
   alias AshEnterprise.Platform.SystemActor

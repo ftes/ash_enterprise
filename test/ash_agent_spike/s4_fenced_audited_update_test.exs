@@ -22,7 +22,7 @@ defmodule AshEnterprise.AgentSpike.S4FencedAuditedUpdateTest do
   audited one.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

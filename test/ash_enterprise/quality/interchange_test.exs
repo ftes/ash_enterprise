@@ -5,7 +5,7 @@ defmodule AshEnterprise.Quality.InterchangeTest do
   `inspect log schema`, and a round trip keeps case ids and scores.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Execution.Missions
   alias AshEnterprise.Quality

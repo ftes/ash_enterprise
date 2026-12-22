@@ -7,7 +7,7 @@ defmodule AshEnterprise.Execution.EditSetTest do
   edit set, and an incomplete set has no digest.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.BusinessUnit
   alias AshEnterprise.Erasure

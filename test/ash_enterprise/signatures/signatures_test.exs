@@ -13,7 +13,7 @@ defmodule AshEnterprise.Signatures.SignaturesTest do
   SYNTHETIC data only: every person is on `example.test` and every document is a fixture.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

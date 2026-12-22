@@ -9,7 +9,7 @@ defmodule AshEnterprise.Accounts.DeactivationTest do
   the lifecycle's doing and not a broken fixture.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts
   alias AshEnterprise.Accounts.User

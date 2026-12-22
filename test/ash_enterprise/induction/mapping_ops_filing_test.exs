@@ -6,7 +6,7 @@ defmodule AshEnterprise.Induction.MappingOpsFilingTest do
   the pure tests.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

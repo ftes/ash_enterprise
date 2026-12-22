@@ -7,6 +7,8 @@ defmodule AshEnterprise.Journeys.FigureStoreTest do
   puts it back) to make the approved run stale.
   """
 
+  # Serial: one test rewrites the committed journeys lock file (priv/journeys), which
+  # every journey test reads.
   use AshEnterprise.DataCase, async: false
 
   @moduletag :tmp_dir

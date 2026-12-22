@@ -175,9 +175,12 @@ defmodule AshEnterprise.Platform.SeederTest do
       )
     end
 
+    # test_helper.exs commits the catalogue once for the run; drop it inside this
+    # test's sandbox so the seeder writes it again here.
+    AshEnterprise.Repo.delete_all("privileges")
     before = count.()
 
-    Seeder.seed_privileges()
+    assert Seeder.seed_privileges() > 0
     assert count.() == before
     refute seeded?.()
 

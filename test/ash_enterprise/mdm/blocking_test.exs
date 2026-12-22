@@ -10,7 +10,7 @@ defmodule AshEnterprise.Mdm.BlockingTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Mdm.Blocking
@@ -20,7 +20,8 @@ defmodule AshEnterprise.Mdm.BlockingTest do
     %{organization: org, user: admin} =
       Seeder.seed_tenant(
         name: "Mdm Blocking #{System.unique_integer([:positive])}",
-        unique_name: "mdm-blocking-#{System.unique_integer([:positive])}"
+        unique_name: "mdm-blocking-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{org: org.id, admin: admin}

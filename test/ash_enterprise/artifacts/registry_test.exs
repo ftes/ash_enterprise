@@ -7,7 +7,7 @@ defmodule AshEnterprise.Artifacts.RegistryTest do
   compared, read or checked is ever reported as unchanged or valid.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Artifacts
   alias AshEnterprise.Assistant.{Composer, PinnedApp}

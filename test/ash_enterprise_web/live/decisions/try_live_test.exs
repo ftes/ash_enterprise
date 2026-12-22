@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.Decisions.TryLiveTest do
   input is an error, not an evaluation; and a trial never writes an `Evaluation`.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

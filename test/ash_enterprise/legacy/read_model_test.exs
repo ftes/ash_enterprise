@@ -14,6 +14,8 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       between the resource's publications and the surface's subscriptions.
   """
 
+  # Serial: tests subscribe to the global `legacy_users:created` PubSub topic and take the
+  # first broadcast, which another test's legacy write could send first.
   use AshEnterprise.DataCase, async: false
 
   require Ash.Query
@@ -119,7 +121,8 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       # it is that these rows are invisible from the other organization.
       greenfield =
         AshEnterprise.Platform.Seeder.seed_tenant(
-          unique_name: "greenfield-#{System.unique_integer([:positive])}"
+          unique_name: "greenfield-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
         )
 
       other_admin =

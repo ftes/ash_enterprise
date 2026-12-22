@@ -6,7 +6,7 @@ defmodule AshEnterprise.Surfaces.RecordsTest do
   selection. SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 

@@ -5,7 +5,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
   mappings, golden records (never merged losers) and import batches.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Mdm.TestSupport
@@ -19,7 +19,8 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Mdm Surface #{System.unique_integer([:positive])}",
-        unique_name: "mdm-surface-#{System.unique_integer([:positive])}"
+        unique_name: "mdm-surface-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{conn: sign_in(conn, admin), org: organization.id, admin: admin}

@@ -5,6 +5,8 @@ defmodule AshEnterprise.Execution.UnreadablePersonTest do
   which is for a person who is gone or no longer may.
   """
 
+  # Serial: `AttentionFixtures.break!/1` renames a shared table (ALTER TABLE) inside the
+  # test's transaction, which locks it against every other test until this one ends.
   use AshEnterprise.DataCase, async: false
   use Oban.Testing, repo: AshEnterprise.Repo
 

@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.DailyLiveTest do
   task; and the erasure page is the platform operator's alone.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures
